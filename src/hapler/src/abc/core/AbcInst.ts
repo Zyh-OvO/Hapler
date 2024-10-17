@@ -4,11 +4,13 @@ export class ArkInst {
     imms: number[];
     regs: number[];
     ids: string[];
+    flag: number;
 
-    constructor(op: ArkOp, imms: number[], regs: number[], ids: string[],) {
+    constructor(op: ArkOp, imms: number[], regs: number[], ids: string[], flag: number) {
         this.op = op
         this.imms = imms;
         this.regs = regs;
         this.ids = ids;
+        this.flag = flag;
     }
 }
