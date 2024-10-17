@@ -252,10 +252,15 @@ export enum ArkOp {
     CALLX_VIRT,
     B_P_CALLIX,
     B_P_CALLIE,
+    INVALID
 }
 
-export class ArkOpHelper{
-    static fromIndex(index:number):ArkOp{
-        return Object.values(ArkOp)[index] as ArkOp
+export class ArkOpHelper {
+    static fromIndex(index: number): ArkOp {
+        let op = Object.values(ArkOp)[index];
+        if (!op) {
+            return ArkOp.INVALID;
+        }
+        return op as ArkOp
     }
 }

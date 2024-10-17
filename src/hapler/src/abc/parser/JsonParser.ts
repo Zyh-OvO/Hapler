@@ -40,11 +40,12 @@ export class JsonParser {
 
     parseInst(obj: any): ArkInst {
         let inst = new ArkInst(
-            ArkOpHelper.fromIndex(obj["op"]),
+            ArkOpHelper.fromIndex(obj["opcode"]),
             obj["imms"],
             obj["regs"],
             obj["ids"],
             obj["flags"]);
+        console.log(inst)
         return inst
     }
 
