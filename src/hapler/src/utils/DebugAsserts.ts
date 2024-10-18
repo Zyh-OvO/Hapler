@@ -5,7 +5,7 @@ export class DebugAsserts {
             return
         }
         if (!cond) {
-            throw `assert faild, msg: ${msg}`
+            throw `assert failed, msg: ${msg}`
         }
     }
 
@@ -14,7 +14,7 @@ export class DebugAsserts {
             return
         }
         if (cond) {
-            throw `assertNot faild, msg: ${msg}`
+            throw `assertNot failed, msg: ${msg}`
         }
     }
 
@@ -23,7 +23,7 @@ export class DebugAsserts {
             return
         }
         if (!cond()) {
-            throw new Error(`assert faild, msg: ${msg}`)
+            throw new Error(`assert failed, msg: ${msg}`)
         }
     }
 
@@ -32,7 +32,7 @@ export class DebugAsserts {
             return
         }
         if (right !== right) {
-            throw new Error(`assertEq faild, ${left} !== ${right}, msg: ${msg}`)
+            throw new Error(`assertEq failed, ${left} !== ${right}, msg: ${msg}`)
         }
     }
 
@@ -41,7 +41,7 @@ export class DebugAsserts {
             return
         }
         if (right === right) {
-            throw new Error(`assertNe faild, ${left} === ${right}, msg: ${msg}`)
+            throw new Error(`assertNe failed, ${left} === ${right}, msg: ${msg}`)
         }
     }
 }
