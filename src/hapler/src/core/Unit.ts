@@ -1,3 +1,4 @@
+import { DebugAsserts } from "../utils/DebugAsserts";
 import { Order } from "./Order";
 
 export interface Use {
@@ -34,20 +35,14 @@ class UseBox implements Use {
 
     // this must be first_use
     link(use: UseBox) {
-        if (use.prev_ || use.next_) {
-            throw "use must not used"
-        }
+        DebugAsserts.assertNot(!!use.prev_ || !!use.next_, "use must not used");
         if (use === this) {
             use.prev_ = this;
             use.next_ = this;
             return;
         }
-        if (!this.prev_ || !this.next_) {
-            throw "this must in used"
-        }
-        if (this.use.firstUser() !== this) {
-            throw "this must be first user"
-        }
+        DebugAsserts.assertNot(!this.prev_ || !this.next_, "this must in used");
+        DebugAsserts.assertEq(this.use.firstUser(), this, "this must be first user");
         use.prev_ = this.prev_;
         use.next_ = this;
         this.prev_ = use;
@@ -108,9 +103,7 @@ export class UserList {
                 if (!list.current) {
                     return { value: undefined, done: true }
                 }
-                if (list.current!.use_ !== list.first_use!.use_) {
-                    throw "first use changes"
-                }
+                DebugAsserts.assertEq(list.current!.use_, list.first_use!.use_, "first use changes");
                 let current = list.current!;
                 list.current = current.next;
                 if (!current.next || current.next === list.first_use) {
@@ -173,9 +166,7 @@ export abstract class Unit {
     }
 
     private removeUser(use: UseBox) {
-        if (use.use !== this) {
-            throw "use must in this"
-        }
+        DebugAsserts.assertEq(use.use, this, "use must in this");
         if (use.use.firstUser() === use) {
             if (use.isOnlyUser()) {
                 // only one user
@@ -192,16 +183,12 @@ export abstract class Unit {
      * defs
      */
     users(): UserList {
-        if (!this.withDefs_) {
-            throw "with no defs"
-        }
+        DebugAsserts.assert(this.withDefs_, "with no defs");
         return new UserList(this.first_user_)
     }
 
     firstUser(): Use | undefined {
-        if (!this.withDefs_) {
-            throw "with no defs"
-        }
+        DebugAsserts.assert(this.withDefs_, "with no defs");
         return this.first_user_
     }
 

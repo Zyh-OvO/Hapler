@@ -17,6 +17,14 @@ export class MirStr extends Unit {
     }
 }
 
+export class MirNum extends Unit {
+    private value: number;
+    constructor(value: number) {
+        super([]);
+        this.value = value;
+    }
+}
+
 export class MirVar extends Unit {
     private value: string;
     constructor(value: string) {
