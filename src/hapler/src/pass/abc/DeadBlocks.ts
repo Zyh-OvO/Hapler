@@ -10,6 +10,6 @@ export class DeadBlocks implements Pass<AbcFunc> {
     }
     run(t: AbcFunc): void {
         // remove dead blocks
-        DeadDetect.detect(t)
+        DeadDetect.detect(t.body)
     }
 }

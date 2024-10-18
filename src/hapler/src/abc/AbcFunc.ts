@@ -2,22 +2,13 @@ import { AbcBlock } from "./AbcBlock";
 import { AbcInst } from "./AbcInst";
 import { AbcTrap } from "./AbcTrap";
 
-export class AbcFunc implements CFG<AbcBlock> {
-    name: string;
-    sign: string;
-    regNum:number;
-    paraNum:number;
+export class AbcBody implements CFG<AbcBlock> {
     private blocks_: AbcBlock[];
-    traps_: AbcTrap[];
-    constructor(name: string, sign: string) {
-        this.name = name;
-        this.sign = sign;
-        this.blocks_ = [];
-        this.traps_ = [];
-        // todo
-        this.regNum = 0;
-        this.paraNum = 0;
+
+    constructor() {
+        this.blocks_ = []
     }
+
     get entry(): AbcBlock {
         throw new Error("Method not implemented.");
     }
@@ -31,13 +22,45 @@ export class AbcFunc implements CFG<AbcBlock> {
     get blocks(): AbcBlock[] {
         return this.blocks_
     }
-    block(label: string): AbcBlock {
-        let block = new AbcBlock(label);
+
+    push(block: AbcBlock): AbcBlock {
         this.blocks_.push(block);
         return block;
     }
 
     blockOf(label: string): AbcBlock {
         return this.blocks_.find((v) => v.label == label)!
+    }
+}
+
+export class AbcFunc {
+    name: string;
+    sign: string;
+    regNum: number;
+    paraNum: number;
+    body: AbcBody;
+    traps_: AbcTrap[];
+    constructor(name: string, sign: string) {
+        this.name = name;
+        this.sign = sign;
+        this.body = new AbcBody();
+        this.traps_ = [];
+        // todo
+        this.regNum = 0;
+        this.paraNum = 0;
+    }
+
+    get blocks(): AbcBlock[] {
+        return this.body.blocks
+    }
+
+    blockOf(label: string): AbcBlock {
+        return this.body.blockOf(label)
+    }
+
+    block(label: string): AbcBlock {
+        let block = new AbcBlock(label);
+        this.body.push(block);
+        return block;
     }
 }
