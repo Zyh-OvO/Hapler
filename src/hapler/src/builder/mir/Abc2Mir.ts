@@ -3,9 +3,10 @@ import { ArkOp } from "../../abc/ArkOp";
 import { Unit } from "../../core/Unit";
 import { ArkBin } from "../../mir/Ark";
 import { MirBin } from "../../mir/Mir";
-class Reg { }
 
-class RegBlock {
+// ark vm regs:
+// acc regs para
+class BlockRegs {
     regs: Unit[];
     regNum: number;
     paraNum: number;
@@ -40,7 +41,7 @@ export class Abc2Mir {
     fromModule(name: string) {
         let entry = this.arkProj.findFunc(name)!;
         for (let block of entry.blocks) {
-            let regs = new RegBlock(entry.regNum,entry.paraNum);
+            let regs = new BlockRegs(entry.regNum,entry.paraNum);
             for (let inst of block.insts) {
                 switch (inst.op) {
                     case ArkOp.ADD2: {

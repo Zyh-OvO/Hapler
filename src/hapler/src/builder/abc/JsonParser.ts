@@ -12,7 +12,7 @@ export class JsonParser {
         this.arkProj = new AbcProj();
     }
 
-    static fromJson(path: string): AbcProj {
+    static fromPath(path: string): AbcProj {
         let data = fs.readFileSync(path, "utf8");
         let panda = JSON.parse(data);
         let parse = new JsonParser(panda);

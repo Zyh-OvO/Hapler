@@ -5,6 +5,6 @@ function sum(a: number, b: number) {
 }
 
 test('parse json', () => {
-  JsonParser.fromJson("./test/demo.json");
+  JsonParser.fromPath("./test/demo.json");
   expect(sum(1, 2)).toBe(3)
 })
