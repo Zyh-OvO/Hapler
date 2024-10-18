@@ -1,4 +1,12 @@
-export class UseBox {
+import { Order } from "./Order";
+
+export interface Use {
+    get use(): Unit;
+    get user(): Unit;
+    get index(): number;
+}
+
+class UseBox implements Use {
     use_: Unit;
     user_: Unit;
     index_: number;
@@ -6,14 +14,16 @@ export class UseBox {
     private prev_?: UseBox;
     constructor(use: Unit, index: number, user: Unit) {
         this.use_ = use;
-        this.index_ = index;
         this.user_ = user;
+        this.index_ = index;
     }
 
     get use(): Unit {
         return this.use_
     }
-
+    get user(): Unit {
+        return this.user_
+    }
     get index(): number {
         return this.index_
     }
@@ -60,11 +70,16 @@ export class UseBox {
         if (!this.next_) {
             return false;
         }
-        return this.next_ == this.prev_;
+        return this.next_ === this.prev_;
     }
 
-    set_use(use: Unit) {
+    setUse(use: Unit) {
         this.use_ = use
+    }
+
+    isolate() {
+        this.next_ = this;
+        this.prev_ = this;
     }
 
     concat(use: UseBox) {
@@ -76,26 +91,32 @@ export class UseBox {
         use.next_ = this;
         mtail.next_ = use;
         tail.next_ = this;
-
     }
 }
 
 export class UserList {
-    private first_use_?: UseBox;
+    private first_use?: UseBox;
     private current?: UseBox;
     constructor(first_use?: UseBox) {
-        this.first_use_ = first_use;
+        this.first_use = first_use;
+        this.current = first_use;
     }
     [Symbol.iterator]() {
-        let ended = false;
+        let list = this;
         return {
             next() {
-                if (ended) {
-                    return { value: 1, done: true }
+                if (!list.current) {
+                    return { value: undefined, done: true }
                 }
-                else {
-                    return { value: undefined, done: false }
+                if (list.current!.use_ !== list.first_use!.use_) {
+                    throw "first use changes"
                 }
+                let current = list.current!;
+                list.current = current.next;
+                if (!current.next || current.next === list.first_use) {
+                    list.current = undefined;
+                }
+                return { value: current as Use, done: false }
             }
         }
     }
@@ -105,35 +126,53 @@ export abstract class Unit {
     private uses_: UseBox[];
     private first_user_?: UseBox;
 
+    // if Unit has defs
+    protected withDefs_: boolean = true;
+
     protected constructor(uses: Unit[]) {
         this.uses_ = uses.map((v, i) => new UseBox(v, i, this));
+        console.log("use len " + uses.length);
+        for (let i = 0; i < uses.length; i++) {
+            uses[i].addUser(this.uses_[i]);
+        }
+    }
+
+    get withDefs(): boolean {
+        return this.withDefs_
+    }
+
+    useAt(index: number): Unit {
+        return this.uses_[index].use!
     }
 
     /**
      * uses
      */
-    uses(): ReadonlyArray<UseBox> {
+    uses(): ReadonlyArray<Use> {
         return this.uses_
     }
 
     replaceUse(index: number, use: Unit): Unit {
         let old = this.uses_[index];
-        this.unlink(old);
+        this.removeUser(old);
         this.uses_[index] = new UseBox(use, index, this);
-        use.link(this.uses_[index]);
+        use.addUser(this.uses_[index]);
         return old.use;
     }
 
-    private link(use: UseBox) {
+    private addUser(use: UseBox) {
         if (!this.first_user_) {
-            this.first_user_ = use;
+            console.log("addUser " + use);
             use.link(use)
+            if (this.withDefs_) {
+                this.first_user_ = use;
+            }
             return;
         }
         this.first_user_!.link(use);
     }
 
-    private unlink(use: UseBox) {
+    private removeUser(use: UseBox) {
         if (use.use !== this) {
             throw "use must in this"
         }
@@ -153,11 +192,45 @@ export abstract class Unit {
      * defs
      */
     users(): UserList {
+        if (!this.withDefs_) {
+            throw "with no defs"
+        }
         return new UserList(this.first_user_)
     }
 
-    firstUser(): UseBox | undefined {
+    firstUser(): Use | undefined {
+        if (!this.withDefs_) {
+            throw "with no defs"
+        }
         return this.first_user_
+    }
+
+    // return:
+    //      1:  >
+    //      0:  =
+    //      -1: <
+    cmpUserNum(num: number): Order {
+        if (!this.withDefs) {
+            return Order.GT;
+        }
+        let useNum = 0;
+        let current = this.first_user_;
+        do {
+            if (!current) {
+                console.log("break num " + useNum);
+                break;
+            }
+            useNum++;
+            if (useNum > num) {
+                return Order.GT;
+            }
+            current = current.next;
+            if (current === this.first_user_) {
+                break;
+            }
+        } while (1);
+        console.log("user num " + useNum);
+        return Order.cmp(useNum, num)
     }
 
     replaceUsers(to: Unit) {
@@ -168,17 +241,22 @@ export abstract class Unit {
         if (to.first_user_) {
             to.first_user_.concat(first);
         }
-        else {
+        else if (to.withDefs) {
             to.first_user_ = first;
         }
-        
+
         let current = first;
         do {
-            current.set_use(to);
+            current.setUse(to);
+            let prev = current;
             current = current.next!;
+            if (!to.withDefs) {
+                prev.isolate();
+            }
             if (current === first) {
                 break;
             }
         } while (0);
+
     }
 }
