@@ -205,10 +205,7 @@ export abstract class Unit {
         return this.first_user_
     }
 
-    // return:
-    //      1:  >
-    //      0:  =
-    //      -1: <
+    // return: Order
     cmpUserNum(num: number): Order {
         if (!this.withDefs) {
             return Order.GT;
