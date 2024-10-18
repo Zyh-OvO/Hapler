@@ -1,4 +1,5 @@
 import { Unit } from "../core/Unit";
+import { ArkBin } from "./Ark";
 
 export class MirInstinct extends Unit {
     withDefs_ = false;
@@ -34,19 +35,15 @@ export class MirVar extends Unit {
 }
 
 export class MirBin extends Unit {
-    private value: string;
-    constructor(value: string) {
-        super([]);
-        this.value = value;
+    private op: ArkBin;
+    constructor(op: ArkBin, left: Unit, right: Unit) {
+        super([left, right]);
+        this.op = op;
     }
 }
 
 export class MirCall extends Unit {
-    private left: Unit;
-    private right: Unit;
-    constructor(left: Unit, right: Unit) {
-        super([left, right]);
-        this.left = left;
-        this.right = right;
+    constructor(args: Unit[]) {
+        super(args);
     }
 }

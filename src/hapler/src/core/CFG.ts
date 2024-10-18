@@ -3,6 +3,7 @@ interface Block {
     set prevs(prevs: Array<Block>),
     get nexts(): Array<Block>,
     set nexts(nexts: Array<Block>),
+    link(to: Block): void,
 }
 
 interface LexBlock extends Block {

@@ -5,4 +5,8 @@ export class AbcProj {
     constructor() {
         this.funcs = new Map();
     }
+
+    findFunc(sign: string): AbcFunc|undefined {
+        return this.funcs.get(sign)
+    }
 }

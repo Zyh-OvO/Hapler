@@ -1,0 +1,15 @@
+import { AbcFunc } from "../../abc/AbcFunc";
+import { DeadDetect } from "../../common/DeadDect";
+import { Config, Pass } from "../../core/Pass";
+
+export class BuildCfg implements Pass<AbcFunc> {
+    get name(): string {
+        throw new Error("Method not implemented.");
+    }
+    setConfig(config: Config): void {
+    }
+    run(t: AbcFunc): void {
+        // remove dead blocks
+        DeadDetect.detect(t)
+    }
+}

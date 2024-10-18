@@ -12,8 +12,8 @@ test('test withDefs', () => {
 test('parse json', () => {
     let ir = new MirInstinct("");
     expect(ir.cmpUserNum(0).gt()).toBe(true)
-    let add = new MirCall(ir,ir);
+    let add = new MirCall([ir,ir]);
     expect(add.cmpUserNum(1).lt()).toBe(true)
-    let add2 = new MirCall(add,add);
+    let add2 = new MirCall([add,add]);
     expect(add.cmpUserNum(2).eq()).toBe(true)
 })
