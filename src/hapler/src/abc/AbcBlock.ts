@@ -1,12 +1,10 @@
 import { ArkInst } from "./AbcInst";
 
-export class ArkMethod {
-    name: string;
-    sign: string;
+export class AbcBlock{
+    label: string;
     insts: ArkInst[];
-    constructor(name: string,sign:string) {
-        this.name = name;
-        this.sign = sign;
+    constructor(label: string){
+        this.label = label;
         this.insts = [];
     }
 

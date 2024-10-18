@@ -1,8 +1,9 @@
 import * as fs from 'fs';
-import { ArkProj } from '../core/AbcProj';
-import { ArkMethod } from '../core/AbcFunc';
-import { ArkInst } from '../core/AbcInst';
-import { ArkOpHelper } from '../core/ArkOp';
+import { ArkProj } from '../../abc/AbcProj';
+import { ArkFunc } from '../../abc/AbcFunc';
+import { ArkInst } from '../../abc/AbcInst';
+import { ArkOpHelper } from '../../abc/ArkOp';
+import { AbcBlock } from '../../abc/AbcBlock';
 export class JsonParser {
     jsdata: any;
     arkProj: ArkProj;
@@ -32,10 +33,18 @@ export class JsonParser {
 
     parseFunction(obj: any) {
         console.log(obj["name"])
-        let func = new ArkMethod(obj["name"], obj["sign"]);
+        let func = new ArkFunc(obj["name"], obj["sign"]);
+        let entry = func.block("entry");
+        let block = func.block("block0");
         for (let inst of obj["instructions"]) {
-            func.append(this.parseInst(inst));
+            let label: string = inst["label"];
+            if (label) {
+                console.log(label)
+                block = func.block(label);
+            }
+            block.append(this.parseInst(inst));
         }
+        let exit = func.block("exit");
     }
 
     parseInst(obj: any): ArkInst {
@@ -45,7 +54,7 @@ export class JsonParser {
             obj["regs"],
             obj["ids"],
             obj["flags"]);
-        console.log(inst)
+        // console.log(inst);
         return inst
     }
 

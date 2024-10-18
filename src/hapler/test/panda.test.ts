@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { JsonParser } from '../src/abc/parser/JsonParser';
+import { JsonParser } from '../src/builder/abc/JsonParser';
 function sum(a:number,b:number){
   return a+b;
 }
