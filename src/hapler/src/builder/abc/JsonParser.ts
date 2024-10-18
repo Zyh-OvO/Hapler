@@ -45,6 +45,7 @@ export class JsonParser {
             block.append(this.parseInst(inst));
         }
         let exit = func.block("exit");
+        this.arkProj.funcs.set(func.sign,func);
     }
 
     parseInst(obj: any): AbcInst {
