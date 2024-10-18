@@ -18,18 +18,19 @@ function update(cfg: CFG<LexBlock>): CFG<LexBlock> {
 
         const currentIndex = blockIndex.get(current)! + current.update;
 
-        for (const next of current.nexts) {
-            if (completed.has(next)) continue;
+        for (const nblock of current.nexts) {
+            const nlex  = nblock as LexBlock;
+            if (completed.has(nlex)) continue;
 
-            const nextIndex = blockIndex.get(next) ?? currentIndex;
-            if (visiting.has(next)) {
+            const nextIndex = blockIndex.get(nlex) ?? currentIndex;
+            if (visiting.has(nlex)) {
                 if (nextIndex !== currentIndex) {
                     throw new Error("Lexical environment is not balanced within loops.");
                 }
             } else {
-                visiting.add(next);
-                blockIndex.set(next, nextIndex);
-                toVisit.push(next);
+                visiting.add(nlex);
+                blockIndex.set(nlex, nextIndex);
+                toVisit.push(nlex);
             }
         }
 
