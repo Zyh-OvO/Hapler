@@ -6,7 +6,7 @@ import { DeadBlocks } from "../../pass/abc/DeadBlocks";
 import { InitLex } from "../../pass/abc/InitLex";
 import { UpdateLex } from "../../pass/abc/LexUpdate";
 import { JsonParser } from "./JsonParser";
-type FPass = Pass<AbcFunc>;
+
 export class AbcBuilder {
 
     build(path: string): AbcProj {
@@ -20,17 +20,16 @@ export class AbcBuilder {
     }
 
     funcPass(func: AbcFunc) {
-        let pass;
-        pass = new BuildCfg();
-        pass.run(func);
+        let passes = [
+            BuildCfg,
+            DeadBlocks,
+            InitLex,
+            UpdateLex
+        ]
 
-        pass = new DeadBlocks();
-        pass.run(func);
-
-        pass = new InitLex();
-        pass.run(func);
-
-        pass = new UpdateLex();
-        pass.run(func);
+        for (let Ptype of passes) {
+            let pass = new Ptype();
+            pass.run(func)
+        }
     }
 }
