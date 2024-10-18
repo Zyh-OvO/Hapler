@@ -1,18 +1,18 @@
 import * as fs from 'fs';
-import { ArkProj } from '../../abc/AbcProj';
-import { ArkFunc } from '../../abc/AbcFunc';
-import { ArkInst } from '../../abc/AbcInst';
+import { AbcProj } from '../../abc/AbcProj';
+import { AbcFunc } from '../../abc/AbcFunc';
+import { AbcInst } from '../../abc/AbcInst';
 import { ArkOpHelper } from '../../abc/ArkOp';
 import { AbcBlock } from '../../abc/AbcBlock';
 export class JsonParser {
     jsdata: any;
-    arkProj: ArkProj;
+    arkProj: AbcProj;
     constructor(jsdata: any) {
         this.jsdata = jsdata;
-        this.arkProj = new ArkProj();
+        this.arkProj = new AbcProj();
     }
 
-    static fromJson(path: string): ArkProj {
+    static fromJson(path: string): AbcProj {
         let data = fs.readFileSync(path, "utf8");
         let panda = JSON.parse(data);
         let parse = new JsonParser(panda);
@@ -33,7 +33,7 @@ export class JsonParser {
 
     parseFunction(obj: any) {
         console.log(obj["name"])
-        let func = new ArkFunc(obj["name"], obj["sign"]);
+        let func = new AbcFunc(obj["name"], obj["sign"]);
         let entry = func.block("entry");
         let block = func.block("block0");
         for (let inst of obj["instructions"]) {
@@ -47,8 +47,8 @@ export class JsonParser {
         let exit = func.block("exit");
     }
 
-    parseInst(obj: any): ArkInst {
-        let inst = new ArkInst(
+    parseInst(obj: any): AbcInst {
+        let inst = new AbcInst(
             ArkOpHelper.fromIndex(obj["opcode"]),
             obj["imms"],
             obj["regs"],

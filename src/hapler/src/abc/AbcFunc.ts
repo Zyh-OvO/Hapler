@@ -1,14 +1,17 @@
 import { AbcBlock } from "./AbcBlock";
-import { ArkInst } from "./AbcInst";
+import { AbcInst } from "./AbcInst";
+import { AbcTrap } from "./AbcTrap";
 
-export class ArkFunc {
+export class AbcFunc {
     name: string;
     sign: string;
     blocks_: AbcBlock[];
+    traps_: AbcTrap[];
     constructor(name: string, sign: string) {
         this.name = name;
         this.sign = sign;
         this.blocks_ = [];
+        this.traps_ = [];
     }
 
     block(label: string): AbcBlock {

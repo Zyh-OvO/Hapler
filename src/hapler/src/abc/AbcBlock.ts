@@ -1,14 +1,14 @@
-import { ArkInst } from "./AbcInst";
+import { AbcInst } from "./AbcInst";
 
 export class AbcBlock{
     label: string;
-    insts: ArkInst[];
+    insts: AbcInst[];
     constructor(label: string){
         this.label = label;
         this.insts = [];
     }
 
-    append(inst: ArkInst) {
+    append(inst: AbcInst) {
         this.insts.push(inst);
     }
 }

@@ -1,5 +1,5 @@
 import { ArkOp } from "./ArkOp";
-export class ArkInst {
+export class AbcInst {
     op: ArkOp;
     imms: number[];
     regs: number[];
