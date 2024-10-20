@@ -45,7 +45,6 @@ export class AbcFunc {
         this.sign = sign;
         this.body = new AbcBody();
         this.traps_ = [];
-        // todo
         this.regNum = 0;
         this.paraNum = 0;
     }
@@ -62,5 +61,20 @@ export class AbcFunc {
         let block = new AbcBlock(label);
         this.body.push(block);
         return block;
+    }
+
+    addTrap(catchBeginLabel: string,
+        catchEndLabel: string,
+        exceptionRecord: string,
+        tryBeginLabel: string,
+        tryEndLabel: string) {
+        let trap_ : AbcTrap = new AbcTrap(
+            catchBeginLabel, 
+            catchEndLabel, 
+            exceptionRecord, 
+            tryBeginLabel, 
+            tryEndLabel
+        );
+        this.traps_.push(trap_);
     }
 }

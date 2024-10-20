@@ -44,6 +44,15 @@ export class JsonParser {
             }
             block.append(this.parseInst(inst));
         }
+        for (let trap_ of obj["try_catch"]) {
+            func.addTrap(
+                trap_["catch_begin_label"],
+                trap_["catch_end_label"],
+                trap_["exception_record"],
+                trap_["try_begin_label"],
+                trap_["try_end_label"]
+            )
+        }
         let exit = func.block("exit");
         this.arkProj.funcs.set(func.sign,func);
     }
