@@ -18,6 +18,7 @@ interface CFG<T extends Block> {
     get entry(): T,
     get exit(): T,
     get blocks(): Array<T>,
+    set blocks(blocks: Array<T>),
     get traps(): Array<Trap<T>>,
 }
 

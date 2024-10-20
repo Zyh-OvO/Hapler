@@ -28,10 +28,9 @@ export class DeadDetect {
 
         const liveBlocks = cfg.blocks.filter(block => visited.has(block));
 
-        return {
-            ...cfg,
-            blocks: liveBlocks
-        };
+        cfg.blocks = liveBlocks;
+
+        return cfg;
     }
 
 }

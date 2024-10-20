@@ -10,10 +10,10 @@ export class AbcBody implements CFG<AbcBlock> {
     }
 
     get entry(): AbcBlock {
-        throw new Error("Method not implemented.");
+        return this.blockOf("entry");
     }
     get exit(): AbcBlock {
-        throw new Error("Method not implemented.");
+        return this.blockOf("exit");
     }
     get traps(): Trap<AbcBlock>[] {
         throw new Error("Method not implemented.");
@@ -21,6 +21,9 @@ export class AbcBody implements CFG<AbcBlock> {
 
     get blocks(): AbcBlock[] {
         return this.blocks_
+    }
+    set blocks(blocks: AbcBlock[]) {
+        this.blocks_ = blocks
     }
 
     push(block: AbcBlock): AbcBlock {
