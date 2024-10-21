@@ -1,4 +1,4 @@
-interface Block {
+export interface Block {
     get prevs(): Array<Block>,
     set prevs(prevs: Array<Block>),
     get nexts(): Array<Block>,
@@ -6,7 +6,7 @@ interface Block {
     link(to: Block): void,
 }
 
-interface LexBlock extends Block {
+export interface LexBlock extends Block {
     // return lex env update of this block
     get update(): number,
     // return lex stack index of this block
@@ -14,7 +14,7 @@ interface LexBlock extends Block {
     set index(index: number),
 }
 
-interface CFG<T extends Block> {
+export interface CFG<T extends Block> {
     get entry(): T,
     get exit(): T,
     get blocks(): Array<T>,
@@ -22,7 +22,7 @@ interface CFG<T extends Block> {
     get traps(): Array<Trap<T>>,
 }
 
-interface Trap<T extends Block> {
+export interface Trap<T extends Block> {
     get tries(): Array<T>,
     get catches(): Array<T>,
 }
