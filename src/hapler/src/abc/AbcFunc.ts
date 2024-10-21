@@ -44,6 +44,7 @@ export class AbcFunc {
     paraNum: number;
     body: AbcBody;
     traps_: AbcTrap[];
+    dot: string;
     constructor(name: string, sign: string) {
         this.name = name;
         this.sign = sign;
@@ -51,6 +52,7 @@ export class AbcFunc {
         this.traps_ = [];
         this.regNum = 0;
         this.paraNum = 0;
+        this.dot = "";
     }
 
     get blocks(): AbcBlock[] {

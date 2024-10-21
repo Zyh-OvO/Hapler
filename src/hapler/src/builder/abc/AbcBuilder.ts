@@ -2,9 +2,11 @@ import { AbcFunc } from "../../abc/AbcFunc";
 import { AbcProj } from "../../abc/AbcProj";
 import { Pass } from "../../core/Pass";
 import { BuildCfg } from "../../pass/abc/BuildCfg";
+import { Cfg2Dot } from "../../pass/abc/Cfg2DOT";
 import { DeadBlocks } from "../../pass/abc/DeadBlocks";
 import { InitLex } from "../../pass/abc/InitLex";
 import { UpdateLex } from "../../pass/abc/LexUpdate";
+import { DotBuilder } from "./DotBuilder";
 import { JsonParser } from "./JsonParser";
 
 export class AbcBuilder {
@@ -16,6 +18,8 @@ export class AbcBuilder {
             this.funcPass(v);
         }
 
+        DotBuilder.build(arkProj, "../../../preview/abc.dot");
+
         return arkProj;
     }
 
@@ -24,7 +28,8 @@ export class AbcBuilder {
             BuildCfg,
             DeadBlocks,
             InitLex,
-            UpdateLex
+            UpdateLex,
+            Cfg2Dot
         ]
 
         for (let Ptype of passes) {
