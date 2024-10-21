@@ -68,6 +68,10 @@ export class AbcFunc {
         return this.body.blocks
     }
 
+    get traps(): Trap<AbcBlock>[] {
+        return this.body.traps
+    }
+
     blockOf(label: string): AbcBlock {
         return this.body.blockOf(label)
     }

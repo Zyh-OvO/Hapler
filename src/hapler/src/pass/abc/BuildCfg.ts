@@ -50,23 +50,29 @@ export class BuildCfg implements Pass<AbcFunc> {
                         block.link(exitBlock);
                         break;
                     }
-                    // 对于throw暂时只考虑无catch的情况
                     case ArkOp.THROW:
                     case ArkOp.THROW_NOTEXISTS:
                     case ArkOp.THROW_PATTERNNONCOERCIBLE:
                     case ArkOp.THROW_DELETESUPERPROPERTY:
                     case ArkOp.THROW_CONSTASSIGNMENT: {
                         block.link(exitBlock);
+                        for(let trap of func.traps){
+                            if(trap.tries.includes(block)){
+                                if(trap.catches.length > 0){
+                                    block.link(trap.catches[0]);
+                                }
+                            }
+                        }
                         break;
                     }
+                    case ArkOp.TRYLDGLOBALBYNAME:
+                    case ArkOp.TRYSTGLOBALBYNAME:
                     case ArkOp.CALLRUNTIME_TOPROPERTYKEY:
                     case ArkOp.THROW_IFNOTOBJECT:
                     case ArkOp.THROW_UNDEFINEDIFHOLE:
                     case ArkOp.THROW_IFSUPERNOTCORRECTCALL:
                     case ArkOp.THROW_UNDEFINEDIFHOLEWITHNAME: {
-                        block.link(nextBlock);
-                        block.link(exitBlock);
-                        break;
+                        // fallthrough
                     }
                     default: {
                         block.link(nextBlock);

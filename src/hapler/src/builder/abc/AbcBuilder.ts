@@ -25,7 +25,7 @@ export class AbcBuilder {
         let passes = [
             BuildCfg,
             DeadBlocks,
-            // InitLex,
+            InitLex,
             // UpdateLex,
         ]
 

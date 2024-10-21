@@ -2,6 +2,7 @@ import { AbcProj } from "../../abc/AbcProj";
 import * as fs from 'fs';
 import { Cfg2Dot } from "../../pass/abc/Cfg2Dot";
 
+// todo: 按函数生成dot
 export class DotBuilder {
     build(proj: AbcProj, savePath: string) {
         let pass = new Cfg2Dot();
