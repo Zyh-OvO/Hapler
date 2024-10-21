@@ -45,16 +45,32 @@ export class JsonParser {
             block.append(this.parseInst(inst));
         }
         for (let trap_ of obj["try_catch"]) {
-            func.addTrap(
-                trap_["catch_begin_label"],
-                trap_["catch_end_label"],
-                trap_["exception_record"],
-                trap_["try_begin_label"],
-                trap_["try_end_label"]
-            )
+            const blocks = func.body.blocks;
+
+            let tries: AbcBlock[] = this.getBlockSection(blocks, trap_["try_begin_label"], trap_["try_end_label"]);
+            let catches: AbcBlock[] = this.getBlockSection(blocks, trap_["catch_begin_label"], trap_["catch_end_label"]);
+
+            func.body.addTrap(trap_["exception_record"], tries, catches);
         }
         let exit = func.block("exit");
         this.arkProj.funcs.set(func.sign,func);
+    }
+
+    getBlockSection(blocks:AbcBlock[], startLabel:string, endLabel:string): AbcBlock[]{
+        let ret: AbcBlock[] = [];
+        let adding = false;
+        for (let i = 0; i < blocks.length; i++) {
+            if (blocks[i].label === startLabel) {
+                adding = true;
+            }
+            if (adding && blocks[i].label !== endLabel) {
+                ret.push(blocks[i]);
+            }
+            if (blocks[i].label === endLabel) {
+                break;
+            }
+        }
+        return ret;
     }
 
     parseInst(obj: any): AbcInst {

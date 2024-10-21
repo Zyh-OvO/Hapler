@@ -1,21 +1,16 @@
-export class AbcTrap {
-    catch_begin_label: string;
-    catch_end_label: string;
-    exception_record: string;
-    try_begin_label: string;
-    try_end_label: string;
-
+import { Trap } from "../core/CFG";
+import { AbcBlock } from "./AbcBlock";
+export class AbcTrap implements Trap<AbcBlock>{
+    exception:string;
+    tries:AbcBlock[];
+    catches:AbcBlock[];
     constructor(
-        catchBeginLabel: string,
-        catchEndLabel: string,
-        exceptionRecord: string,
-        tryBeginLabel: string,
-        tryEndLabel: string
+        exception:string,
+        tries:AbcBlock[],
+        catches:AbcBlock[]
     ) {
-        this.catch_begin_label = catchBeginLabel;
-        this.catch_end_label = catchEndLabel;
-        this.exception_record = exceptionRecord;
-        this.try_begin_label = tryBeginLabel;
-        this.try_end_label = tryEndLabel;
+        this.exception = exception;
+        this.tries = tries;
+        this.catches = catches;
     }
 }
