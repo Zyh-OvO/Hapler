@@ -47,38 +47,30 @@ export class JsonParser {
         for (let trap_ of obj["try_catch"]) {
             const blocks = func.body.blocks;
 
-            let tries: AbcBlock[] = [];
-            let tryAdding = false;
-            for (let i = 0; i < blocks.length; i++) {
-                if (blocks[i].label === trap_["try_begin_label"]) {
-                    tryAdding = true;
-                }
-                if (tryAdding && blocks[i].label !== trap_["try_end_label"]) {
-                    tries.push(blocks[i]);
-                }
-                if (blocks[i].label === trap_["try_end_label"]) {
-                    break;
-                }
-            }
-            
-            let catches: AbcBlock[] = [];
-            let catchAdding = false;
-            for (let i = 0; i < blocks.length; i++) {
-                if (blocks[i].label === trap_["catch_begin_label"]) {
-                    catchAdding = true;
-                }
-                if (catchAdding && blocks[i].label !== trap_["catch_end_label"]) {
-                    catches.push(blocks[i]);
-                }
-                if (blocks[i].label === trap_["catch_end_label"]) {
-                    break;
-                }
-            }
+            let tries: AbcBlock[] = this.getBlockSection(blocks, trap_["try_begin_label"], trap_["try_end_label"]);
+            let catches: AbcBlock[] = this.getBlockSection(blocks, trap_["catch_begin_label"], trap_["catch_end_label"]);
 
             func.body.addTrap(trap_["exception_record"], tries, catches);
         }
         let exit = func.block("exit");
         this.arkProj.funcs.set(func.sign,func);
+    }
+
+    getBlockSection(blocks:AbcBlock[], startLabel:string, endLabel:string): AbcBlock[]{
+        let ret: AbcBlock[] = [];
+        let adding = false;
+        for (let i = 0; i < blocks.length; i++) {
+            if (blocks[i].label === startLabel) {
+                adding = true;
+            }
+            if (adding && blocks[i].label !== endLabel) {
+                ret.push(blocks[i]);
+            }
+            if (blocks[i].label === endLabel) {
+                break;
+            }
+        }
+        return ret;
     }
 
     parseInst(obj: any): AbcInst {
