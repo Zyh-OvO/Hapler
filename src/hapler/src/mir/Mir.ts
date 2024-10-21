@@ -26,11 +26,41 @@ export class MirNum extends Unit {
     }
 }
 
+export class MirReg extends Unit {
+    private index: number;
+    constructor(index: number) {
+        super([]);
+        this.index = index;
+    }
+}
+
+export class MirLexVar extends Unit {
+    private name: string;
+    constructor(name: string) {
+        super([]);
+        this.name = name;
+    }
+}
+
 export class MirVar extends Unit {
     private value: string;
     constructor(value: string) {
         super([]);
         this.value = value;
+    }
+}
+
+export class MirLabel extends Unit {
+    private value: string;
+    constructor(value: string) {
+        super([]);
+        this.value = value;
+    }
+}
+
+export class MirCopy extends Unit {
+    constructor( to: Unit, from: Unit) {
+        super([to, from]);
     }
 }
 

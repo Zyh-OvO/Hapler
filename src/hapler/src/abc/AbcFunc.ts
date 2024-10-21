@@ -51,12 +51,14 @@ export class AbcBody implements CFG<AbcBlock> {
 }
 
 export class AbcFunc {
+    id:number;
     name: string;
     sign: string;
     regNum: number;
     paraNum: number;
     body: AbcBody;
     constructor(name: string, sign: string) {
+        this.id = 0;
         this.name = name;
         this.sign = sign;
         this.body = new AbcBody();
