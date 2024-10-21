@@ -99,6 +99,7 @@
                 }
             ],
             "name": "com.example.myapplication.entry.ets.case.case1.func_main_0",
+            "params_num": 3,
             "regs_num": 4,
             "sign": "com.example.myapplication.entry.ets.case.case1.func_main_0:(any,any,any)",
             "slots_num": 0,
@@ -1206,6 +1207,7 @@
                 }
             ],
             "name": "com.example.myapplication.entry.ets.case.case1.mainCase",
+            "params_num": 3,
             "regs_num": 11,
             "sign": "com.example.myapplication.entry.ets.case.case1.mainCase:(any,any,any)",
             "slots_num": 0,
@@ -2147,6 +2149,7 @@
                 }
             ],
             "name": "com.example.myapplication.entry.ets.entryability.EntryAbility.#1#",
+            "params_num": 4,
             "regs_num": 15,
             "sign": "com.example.myapplication.entry.ets.entryability.EntryAbility.#1#:(any,any,any,any)",
             "slots_num": 0,
@@ -2529,6 +2532,7 @@
                 }
             ],
             "name": "com.example.myapplication.entry.ets.entryability.EntryAbility.EntryAbility",
+            "params_num": 4,
             "regs_num": 7,
             "sign": "com.example.myapplication.entry.ets.entryability.EntryAbility.EntryAbility:(any,any,any,any)",
             "slots_num": 0,
@@ -2755,6 +2759,7 @@
                 }
             ],
             "name": "com.example.myapplication.entry.ets.entryability.EntryAbility.func_main_0",
+            "params_num": 3,
             "regs_num": 8,
             "sign": "com.example.myapplication.entry.ets.entryability.EntryAbility.func_main_0:(any,any,any)",
             "slots_num": 0,
@@ -3149,6 +3154,7 @@
                 }
             ],
             "name": "com.example.myapplication.entry.ets.entryability.EntryAbility.onCreate",
+            "params_num": 5,
             "regs_num": 13,
             "sign": "com.example.myapplication.entry.ets.entryability.EntryAbility.onCreate:(any,any,any,any,any)",
             "slots_num": 0,
@@ -3644,6 +3650,7 @@
                 }
             ],
             "name": "com.example.myapplication.entry.ets.entryability.EntryAbility.onWindowStageCreate",
+            "params_num": 4,
             "regs_num": 11,
             "sign": "com.example.myapplication.entry.ets.entryability.EntryAbility.onWindowStageCreate:(any,any,any,any)",
             "slots_num": 0,
@@ -3896,6 +3903,7 @@
                 }
             ],
             "name": "com.example.myapplication.entry.ets.pages.Index.#1#message",
+            "params_num": 4,
             "regs_num": 8,
             "sign": "com.example.myapplication.entry.ets.pages.Index.#1#message:(any,any,any,any)",
             "slots_num": 0,
@@ -4634,6 +4642,7 @@
                 }
             ],
             "name": "com.example.myapplication.entry.ets.pages.Index.#2#",
+            "params_num": 5,
             "regs_num": 9,
             "sign": "com.example.myapplication.entry.ets.pages.Index.#2#:(any,any,any,any,any)",
             "slots_num": 0,
@@ -5372,6 +5381,7 @@
                 }
             ],
             "name": "com.example.myapplication.entry.ets.pages.Index.#3#",
+            "params_num": 5,
             "regs_num": 9,
             "sign": "com.example.myapplication.entry.ets.pages.Index.#3#:(any,any,any,any,any)",
             "slots_num": 0,
@@ -6346,6 +6356,7 @@
                 }
             ],
             "name": "com.example.myapplication.entry.ets.pages.Index.#4#",
+            "params_num": 5,
             "regs_num": 9,
             "sign": "com.example.myapplication.entry.ets.pages.Index.#4#:(any,any,any,any,any)",
             "slots_num": 0,
@@ -7133,6 +7144,7 @@
                 }
             ],
             "name": "com.example.myapplication.entry.ets.pages.Index.Index",
+            "params_num": 7,
             "regs_num": 13,
             "sign": "com.example.myapplication.entry.ets.pages.Index.Index:(any,any,any,any,any,any,any)",
             "slots_num": 0,
@@ -7727,6 +7739,7 @@
                 }
             ],
             "name": "com.example.myapplication.entry.ets.pages.Index.aboutToBeDeleted",
+            "params_num": 3,
             "regs_num": 8,
             "sign": "com.example.myapplication.entry.ets.pages.Index.aboutToBeDeleted:(any,any,any)",
             "slots_num": 0,
@@ -8749,6 +8762,7 @@
                 }
             ],
             "name": "com.example.myapplication.entry.ets.pages.Index.func_main_0",
+            "params_num": 3,
             "regs_num": 12,
             "sign": "com.example.myapplication.entry.ets.pages.Index.func_main_0:(any,any,any)",
             "slots_num": 0,
@@ -9534,6 +9548,7 @@
                 }
             ],
             "name": "com.example.myapplication.entry.ets.pages.Index.initialRender",
+            "params_num": 3,
             "regs_num": 7,
             "sign": "com.example.myapplication.entry.ets.pages.Index.initialRender:(any,any,any)",
             "slots_num": 0,
@@ -9734,6 +9749,7 @@
                 }
             ],
             "name": "com.example.myapplication.entry.ets.pages.Index.message",
+            "params_num": 3,
             "regs_num": 7,
             "sign": "com.example.myapplication.entry.ets.pages.Index.message:(any,any,any)",
             "slots_num": 0,
@@ -9986,6 +10002,7 @@
                 }
             ],
             "name": "com.example.myapplication.entry.ets.pages.Index.purgeVariableDependenciesOnElmtId",
+            "params_num": 4,
             "regs_num": 8,
             "sign": "com.example.myapplication.entry.ets.pages.Index.purgeVariableDependenciesOnElmtId:(any,any,any,any)",
             "slots_num": 0,
@@ -10156,6 +10173,7 @@
                 }
             ],
             "name": "com.example.myapplication.entry.ets.pages.Index.rerender",
+            "params_num": 3,
             "regs_num": 6,
             "sign": "com.example.myapplication.entry.ets.pages.Index.rerender:(any,any,any)",
             "slots_num": 0,
@@ -10459,6 +10477,7 @@
                 }
             ],
             "name": "com.example.myapplication.entry.ets.pages.Index.setInitiallyProvidedValue",
+            "params_num": 4,
             "regs_num": 7,
             "sign": "com.example.myapplication.entry.ets.pages.Index.setInitiallyProvidedValue:(any,any,any,any)",
             "slots_num": 0,
@@ -10548,6 +10567,7 @@
                 }
             ],
             "name": "com.example.myapplication.entry.ets.pages.Index.updateStateVars",
+            "params_num": 4,
             "regs_num": 5,
             "sign": "com.example.myapplication.entry.ets.pages.Index.updateStateVars:(any,any,any,any)",
             "slots_num": 0,
