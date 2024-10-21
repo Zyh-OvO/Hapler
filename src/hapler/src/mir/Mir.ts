@@ -1,5 +1,10 @@
 import { Unit } from "../core/Unit";
 import { ArkBin } from "./Ark";
+import { ArkBlock } from "./ArkBlock";
+
+export abstract class MirStmt extends Unit {
+    block?: ArkBlock;
+}
 
 export class MirInstinct extends Unit {
     withDefs_ = false;
@@ -10,7 +15,7 @@ export class MirInstinct extends Unit {
     }
 }
 
-export class MirStr extends Unit {
+export class MirStr extends MirStmt {
     private value: string;
     constructor(value: string) {
         super([]);
@@ -18,7 +23,7 @@ export class MirStr extends Unit {
     }
 }
 
-export class MirNum extends Unit {
+export class MirNum extends MirStmt {
     private value: number;
     constructor(value: number) {
         super([]);
@@ -26,7 +31,7 @@ export class MirNum extends Unit {
     }
 }
 
-export class MirReg extends Unit {
+export class MirReg extends MirStmt {
     private index: number;
     constructor(index: number) {
         super([]);
@@ -34,7 +39,7 @@ export class MirReg extends Unit {
     }
 }
 
-export class MirLexVar extends Unit {
+export class MirLexVar extends MirStmt {
     private name: string;
     constructor(name: string) {
         super([]);
@@ -42,7 +47,7 @@ export class MirLexVar extends Unit {
     }
 }
 
-export class MirVar extends Unit {
+export class MirVar extends MirStmt {
     private value: string;
     constructor(value: string) {
         super([]);
@@ -50,7 +55,7 @@ export class MirVar extends Unit {
     }
 }
 
-export class MirLabel extends Unit {
+export class MirLabel extends MirStmt {
     private value: string;
     constructor(value: string) {
         super([]);
@@ -58,13 +63,13 @@ export class MirLabel extends Unit {
     }
 }
 
-export class MirCopy extends Unit {
-    constructor( to: Unit, from: Unit) {
+export class MirCopy extends MirStmt {
+    constructor(to: Unit, from: Unit) {
         super([to, from]);
     }
 }
 
-export class MirBin extends Unit {
+export class MirBin extends MirStmt {
     private op: ArkBin;
     constructor(op: ArkBin, left: Unit, right: Unit) {
         super([left, right]);
@@ -72,7 +77,7 @@ export class MirBin extends Unit {
     }
 }
 
-export class MirCall extends Unit {
+export class MirCall extends MirStmt {
     constructor(args: Unit[]) {
         super(args);
     }

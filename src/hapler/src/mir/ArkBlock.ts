@@ -1,7 +1,8 @@
 import { Unit } from "../core/Unit";
+import { MirStmt } from "./Mir";
 
 export class ArkBlock{
-    stmts: Unit[];
+    stmts: MirStmt[];
     constructor(){
         this.stmts = []
     }
