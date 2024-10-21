@@ -15,7 +15,7 @@
         //01调试.ts表示要调试的ts文件        
         // "args": ["checker/perf_test.ts"]
         // "args": ["tests\\StmtGraphTest.ts"]
-        "args": ["test/test_main.ts"]
+        "args": ["test/check_arkProj.ts"]
       }
     ]
   }

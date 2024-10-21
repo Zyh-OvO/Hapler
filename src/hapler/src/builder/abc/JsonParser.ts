@@ -45,13 +45,37 @@ export class JsonParser {
             block.append(this.parseInst(inst));
         }
         for (let trap_ of obj["try_catch"]) {
-            func.addTrap(
-                trap_["catch_begin_label"],
-                trap_["catch_end_label"],
-                trap_["exception_record"],
-                trap_["try_begin_label"],
-                trap_["try_end_label"]
-            )
+            const blocks = func.body.blocks;
+
+            let tries: AbcBlock[] = [];
+            let tryAdding = false;
+            for (let i = 0; i < blocks.length; i++) {
+                if (blocks[i].label === trap_["try_begin_label"]) {
+                    tryAdding = true;
+                }
+                if (tryAdding && blocks[i].label !== trap_["try_end_label"]) {
+                    tries.push(blocks[i]);
+                }
+                if (blocks[i].label === trap_["try_end_label"]) {
+                    break;
+                }
+            }
+            
+            let catches: AbcBlock[] = [];
+            let catchAdding = false;
+            for (let i = 0; i < blocks.length; i++) {
+                if (blocks[i].label === trap_["catch_begin_label"]) {
+                    catchAdding = true;
+                }
+                if (catchAdding && blocks[i].label !== trap_["catch_end_label"]) {
+                    catches.push(blocks[i]);
+                }
+                if (blocks[i].label === trap_["catch_end_label"]) {
+                    break;
+                }
+            }
+
+            func.body.addTrap(trap_["exception_record"], tries, catches);
         }
         let exit = func.block("exit");
         this.arkProj.funcs.set(func.sign,func);
