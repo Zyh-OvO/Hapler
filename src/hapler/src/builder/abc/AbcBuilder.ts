@@ -34,7 +34,7 @@ export class AbcBuilder {
 
         for (let Ptype of passes) {
             let pass = new Ptype();
-            pass.run(func)
+            pass.run(func);
         }
     }
 }

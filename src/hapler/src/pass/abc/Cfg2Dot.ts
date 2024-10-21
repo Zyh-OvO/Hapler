@@ -2,14 +2,14 @@ import { AbcBlock } from "../../abc/AbcBlock";
 import { AbcFunc } from "../../abc/AbcFunc";
 import { Config, Pass } from "../../core/Pass";
 
-export class Cfg2Dot implements Pass<AbcFunc> {
+export class Cfg2Dot implements Pass<AbcFunc,string> {
     get name(): string {
         throw new Error("Method not implemented.");
     }
     setConfig(config: Config): void {
         throw new Error("Method not implemented.");
     }
-    run(t: AbcFunc): void {
+    run(t: AbcFunc): string {
         // bfs遍历CFG，生成DOT文件(subgraph)
         let visited = new Set<AbcBlock>();
         let queue = [t.body.entry];
@@ -31,6 +31,6 @@ export class Cfg2Dot implements Pass<AbcFunc> {
             }
         }
         dot += "}\n";
-        t.dot = dot;
+        return dot;
     }
 }
