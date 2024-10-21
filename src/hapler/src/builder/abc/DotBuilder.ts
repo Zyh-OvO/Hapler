@@ -1,13 +1,15 @@
 import { AbcProj } from "../../abc/AbcProj";
 import * as fs from 'fs';
+import { Cfg2Dot } from "../../pass/abc/Cfg2Dot";
 
 export class DotBuilder {
-    static build(proj: AbcProj, savePath: string) {
+    build(proj: AbcProj, savePath: string) {
+        let pass = new Cfg2Dot();
         let dot = `digraph G {\n`;
         for (let [k, v] of proj.funcs) {
-            // add tab for each line of v.dot
-            dot += v.dot.split("\n").map((v) => `\t${v}`).join("\n");
-            dot += "\n";
+            let funcDot = pass.run(v);
+            funcDot = funcDot.split("\n").map((v) => `\t${v}`).join("\n");
+            dot += funcDot;
         }
         dot += `}\n`;
         fs.writeFileSync(savePath, dot);

@@ -18,8 +18,6 @@ export class AbcBuilder {
             this.funcPass(v);
         }
 
-        DotBuilder.build(arkProj, "abc.dot");
-
         return arkProj;
     }
 
@@ -29,7 +27,6 @@ export class AbcBuilder {
             DeadBlocks,
             // InitLex,
             // UpdateLex,
-            Cfg2Dot
         ]
 
         for (let Ptype of passes) {

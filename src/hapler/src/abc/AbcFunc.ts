@@ -56,14 +56,12 @@ export class AbcFunc {
     regNum: number;
     paraNum: number;
     body: AbcBody;
-    dot: string;
     constructor(name: string, sign: string) {
         this.name = name;
         this.sign = sign;
         this.body = new AbcBody();
         this.regNum = 0;
         this.paraNum = 0;
-        this.dot = "";
     }
 
     get blocks(): AbcBlock[] {
