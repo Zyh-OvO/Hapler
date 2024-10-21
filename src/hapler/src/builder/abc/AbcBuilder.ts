@@ -2,7 +2,7 @@ import { AbcFunc } from "../../abc/AbcFunc";
 import { AbcProj } from "../../abc/AbcProj";
 import { Pass } from "../../core/Pass";
 import { BuildCfg } from "../../pass/abc/BuildCfg";
-import { Cfg2Dot } from "../../pass/abc/Cfg2DOT";
+import { Cfg2Dot } from "../../pass/abc/Cfg2Dot";
 import { DeadBlocks } from "../../pass/abc/DeadBlocks";
 import { InitLex } from "../../pass/abc/InitLex";
 import { UpdateLex } from "../../pass/abc/LexUpdate";
