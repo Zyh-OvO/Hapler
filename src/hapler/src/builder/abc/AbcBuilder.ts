@@ -18,7 +18,7 @@ export class AbcBuilder {
             this.funcPass(v);
         }
 
-        DotBuilder.build(arkProj, "../../../preview/abc.dot");
+        DotBuilder.build(arkProj, "abc.dot");
 
         return arkProj;
     }
@@ -27,8 +27,8 @@ export class AbcBuilder {
         let passes = [
             BuildCfg,
             DeadBlocks,
-            InitLex,
-            UpdateLex,
+            // InitLex,
+            // UpdateLex,
             Cfg2Dot
         ]
 

@@ -10,10 +10,6 @@ export class DotBuilder {
             dot += "\n";
         }
         dot += `}\n`;
-        fs.writeFile(savePath, dot, (err) => {
-            if (err) {
-                console.log("write DOT file failed");
-            }
-        });
+        fs.writeFileSync(savePath, dot);
     }
 }

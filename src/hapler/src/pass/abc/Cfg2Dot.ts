@@ -13,8 +13,8 @@ export class Cfg2Dot implements Pass<AbcFunc> {
         // bfs遍历CFG，生成DOT文件(subgraph)
         let visited = new Set<AbcBlock>();
         let queue = [t.body.entry];
-        
-        let dot = `subgraph cluster_${t.name} {\n`;
+
+        let dot = `subgraph "cluster_${t.name}" {\n`;
         dot += `\tlabel="${t.name}";\n`;
 
         while (queue.length > 0) {
@@ -23,13 +23,18 @@ export class Cfg2Dot implements Pass<AbcFunc> {
                 continue;
             }
             visited.add(block);
-
+            
             for (let next of block.nexts) {
                 let to = next as AbcBlock;
-                dot += `\t"${block.label}" -> "${to.label}";\n`;
+                dot += `\t"${t.name}[${block.label}]" -> "${t.name}[${to.label}]";\n`;
                 queue.push(to);
             }
         }
+
+        for (let block of t.body.blocks) {
+            dot += `\t"${t.name}[${block.label}]" [label="${block.label}"];\n`;
+        }
+
         dot += "}\n";
         t.dot = dot;
     }
