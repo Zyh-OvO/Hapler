@@ -6,6 +6,7 @@ import { ArkBin } from "../../mir/Ark";
 import { ArkBlock } from "../../mir/ArkBlock";
 import { ArkFunc } from "../../mir/ArkFunc";
 import { MirBin, MirCopy, MirLexVar, MirReg } from "../../mir/Mir";
+import { DebugAsserts } from "../../utils/DebugAsserts";
 import { LexStack } from "./LexStack";
 
 // ark vm regs:
@@ -22,7 +23,7 @@ class BlockRegs {
     set acc(value: Unit) {
         this.regs[0] = value;
     }
-    setArg(index: number, value: Unit) { 
+    setArg(index: number, value: Unit) {
         this.regs[1 + this.regNum + index] = value;
     }
     setReg(index: number, value: Unit) {
@@ -74,6 +75,7 @@ export class Abc2Mir {
                         let num = inst.imms[0];
                         this.lexStack.addEnv(func.id, num);
                         currentIndex += 1;
+                        break;
                     }
                     case ArkOp.LDLEXVAR: {
                         let level = inst.imms[0];
@@ -81,12 +83,14 @@ export class Abc2Mir {
                         let env = this.lexStack.getTop(level)
                         let val = env.getSlot(slot);
                         regs.acc = val;
+                        break;
                     }
                     case ArkOp.MOV: {
                         let to = inst.regs[0];
                         let from = inst.regs[1];
                         let freg = regs.getReg(from);
                         regs.setReg(to, freg);
+                        break;
                     }
                     case ArkOp.STLEXVAR: {
                         let acc = regs.acc;
@@ -94,19 +98,25 @@ export class Abc2Mir {
                         let slot = inst.imms[1];
                         let env = this.lexStack.getTop(level)
                         let val = env.getSlot(slot);
-                        arkBlock.stmts.push(new MirCopy(val, acc));
+                        arkBlock.push(new MirCopy(val, acc));
+                        break;
                     }
                     case ArkOp.ADD2: {
                         let acc = regs.acc;
                         let val = regs.getReg(inst.regs[0]);
                         acc = new MirBin(ArkBin.Add, acc, val);
-                        arkBlock.stmts.push(acc);
+                        arkBlock.push(acc);
                         regs.acc = acc;
+                        break;
                     }
                     case ArkOp.DEFINEMETHOD: {
                         let id = inst.ids[0];
                         let sub = this.arkProj.findFunc(id)!;
                         let subFunc = this.fromFunc(sub, currentIndex);
+                        break;
+                    }
+                    default:{
+                        DebugAsserts.assert(true, `unimplement ${inst}`)
                     }
                 }
             }
