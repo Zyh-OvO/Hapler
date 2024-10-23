@@ -20,9 +20,11 @@ export class InitLex implements Pass<AbcFunc> {
                     case ArkOp.WIDE_NEWLEXENV:
                     case ArkOp.WIDE_NEWLEXENVWITHNAME: {
                         update++;
+                        break;
                     }
                     case ArkOp.POPLEXENV: {
                         update--;
+                        break;
                     }
                 }
             }
