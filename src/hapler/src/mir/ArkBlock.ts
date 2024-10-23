@@ -1,9 +1,14 @@
 import { Unit } from "../core/Unit";
 import { MirStmt } from "./Mir";
 
-export class ArkBlock{
-    stmts: MirStmt[];
-    constructor(){
-        this.stmts = []
+export class ArkBlock {
+    private stmts_: MirStmt[];
+    constructor() {
+        this.stmts_ = []
+    }
+
+    push(stmt: MirStmt) {
+        stmt.block = this;
+        this.stmts_.push(stmt)
     }
 }
