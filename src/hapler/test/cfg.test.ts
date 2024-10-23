@@ -1,13 +1,20 @@
 import { expect, test } from 'vitest'
 import { AbcBuilder } from '../src/builder/abc/AbcBuilder';
 import { DotBuilder } from '../src/builder/abc/DotBuilder';
-function sum(a: number, b: number) {
-    return a + b;
-}
+import { describe } from 'node:test';
+import { AbcProj } from '../src/abc/AbcProj';
 
-// todo: 构建测试用例
-test('build cfg', () => {
-    let arkProj = new AbcBuilder().build("./test/demo_trap.json");
-    new DotBuilder().build(arkProj, "./preview/abc.dot");
-    expect(sum(1, 2)).toBe(3)
-})
+describe("cfg test", () => {
+    let demoNames = ["demo", "demo_trap", "demo_if_for"];
+
+    for (let path of demoNames) {
+        test(`cfg ${path}`, () => {
+            let builder = new AbcBuilder();
+            let proj = builder.build(`./test/${path}.json`);
+            let dotBuilder = new DotBuilder();
+            dotBuilder.build(proj, `./preview/${path}/`);
+        });
+    }
+});
+
+
