@@ -2,7 +2,7 @@ import { CFG, Block } from "../core/CFG";
 
 // 删除不可达block，除了entry外，没有输入的block一般为dead,但是try-catch有例外，如果try是alive,那么catch也是alive
 export class DeadDetect {
-    static detect(cfg: CFG<Block>): CFG<Block> {
+    static detect(cfg: CFG<Block>): Block[] {
         const visited = new Set<Block>();
         const toVisit = [cfg.entry];
 
@@ -18,21 +18,23 @@ export class DeadDetect {
 
                 for (const trap of cfg.traps) {
                     if (trap.tries.includes(current)) {
-                        for (const catchBlock of trap.catches) {
-                            if (!visited.has(catchBlock)) {
-                                toVisit.push(catchBlock);
-                            }
+                        if (!visited.has(trap.catches[0])) {
+                            toVisit.push(trap.catches[0]);
                         }
                     }
                 }
             }
         }
 
-        const liveBlocks = cfg.blocks.filter(block => visited.has(block));
+        const deadBlocks = cfg.blocks.filter(block => !visited.has(block));
+        cfg.blocks = cfg.blocks.filter(block => visited.has(block));
 
-        cfg.blocks = liveBlocks;
+        for (const liveBlock of cfg.blocks) {
+            // liveBlock.nexts = liveBlock.nexts.filter(next => visited.has(next));
+            liveBlock.prevs = liveBlock.prevs.filter(prev => visited.has(prev));
+        }
 
-        return cfg;
+        return deadBlocks;
     }
 
 }
