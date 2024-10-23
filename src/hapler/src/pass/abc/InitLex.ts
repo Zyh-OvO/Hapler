@@ -13,12 +13,15 @@ export class InitLex implements Pass<AbcFunc> {
     run(func: AbcFunc): void {
         for (let block of func.blocks) {
             let update = 0;
-            for (let inst of block.insts){
-                switch (inst.op){
-                    case ArkOp.NEWLEXENV:{
+            for (let inst of block.insts) {
+                switch (inst.op) {
+                    case ArkOp.NEWLEXENV:
+                    case ArkOp.NEWLEXENVWITHNAME:
+                    case ArkOp.WIDE_NEWLEXENV:
+                    case ArkOp.WIDE_NEWLEXENVWITHNAME: {
                         update++;
                     }
-                    case ArkOp.POPLEXENV:{
+                    case ArkOp.POPLEXENV: {
                         update--;
                     }
                 }

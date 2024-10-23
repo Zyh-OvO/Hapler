@@ -5,6 +5,7 @@ export class AbcBlock implements LexBlock {
     label: string;
     insts: AbcInst[];
     lexUpdate_: number = 0;
+    lexIndex_: number = 0;
     private prevs_: AbcBlock[];
     private nexts_: AbcBlock[];
     
@@ -51,13 +52,13 @@ export class AbcBlock implements LexBlock {
     }
 
     get update(): number {
-        throw new Error("Method not implemented.");
-    }
+        return this.lexUpdate_;
+    }        
     get index(): number {
-        throw new Error("Method not implemented.");
+        return this.lexIndex_;
     }
     set index(index: number) {
-        throw new Error("Method not implemented.");
+        this.lexIndex_ = index;
     }
 
     append(inst: AbcInst) {
