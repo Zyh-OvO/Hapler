@@ -15,7 +15,7 @@ export class UpdateLex implements Pass<AbcFunc> {
     setConfig(config: Config): void {
     }
     run(t: AbcFunc): void {
-        throw new Error("Method not implemented.");
+        this.update(t.body);
     }
 
     // 同时，有可能会有try catch 导致 lex不平衡情况，目前可以不管，可以为此设计一下，方便后期扩展
