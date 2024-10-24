@@ -26,15 +26,7 @@ export class DeadDetect {
             }
         }
 
-        const deadBlocks = cfg.blocks.filter(block => !visited.has(block));
-        cfg.blocks = cfg.blocks.filter(block => visited.has(block));
-
-        for (const liveBlock of cfg.blocks) {
-            // liveBlock.nexts = liveBlock.nexts.filter(next => visited.has(next));
-            liveBlock.prevs = liveBlock.prevs.filter(prev => visited.has(prev));
-        }
-
-        return deadBlocks;
+        return cfg.blocks.filter(block => !visited.has(block));
     }
 
 }

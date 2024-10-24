@@ -10,6 +10,11 @@ export class DeadBlocks implements Pass<AbcFunc> {
     }
     run(t: AbcFunc) {
         // remove dead blocks
-        DeadDetect.detect(t.body)
+        const deadBlocks = DeadDetect.detect(t.body);
+        t.body.blocks = t.body.blocks.filter(block => !deadBlocks.includes(block));
+        for (const liveBlock of t.body.blocks) {
+            liveBlock.nexts = liveBlock.nexts.filter(next => !deadBlocks.includes(next));
+            liveBlock.prevs = liveBlock.prevs.filter(prev => !deadBlocks.includes(prev));
+        }
     }
 }
