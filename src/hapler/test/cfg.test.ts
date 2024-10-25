@@ -5,7 +5,7 @@ import { describe } from 'node:test';
 import { AbcProj } from '../src/abc/AbcProj';
 
 describe("cfg test", () => {
-    let demoNames = ["demo", "demo_trap", "demo_if_for"];
+    let demoNames = ["demo", "demo_trap", "demo_if_for", "demo_branch_loop"];
 
     for (let path of demoNames) {
         test(`cfg ${path}`, () => {

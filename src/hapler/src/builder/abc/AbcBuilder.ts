@@ -26,7 +26,7 @@ export class AbcBuilder {
             BuildCfg,
             DeadBlocks,
             InitLex,
-            // UpdateLex,
+            UpdateLex,
         ]
 
         for (let Ptype of passes) {
