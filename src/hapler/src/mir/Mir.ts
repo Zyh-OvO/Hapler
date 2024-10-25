@@ -1,9 +1,17 @@
+import { Link } from "../core/Link";
 import { Unit } from "../core/Unit";
 import { ArkBin } from "./Ark";
 import { ArkBlock } from "./ArkBlock";
 
-export abstract class MirStmt extends Unit {
+export abstract class MirStmt extends Unit implements Link<MirStmt> {
+    prev: Link<MirStmt>;
+    next: Link<MirStmt>;
     block?: ArkBlock;
+    constructor(uses: Unit[]) {
+        super(uses);
+        this.prev = this;
+        this.next = this;
+    }
 }
 
 export class MirInstinct extends Unit {

@@ -1,41 +1,53 @@
-export abstract class Link {
-    prev!: Link;
-    next!: Link;
+export interface Link<T> {
+    prev: Link<T>;
+    next: Link<T>;
+}
 
+export class LinkList<T> {
+    header?: Link<T>;
     constructor() {
-        this.prev = this;
-        this.next = this;
     }
 
-    insert(newLink: Link): void {
-        newLink.next = this.next;
-        newLink.prev = this;
-        this.next.prev = newLink;
-        this.next = newLink;
+    isEmpty(): boolean {
+        return !this.header
     }
 
-    insertBefore(newLink: Link): void {
-        newLink.prev = this.prev;
-        newLink.next = this;
-        this.prev.next = newLink;
-        this.prev = newLink;
-    }
-
-    remove(): void {
-        if (this.next === this && this.prev === this) {
-            throw new Error("Cannot remove the only link in the list");
+    // add to tail
+    append(newLink: Link<T>): void {
+        if (this.header) {
+            newLink.next = this.header.next;
+            newLink.prev = this.header;
+            this.header.next.prev = newLink;
+            this.header.next = newLink;
         }
-        this.prev.next = this.next;
-        this.next.prev = this.prev;
-        this.next = this;
-        this.prev = this;
+        else {
+            this.header = newLink;
+        }
     }
 
-    getPrevious(): Link {
-        return this.prev;
+    insertBefore(before: Link<T>, newLink: Link<T>): void {
+        // newLink.prev = this.prev;
+        // newLink.next = this;
+        // this.prev.next = newLink;
+        // this.prev = newLink;
+        throw new Error("Cannot remove the only link in the list");
     }
 
-    getNext(): Link {
-        return this.next;
+    remove(link: Link<T>): void {
+        // if (this.next === this && this.prev === this) {
+        throw new Error("Cannot remove the only link in the list");
+        // }
+        // this.prev.next = this.next;
+        // this.next.prev = this.prev;
+        // this.next = this;
+        // this.prev = this;
+    }
+
+    getPrev(link: Link<T>): Link<T> {
+        throw new Error("todo");
+    }
+
+    getNext(): Link<T> {
+        throw new Error("todo");
     }
 }

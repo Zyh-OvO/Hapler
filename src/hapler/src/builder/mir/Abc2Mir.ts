@@ -104,9 +104,9 @@ export class Abc2Mir {
                     case ArkOp.ADD2: {
                         let acc = regs.acc;
                         let val = regs.getReg(inst.regs[0]);
-                        acc = new MirBin(ArkBin.Add, acc, val);
-                        arkBlock.push(acc);
-                        regs.acc = acc;
+                        let add = new MirBin(ArkBin.Add, acc, val);
+                        arkBlock.push(add);
+                        regs.acc = add;
                         break;
                     }
                     case ArkOp.DEFINEMETHOD: {
