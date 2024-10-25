@@ -33,7 +33,7 @@ export class JsonParser {
 
     parseFunction(obj: any) {
         console.log(obj["name"])
-        let func = new AbcFunc(obj["name"], obj["sign"]);
+        let func = new AbcFunc(obj["name"], obj["sign"], obj["id"], obj["params_num"], obj["regs_num"]);
         let entry = func.block("entry");
         let block = func.block("block0");
         for (let inst of obj["instructions"]) {
