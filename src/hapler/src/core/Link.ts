@@ -1,6 +1,6 @@
 export interface Link<T> {
-    prev: Link<T>;
-    next: Link<T>;
+    prev?: Link<T>;
+    next?: Link<T>;
 }
 
 export class LinkList<T> {
@@ -12,35 +12,61 @@ export class LinkList<T> {
         return !this.header
     }
 
-    // add to tail
     append(newLink: Link<T>): void {
-        if (this.header) {
-            newLink.next = this.header.next;
-            newLink.prev = this.header;
-            this.header.next.prev = newLink;
-            this.header.next = newLink;
-        }
-        else {
+        if (this.isEmpty()) {
             this.header = newLink;
+            newLink.prev = newLink;
+            newLink.next = newLink;
+        } else {
+            const tail = this.header!.prev!;
+            tail.next = newLink;
+            newLink.prev = tail;
+            newLink.next = this.header;
+            this.header!.prev = newLink;
         }
     }
 
     insertBefore(before: Link<T>, newLink: Link<T>): void {
-        // newLink.prev = this.prev;
-        // newLink.next = this;
-        // this.prev.next = newLink;
-        // this.prev = newLink;
-        throw new Error("Cannot remove the only link in the list");
+        if (this.isEmpty())
+            throw new Error("List is empty");
+        newLink.next = before;
+        newLink.prev = before.prev;
+        if (before.prev) {
+            before.prev.next = newLink;
+        }
+        before.prev = newLink;
+
+        if (before === this.header) {
+            this.header = newLink;
+        }
+    }
+
+    insertAfter(after: Link<T>, newLink: Link<T>): void {
+        newLink.prev = after;
+        newLink.next = after.next;
+        if (after.next) {
+            after.next.prev = newLink;
+        }
+        after.next = newLink;
+
+        if (after === this.header!.prev) {
+            this.header!.prev = newLink;
+        }
     }
 
     remove(link: Link<T>): void {
-        // if (this.next === this && this.prev === this) {
-        throw new Error("Cannot remove the only link in the list");
-        // }
-        // this.prev.next = this.next;
-        // this.next.prev = this.prev;
-        // this.next = this;
-        // this.prev = this;
+        if (link.next === link && link.prev === link) {
+            this.header = undefined;
+        } else {
+            link.prev!.next = link.next;
+            link.next!.prev = link.prev;
+            if (link === this.header) {
+                this.header = link.next;
+            }
+        }
+
+        link.prev = undefined;
+        link.next = undefined;
     }
 
     getPrev(link: Link<T>): Link<T> {
