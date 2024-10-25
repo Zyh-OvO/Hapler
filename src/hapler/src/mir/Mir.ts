@@ -1,6 +1,6 @@
 import { Link } from "../core/Link";
 import { Unit } from "../core/Unit";
-import { ArkBin } from "./Ark";
+import { ArkBin, ArkInstinct } from "./Ark";
 import { ArkBlock } from "./ArkBlock";
 
 export abstract class MirStmt extends Unit implements Link<MirStmt> {
@@ -14,11 +14,23 @@ export abstract class MirStmt extends Unit implements Link<MirStmt> {
     }
 }
 
-export class MirInstinct extends Unit {
+export class MirMeta extends MirStmt {
     withDefs_ = false;
+    static UNDEFINED = new MirMeta("undefined");
+    static NULL = new MirMeta("null");
+    static GLOBAL = new MirMeta("globalThis");
     private name: string;
-    constructor(name: string) {
+    private constructor(name: string) {
         super([]);
+        this.name = name;
+    }
+}
+
+// special inst used by runtime
+export class MirInstinct extends Unit {
+    private name: ArkInstinct;
+    constructor(name: ArkInstinct, args: Unit[]) {
+        super(args);
         this.name = name;
     }
 }
@@ -85,25 +97,48 @@ export class MirBin extends MirStmt {
     }
 }
 
-export class MirCall extends MirStmt {
-    constructor(args: Unit[]) {
-        super(args);
+export class MirRet extends MirStmt {
+    constructor(value: Unit) {
+        super([value]);
     }
 }
 
-export class MirNone extends MirStmt {
-    static undefined = new MirNone();
-    static null = new MirNone();
-
-    private constructor() {
-        super([]);
-    }
-}
-
-export class MirJmp extends MirStmt {
-    private target: MirLabel;
+export class MirGoto extends MirStmt {
     constructor(target: MirLabel) {
         super([target]);
-        this.target = target;
+    }
+}
+
+export class MirCond extends MirStmt {
+    constructor(cond: Unit, trueLabel: MirLabel, falseLabel: MirLabel) {
+        super([cond, trueLabel, falseLabel]);
+    }
+
+    getCond(): Unit {
+        return this.useAt(0)
+    }
+}
+
+export class MirCall extends MirStmt {
+    constructor(target: Unit, args: Unit[]) {
+        super([target, ...args]);
+    }
+}
+
+export class MirCallThis extends MirCall {
+    constructor(target: Unit, this_: Unit, args: Unit[]) {
+        super(target, [this_, ...args]);
+    }
+}
+
+export class MirGet extends MirStmt {
+    constructor(obj: Unit, key: Unit) {
+        super([obj, key]);
+    }
+}
+
+export class MirSet extends MirStmt {
+    constructor(target: Unit, obj: Unit, key: Unit) {
+        super([target, obj, key]);
     }
 }

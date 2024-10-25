@@ -13,4 +13,9 @@ export class AbcInst {
         this.ids = ids;
         this.flag = flag;
     }
+
+    getStr(index:number):string{
+        // todo: strip \"\"
+        return this.ids[index];
+    }
 }

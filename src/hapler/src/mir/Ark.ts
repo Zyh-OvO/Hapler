@@ -1,5 +1,10 @@
 export enum ArkBin{
     Add,
     Sub,
-    Less
+    Less,
+    Greater
+}
+
+export enum ArkInstinct {
+    IsFalse
 }
