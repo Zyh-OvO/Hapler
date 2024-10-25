@@ -51,19 +51,19 @@ export class AbcBody implements CFG<AbcBlock> {
 }
 
 export class AbcFunc {
-    id:number;
+    id: number;
     name: string;
     sign: string;
     regNum: number;
     paraNum: number;
     body: AbcBody;
-    constructor(name: string, sign: string) {
-        this.id = 0;
+    constructor(name: string, sign: string, id: number, paraNum: number, regNum: number) {
+        this.id = id;
         this.name = name;
         this.sign = sign;
         this.body = new AbcBody();
-        this.regNum = 0;
-        this.paraNum = 0;
+        this.regNum = regNum;
+        this.paraNum = paraNum;
     }
 
     get blocks(): AbcBlock[] {
