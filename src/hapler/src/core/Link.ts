@@ -69,11 +69,11 @@ export class LinkList<T> {
         link.next = undefined;
     }
 
-    getPrev(link: Link<T>): Link<T> {
-        throw new Error("todo");
+    getPrev(link: Link<T>): Link<T> | undefined {
+        return link.prev;
     }
 
-    getNext(): Link<T> {
-        throw new Error("todo");
+    getNext(link: Link<T>): Link<T> | undefined {
+        return link.next;
     }
 }
