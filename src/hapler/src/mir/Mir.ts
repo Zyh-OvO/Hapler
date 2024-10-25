@@ -82,3 +82,20 @@ export class MirCall extends MirStmt {
         super(args);
     }
 }
+
+export class MirNone extends MirStmt {
+    static undefined = new MirNone();
+    static null = new MirNone();
+
+    private constructor() {
+        super([]);
+    }
+}
+
+export class MirJmp extends MirStmt {
+    private target: MirLabel;
+    constructor(target: MirLabel) {
+        super([target]);
+        this.target = target;
+    }
+}

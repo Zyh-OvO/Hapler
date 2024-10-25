@@ -1,4 +1,5 @@
 export enum ArkBin{
     Add,
-    Sub
+    Sub,
+    Less
 }
