@@ -5,10 +5,12 @@ import { Unit } from "../../core/Unit";
 import { ArkBin, ArkInstinct } from "../../mir/Ark";
 import { ArkBlock } from "../../mir/ArkBlock";
 import { ArkFunc } from "../../mir/ArkFunc";
-import { MirBin, MirCall, MirCallThis, MirCopy, MirGet, MirGoto, MirInstinct, MirLabel, MirLexVar, MirMeta, MirNum, MirReg, MirRet, MirStr } from "../../mir/Mir";
+import { MirBin, MirCall, MirCallThis, MirCond, MirCopy, MirFunc, MirGet, MirGoto, MirInstinct, MirLabel, MirLexVar, MirMeta, MirNum, MirReg, MirRet, MirStr } from "../../mir/Mir";
 import { DebugAsserts } from "../../utils/DebugAsserts";
 import { LexStack } from "./LexStack";
 import { Asserts } from "../../utils/Asserts";
+import { ar } from "vitest/dist/chunks/reporters.C4ZHgdxQ";
+import { AbcBlock } from "../../abc/AbcBlock";
 
 // ark vm regs:
 // acc regs para
@@ -59,6 +61,21 @@ export class BlockRegs {
     }
 }
 
+class FuncLabels {
+    private BlockLabels: Map<AbcBlock, MirLabel>;
+    
+    constructor() {
+        this.BlockLabels = new Map();
+    }
+
+    getOrInit(block: AbcBlock): MirLabel {
+        if (!this.BlockLabels.has(block)) {
+            this.BlockLabels.set(block, new MirLabel(block.label));
+        }
+        return this.BlockLabels.get(block)!;
+    }
+}
+
 export class Abc2Mir {
     arkProj: AbcProj;
     lexStack: LexStack;
@@ -77,6 +94,7 @@ export class Abc2Mir {
 
     fromFunc(func: AbcFunc, defIndex: number): ArkFunc {
         let arkFunc = new ArkFunc();
+        let funcLabels = new FuncLabels();
         for (let block of func.blocks) {
             let currentIndex = defIndex + block.index;
             let regs = new BlockRegs(func.regNum, func.paraNum);
@@ -89,7 +107,6 @@ export class Abc2Mir {
                         let num = inst.imms[0];
                         this.lexStack.addEnv(func.id, num);
                         currentIndex += 1;
-                        // acc?
                         break;
                     }
                     case ArkOp.MOV: {
@@ -111,21 +128,17 @@ export class Abc2Mir {
                         break;
                     }
                     case ArkOp.LDUNDEFINED: {
-                        // todo: define undefined
                         regs.acc = MirMeta.UNDEFINED;
                         break;
                     }
                     case ArkOp.LDA_STR: {
-                        let strId = inst.ids[0];
-                        // todo: id2str
-                        let str = "";
+                        let str = inst.getStr(0);
                         regs.acc = new MirStr(str);
                         break;
                     }
                     case ArkOp.LDOBJBYNAME: {
                         let obj = regs.acc;
                         let key = new MirStr(inst.getStr(0));
-                        // todo: id2str str2prop
                         let getObj = new MirGet(obj, key);
                         arkBlock.push(getObj);
                         regs.acc = getObj;
@@ -140,10 +153,12 @@ export class Abc2Mir {
                         break;
                     }
                     case ArkOp.TRYLDGLOBALBYNAME: {
-                        let strId = inst.ids[0];
+                        let key = inst.getStr(0);
                         let global_ = MirMeta.GLOBAL;
-                        let str = "";
-                        //todo: id2str str2global
+                        let getObj = new MirGet(global_, new MirStr(key));
+                        arkBlock.push(getObj);
+                        regs.acc = getObj;
+                        // todo: may throw error
                         break;
                     }
                     case ArkOp.STA: {
@@ -164,7 +179,6 @@ export class Abc2Mir {
                     case ArkOp.STMODULEVAR: {
                         let val = regs.acc;
                         let slot = inst.imms[0];
-                        // todo: module var
                         Asserts.pass("module");
                         break;
                     }
@@ -183,8 +197,8 @@ export class Abc2Mir {
                     case ArkOp.LESS: {
                         let acc = regs.acc;
                         let val = regs.getReg(inst.regs[0]);
-                        let add = new MirBin(ArkBin.Less, val, acc);
-                        arkBlock.push(add);
+                        let less = new MirBin(ArkBin.Less, val, acc);
+                        arkBlock.push(less);
                         regs.acc = acc;
                         break;
                     }
@@ -198,7 +212,6 @@ export class Abc2Mir {
                     }
                     case ArkOp.ISFALSE: {
                         let acc = regs.acc;
-                        // todo: define false
                         let ret = new MirInstinct(ArkInstinct.IsFalse, [acc]);
                         regs.acc = ret;
                         break;
@@ -211,46 +224,65 @@ export class Abc2Mir {
                         break;
                     }
                     case ArkOp.TONUMERIC: {
-                        // todo: to numeric
+                        Asserts.pass("tonumeric");
                         break;
                     }
                     case ArkOp.JMP: {
                         let target = inst.ids[0];
                         let to = func.blockOf(target);
-                        // todo: uniq label
-                        arkBlock.push(new MirGoto(new MirLabel(target)))
+                        let toLabel = funcLabels.getOrInit(to);
+                        arkBlock.push(new MirGoto(toLabel));
                         break;
                     }
                     case ArkOp.JNEZ: {
-
+                        let target = inst.ids[0];
+                        let to = func.blockOf(target);
+                        let acc = regs.acc;
+                        let cond = new MirBin(ArkBin.NotEq, acc, new MirNum(0));
+                        arkBlock.push(cond);
+                        let trueLabel = funcLabels.getOrInit(to);
+                        // todo: update false label
+                        let falseLabel = new MirLabel("false");
+                        arkBlock.push(new MirCond(cond, trueLabel, falseLabel));
                         break;
                     }
                     case ArkOp.DEFINEMETHOD: {
                         let id = inst.ids[0];
                         let sub = this.arkProj.findFunc(id)!;
                         let subFunc = this.fromFunc(sub, currentIndex);
+                        // todo: check
+                        let mirFunc = new MirFunc(subFunc);
+                        regs.acc = mirFunc;
                         break;
                     }
                     case ArkOp.DEFINEFUNC: {
                         let id = inst.ids[0];
                         let sub = this.arkProj.findFunc(id)!;
                         let subFunc = this.fromFunc(sub, currentIndex);
-                        // todo: define func
+                        let mirFunc = new MirFunc(subFunc);
+                        regs.acc = mirFunc;
                         break;
                     }
                     case ArkOp.CALLTHIS0: {
-
+                        let target = regs.acc;
+                        let this_ = regs.getReg(inst.regs[0]);
+                        let callThis = new MirCallThis(target, this_, []);
+                        regs.acc = callThis;
+                        arkBlock.push(callThis);
                         break;
                     }
                     case ArkOp.CALLTHIS1: {
                         let target = regs.acc;
                         let this_ = regs.getReg(inst.regs[0]);
                         let arg = regs.getReg(inst.regs[1]);
-                        arkBlock.push(new MirCallThis(target, this_, [arg]))
+                        let callThis = new MirCallThis(target, this_, [arg]);
+                        regs.acc = callThis;
+                        arkBlock.push(callThis);
                         break;
                     }
                     case ArkOp.THROW_UNDEFINEDIFHOLEWITHNAME: {
                         // pass
+                        Asserts.pass("throw");
                         break;
                     }
                     case ArkOp.RETURNUNDEFINED: {

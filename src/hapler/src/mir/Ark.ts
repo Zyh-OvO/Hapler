@@ -2,7 +2,9 @@ export enum ArkBin{
     Add,
     Sub,
     Less,
-    Greater
+    Greater,
+    Eq,
+    NotEq,
 }
 
 export enum ArkInstinct {

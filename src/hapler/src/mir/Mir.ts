@@ -2,6 +2,7 @@ import { Link } from "../core/Link";
 import { Unit } from "../core/Unit";
 import { ArkBin, ArkInstinct } from "./Ark";
 import { ArkBlock } from "./ArkBlock";
+import { ArkFunc } from "./ArkFunc";
 
 export abstract class MirStmt extends Unit implements Link<MirStmt> {
     prev: Link<MirStmt>;
@@ -140,5 +141,16 @@ export class MirGet extends MirStmt {
 export class MirSet extends MirStmt {
     constructor(target: Unit, obj: Unit, key: Unit) {
         super([target, obj, key]);
+    }
+}
+
+export class MirFunc extends MirStmt {
+    private arkFunc: ArkFunc;
+    constructor(arkFunc: ArkFunc) {
+        super([]);
+        this.arkFunc = arkFunc;
+    }
+    getArkFunc(): ArkFunc {
+        return this.arkFunc;
     }
 }
