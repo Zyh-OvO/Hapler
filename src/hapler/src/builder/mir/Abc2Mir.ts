@@ -26,8 +26,9 @@ export class BlockRegs {
     }
 
     get acc(): Unit {
-        return this.defs[0];
+        return this.getOrInit(0);
     }
+
     set acc(value: Unit) {
         this.defs[0] = value;
     }
@@ -35,6 +36,7 @@ export class BlockRegs {
     setArg(index: number, value: Unit) {
         this.defs[1 + this.regNum + index] = value;
     }
+    
     setReg(index: number, value: Unit) {
         this.defs[1 + index] = value;
     }
@@ -166,7 +168,7 @@ export class Abc2Mir {
                         Asserts.pass("module");
                         break;
                     }
-                    case ArkOp.DEFINECLASSWITHBUFFER:{
+                    case ArkOp.DEFINECLASSWITHBUFFER: {
                         Asserts.todo("class");
                         break;
                     }
@@ -197,7 +199,7 @@ export class Abc2Mir {
                     case ArkOp.ISFALSE: {
                         let acc = regs.acc;
                         // todo: define false
-                        let ret = new MirInstinct(ArkInstinct.IsFalse,[acc]);
+                        let ret = new MirInstinct(ArkInstinct.IsFalse, [acc]);
                         regs.acc = ret;
                         break;
                     }
