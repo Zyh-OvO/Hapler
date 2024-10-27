@@ -11,6 +11,7 @@ import { LexStack } from "./LexStack";
 import { Asserts } from "../../utils/Asserts";
 import { ar } from "vitest/dist/chunks/reporters.C4ZHgdxQ";
 import { AbcBlock } from "../../abc/AbcBlock";
+import { PhiElimination } from "../../pass/funcs/PhiElimination";
 
 // ark vm regs:
 // acc regs para
@@ -38,7 +39,7 @@ export class BlockRegs {
     setArg(index: number, value: Unit) {
         this.defs[1 + this.regNum + index] = value;
     }
-    
+
     setReg(index: number, value: Unit) {
         this.defs[1 + index] = value;
     }
@@ -62,17 +63,17 @@ export class BlockRegs {
 }
 
 class FuncLabels {
-    private BlockLabels: Map<AbcBlock, MirLabel>;
-    
+    private Block2Label: Map<AbcBlock, MirLabel>;
+
     constructor() {
-        this.BlockLabels = new Map();
+        this.Block2Label = new Map();
     }
 
     getOrInit(block: AbcBlock): MirLabel {
-        if (!this.BlockLabels.has(block)) {
-            this.BlockLabels.set(block, new MirLabel(block.label));
+        if (!this.Block2Label.has(block)) {
+            this.Block2Label.set(block, new MirLabel(block.label));
         }
-        return this.BlockLabels.get(block)!;
+        return this.Block2Label.get(block)!;
     }
 }
 
@@ -95,10 +96,11 @@ export class Abc2Mir {
     fromFunc(func: AbcFunc, defIndex: number): ArkFunc {
         let arkFunc = new ArkFunc();
         let funcLabels = new FuncLabels();
+        arkFunc.push(new ArkBlock("entry"));
         for (let block of func.blocks) {
             let currentIndex = defIndex + block.index;
             let regs = new BlockRegs(func.regNum, func.paraNum);
-            let arkBlock = new ArkBlock();
+            let arkBlock = new ArkBlock(block.label);
             for (let inst of block.insts) {
                 switch (inst.op) {
                     case ArkOp.NEWLEXENV:
@@ -296,9 +298,55 @@ export class Abc2Mir {
             }
             arkFunc.push(arkBlock);
         }
+        arkFunc.push(new ArkBlock("exit"));
         // link blocks
+        this.buildCfg(arkFunc);
         // reach def, mirreg -> phi -> copy
+        let passes = [
+            PhiElimination
+        ]
+        for (let Ptype of passes) {
+            let pass = new Ptype();
+            pass.run(arkFunc);
+        }
         return arkFunc
+    }
+
+    private buildCfg(func: ArkFunc) {
+        let exitBlock = func.blockOf("exit")
+        for (let i = 0; i < func.blocks.length - 1; i++) {
+            let block = func.blocks[i];
+            let nextBlock = func.blocks[i + 1];
+            let stmt = block.last();
+            if (stmt) {
+                switch (true) {
+                    case stmt instanceof MirGoto: {
+                        let target = stmt.target;
+                        let to = func.blockOf(target.label);
+                        block.link(to);
+                        break;
+                    }
+                    case stmt instanceof MirCond: {
+                        let trueLabel = stmt.trueLabel;
+                        let falseLabel = stmt.falseLabel;
+                        let trueBlock = func.blockOf(trueLabel.label);
+                        let falseBlock = func.blockOf(falseLabel.label);
+                        block.link(trueBlock);
+                        block.link(falseBlock);
+                        break;
+                    }
+                    case stmt instanceof MirRet: {
+                        block.link(exitBlock);
+                        break;
+                    }
+                    default: {
+                        block.link(nextBlock);
+                    }
+                }
+            } else {
+                block.link(nextBlock);
+            }
+        }
     }
 
     fromModule(name: string) {

@@ -82,6 +82,10 @@ export class MirLabel extends MirStmt {
         super([]);
         this.value = value;
     }
+
+    get label(): string {
+        return this.value;
+    }
 }
 
 export class MirCopy extends MirStmt {
@@ -108,6 +112,10 @@ export class MirGoto extends MirStmt {
     constructor(target: MirLabel) {
         super([target]);
     }
+
+    get target(): MirLabel {
+        return this.useAt(0) as MirLabel;
+    }
 }
 
 export class MirCond extends MirStmt {
@@ -115,8 +123,14 @@ export class MirCond extends MirStmt {
         super([cond, trueLabel, falseLabel]);
     }
 
-    getCond(): Unit {
+    get cond(): Unit {
         return this.useAt(0)
+    }
+    get trueLabel(): MirLabel {
+        return this.useAt(1) as MirLabel;
+    }
+    get falseLabel(): MirLabel {
+        return this.useAt(2) as MirLabel;
     }
 }
 
@@ -145,12 +159,12 @@ export class MirSet extends MirStmt {
 }
 
 export class MirFunc extends MirStmt {
-    private arkFunc: ArkFunc;
+    private arkFunc_: ArkFunc;
     constructor(arkFunc: ArkFunc) {
         super([]);
-        this.arkFunc = arkFunc;
+        this.arkFunc_ = arkFunc;
     }
-    getArkFunc(): ArkFunc {
-        return this.arkFunc;
+    get arkFunc(): ArkFunc {
+        return this.arkFunc_;
     }
 }

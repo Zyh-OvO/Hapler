@@ -1,15 +1,52 @@
+import { Block } from "../core/CFG";
 import { LinkList } from "../core/Link";
 import { Unit } from "../core/Unit";
+import { Asserts } from "../utils/Asserts";
 import { MirStmt } from "./Mir";
 
-export class ArkBlock {
+export class ArkBlock implements Block {
+    private label_: string;
     private stmts_: LinkList<MirStmt>;
-    constructor() {
+    private prevs_: ArkBlock[];
+    private nexts_: ArkBlock[];
+
+    constructor(label: string) {
+        this.label_ = label;
         this.stmts_ = new LinkList();
+        this.prevs_ = [];
+        this.nexts_ = [];
+    }
+
+    get label(): string {
+        return this.label_;
+    }
+
+    get prevs(): Block[] {
+        return this.prevs_;
+    }
+    set prevs(prevs: Block[]) {
+        this.prevs_ = prevs as ArkBlock[];
+    }
+
+    get nexts(): Block[] {
+        return this.nexts_;
+    }
+    set nexts(nexts: Block[]) {
+        this.nexts_ = nexts as ArkBlock[];
+    }
+
+    link(to: Block): void {
+        Asserts.assert(to instanceof ArkBlock, "to is not an ArkBlock");
+        this.nexts.push(to);
+        to.prevs.push(this);
     }
 
     push(stmt: MirStmt) {
         stmt.block = this;
         this.stmts_.append(stmt)
+    }
+
+    last(): MirStmt | undefined {
+        return this.stmts_.header?.prev as MirStmt;
     }
 }
