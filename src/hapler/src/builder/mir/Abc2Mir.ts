@@ -94,7 +94,7 @@ export class Abc2Mir {
     }
 
     fromFunc(func: AbcFunc, defIndex: number): ArkFunc {
-        let arkFunc = new ArkFunc();
+        let arkFunc = new ArkFunc(func.name);
         let funcLabels = new FuncLabels();
         arkFunc.push(new ArkBlock("entry"));
         for (let abcBlock of func.blocks) {
@@ -309,7 +309,7 @@ export class Abc2Mir {
         ]
         for (let Ptype of passes) {
             let pass = new Ptype();
-            pass.run(arkFunc,new PhiSet());
+            pass.run(arkFunc, new PhiSet());
         }
         return arkFunc
     }

@@ -13,6 +13,11 @@ export abstract class MirStmt extends Unit implements Link<MirStmt> {
         this.prev = this;
         this.next = this;
     }
+    abstract format(fmt: MirFmt): string;
+}
+
+export interface MirFmt {
+    format(unit: Unit): string;
 }
 
 export class MirMeta extends MirStmt {
@@ -25,6 +30,10 @@ export class MirMeta extends MirStmt {
     private constructor(name: string) {
         super([]);
         this.name = name;
+    }
+
+    format(fmt: MirFmt): string {
+        return this.name;
     }
 }
 
@@ -43,6 +52,9 @@ export class MirStr extends MirStmt {
         super([]);
         this.value = value;
     }
+    format(fmt: MirFmt): string {
+        return `"${this.value}"`;
+    }
 }
 
 export class MirNum extends MirStmt {
@@ -50,6 +62,9 @@ export class MirNum extends MirStmt {
     constructor(value: number) {
         super([]);
         this.value = value;
+    }
+    format(fmt: MirFmt): string {
+        return `${this.value}`;
     }
 }
 
@@ -59,6 +74,9 @@ export class MirReg extends MirStmt {
         super([]);
         this.index = index;
     }
+    format(fmt: MirFmt): string {
+        return `$r${this.index}`;
+    }
 }
 
 export class MirLexVar extends MirStmt {
@@ -67,6 +85,9 @@ export class MirLexVar extends MirStmt {
         super([]);
         this.name = name;
     }
+    format(fmt: MirFmt): string {
+        return `$e$${this.name}`;
+    }
 }
 
 export class MirVar extends MirStmt {
@@ -74,6 +95,9 @@ export class MirVar extends MirStmt {
     constructor(value: string) {
         super([]);
         this.value = value;
+    }
+    format(fmt: MirFmt): string {
+        return `$v$${this.value}`;
     }
 }
 
@@ -87,11 +111,17 @@ export class MirLabel extends MirStmt {
     get label(): string {
         return this.value;
     }
+    format(fmt: MirFmt): string {
+        return `$l$${this.value}`;
+    }
 }
 
 export class MirCopy extends MirStmt {
     constructor(to: Unit, from: Unit) {
         super([to, from]);
+    }
+    format(fmt: MirFmt): string {
+        return `copy ${fmt.format(this.useAt(0))}, ${fmt.format(this.useAt(1))}`;
     }
 }
 
@@ -101,11 +131,17 @@ export class MirBin extends MirStmt {
         super([left, right]);
         this.op = op;
     }
+    format(fmt: MirFmt): string {
+        return `bin(${this.op}) ${fmt.format(this.useAt(0))}, ${fmt.format(this.useAt(1))}`;
+    }
 }
 
 export class MirRet extends MirStmt {
     constructor(value: Unit) {
         super([value]);
+    }
+    format(fmt: MirFmt): string {
+        return `return ${fmt.format(this.useAt(0))}`;
     }
 }
 
@@ -116,6 +152,9 @@ export class MirGoto extends MirStmt {
 
     get target(): MirLabel {
         return this.useAt(0) as MirLabel;
+    }
+    format(fmt: MirFmt): string {
+        return `goto ${fmt.format(this.useAt(0))}`;
     }
 }
 
@@ -133,11 +172,21 @@ export class MirCond extends MirStmt {
     get falseLabel(): MirLabel {
         return this.useAt(2) as MirLabel;
     }
+    format(fmt: MirFmt): string {
+        return `cond ${fmt.format(this.useAt(0))} ${fmt.format(this.useAt(1))} ${fmt.format(this.useAt(2))}`;
+    }
 }
 
 export class MirCall extends MirStmt {
     constructor(target: Unit, args: Unit[]) {
         super([target, ...args]);
+    }
+    format(fmt: MirFmt): string {
+        let args = "";
+        for (let use of this.uses()){
+            args += `${fmt.format(use.use)}, `;
+        }
+        return `call ${args}`;
     }
 }
 
@@ -151,11 +200,17 @@ export class MirGet extends MirStmt {
     constructor(obj: Unit, key: Unit) {
         super([obj, key]);
     }
+    format(fmt: MirFmt): string {
+        return `get ${fmt.format(this.useAt(0))} ${fmt.format(this.useAt(1))}}`;
+    }
 }
 
 export class MirSet extends MirStmt {
     constructor(target: Unit, obj: Unit, key: Unit) {
         super([target, obj, key]);
+    }
+    format(fmt: MirFmt): string {
+        return `set ${fmt.format(this.useAt(0))} ${fmt.format(this.useAt(1))} ${fmt.format(this.useAt(2))}`;
     }
 }
 
@@ -167,5 +222,8 @@ export class MirFunc extends MirStmt {
     }
     get arkFunc(): ArkFunc {
         return this.arkFunc_;
+    }
+    format(fmt: MirFmt): string {
+        return `func$${this.arkFunc.name}`;
     }
 }

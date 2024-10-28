@@ -35,9 +35,11 @@ export class ArkBody implements CFG<ArkBlock> {
 
 export class ArkFunc {
     parent?: ArkFunc;
+    name: string;
     body: ArkBody;
 
-    constructor() {
+    constructor(name:string) {
+        this.name = name;
         this.body = new ArkBody();
     }
 

@@ -2,7 +2,7 @@ import { AbcBlock } from "../../abc/AbcBlock";
 import { AbcFunc } from "../../abc/AbcFunc";
 import { Config, Pass } from "../../core/Pass";
 
-export class Cfg2Dot implements Pass<AbcFunc,string> {
+export class Cfg2Dot implements Pass<AbcFunc,void,string> {
     get name(): string {
         throw new Error("Method not implemented.");
     }
