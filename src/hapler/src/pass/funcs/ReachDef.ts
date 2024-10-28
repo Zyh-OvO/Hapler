@@ -12,7 +12,7 @@ export class ReachDef implements Pass<ArkFunc>{
     }
 
     getBlock(reg:BlockRegs):ArkBlock{
-        return new ArkBlock();
+        return new ArkBlock("");
     }
 
     run(t: ArkFunc): void {

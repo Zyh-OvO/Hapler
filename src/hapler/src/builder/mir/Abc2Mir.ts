@@ -11,7 +11,7 @@ import { LexStack } from "./LexStack";
 import { Asserts } from "../../utils/Asserts";
 import { ar } from "vitest/dist/chunks/reporters.C4ZHgdxQ";
 import { AbcBlock } from "../../abc/AbcBlock";
-import { PhiElimination } from "../../pass/funcs/PhiElimination";
+import { PhiElimination, PhiSet } from "../../pass/funcs/PhiElimination";
 
 // ark vm regs:
 // acc regs para
@@ -307,7 +307,7 @@ export class Abc2Mir {
         ]
         for (let Ptype of passes) {
             let pass = new Ptype();
-            pass.run(arkFunc);
+            pass.run(arkFunc,new PhiSet());
         }
         return arkFunc
     }
