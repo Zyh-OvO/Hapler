@@ -20,6 +20,7 @@ export class MirMeta extends MirStmt {
     static UNDEFINED = new MirMeta("undefined");
     static NULL = new MirMeta("null");
     static GLOBAL = new MirMeta("globalThis");
+    static LEXENV = new MirMeta("LexEnv");
     private name: string;
     private constructor(name: string) {
         super([]);

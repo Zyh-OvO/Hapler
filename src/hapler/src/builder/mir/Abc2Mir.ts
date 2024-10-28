@@ -11,7 +11,7 @@ import { LexStack } from "./LexStack";
 import { Asserts } from "../../utils/Asserts";
 import { ar } from "vitest/dist/chunks/reporters.C4ZHgdxQ";
 import { AbcBlock } from "../../abc/AbcBlock";
-import { PhiElimination } from "../../pass/funcs/PhiElimination";
+import { PhiElimination, PhiSet } from "../../pass/funcs/PhiElimination";
 
 // ark vm regs:
 // acc regs para
@@ -109,6 +109,7 @@ export class Abc2Mir {
                         let num = inst.imms[0];
                         this.lexStack.addEnv(func.id, num);
                         currentIndex += 1;
+                        regs.acc = MirMeta.LEXENV;
                         break;
                     }
                     case ArkOp.MOV: {
@@ -254,7 +255,6 @@ export class Abc2Mir {
                         let id = inst.ids[0];
                         let sub = this.arkProj.findFunc(id)!;
                         let subFunc = this.fromFunc(sub, currentIndex);
-                        // todo: check
                         let mirFunc = new MirFunc(subFunc);
                         regs.acc = mirFunc;
                         break;
@@ -309,7 +309,7 @@ export class Abc2Mir {
         ]
         for (let Ptype of passes) {
             let pass = new Ptype();
-            pass.run(arkFunc);
+            pass.run(arkFunc,new PhiSet());
         }
         return arkFunc
     }
