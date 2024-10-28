@@ -1,6 +1,5 @@
 import { Block } from "../core/CFG";
 import { LinkList } from "../core/Link";
-import { Unit } from "../core/Unit";
 import { Asserts } from "../utils/Asserts";
 import { MirStmt } from "./Mir";
 
@@ -46,7 +45,11 @@ export class ArkBlock implements Block {
         this.stmts_.append(stmt)
     }
 
+    stmts(): LinkList<MirStmt> {
+        return this.stmts_
+    }
+
     last(): MirStmt | undefined {
-        return this.stmts_.header?.prev as MirStmt;
+        return this.stmts_.header_?.prev as MirStmt;
     }
 }

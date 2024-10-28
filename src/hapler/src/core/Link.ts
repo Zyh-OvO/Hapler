@@ -1,28 +1,53 @@
+import { DebugAsserts } from "../utils/DebugAsserts";
+
 export interface Link<T> {
     prev?: Link<T>;
     next?: Link<T>;
 }
 
 export class LinkList<T> {
-    header?: Link<T>;
+    header_?: Link<T>;
     constructor() {
     }
 
+    [Symbol.iterator]() {
+        let list = this;
+        let nextLink = this.header_;
+        return {
+            next() {
+                if (!nextLink) {
+                    return { value: undefined, done: true }
+                }
+                // DebugAsserts.assertEq(list.current!.use_, list.first_use!.use_, "first use changes");
+                let current = nextLink;
+                nextLink = nextLink.next;
+                if (nextLink === list.header) {
+                    nextLink = undefined;
+                }
+                return { value: current as Link<T>, done: false }
+            }
+        }
+    }
+
     isEmpty(): boolean {
-        return !this.header
+        return !this.header_
+    }
+
+    header(): Link<T> | undefined {
+        return this.header_
     }
 
     append(newLink: Link<T>): void {
         if (this.isEmpty()) {
-            this.header = newLink;
+            this.header_ = newLink;
             newLink.prev = newLink;
             newLink.next = newLink;
         } else {
-            const tail = this.header!.prev!;
+            const tail = this.header_!.prev!;
             tail.next = newLink;
             newLink.prev = tail;
-            newLink.next = this.header;
-            this.header!.prev = newLink;
+            newLink.next = this.header_;
+            this.header_!.prev = newLink;
         }
     }
 
@@ -36,8 +61,8 @@ export class LinkList<T> {
         }
         before.prev = newLink;
 
-        if (before === this.header) {
-            this.header = newLink;
+        if (before === this.header_) {
+            this.header_ = newLink;
         }
     }
 
@@ -49,19 +74,19 @@ export class LinkList<T> {
         }
         after.next = newLink;
 
-        if (after === this.header!.prev) {
-            this.header!.prev = newLink;
+        if (after === this.header_!.prev) {
+            this.header_!.prev = newLink;
         }
     }
 
     remove(link: Link<T>): void {
         if (link.next === link && link.prev === link) {
-            this.header = undefined;
+            this.header_ = undefined;
         } else {
             link.prev!.next = link.next;
             link.next!.prev = link.prev;
-            if (link === this.header) {
-                this.header = link.next;
+            if (link === this.header_) {
+                this.header_ = link.next;
             }
         }
 
