@@ -109,6 +109,7 @@ export class Abc2Mir {
                         let num = inst.imms[0];
                         this.lexStack.addEnv(func.id, num);
                         currentIndex += 1;
+                        regs.acc = MirMeta.LEXENV;
                         break;
                     }
                     case ArkOp.MOV: {
@@ -252,7 +253,6 @@ export class Abc2Mir {
                         let id = inst.ids[0];
                         let sub = this.arkProj.findFunc(id)!;
                         let subFunc = this.fromFunc(sub, currentIndex);
-                        // todo: check
                         let mirFunc = new MirFunc(subFunc);
                         regs.acc = mirFunc;
                         break;
