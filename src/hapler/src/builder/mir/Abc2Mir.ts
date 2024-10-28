@@ -97,11 +97,11 @@ export class Abc2Mir {
         let arkFunc = new ArkFunc();
         let funcLabels = new FuncLabels();
         arkFunc.push(new ArkBlock("entry"));
-        for (let block of func.blocks) {
-            let currentIndex = defIndex + block.index;
+        for (let abcBlock of func.blocks) {
+            let currentIndex = defIndex + abcBlock.index;
             let regs = new BlockRegs(func.regNum, func.paraNum);
-            let arkBlock = new ArkBlock(block.label);
-            for (let inst of block.insts) {
+            let arkBlock = new ArkBlock(abcBlock.label);
+            for (let [index, inst] of abcBlock.insts.entries()) {
                 switch (inst.op) {
                     case ArkOp.NEWLEXENV:
                     case ArkOp.NEWLEXENVWITHNAME: {
@@ -234,6 +234,7 @@ export class Abc2Mir {
                         let to = func.blockOf(target);
                         let toLabel = funcLabels.getOrInit(to);
                         arkBlock.push(new MirGoto(toLabel));
+                        DebugAsserts.assert(index == abcBlock.insts.length - 1, "jump/branch must be last inst");
                         break;
                     }
                     case ArkOp.JNEZ: {
@@ -246,6 +247,7 @@ export class Abc2Mir {
                         // todo: update false label
                         let falseLabel = new MirLabel("false");
                         arkBlock.push(new MirCond(cond, trueLabel, falseLabel));
+                        DebugAsserts.assert(index == abcBlock.insts.length - 1, "jump/branch must be last inst");
                         break;
                     }
                     case ArkOp.DEFINEMETHOD: {

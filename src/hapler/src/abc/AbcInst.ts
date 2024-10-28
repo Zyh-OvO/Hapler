@@ -1,3 +1,4 @@
+import { ArkFlags } from "./ArkFlags";
 import { ArkOp } from "./ArkOp";
 export class AbcInst {
     op: ArkOp;
@@ -17,5 +18,9 @@ export class AbcInst {
     getStr(index:number):string{
         // todo: strip \"\"
         return this.ids[index];
+    }
+
+    hasFlag(flagToCheck: ArkFlags): boolean {
+        return (this.flag & flagToCheck) !== 0;
     }
 }
