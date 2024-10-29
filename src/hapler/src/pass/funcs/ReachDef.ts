@@ -1,6 +1,7 @@
 import { BlockRegs } from "../../builder/mir/Abc2Mir";
 import { Block } from "../../core/CFG";
 import { Config, Pass } from "../../core/Pass";
+import { Unit } from "../../core/Unit";
 import { ArkBlock } from "../../mir/ArkBlock";
 import { ArkFunc } from "../../mir/ArkFunc";
 import { MirStmt, MirVar } from "../../mir/Mir";
@@ -39,19 +40,18 @@ export class ReachDef implements Pass<ArkFunc>{
                 let gen: Set<MirStmt> = new Set();
                 let kill: Set<MirStmt> = new Set();
 
-                // block.stmts().forEach(stmt => {
-                //     if (stmt instanceof MirVar) {
-                //         // 如果语句是变量定义，更新 gen 和 kill 集合
-                //         gen.add(stmt);
-                //         inSet.forEach(def => {
-                //             // 假设 MirVar 已定义；从 inSet 中删除相同变量的先前定义
-                //             if ((def as MirVar).value === stmt.value) {
-                //                 kill.add(def);
-                //             }
-                //         });
-                //     }
-                // });
-                
+                for (let stmtLink of block.stmts()) {
+                    let stmt = stmtLink as MirStmt;
+                    if (stmt.withDefs) {
+                        gen.add(stmt);
+                        inDef.get(block)!.forEach((existingStmt) => {
+                            if (existingStmt.withDefs && existingStmt.useAt(0) === stmt.useAt(0)) {
+                                kill.add(existingStmt);
+                            }
+                        });
+                    }
+                }
+                    
                 // 计算 in[block] 为每个前驱的 out[pred] 的并集
                 let inSet: Set<MirStmt> = new Set();
                 block.prevs.forEach((pred: Block) => {
