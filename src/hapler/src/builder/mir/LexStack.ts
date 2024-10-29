@@ -1,28 +1,37 @@
+import { time } from "console";
 import { Unit } from "../../core/Unit";
+import { MirLexVar } from "../../mir/Mir";
+import { DebugAsserts } from "../../utils/DebugAsserts";
 
 export class LexEnv {
     func: number;// define func
     upper: number;// upper lex env index
     slots: Unit[];
-    constructor(func: number, upper: number, num: number) {
+    constructor(func: number, upper: number, num: number, id: number) {
         this.func = func;
         this.upper = upper;
-        this.slots = [];// init num MirLexVar
+        this.slots = [];
+        for (let i = 0; i < num; i++) {
+            this.slots.push(new MirLexVar(`${id + i}`));
+        }
     }
 
     getSlot(slot: number): Unit {
+        DebugAsserts.assert(this.slots[slot] != undefined, `slot ${slot} is undefined`);
         return this.slots[slot]
     }
 }
 
 export class LexStack {
+    counter: number = 0;
     stack: LexEnv[];
     constructor() {
         this.stack = [];
     }
     addEnv(func: number, num: number) {
         let upper = this.stack.length - 1;
-        this.stack.push(new LexEnv(func, upper, num));
+        this.stack.push(new LexEnv(func, upper, num, this.counter));
+        this.counter += num;
     }
 
     getTop(level: number): LexEnv {
