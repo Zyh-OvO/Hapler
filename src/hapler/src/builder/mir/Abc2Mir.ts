@@ -17,15 +17,17 @@ import { PhiElimination, PhiSet } from "../../pass/funcs/PhiElimination";
 // acc regs para
 export class BlockRegs {
     // local regs
+    block: ArkBlock;
     uses: Unit[];
     defs: Unit[];
     regNum: number;
     paraNum: number;
-    constructor(reg: number, para: number) {
+    constructor(reg: number, para: number, block: ArkBlock) {
         this.uses = [];
         this.defs = [];
         this.regNum = reg;
         this.paraNum = para;
+        this.block = block;
     }
 
     get acc(): Unit {
@@ -55,6 +57,7 @@ export class BlockRegs {
     getOrInit(index: number): Unit {
         if (!this.defs[index]) {
             let reg = new MirReg(index);
+            this.block.push(reg);
             this.uses[index] = reg;
             this.defs[index] = reg;
         }
@@ -96,11 +99,10 @@ export class Abc2Mir {
     fromFunc(func: AbcFunc, defIndex: number): ArkFunc {
         let arkFunc = new ArkFunc(func.name);
         let funcLabels = new FuncLabels();
-        arkFunc.push(new ArkBlock("entry"));
         for (let [abcBlockIndex, abcBlock] of func.blocks.entries()) {
             let currentIndex = defIndex + abcBlock.index;
-            let regs = new BlockRegs(func.regNum, func.paraNum);
             let arkBlock = new ArkBlock(abcBlock.label);
+            let regs = new BlockRegs(func.regNum, func.paraNum, arkBlock);
             for (let [instIndex, inst] of abcBlock.insts.entries()) {
                 switch (inst.op) {
                     case ArkOp.NEWLEXENV:
@@ -301,7 +303,6 @@ export class Abc2Mir {
             }
             arkFunc.push(arkBlock);
         }
-        arkFunc.push(new ArkBlock("exit"));
         // link blocks
         this.buildCfg(arkFunc);
         // reach def, mirreg -> phi -> copy
