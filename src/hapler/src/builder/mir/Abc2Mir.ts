@@ -97,11 +97,11 @@ export class Abc2Mir {
         let arkFunc = new ArkFunc(func.name);
         let funcLabels = new FuncLabels();
         arkFunc.push(new ArkBlock("entry"));
-        for (let abcBlock of func.blocks) {
+        for (let [abcBlockIndex, abcBlock] of func.blocks.entries()) {
             let currentIndex = defIndex + abcBlock.index;
             let regs = new BlockRegs(func.regNum, func.paraNum);
             let arkBlock = new ArkBlock(abcBlock.label);
-            for (let [index, inst] of abcBlock.insts.entries()) {
+            for (let [instIndex, inst] of abcBlock.insts.entries()) {
                 switch (inst.op) {
                     case ArkOp.NEWLEXENV:
                     case ArkOp.NEWLEXENVWITHNAME: {
@@ -235,20 +235,21 @@ export class Abc2Mir {
                         let to = func.blockOf(target);
                         let toLabel = funcLabels.getOrInit(to);
                         arkBlock.push(new MirGoto(toLabel));
-                        DebugAsserts.assert(index == abcBlock.insts.length - 1, "jump/branch must be last inst");
+                        DebugAsserts.assert(instIndex == abcBlock.insts.length - 1, "jump/branch must be last inst");
                         break;
                     }
                     case ArkOp.JNEZ: {
                         let target = inst.ids[0];
-                        let to = func.blockOf(target);
+                        let trueBlock = func.blockOf(target);
+                        DebugAsserts.assert(abcBlockIndex + 1 < func.blocks.length, "jnez must have false block");
+                        let falseBlock = func.blocks[abcBlockIndex + 1];
                         let acc = regs.acc;
                         let cond = new MirBin(ArkBin.NotEq, acc, new MirNum(0));
                         arkBlock.push(cond);
-                        let trueLabel = funcLabels.getOrInit(to);
-                        // todo: update false label
-                        let falseLabel = new MirLabel("false");
+                        let trueLabel = funcLabels.getOrInit(trueBlock);
+                        let falseLabel = funcLabels.getOrInit(falseBlock);
                         arkBlock.push(new MirCond(cond, trueLabel, falseLabel));
-                        DebugAsserts.assert(index == abcBlock.insts.length - 1, "jump/branch must be last inst");
+                        DebugAsserts.assert(instIndex == abcBlock.insts.length - 1, "jump/branch must be last inst");
                         break;
                     }
                     case ArkOp.DEFINEMETHOD: {
