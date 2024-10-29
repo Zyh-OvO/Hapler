@@ -16,7 +16,7 @@ export class MirModuleBuilder {
 
         // demo for demo_branch_loop
         for (let [k, v] of this.arkProj.funcs) {
-            if (k === "com.example.myapplication.entry.ets.case.branch_loop.func_main_0") {
+            if (k === "com.example.myapplication.entry.ets.case.branch_loop.func_main_0:(any,any,any)") {
                 entries.push(k);
             }
         }

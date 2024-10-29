@@ -353,6 +353,7 @@ export class Abc2Mir {
 
     fromModule(name: string) {
         let entry = this.arkProj.findFunc(name)!;
-        this.fromFunc(entry, 0);
+        let abcFunc = this.fromFunc(entry, 0);
+        debugger;
     }
 }
