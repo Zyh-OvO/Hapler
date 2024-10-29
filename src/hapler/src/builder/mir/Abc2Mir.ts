@@ -295,7 +295,7 @@ export class Abc2Mir {
                         break;
                     }
                     default: {
-                        DebugAsserts.assert(true, `unimplement ${inst}`)
+                        Asserts.todo(`unimplement ${inst}`);
                     }
                 }
             }
