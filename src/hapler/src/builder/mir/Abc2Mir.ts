@@ -9,7 +9,6 @@ import { MirBin, MirCall, MirCallThis, MirCond, MirCopy, MirFunc, MirGet, MirGot
 import { DebugAsserts } from "../../utils/DebugAsserts";
 import { LexStack } from "./LexStack";
 import { Asserts } from "../../utils/Asserts";
-import { ar } from "vitest/dist/chunks/reporters.C4ZHgdxQ";
 import { AbcBlock } from "../../abc/AbcBlock";
 import { PhiElimination, PhiSet } from "../../pass/funcs/PhiElimination";
 
@@ -360,6 +359,7 @@ export class Abc2Mir {
 
     fromModule(name: string) {
         let entry = this.arkProj.findFunc(name)!;
-        this.buildArk(entry, 0);
+        let arkFunc = this.buildArk(entry, 0);
+        debugger;
     }
 }
