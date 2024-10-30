@@ -96,7 +96,20 @@ export class Abc2Mir {
         return new MirLexVar(name);
     }
 
-    fromFunc(func: AbcFunc, defIndex: number): ArkFunc {
+    buildArk(func: AbcFunc, defIndex: number) {
+        let arkFunc = this.abc2Mir(func, defIndex);
+        // reach def, mirreg -> phi -> copy
+        let passes = [
+            PhiElimination
+        ]
+        for (let Ptype of passes) {
+            let pass = new Ptype();
+            pass.run(arkFunc, new PhiSet());
+        }
+        return arkFunc;
+    }
+
+    abc2Mir(func: AbcFunc, defIndex: number): ArkFunc {
         let arkFunc = new ArkFunc(func.name);
         let funcLabels = new FuncLabels();
         for (let [abcBlockIndex, abcBlock] of func.blocks.entries()) {
@@ -257,7 +270,7 @@ export class Abc2Mir {
                     case ArkOp.DEFINEMETHOD: {
                         let id = inst.ids[0];
                         let sub = this.arkProj.findFunc(id)!;
-                        let subFunc = this.fromFunc(sub, currentIndex);
+                        let subFunc = this.buildArk(sub, currentIndex);
                         let mirFunc = new MirFunc(subFunc);
                         regs.acc = mirFunc;
                         break;
@@ -265,7 +278,7 @@ export class Abc2Mir {
                     case ArkOp.DEFINEFUNC: {
                         let id = inst.ids[0];
                         let sub = this.arkProj.findFunc(id)!;
-                        let subFunc = this.fromFunc(sub, currentIndex);
+                        let subFunc = this.buildArk(sub, currentIndex);
                         let mirFunc = new MirFunc(subFunc);
                         regs.acc = mirFunc;
                         break;
@@ -305,15 +318,7 @@ export class Abc2Mir {
         }
         // link blocks
         this.buildCfg(arkFunc);
-        // reach def, mirreg -> phi -> copy
-        let passes = [
-            PhiElimination
-        ]
-        for (let Ptype of passes) {
-            let pass = new Ptype();
-            pass.run(arkFunc, new PhiSet());
-        }
-        return arkFunc
+        return arkFunc;
     }
 
     private buildCfg(func: ArkFunc) {
@@ -355,6 +360,6 @@ export class Abc2Mir {
 
     fromModule(name: string) {
         let entry = this.arkProj.findFunc(name)!;
-        this.fromFunc(entry, 0);
+        this.buildArk(entry, 0);
     }
 }
