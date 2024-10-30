@@ -49,6 +49,10 @@ export class LexStack {
         let top = this.stack[this.stack.length - 1];
         // top.index in stack
         let index = this.stack.length - 1;
+        if (index < 0) {
+            // todo: logger
+            return new UnderflowLexEnv(level);
+        }
         while (level > 0) {
             if (index == 0) {
                 // todo: logger
