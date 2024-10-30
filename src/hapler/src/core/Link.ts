@@ -94,6 +94,23 @@ export class LinkList<T> {
         link.next = undefined;
     }
 
+    replace(oldLink: Link<T>, newLink: Link<T>): void {
+        // todo: check replace
+        newLink.prev = oldLink.prev;
+        newLink.next = oldLink.next;
+        if (oldLink.prev) {
+            oldLink.prev.next = newLink;
+        }
+        if (oldLink.next) {
+            oldLink.next.prev = newLink;
+        }
+        if (oldLink === this.header_) {
+            this.header_ = newLink;
+        }
+        oldLink.prev = undefined;
+        oldLink.next = undefined;
+    }
+
     getPrev(link: Link<T>): Link<T> | undefined {
         return link.prev;
     }

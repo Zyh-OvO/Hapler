@@ -2,6 +2,7 @@ import { Link } from "../core/Link";
 import { Unit } from "../core/Unit";
 import { ArkBin, ArkInstinct } from "./Ark";
 import { ArkBlock } from "./ArkBlock";
+import { ArkClass } from "./ArkClass";
 import { ArkFunc } from "./ArkFunc";
 
 export abstract class MirStmt extends Unit implements Link<MirStmt> {
@@ -228,6 +229,21 @@ export class MirFunc extends MirStmt {
     }
 }
 
+export class MirClass extends MirStmt {
+    private arkClass_: ArkClass;
+    constructor(arkClass: ArkClass) {
+        super([]);
+        this.arkClass_ = arkClass;
+    }
+    get arkClass(): ArkClass {
+        return this.arkClass_;
+    }
+    format(fmt: MirFmt): string {
+        return `class$${this.arkClass.ctFunc.name
+            }$${this.arkClass.props.map((v) => v.func.name).join("$")}`;
+    }
+}
+
 class PhiElement {
     private stmt_: MirStmt;
     private block_: ArkBlock;
@@ -247,22 +263,14 @@ class PhiElement {
 }
 
 export class MirPhi extends MirStmt {
-    private elements_: PhiElement[];
-
-    constructor(elements: PhiElement[]) {
-        let uses = elements.map((e) => e.stmt);
-        super(uses);
-        this.elements_ = elements;
-    }
-
-    get elements(): PhiElement[] {
-        return this.elements_;
+    constructor(elements: MirStmt[]) {
+        super(elements);
     }
 
     format(fmt: MirFmt): string {
         let str = "phi ";
-        for (let elem of this.elements_) {
-            str += `[${fmt.format(elem.stmt)} ${elem.block.label}] `;
+        for (let use of this.uses()) {
+            str += `${fmt.format(use.use)}, `;
         }
         return str;
     }
