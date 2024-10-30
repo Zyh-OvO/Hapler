@@ -40,9 +40,10 @@ export class ArkBlock implements Block {
         to.prevs.push(this);
     }
 
-    push(stmt: MirStmt) {
+    push(stmt: MirStmt): MirStmt {
         stmt.block = this;
-        this.stmts_.append(stmt)
+        this.stmts_.append(stmt);
+        return stmt;
     }
 
     stmts(): LinkList<MirStmt> {
