@@ -5,12 +5,14 @@ import { Unit } from "../../core/Unit";
 import { ArkBin, ArkInstinct } from "../../mir/Ark";
 import { ArkBlock } from "../../mir/ArkBlock";
 import { ArkFunc } from "../../mir/ArkFunc";
-import { MirBin, MirCall, MirCallThis, MirCond, MirCopy, MirFunc, MirGet, MirGoto, MirInstinct, MirLabel, MirLexVar, MirMeta, MirNum, MirReg, MirRet, MirStr } from "../../mir/Mir";
+import { MirBin, MirCall, MirCallThis, MirClass, MirCond, MirCopy, MirFunc, MirGet, MirGoto, MirInstinct, MirLabel, MirLexVar, MirMeta, MirNum, MirReg, MirRet, MirStr } from "../../mir/Mir";
 import { DebugAsserts } from "../../utils/DebugAsserts";
 import { LexStack } from "./LexStack";
 import { Asserts } from "../../utils/Asserts";
 import { AbcBlock } from "../../abc/AbcBlock";
 import { PhiElimination, PhiSet } from "../../pass/funcs/PhiElimination";
+import { ArkClass, ArkProp } from "../../mir/ArkClass";
+import { AbcLit } from "../../abc/AbcInst";
 
 // ark vm regs:
 // acc regs para
@@ -95,7 +97,7 @@ export class Abc2Mir {
         return new MirLexVar(name);
     }
 
-    buildArk(func: AbcFunc, defIndex: number) {
+    buildFunc(func: AbcFunc, defIndex: number) {
         let arkFunc = this.abc2Mir(func, defIndex);
         // reach def, mirreg -> phi -> copy
         let passes = [
@@ -106,6 +108,18 @@ export class Abc2Mir {
             pass.run(arkFunc, new PhiSet());
         }
         return arkFunc;
+    }
+
+    buildClass(ctor: string, lits: AbcLit[], defIndex: number): ArkClass {
+        // todo: class
+        let ctFunc = this.buildFunc(this.arkProj.findFunc(ctor)!, defIndex);
+        let props: ArkProp[] = [];
+        for (let lit of lits) {
+            let propFunc = this.buildFunc(this.arkProj.findFunc(lit.name)!, defIndex);
+            // 区分
+            props.push(new ArkProp(propFunc));
+        }
+        return new ArkClass(ctFunc, props);
     }
 
     abc2Mir(func: AbcFunc, defIndex: number): ArkFunc {
@@ -124,6 +138,13 @@ export class Abc2Mir {
                         this.lexStack.addEnv(func.id, num);
                         currentIndex += 1;
                         regs.acc = MirMeta.LEXENV;
+                        break;
+                    }
+                    case ArkOp.DEFINECLASSWITHBUFFER: {
+                        let arkClass = this.buildClass(inst.getStr(0), inst.getLitArray(), currentIndex);
+                        let mirClass = new MirClass(arkClass);
+                        regs.acc = mirClass;
+                        arkBlock.push(mirClass);
                         break;
                     }
                     case ArkOp.MOV: {
@@ -269,7 +290,7 @@ export class Abc2Mir {
                     case ArkOp.DEFINEMETHOD: {
                         let id = inst.ids[0];
                         let sub = this.arkProj.findFunc(id)!;
-                        let subFunc = this.buildArk(sub, currentIndex);
+                        let subFunc = this.buildFunc(sub, currentIndex);
                         let mirFunc = new MirFunc(subFunc);
                         regs.acc = mirFunc;
                         break;
@@ -277,7 +298,7 @@ export class Abc2Mir {
                     case ArkOp.DEFINEFUNC: {
                         let id = inst.ids[0];
                         let sub = this.arkProj.findFunc(id)!;
-                        let subFunc = this.buildArk(sub, currentIndex);
+                        let subFunc = this.buildFunc(sub, currentIndex);
                         let mirFunc = new MirFunc(subFunc);
                         regs.acc = mirFunc;
                         break;
@@ -358,8 +379,15 @@ export class Abc2Mir {
     }
 
     fromModule(name: string) {
+        // let entry = this.arkProj.findFunc(name)!;
+        // let arkFunc = this.buildFunc(entry, 0);
+        this.fromFunc(name);
+        debugger;
+    }
+
+    fromFunc(name: string) {
         let entry = this.arkProj.findFunc(name)!;
-        let arkFunc = this.buildArk(entry, 0);
+        let arkFunc = this.buildFunc(entry, 0);
         debugger;
     }
 }

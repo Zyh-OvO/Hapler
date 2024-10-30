@@ -32,9 +32,9 @@ export class PhiElimination implements Pass<ArkFunc, PhiSet> {
         for (let phi of arg.phis) {
             let phiBlock = phi.block!;
             let tmpStmt = new MirVar(`phi_tmp_${this.counter++}`);
-            for (let element of phi.elements) {
-                let stmt = element.stmt;
-                let stmtBlock = element.block;
+            for (let use of phi.uses()) {
+                let stmt = use.use as MirStmt;
+                let stmtBlock = stmt.block;
                 let copyStmt = new MirCopy(tmpStmt, stmt);
                 // todo: block undefined?
                 stmtBlock?.stmts().insertAfter(stmt, copyStmt);
