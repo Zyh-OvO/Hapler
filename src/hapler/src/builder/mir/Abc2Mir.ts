@@ -140,13 +140,6 @@ export class Abc2Mir {
                         regs.acc = MirMeta.LEXENV;
                         break;
                     }
-                    case ArkOp.DEFINECLASSWITHBUFFER: {
-                        let arkClass = this.buildClass(inst.getStr(0), inst.getLitArray(), currentIndex);
-                        let mirClass = new MirClass(arkClass);
-                        regs.acc = mirClass;
-                        arkBlock.push(mirClass);
-                        break;
-                    }
                     case ArkOp.MOV: {
                         let to = inst.regs[0];
                         let from = inst.regs[1];
@@ -221,7 +214,10 @@ export class Abc2Mir {
                         break;
                     }
                     case ArkOp.DEFINECLASSWITHBUFFER: {
-                        Asserts.todo("class");
+                        let arkClass = this.buildClass(inst.getStr(0), inst.getLitArray(), currentIndex);
+                        let mirClass = new MirClass(arkClass);
+                        regs.acc = mirClass;
+                        arkBlock.push(mirClass);
                         break;
                     }
                     case ArkOp.ADD2: {

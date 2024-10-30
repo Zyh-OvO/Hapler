@@ -9,10 +9,12 @@ export abstract class MirStmt extends Unit implements Link<MirStmt> {
     prev: Link<MirStmt>;
     next: Link<MirStmt>;
     block?: ArkBlock;
-    constructor(uses: Unit[]) {
+    isJmp: boolean;
+    constructor(uses: Unit[], isJmp = false) {
         super(uses);
         this.prev = this;
         this.next = this;
+        this.isJmp = isJmp;
     }
     abstract format(fmt: MirFmt): string;
 }
@@ -139,7 +141,7 @@ export class MirBin extends MirStmt {
 
 export class MirRet extends MirStmt {
     constructor(value: Unit) {
-        super([value]);
+        super([value], true);
     }
     format(fmt: MirFmt): string {
         return `return ${fmt.format(this.useAt(0))}`;
@@ -148,7 +150,7 @@ export class MirRet extends MirStmt {
 
 export class MirGoto extends MirStmt {
     constructor(target: MirLabel) {
-        super([target]);
+        super([target], true);
     }
 
     get target(): MirLabel {
@@ -161,7 +163,7 @@ export class MirGoto extends MirStmt {
 
 export class MirCond extends MirStmt {
     constructor(cond: Unit, trueLabel: MirLabel, falseLabel: MirLabel) {
-        super([cond, trueLabel, falseLabel]);
+        super([cond, trueLabel, falseLabel], true);
     }
 
     get cond(): Unit {
@@ -241,24 +243,6 @@ export class MirClass extends MirStmt {
     format(fmt: MirFmt): string {
         return `class$${this.arkClass.ctFunc.name
             }$${this.arkClass.props.map((v) => v.func.name).join("$")}`;
-    }
-}
-
-class PhiElement {
-    private stmt_: MirStmt;
-    private block_: ArkBlock;
-
-    constructor(stmt: MirStmt, block: ArkBlock) {
-        this.stmt_ = stmt;
-        this.block_ = block;
-    }
-
-    get stmt(): MirStmt {
-        return this.stmt_;
-    }
-
-    get block(): ArkBlock {
-        return this.block_;
     }
 }
 

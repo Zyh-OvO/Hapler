@@ -2,6 +2,7 @@ import { LinkList } from "../../core/Link";
 import { Config, Pass } from "../../core/Pass";
 import { ArkFunc } from "../../mir/ArkFunc";
 import { MirCopy, MirPhi, MirStmt, MirVar } from "../../mir/Mir";
+import { DebugAsserts } from "../../utils/DebugAsserts";
 
 export class PhiSet {
     private phis_: Set<MirPhi>;
@@ -31,17 +32,29 @@ export class PhiElimination implements Pass<ArkFunc, PhiSet> {
     run(t: ArkFunc, arg: PhiSet): void {
         for (let phi of arg.phis) {
             let phiBlock = phi.block!;
-            let tmpStmt = new MirVar(`phi_tmp_${this.counter++}`);
+            let tmpStmt1 = new MirVar(`phi_tmp_${this.counter++}`);
             for (let use of phi.uses()) {
                 let stmt = use.use as MirStmt;
-                let stmtBlock = stmt.block;
-                let copyStmt = new MirCopy(tmpStmt, stmt);
-                // todo: block undefined?
-                stmtBlock?.stmts().insertAfter(stmt, copyStmt);
+                let stmtBlock = stmt.block!;
+                DebugAsserts.assert(stmtBlock !== undefined, "stmt block is undefined");
+                let copyStmt = new MirCopy(tmpStmt1, stmt);
+                // todo: tmpStmt1 or copyStmt
+                stmt.replaceUsers(tmpStmt1);
+                if (stmtBlock.stmts().contains(stmt)) {
+                    stmtBlock.stmts().replace(stmt, copyStmt);
+                } else {
+                    let endStmt = stmtBlock.last();
+                    if (endStmt && endStmt.isJmp) {
+                        stmtBlock.stmts().insertBefore(endStmt, copyStmt);
+                    } else {
+                        stmtBlock.stmts().append(copyStmt);
+                    }
+                }
             }
-            let copyStmt = new MirCopy(phi, tmpStmt);
-            phiBlock.stmts().insertAfter(phi, copyStmt);
-            phiBlock.stmts().remove(phi);
+            let tmpstmt2 = new MirVar(`phi_tmp_${this.counter++}`);
+            let copyStmt = new MirCopy(tmpstmt2, tmpStmt1);
+            phi.replaceUsers(tmpstmt2);
+            phiBlock.stmts().replace(phi, copyStmt);
         }
     }
 }

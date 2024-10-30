@@ -111,11 +111,24 @@ export class LinkList<T> {
         oldLink.next = undefined;
     }
 
+    contains(link: Link<T>): boolean {
+        for (let l of this) {
+            if (l === link) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     getPrev(link: Link<T>): Link<T> | undefined {
         return link.prev;
     }
 
     getNext(link: Link<T>): Link<T> | undefined {
         return link.next;
+    }
+
+    getEnd(): Link<T> | undefined {
+        return this.header_? this.header_!.prev! : undefined;
     }
 }
