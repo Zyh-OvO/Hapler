@@ -183,7 +183,7 @@ export class MirCall extends MirStmt {
     }
     format(fmt: MirFmt): string {
         let args = "";
-        for (let use of this.uses()){
+        for (let use of this.uses()) {
             args += `${fmt.format(use.use)}, `;
         }
         return `call ${args}`;
@@ -225,5 +225,45 @@ export class MirFunc extends MirStmt {
     }
     format(fmt: MirFmt): string {
         return `func$${this.arkFunc.name}`;
+    }
+}
+
+class PhiElement {
+    private stmt_: MirStmt;
+    private block_: ArkBlock;
+
+    constructor(stmt: MirStmt, block: ArkBlock) {
+        this.stmt_ = stmt;
+        this.block_ = block;
+    }
+
+    get stmt(): MirStmt {
+        return this.stmt_;
+    }
+
+    get block(): ArkBlock {
+        return this.block_;
+    }
+}
+
+export class MirPhi extends MirStmt {
+    private elements_: PhiElement[];
+
+    constructor(elements: PhiElement[]) {
+        let uses = elements.map((e) => e.stmt);
+        super(uses);
+        this.elements_ = elements;
+    }
+
+    get elements(): PhiElement[] {
+        return this.elements_;
+    }
+
+    format(fmt: MirFmt): string {
+        let str = "phi ";
+        for (let elem of this.elements_) {
+            str += `[${fmt.format(elem.stmt)} ${elem.block.label}] `;
+        }
+        return str;
     }
 }
