@@ -256,8 +256,7 @@ export class Abc2Mir {
                     }
                     case ArkOp.INC: {
                         let acc = regs.acc;
-                        let mir = new MirBin(ArkBin.Add, acc, new MirNum(1));
-                        arkBlock.push(mir);
+                        let mir = arkBlock.push(new MirBin(ArkBin.Add, acc, new MirNum(1)));
                         regs.acc = mir;
                         break;
                     }
