@@ -1,5 +1,5 @@
-import { ArkFlags } from "./ArkFlags";
-import { ArkOp } from "./ArkOp";
+import { AbcFlags } from "./AbcFlags";
+import { AbcOp } from "./AbcOp";
 
 export class AbcLit {
     name: string;
@@ -16,13 +16,13 @@ export class AbcLit {
 }
 
 export class AbcInst {
-    op: ArkOp;
+    op: AbcOp;
     imms: number[];
     regs: number[];
     ids: string[];
     flag: number;
 
-    constructor(op: ArkOp, imms: number[], regs: number[], ids: string[], flag: number) {
+    constructor(op: AbcOp, imms: number[], regs: number[], ids: string[], flag: number) {
         this.op = op
         this.imms = imms;
         this.regs = regs;
@@ -42,7 +42,7 @@ export class AbcInst {
         return [];
     }
 
-    hasFlag(flagToCheck: ArkFlags): boolean {
+    hasFlag(flagToCheck: AbcFlags): boolean {
         return (this.flag & flagToCheck) !== 0;
     }
 }

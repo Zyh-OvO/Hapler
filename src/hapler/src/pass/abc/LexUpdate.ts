@@ -4,7 +4,7 @@
 import { DebugAsserts } from "../../utils/DebugAsserts";
 
 import { AbcFunc } from "../../abc/AbcFunc";
-import { ArkOp } from "../../abc/ArkOp";
+import { AbcOp } from "../../abc/AbcOp";
 import { Config, Pass } from "../../core/Pass";
 import { CFG, LexBlock } from "../../core/CFG";
 

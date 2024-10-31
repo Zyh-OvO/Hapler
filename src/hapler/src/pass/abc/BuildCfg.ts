@@ -1,5 +1,5 @@
 import { AbcFunc } from "../../abc/AbcFunc";
-import { ArkOp } from "../../abc/ArkOp";
+import { AbcOp } from "../../abc/AbcOp";
 import { Config, Pass } from "../../core/Pass";
 
 export class BuildCfg implements Pass<AbcFunc> {
@@ -17,44 +17,44 @@ export class BuildCfg implements Pass<AbcFunc> {
             let inst = block.last();
             if (inst) {
                 switch (inst.op) {
-                    case ArkOp.JMP: {
+                    case AbcOp.JMP: {
                         let label = inst.ids[0];
                         let target = func.blockOf(label);
                         block.link(target);
                         break;
                     }
-                    case ArkOp.JEQZ:
-                    case ArkOp.JNEZ:
-                    case ArkOp.JSTRICTEQZ:
-                    case ArkOp.JNSTRICTEQZ:
-                    case ArkOp.JEQNULL:
-                    case ArkOp.JNENULL:
-                    case ArkOp.JSTRICTEQNULL:
-                    case ArkOp.JNSTRICTEQNULL:
-                    case ArkOp.JEQUNDEFINED:
-                    case ArkOp.JNEUNDEFINED:
-                    case ArkOp.JSTRICTEQUNDEFINED:
-                    case ArkOp.JNSTRICTEQUNDEFINED:
-                    case ArkOp.JEQ:
-                    case ArkOp.JNE:
-                    case ArkOp.JSTRICTEQ:
-                    case ArkOp.JNSTRICTEQ: {
+                    case AbcOp.JEQZ:
+                    case AbcOp.JNEZ:
+                    case AbcOp.JSTRICTEQZ:
+                    case AbcOp.JNSTRICTEQZ:
+                    case AbcOp.JEQNULL:
+                    case AbcOp.JNENULL:
+                    case AbcOp.JSTRICTEQNULL:
+                    case AbcOp.JNSTRICTEQNULL:
+                    case AbcOp.JEQUNDEFINED:
+                    case AbcOp.JNEUNDEFINED:
+                    case AbcOp.JSTRICTEQUNDEFINED:
+                    case AbcOp.JNSTRICTEQUNDEFINED:
+                    case AbcOp.JEQ:
+                    case AbcOp.JNE:
+                    case AbcOp.JSTRICTEQ:
+                    case AbcOp.JNSTRICTEQ: {
                         block.link(nextBlock);
                         let label = inst.ids[0];
                         let target = func.blockOf(label);
                         block.link(target);
                         break;
                     }
-                    case ArkOp.RETURN:
-                    case ArkOp.RETURNUNDEFINED: {
+                    case AbcOp.RETURN:
+                    case AbcOp.RETURNUNDEFINED: {
                         block.link(exitBlock);
                         break;
                     }
-                    case ArkOp.THROW:
-                    case ArkOp.THROW_NOTEXISTS:
-                    case ArkOp.THROW_PATTERNNONCOERCIBLE:
-                    case ArkOp.THROW_DELETESUPERPROPERTY:
-                    case ArkOp.THROW_CONSTASSIGNMENT: {
+                    case AbcOp.THROW:
+                    case AbcOp.THROW_NOTEXISTS:
+                    case AbcOp.THROW_PATTERNNONCOERCIBLE:
+                    case AbcOp.THROW_DELETESUPERPROPERTY:
+                    case AbcOp.THROW_CONSTASSIGNMENT: {
                         block.link(exitBlock);
                         for(let trap of func.traps){
                             if(trap.tries.includes(block)){
@@ -65,13 +65,13 @@ export class BuildCfg implements Pass<AbcFunc> {
                         }
                         break;
                     }
-                    case ArkOp.TRYLDGLOBALBYNAME:
-                    case ArkOp.TRYSTGLOBALBYNAME:
-                    case ArkOp.CALLRUNTIME_TOPROPERTYKEY:
-                    case ArkOp.THROW_IFNOTOBJECT:
-                    case ArkOp.THROW_UNDEFINEDIFHOLE:
-                    case ArkOp.THROW_IFSUPERNOTCORRECTCALL:
-                    case ArkOp.THROW_UNDEFINEDIFHOLEWITHNAME: {
+                    case AbcOp.TRYLDGLOBALBYNAME:
+                    case AbcOp.TRYSTGLOBALBYNAME:
+                    case AbcOp.CALLRUNTIME_TOPROPERTYKEY:
+                    case AbcOp.THROW_IFNOTOBJECT:
+                    case AbcOp.THROW_UNDEFINEDIFHOLE:
+                    case AbcOp.THROW_IFSUPERNOTCORRECTCALL:
+                    case AbcOp.THROW_UNDEFINEDIFHOLEWITHNAME: {
                         // fallthrough
                     }
                     default: {

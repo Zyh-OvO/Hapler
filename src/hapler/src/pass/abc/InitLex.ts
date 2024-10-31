@@ -1,5 +1,5 @@
 import { AbcFunc } from "../../abc/AbcFunc";
-import { ArkOp } from "../../abc/ArkOp";
+import { AbcOp } from "../../abc/AbcOp";
 import { Config, Pass } from "../../core/Pass";
 
 export class InitLex implements Pass<AbcFunc> {
@@ -15,14 +15,14 @@ export class InitLex implements Pass<AbcFunc> {
             let update = 0;
             for (let inst of block.insts) {
                 switch (inst.op) {
-                    case ArkOp.NEWLEXENV:
-                    case ArkOp.NEWLEXENVWITHNAME:
-                    case ArkOp.WIDE_NEWLEXENV:
-                    case ArkOp.WIDE_NEWLEXENVWITHNAME: {
+                    case AbcOp.NEWLEXENV:
+                    case AbcOp.NEWLEXENVWITHNAME:
+                    case AbcOp.WIDE_NEWLEXENV:
+                    case AbcOp.WIDE_NEWLEXENVWITHNAME: {
                         update++;
                         break;
                     }
-                    case ArkOp.POPLEXENV: {
+                    case AbcOp.POPLEXENV: {
                         update--;
                         break;
                     }

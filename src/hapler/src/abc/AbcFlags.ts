@@ -1,4 +1,4 @@
-export enum ArkFlags {
+export enum AbcFlags {
     NONE = 0x0,
     JUMP = 0x1,
     COND = 0x2,

@@ -2,9 +2,9 @@ import * as fs from 'fs';
 import { AbcProj } from '../../abc/AbcProj';
 import { AbcFunc } from '../../abc/AbcFunc';
 import { AbcInst } from '../../abc/AbcInst';
-import { ArkOp, ArkOpHelper } from '../../abc/ArkOp';
+import { AbcOp, ArkOpHelper } from '../../abc/AbcOp';
 import { AbcBlock } from '../../abc/AbcBlock';
-import { ArkFlags } from '../../abc/ArkFlags';
+import { AbcFlags } from '../../abc/AbcFlags';
 export class JsonParser {
     jsdata: any;
     arkProj: AbcProj;
@@ -47,7 +47,7 @@ export class JsonParser {
             block.append(abcInst);
             if (index < obj["instructions"].length - 1 && 
                 !obj["instructions"][index + 1]["label"] && 
-                (abcInst.hasFlag(ArkFlags.JUMP) || abcInst.hasFlag(ArkFlags.COND) || abcInst.hasFlag(ArkFlags.RETURN) || abcInst.hasFlag(ArkFlags.THROWING))) {
+                (abcInst.hasFlag(AbcFlags.JUMP) || abcInst.hasFlag(AbcFlags.COND) || abcInst.hasFlag(AbcFlags.RETURN) || abcInst.hasFlag(AbcFlags.THROWING))) {
                 const newBlockLabel = `label_${index}`;
                 console.log(`label_${index}`)
                 block = func.block(newBlockLabel);

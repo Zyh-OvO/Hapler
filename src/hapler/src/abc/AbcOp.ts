@@ -1,4 +1,4 @@
-export enum ArkOp {
+export enum AbcOp {
     LDUNDEFINED,
     LDNULL,
     LDTRUE,
@@ -256,10 +256,10 @@ export enum ArkOp {
 }
 
 export class ArkOpHelper {
-    static fromIndex(index: number): ArkOp {
-        const opValues = Object.values(ArkOp).filter(value => typeof value === "number") as ArkOp[]; // 只保留数值部分
+    static fromIndex(index: number): AbcOp {
+        const opValues = Object.values(AbcOp).filter(value => typeof value === "number") as AbcOp[]; // 只保留数值部分
         if (index < 0 || index >= opValues.length) {
-            return ArkOp.INVALID;
+            return AbcOp.INVALID;
         }
         return opValues[index];  // 返回对应的 ArkOp
     }
