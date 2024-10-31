@@ -160,7 +160,7 @@ export abstract class Unit<T extends Unit<T>> {
             // console.log(`use num ${this.cmpUserNum(3)} 3`);
             return;
         }
-        else{
+        else {
             // console.log("add use " + use);
             this.first_user_.link(use);
         }
@@ -212,7 +212,7 @@ export abstract class Unit<T extends Unit<T>> {
             }
             current = current.next;
             if (current === this.first_user_) {
-                console.log(""+current + " meet header " + useNum);
+                console.log("" + current + " meet header " + useNum);
                 break;
             }
         } while (true);
@@ -220,7 +220,7 @@ export abstract class Unit<T extends Unit<T>> {
         return Order.cmp(useNum, num)
     }
 
-    replaceUsers(to: T) {
+    replaceUsers(to: Unit<T>) {
         if (!this.first_user_) {
             return
         }
