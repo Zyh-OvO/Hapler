@@ -7,14 +7,16 @@ function sum(a: number, b: number) {
 
 test('test withDefs', () => {
     let ir = new MirInstinct(ArkInstinct.IsFalse,[]);
-    expect(ir.withDefs).toBe(false)
+    expect(ir.withDefs).toBe(true)
 })
 
 test('parse json', () => {
-    let ir = new MirInstinct(ArkInstinct.IsFalse,[]);
-    expect(ir.cmpUserNum(0).gt()).toBe(true)
-    let add = new MirCall(ir, [ir, ir]);
-    expect(add.cmpUserNum(1).lt()).toBe(true)
-    let add2 = new MirCall(ir, [add, add]);
-    expect(add.cmpUserNum(2).eq()).toBe(true)
+    let isFalse = new MirInstinct(ArkInstinct.IsFalse,[]);
+    // expect(isFalse.cmpUserNum(0).eq()).toBe(true)
+    let add = new MirCall(isFalse, [isFalse, isFalse]);
+    expect(isFalse.cmpUserNum(3).eq()).toBe(true);
+    let add2 = new MirCall(isFalse, [add, add]);
+    expect(add.cmpUserNum(2).eq()).toBe(true);
+    expect(add2.cmpUserNum(0).eq()).toBe(true);
+    expect(isFalse.cmpUserNum(4).eq()).toBe(true);
 })

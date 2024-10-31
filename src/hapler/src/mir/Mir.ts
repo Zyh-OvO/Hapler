@@ -5,22 +5,25 @@ import { ArkBlock } from "./ArkBlock";
 import { ArkClass } from "./ArkClass";
 import { ArkFunc } from "./ArkFunc";
 
-export abstract class MirStmt extends Unit implements Link<MirStmt> {
+export abstract class MirStmt extends Unit<MirStmt> implements Link<MirStmt> {
     prev: Link<MirStmt>;
     next: Link<MirStmt>;
     block?: ArkBlock;
     isJmp: boolean;
-    constructor(uses: Unit[], isJmp = false) {
+    constructor(uses: MirStmt[], isJmp = false) {
         super(uses);
         this.prev = this;
         this.next = this;
         this.isJmp = isJmp;
     }
     abstract format(fmt: MirFmt): string;
+    useAt(index: number): MirStmt {
+        return super.useAt(index) as MirStmt;
+    }
 }
 
 export interface MirFmt {
-    format(unit: Unit): string;
+    format(unit: Unit<MirStmt>): string;
 }
 
 export class MirMeta extends MirStmt {
@@ -41,11 +44,14 @@ export class MirMeta extends MirStmt {
 }
 
 // special inst used by runtime
-export class MirInstinct extends Unit {
+export class MirInstinct extends MirStmt {
     private name: ArkInstinct;
-    constructor(name: ArkInstinct, args: Unit[]) {
+    constructor(name: ArkInstinct, args: MirStmt[]) {
         super(args);
         this.name = name;
+    }
+    format(fmt: MirFmt): string {
+        throw new Error("Method not implemented.");
     }
 }
 
@@ -120,7 +126,7 @@ export class MirLabel extends MirStmt {
 }
 
 export class MirCopy extends MirStmt {
-    constructor(to: Unit, from: Unit) {
+    constructor(to: MirStmt, from: MirStmt) {
         super([to, from]);
     }
     format(fmt: MirFmt): string {
@@ -130,7 +136,7 @@ export class MirCopy extends MirStmt {
 
 export class MirBin extends MirStmt {
     private op: ArkBin;
-    constructor(op: ArkBin, left: Unit, right: Unit) {
+    constructor(op: ArkBin, left: MirStmt, right: MirStmt) {
         super([left, right]);
         this.op = op;
     }
@@ -140,7 +146,7 @@ export class MirBin extends MirStmt {
 }
 
 export class MirRet extends MirStmt {
-    constructor(value: Unit) {
+    constructor(value: MirStmt) {
         super([value], true);
     }
     format(fmt: MirFmt): string {
@@ -162,12 +168,12 @@ export class MirGoto extends MirStmt {
 }
 
 export class MirCond extends MirStmt {
-    constructor(cond: Unit, trueLabel: MirLabel, falseLabel: MirLabel) {
+    constructor(cond: MirStmt, trueLabel: MirLabel, falseLabel: MirLabel) {
         super([cond, trueLabel, falseLabel], true);
     }
 
-    get cond(): Unit {
-        return this.useAt(0)
+    get cond(): MirStmt {
+        return this.useAt(0) as MirStmt
     }
     get trueLabel(): MirLabel {
         return this.useAt(1) as MirLabel;
@@ -181,7 +187,7 @@ export class MirCond extends MirStmt {
 }
 
 export class MirCall extends MirStmt {
-    constructor(target: Unit, args: Unit[]) {
+    constructor(target: MirStmt, args: MirStmt[]) {
         super([target, ...args]);
     }
     format(fmt: MirFmt): string {
@@ -194,13 +200,13 @@ export class MirCall extends MirStmt {
 }
 
 export class MirCallThis extends MirCall {
-    constructor(target: Unit, this_: Unit, args: Unit[]) {
+    constructor(target: MirStmt, this_: MirStmt, args: MirStmt[]) {
         super(target, [this_, ...args]);
     }
 }
 
 export class MirGet extends MirStmt {
-    constructor(obj: Unit, key: Unit) {
+    constructor(obj: MirStmt, key: MirStmt) {
         super([obj, key]);
     }
     format(fmt: MirFmt): string {
@@ -209,7 +215,7 @@ export class MirGet extends MirStmt {
 }
 
 export class MirSet extends MirStmt {
-    constructor(target: Unit, obj: Unit, key: Unit) {
+    constructor(target: MirStmt, obj: MirStmt, key: MirStmt) {
         super([target, obj, key]);
     }
     format(fmt: MirFmt): string {

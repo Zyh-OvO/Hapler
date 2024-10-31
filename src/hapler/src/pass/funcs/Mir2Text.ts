@@ -1,10 +1,9 @@
 import { Config, Pass } from "../../core/Pass";
-import { Unit } from "../../core/Unit";
 import { ArkFunc } from "../../mir/ArkFunc";
 import { MirFmt, MirStmt } from "../../mir/Mir";
 
 class CacheFmt implements MirFmt {
-    nodes: Map<Unit, number> = new Map();
+    nodes: Map<MirStmt, number> = new Map();
     format(unit: MirStmt): string {
         if (this.nodes.has(unit)) {
             return `$n${this.nodes.get(unit)}`;
@@ -17,7 +16,7 @@ class CacheFmt implements MirFmt {
 export class Mir2Text implements Pass<ArkFunc, void, string[]> {
     constructor() {
     }
-    
+
     get name(): string {
         return "mir nodes to string";
     }

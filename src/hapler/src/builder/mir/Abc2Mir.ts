@@ -1,11 +1,10 @@
 import { AbcFunc } from "../../abc/AbcFunc";
 import { AbcProj } from "../../abc/AbcProj";
 import { ArkOp } from "../../abc/ArkOp";
-import { Unit } from "../../core/Unit";
 import { ArkBin, ArkInstinct } from "../../mir/Ark";
 import { ArkBlock } from "../../mir/ArkBlock";
 import { ArkFunc } from "../../mir/ArkFunc";
-import { MirBin, MirCall, MirCallThis, MirClass, MirCond, MirCopy, MirFunc, MirGet, MirGoto, MirInstinct, MirLabel, MirLexVar, MirMeta, MirNum, MirReg, MirRet, MirStr } from "../../mir/Mir";
+import { MirBin, MirCall, MirCallThis, MirClass, MirCond, MirCopy, MirFunc, MirGet, MirGoto, MirInstinct, MirLabel, MirLexVar, MirMeta, MirNum, MirReg, MirRet, MirStmt, MirStr } from "../../mir/Mir";
 import { DebugAsserts } from "../../utils/DebugAsserts";
 import { LexStack } from "./LexStack";
 import { Asserts } from "../../utils/Asserts";
@@ -19,8 +18,8 @@ import { AbcLit } from "../../abc/AbcInst";
 export class BlockRegs {
     // local regs
     block: ArkBlock;
-    uses: Unit[];
-    defs: Unit[];
+    uses: MirStmt[];
+    defs: MirStmt[];
     regNum: number;
     paraNum: number;
     constructor(reg: number, para: number, block: ArkBlock) {
@@ -31,31 +30,31 @@ export class BlockRegs {
         this.block = block;
     }
 
-    get acc(): Unit {
+    get acc(): MirStmt {
         return this.getOrInit(0);
     }
 
-    set acc(value: Unit) {
+    set acc(value: MirStmt) {
         this.defs[0] = value;
     }
 
-    setArg(index: number, value: Unit) {
+    setArg(index: number, value: MirStmt) {
         this.defs[1 + this.regNum + index] = value;
     }
 
-    setReg(index: number, value: Unit) {
+    setReg(index: number, value: MirStmt) {
         this.defs[1 + index] = value;
     }
 
-    getArg(index: number): Unit {
+    getArg(index: number): MirStmt {
         return this.getOrInit(1 + this.regNum + index)
     }
 
-    getReg(index: number): Unit {
+    getReg(index: number): MirStmt {
         return this.getOrInit(1 + index)
     }
 
-    getOrInit(index: number): Unit {
+    getOrInit(index: number): MirStmt {
         if (!this.defs[index]) {
             let reg = new MirReg(index);
             this.block.push(reg);

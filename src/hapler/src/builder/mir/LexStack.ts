@@ -1,12 +1,10 @@
-import { time } from "console";
-import { Unit } from "../../core/Unit";
-import { MirLexVar } from "../../mir/Mir";
+import { MirLexVar, MirStmt } from "../../mir/Mir";
 import { DebugAsserts } from "../../utils/DebugAsserts";
 
 export class LexEnv {
     func: number;// define func
     upper: number;// upper lex env index
-    slots: Unit[];
+    slots: MirStmt[];
     constructor(func: number, upper: number, num: number, id: number) {
         this.func = func;
         this.upper = upper;
@@ -16,7 +14,7 @@ export class LexEnv {
         }
     }
 
-    getSlot(slot: number): Unit {
+    getSlot(slot: number): MirStmt {
         DebugAsserts.assert(this.slots[slot] != undefined, `slot ${slot} is undefined`);
         return this.slots[slot]
     }
@@ -28,7 +26,7 @@ export class UnderflowLexEnv extends LexEnv {
         super(0, 0, 0, 0);
         this.level = level;
     }
-    getSlot(slot: number): Unit {
+    getSlot(slot: number): MirStmt {
         return new MirLexVar(`$u$${this.level}$${slot}`);
     }
 }

@@ -20,6 +20,19 @@ export class Order {
         }
     }
 
+    toString():string{
+        if(this === Order.GT){
+            return "GT";
+        }
+        if(this === Order.EQ){
+            return "EQ";
+        }
+        if(this === Order.LT){
+            return "LT";
+        }
+        return "UnOrdered"
+    }
+
     gt(): boolean {
         return this.value > 0
     }
