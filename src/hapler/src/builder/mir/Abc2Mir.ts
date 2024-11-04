@@ -12,6 +12,7 @@ import { AbcBlock } from "../../abc/AbcBlock";
 import { PhiElimination, PhiSet } from "../../pass/funcs/PhiElimination";
 import { ArkClass, ArkProp } from "../../mir/ArkClass";
 import { AbcLit } from "../../abc/AbcInst";
+import { ReachDef } from "../../pass/funcs/ReachDef";
 
 // ark vm regs:
 // acc regs para
@@ -125,6 +126,7 @@ export class Abc2Mir {
     abc2Mir(func: AbcFunc, defIndex: number): ArkFunc {
         let arkFunc = new ArkFunc(func.name);
         let funcLabels = new FuncLabels();
+        ReachDef.clearBlockRegMap();
         for (let [abcBlockIndex, abcBlock] of func.blocks.entries()) {
             let currentIndex = defIndex + abcBlock.index;
             let arkBlock = new ArkBlock(abcBlock.label);
@@ -329,6 +331,7 @@ export class Abc2Mir {
                     }
                 }
             }
+            ReachDef.addBlockReg(abcBlock,regs);
             arkFunc.push(arkBlock);
         }
         // link blocks

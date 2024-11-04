@@ -4,9 +4,11 @@ import { Config, Pass } from "../../core/Pass";
 import { Unit } from "../../core/Unit";
 import { ArkBlock } from "../../mir/ArkBlock";
 import { ArkFunc } from "../../mir/ArkFunc";
-import { MirStmt, MirVar } from "../../mir/Mir";
+import { MirPhi, MirStmt, MirVar } from "../../mir/Mir";
 
 export class ReachDef implements Pass<ArkFunc>{
+    static blockRegMap: Map<Block, BlockRegs> = new Map();
+
     get name(): string {
         return "detach local used stmts";
     }
@@ -14,17 +16,19 @@ export class ReachDef implements Pass<ArkFunc>{
         // ignore, no config
     }
 
-    getBlock(reg:BlockRegs):ArkBlock{
-        return new ArkBlock("");
+    static addBlockReg(block: Block, reg: BlockRegs): void {
+        this.blockRegMap.set(block, reg);
     }
 
-    run(t: ArkFunc): void {
-        // // inputs
-        // let regs:BlockRegs[] = [];
+    static getBlockReg(block: Block): BlockRegs | undefined {
+        return this.blockRegMap.get(block);
+    }
 
-        // for (let reg of regs){
-            
-        // }
+    static clearBlockRegMap(): void {
+        this.blockRegMap.clear();
+    }
+
+    run(t: ArkFunc): void {  
         let inDef: Map<Block, Set<MirStmt>> = new Map();
         let outDef: Map<Block, Set<MirStmt>> = new Map();
 
@@ -40,17 +44,16 @@ export class ReachDef implements Pass<ArkFunc>{
                 let gen: Set<MirStmt> = new Set();
                 let kill: Set<MirStmt> = new Set();
 
-                for (let stmtLink of block.stmts()) {
-                    let stmt = stmtLink as MirStmt;
-                    if (stmt.withDefs) {
-                        gen.add(stmt);
-                        inDef.get(block)!.forEach((existingStmt) => {
-                            if (existingStmt.withDefs && existingStmt.useAt(0) === stmt.useAt(0)) {
-                                kill.add(existingStmt);
-                            }
-                        });
-                    }
+                let defs = ReachDef.getBlockReg(block)!.defs;
+                for (let stmt of defs) {
+                    gen.add(stmt);
                 }
+                inDef.get(block)!.forEach((stmt) => {
+                    //todo: match kill & gen the same var
+                    if (gen.has(stmt)) {
+                        kill.add(stmt);
+                    }
+                });
                     
                 // 计算 in[block] 为每个前驱的 out[pred] 的并集
                 let inSet: Set<MirStmt> = new Set();
@@ -74,6 +77,22 @@ export class ReachDef implements Pass<ArkFunc>{
             });
         }
 
+        t.blocks.forEach(block => {
+            for (let stmt of block.stmts()){
+                if (stmt instanceof MirVar) {
+                    //todo: match def & use the same var
+                    let reachingDefs = Array.from(inDef.get(block)!)
+                    .filter(def => def instanceof MirVar && (def as MirVar) === stmt);
+        
+                    if (reachingDefs.length === 1) {
+                        block.stmts().replace(stmt,reachingDefs[0]);
+                    } else if (reachingDefs.length > 1) {
+                        let phiNode = new MirPhi(reachingDefs);
+                        block.stmts().replace(stmt,phiNode);
+                    }
+                }
+            }
+        });
     }
 
     setEquals(setA: Set<any>, setB: Set<any>): boolean {
