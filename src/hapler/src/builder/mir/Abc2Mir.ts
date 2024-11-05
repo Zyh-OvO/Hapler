@@ -80,7 +80,7 @@ export class Abc2Mir {
     }
 
     lexStack(): LexStack {
-        return Asserts.todo("");
+        return this.funcBulder.lexStack();
     }
 
     abc2Mir(blockIndex: number, abcBlock: AbcBlock): BuildBlock {

@@ -1,14 +1,11 @@
 import { AbcBlock } from "../../abc/AbcBlock";
 import { AbcFunc } from "../../abc/AbcFunc";
 import { AbcProj } from "../../abc/AbcProj";
-import { ArkBlock } from "../../mir/ArkBlock";
 import { ArkFunc } from "../../mir/ArkFunc";
 import { MirCond, MirGoto, MirLabel, MirRet } from "../../mir/Mir";
 import { ClassDefine } from "../../pass/funcs/ClassDefine";
-import { PhiElimination, PhiSet } from "../../pass/funcs/PhiElimination";
-import { ReachDef } from "../../pass/funcs/ReachDef";
-import { Asserts } from "../../utils/Asserts";
-import { Abc2Mir, BlockRegs } from "./Abc2Mir";
+import { Abc2Mir } from "./Abc2Mir";
+import { LexStack } from "./LexStack";
 import { ModuleBuilder } from "./ModuleBuilder";
 
 class FuncLabels {
@@ -50,6 +47,10 @@ export class FuncBuilder {
 
     labels(): FuncLabels {
         return this.labels_;
+    }
+
+    lexStack(): LexStack {
+        return this.moduleBuilder_.lexStack();
     }
 
     abcProj(): AbcProj {

@@ -5,15 +5,18 @@ import { LexStack } from "./LexStack";
 
 export class ModuleBuilder {
     arkProj_: AbcProj;
-    lexStack: LexStack;
+    private lexStack_: LexStack;
     constructor(arkProj: AbcProj,) {
         this.arkProj_ = arkProj;
-        this.lexStack = new LexStack();
+        this.lexStack_ = new LexStack();
     }
-
 
     abcProj(): AbcProj {
         return this.arkProj_;
+    }
+
+    lexStack():LexStack{
+        return this.lexStack_;
     }
 
     static fromModule(arkProj: AbcProj, name: string) {
