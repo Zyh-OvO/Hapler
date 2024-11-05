@@ -32,14 +32,13 @@ export class PhiElimination implements Pass<ArkFunc, PhiSet> {
     run(t: ArkFunc, arg: PhiSet): void {
         for (let phi of arg.phis) {
             let phiBlock = phi.block!;
-            let tmpStmt1 = new MirVar(`phi_tmp_${this.counter++}`);
+            let tmp1 = new MirVar(`phi_tmp_${this.counter++}`);
             for (let use of phi.uses()) {
                 let stmt = use.use as MirStmt;
                 let stmtBlock = stmt.block!;
                 DebugAsserts.assert(stmtBlock !== undefined, "stmt block is undefined");
-                let copyStmt = new MirCopy(tmpStmt1, stmt);
+                let copyStmt = new MirCopy(tmp1, stmt);
                 // todo: tmpStmt1 or copyStmt
-                stmt.replaceUsers(tmpStmt1);
                 if (stmtBlock.stmts().contains(stmt)) {
                     stmtBlock.stmts().replace(stmt, copyStmt);
                 } else {
@@ -51,9 +50,9 @@ export class PhiElimination implements Pass<ArkFunc, PhiSet> {
                     }
                 }
             }
-            let tmpstmt2 = new MirVar(`phi_tmp_${this.counter++}`);
-            let copyStmt = new MirCopy(tmpstmt2, tmpStmt1);
-            phi.replaceUsers(tmpstmt2);
+            let tmp2 = new MirVar(`phi_tmp_${this.counter++}`);
+            let copyStmt = new MirCopy(tmp2, tmp1);
+            phi.replaceUsers(tmp2);
             phiBlock.stmts().replace(phi, copyStmt);
         }
     }
