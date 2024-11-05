@@ -239,13 +239,22 @@ export class MirFunc extends MirStmt {
 
 export class MirClass extends MirStmt {
     private arkClass_: ArkClass;
-    constructor(arkClass: ArkClass) {
+    private parentClass_: ArkClass;
+
+    constructor(arkClass: ArkClass, parent: ArkClass) {
         super([]);
         this.arkClass_ = arkClass;
+        this.parentClass_ = parent;
     }
+
     get arkClass(): ArkClass {
         return this.arkClass_;
     }
+
+    get parentClass(): ArkClass {
+        return this.parentClass_;
+    }
+
     format(fmt: MirFmt): string {
         return `class$${this.arkClass.ctFunc.name
             }$${this.arkClass.props.map((v) => v.func.name).join("$")}`;

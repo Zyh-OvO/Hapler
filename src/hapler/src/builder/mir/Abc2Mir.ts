@@ -110,7 +110,7 @@ export class Abc2Mir {
         return arkFunc;
     }
 
-    buildClass(ctor: string, lits: AbcLit[], paraNum:number, parentClass:MirStmt, defIndex: number): ArkClass {
+    buildClass(ctor: string, lits: AbcLit[], paraNum: number, defIndex: number): ArkClass {
         // todo: class
         let ctFunc = this.buildFunc(this.arkProj.findFunc(ctor)!, defIndex);
         let props: ArkProp[] = [];
@@ -119,8 +119,7 @@ export class Abc2Mir {
             // 区分
             props.push(new ArkProp(propFunc));
         }
-        let parent: ArkClass = (parentClass as MirClass).arkClass;
-        return new ArkClass(ctFunc, props, parent);
+        return new ArkClass(ctFunc, props);
     }
 
     abc2Mir(func: AbcFunc, defIndex: number): ArkFunc {
@@ -216,8 +215,9 @@ export class Abc2Mir {
                         break;
                     }
                     case AbcOp.DEFINECLASSWITHBUFFER: {
-                        let arkClass = this.buildClass(inst.getMethod(0), inst.getLitArray(1), inst.imms[1], regs.getReg(inst.regs[0]), currentIndex);
-                        let mirClass = new MirClass(arkClass);
+                        let arkClass: ArkClass = this.buildClass(inst.getMethod(0), inst.getLitArray(1), inst.imms[1], currentIndex);
+                        let parentClass: MirClass = regs.getReg(inst.regs[0]) as MirClass;
+                        let mirClass: MirClass = new MirClass(arkClass, parentClass.arkClass);
                         regs.acc = mirClass;
                         arkBlock.push(mirClass);
                         break;
@@ -331,7 +331,7 @@ export class Abc2Mir {
                     }
                 }
             }
-            ReachDef.addBlockReg(abcBlock,regs);
+            ReachDef.addBlockReg(abcBlock, regs);
             arkFunc.push(arkBlock);
         }
         // link blocks

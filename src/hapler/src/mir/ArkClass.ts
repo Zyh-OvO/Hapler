@@ -3,12 +3,10 @@ import { ArkFunc } from "./ArkFunc";
 export class ArkClass {
     ctFunc: ArkFunc;
     props: ArkProp[];
-    parent: ArkClass;
 
-    constructor(ctFunc: ArkFunc, propFuncs: ArkProp[], parentClass: ArkClass) {
+    constructor(ctFunc: ArkFunc, propFuncs: ArkProp[]) {
         this.ctFunc = ctFunc;
         this.props = propFuncs;
-        this.parent = parentClass;
     }
 }
 
