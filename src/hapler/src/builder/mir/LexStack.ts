@@ -4,7 +4,7 @@ import { DebugAsserts } from "../../utils/DebugAsserts";
 export class LexEnv {
     func: number;// define func
     upper: number;// upper lex env index
-    slots: MirStmt[];
+    private slots: MirStmt[];
     constructor(func: number, upper: number, num: number, id: number) {
         this.func = func;
         this.upper = upper;
@@ -32,15 +32,15 @@ export class UnderflowLexEnv extends LexEnv {
 }
 
 export class LexStack {
-    counter: number = 0;
-    stack: LexEnv[];
+    private varCounter: number = 0;
+    private stack: LexEnv[];
     constructor() {
         this.stack = [];
     }
     addEnv(func: number, num: number) {
         let upper = this.stack.length - 1;
-        this.stack.push(new LexEnv(func, upper, num, this.counter));
-        this.counter += num;
+        this.stack.push(new LexEnv(func, upper, num, this.varCounter));
+        this.varCounter += num;
     }
 
     getTop(level: number): LexEnv {

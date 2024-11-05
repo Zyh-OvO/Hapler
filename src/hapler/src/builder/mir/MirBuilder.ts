@@ -1,5 +1,7 @@
 import { AbcProj } from "../../abc/AbcProj";
 import { Abc2Mir } from "./Abc2Mir";
+import { FuncBuilder } from "./FuncBuilder";
+import { ModuleBuilder } from "./ModuleBuilder";
 
 export class MirModuleBuilder {
     arkProj: AbcProj;
@@ -28,7 +30,7 @@ export class MirModuleBuilder {
     }
 
     buildModule(entry: string) {
-        let builder = new Abc2Mir(this.arkProj);
-        builder.fromModule(entry)
+        let builder = new ModuleBuilder(this.arkProj);
+        builder.fromEntry(entry)
     }
 }

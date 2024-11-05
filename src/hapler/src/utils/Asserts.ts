@@ -5,7 +5,7 @@ export class Asserts {
         }
     }
 
-    static todo(msg: string) {
+    static todo(msg: string):any {
         throw `todo, msg: ${msg}`
     }
 

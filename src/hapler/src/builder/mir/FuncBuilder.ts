@@ -1,0 +1,138 @@
+import { AbcBlock } from "../../abc/AbcBlock";
+import { AbcFunc } from "../../abc/AbcFunc";
+import { AbcProj } from "../../abc/AbcProj";
+import { ArkBlock } from "../../mir/ArkBlock";
+import { ArkFunc } from "../../mir/ArkFunc";
+import { MirCond, MirGoto, MirLabel, MirRet } from "../../mir/Mir";
+import { ClassDefine } from "../../pass/funcs/ClassDefine";
+import { PhiElimination, PhiSet } from "../../pass/funcs/PhiElimination";
+import { ReachDef } from "../../pass/funcs/ReachDef";
+import { Asserts } from "../../utils/Asserts";
+import { Abc2Mir, BlockRegs } from "./Abc2Mir";
+import { ModuleBuilder } from "./ModuleBuilder";
+
+class FuncLabels {
+    private Block2Label: Map<AbcBlock, MirLabel>;
+
+    constructor() {
+        this.Block2Label = new Map();
+    }
+
+    getOrInit(block: AbcBlock): MirLabel {
+        if (!this.Block2Label.has(block)) {
+            this.Block2Label.set(block, new MirLabel(block.label));
+        }
+        return this.Block2Label.get(block)!;
+    }
+}
+
+export class FuncBuilder {
+    private moduleBuilder_: ModuleBuilder;
+    private abcFunc_: AbcFunc;
+    private arkFunc_: ArkFunc;
+    private defIndex: number;
+    private labels_ = new FuncLabels();
+    constructor(moduleBuilder: ModuleBuilder, func: AbcFunc, defIndex: number) {
+        this.moduleBuilder_ = moduleBuilder;
+        this.abcFunc_ = func;
+        this.defIndex = defIndex;
+        this.arkFunc_ = new ArkFunc(func.name);
+    }
+    id(): number {
+        return this.abcFunc_.id;
+    }
+    regNum(): number {
+        return this.abcFunc_.regNum;
+    }
+    paraNum(): number {
+        return this.abcFunc_.paraNum
+    }
+
+    labels(): FuncLabels {
+        return this.labels_;
+    }
+
+    abcProj(): AbcProj {
+        return this.moduleBuilder_.abcProj();
+    }
+
+    abcFunc(): AbcFunc {
+        return this.abcFunc_;
+    }
+
+    build() {
+        this.buildBlocks();
+        // general pass
+        let passes = [
+            ClassDefine
+        ]
+        for (let Ptype of passes) {
+            let pass = new Ptype();
+            pass.run(this.arkFunc_);
+        }
+        return this.arkFunc_;
+    }
+
+    buildBlocks() {
+        for (let [blockIndex, abcBlock] of this.abcFunc_.blocks.entries()) {
+            let lexIndex = this.defIndex + abcBlock.index;
+            let transformer = new Abc2Mir(this, lexIndex);
+            let ret = transformer.abc2Mir(blockIndex, abcBlock);
+            this.arkFunc_.push(ret.block);
+            // todo: regs
+        }
+        // link blocks
+        this.buildCfg();
+        // run reg pass
+        // reach def, mirreg -> phi -> copy
+        // let def = new ReachDef();
+        // let ret = def.run(this.arkFunc_);
+        // let phi =  new PhiElimination();
+        // phi.run(this.arkFunc_,new PhiSet());
+    }
+
+    defFunc(id: string, index: number): ArkFunc {
+        let sub = this.abcProj().findFunc(id)!;
+        let builder = new FuncBuilder(this.moduleBuilder_, sub, index);
+        builder.build();
+        return builder.arkFunc_;
+    }
+
+    private buildCfg() {
+        let exitBlock = this.arkFunc_.blockOf("exit")
+        for (let i = 0; i < this.arkFunc_.blocks.length - 1; i++) {
+            let block = this.arkFunc_.blocks[i];
+            let nextBlock = this.arkFunc_.blocks[i + 1];
+            let stmt = block.last();
+            if (stmt) {
+                switch (true) {
+                    case stmt instanceof MirGoto: {
+                        let target = stmt.target;
+                        let to = this.arkFunc_.blockOf(target.label);
+                        block.link(to);
+                        break;
+                    }
+                    case stmt instanceof MirCond: {
+                        let trueLabel = stmt.trueLabel;
+                        let falseLabel = stmt.falseLabel;
+                        let trueBlock = this.arkFunc_.blockOf(trueLabel.label);
+                        let falseBlock = this.arkFunc_.blockOf(falseLabel.label);
+                        block.link(trueBlock);
+                        block.link(falseBlock);
+                        break;
+                    }
+                    case stmt instanceof MirRet: {
+                        block.link(exitBlock);
+                        break;
+                    }
+                    default: {
+                        block.link(nextBlock);
+                    }
+                }
+            } else {
+                block.link(nextBlock);
+            }
+        }
+    }
+
+}

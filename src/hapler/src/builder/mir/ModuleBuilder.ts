@@ -1,0 +1,29 @@
+import { AbcProj } from "../../abc/AbcProj";
+import { MirLexVar } from "../../mir/Mir";
+import { FuncBuilder } from "./FuncBuilder";
+import { LexStack } from "./LexStack";
+
+export class ModuleBuilder {
+    arkProj_: AbcProj;
+    lexStack: LexStack;
+    constructor(arkProj: AbcProj,) {
+        this.arkProj_ = arkProj;
+        this.lexStack = new LexStack();
+    }
+
+
+    abcProj(): AbcProj {
+        return this.arkProj_;
+    }
+
+    static fromModule(arkProj: AbcProj, name: string) {
+        let builder = new ModuleBuilder(arkProj);
+        builder.fromEntry(name);
+    }
+
+    fromEntry(name: string) {
+        let entry = this.arkProj_.findFunc(name)!;
+        let builder = new FuncBuilder(this, entry, 0)
+        builder.build();
+    }
+}
