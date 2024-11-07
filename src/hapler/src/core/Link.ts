@@ -21,7 +21,7 @@ export class LinkList<T> {
                 // DebugAsserts.assertEq(list.current!.use_, list.first_use!.use_, "first use changes");
                 let current = nextLink;
                 nextLink = nextLink.next;
-                if (nextLink === list.header) {
+                if (nextLink === list.header_) {
                     nextLink = undefined;
                 }
                 return { value: current as Link<T>, done: false }
@@ -38,22 +38,21 @@ export class LinkList<T> {
     }
 
     append(newLink: Link<T>): void {
-        if (this.isEmpty()) {
+        if (!this.header_) {
             this.header_ = newLink;
             newLink.prev = newLink;
             newLink.next = newLink;
         } else {
-            const tail = this.header_!.prev!;
+            const tail = this.header_.prev!;
             tail.next = newLink;
             newLink.prev = tail;
             newLink.next = this.header_;
-            this.header_!.prev = newLink;
+            this.header_.prev = newLink;
         }
     }
 
     insertBefore(before: Link<T>, newLink: Link<T>): void {
-        if (this.isEmpty())
-            throw new Error("List is empty");
+        DebugAsserts.assertNot(this.isEmpty(),"list must not empty");
         newLink.next = before;
         newLink.prev = before.prev;
         if (before.prev) {
@@ -102,19 +101,19 @@ export class LinkList<T> {
         } else {
             newLink.prev = oldLink.prev;
             newLink.next = oldLink.next;
-    
+
             if (oldLink.prev) {
                 oldLink.prev.next = newLink;
             }
             if (oldLink.next) {
                 oldLink.next.prev = newLink;
             }
-    
+
             if (oldLink === this.header_) {
                 this.header_ = newLink;
             }
         }
-        
+
         oldLink.prev = undefined;
         oldLink.next = undefined;
     }
@@ -137,6 +136,6 @@ export class LinkList<T> {
     }
 
     getEnd(): Link<T> | undefined {
-        return this.header_? this.header_!.prev! : undefined;
+        return this.header_ ? this.header_!.prev! : undefined;
     }
 }
