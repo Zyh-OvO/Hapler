@@ -11,6 +11,9 @@ class CacheFmt implements MirFmt {
         this.nodes.set(unit, this.nodes.size);
         return unit.format(this);
     }
+    id(unit: MirStmt):number{
+        return this.nodes.get(unit)!
+    }
 }
 
 export class Mir2Text implements Pass<ArkFunc, void, string[]> {
@@ -30,7 +33,8 @@ export class Mir2Text implements Pass<ArkFunc, void, string[]> {
         for (let block of t.blocks) {
             for (let inst of block.stmts()) {
                 console.log(inst);
-                insts.push((inst as MirStmt).format(fmt))
+                let ins = fmt.format(inst as MirStmt);
+                insts.push(`${fmt.id(inst as MirStmt)}:${ins}`)
             }
         }
         return insts
