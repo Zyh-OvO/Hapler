@@ -69,7 +69,7 @@ export class FuncBuilder {
         ]
         for (let Ptype of passes) {
             let pass = new Ptype();
-            pass.run(this.arkFunc_);
+            // pass.run(this.arkFunc_);
         }
         return this.arkFunc_;
     }
