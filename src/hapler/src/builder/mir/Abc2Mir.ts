@@ -1,7 +1,7 @@
 import { AbcOp } from "../../abc/AbcOp";
 import { ArkBin, ArkInstinct } from "../../mir/Ark";
 import { ArkBlock } from "../../mir/ArkBlock";
-import { MirBin, MirCallThis, MirClass, MirCond, MirCopy, MirFunc, MirGet, MirGoto, MirInstinct, MirLabel, MirLexVar, MirMeta, MirNum, MirReg, MirRet, MirStmt, MirStr } from "../../mir/Mir";
+import { MirAccessor, MirBin, MirCallThis, MirClass, MirCond, MirCopy, MirFunc, MirGet, MirGoto, MirInstinct, MirLabel, MirLexVar, MirMeta, MirNum, MirReg, MirRet, MirSet, MirStmt, MirStr } from "../../mir/Mir";
 import { DebugAsserts } from "../../utils/DebugAsserts";
 import { LexStack } from "./LexStack";
 import { Asserts } from "../../utils/Asserts";
@@ -120,6 +120,18 @@ export class Abc2Mir {
                     regs.acc = MirMeta.UNDEFINED;
                     break;
                 }
+                case AbcOp.LDHOLE: {
+                    regs.acc = MirMeta.HOLE;
+                    break;
+                }
+                case AbcOp.LDTRUE: {
+                    regs.acc = MirMeta.TRUE;
+                    break;
+                }
+                case AbcOp.LDFALSE: {
+                    regs.acc = MirMeta.FALSE;
+                    break;
+                }
                 case AbcOp.LDA_STR: {
                     let str = inst.getStr(0);
                     regs.acc = new MirStr(str);
@@ -128,8 +140,7 @@ export class Abc2Mir {
                 case AbcOp.LDOBJBYNAME: {
                     let obj = regs.acc;
                     let key = new MirStr(inst.getStr(0));
-                    let getObj = new MirGet(obj, key);
-                    arkBlock.push(getObj);
+                    let getObj = arkBlock.push(new MirGet(obj, key));
                     regs.acc = getObj;
                     break;
                 }
@@ -170,12 +181,34 @@ export class Abc2Mir {
                     Asserts.pass("module");
                     break;
                 }
+                case AbcOp.STOWNBYNAME: {
+                    let obj = regs.getReg(inst.regs[0]);
+                    let key = inst.getStr(0);
+                    arkBlock.push(new MirSet(regs.acc, obj, new MirStr(key)));
+                    break;
+                }
+                case AbcOp.STOWNBYVALUE: {
+                    let obj = regs.getReg(inst.regs[0]);
+                    let key = regs.getReg(inst.regs[1]);
+                    arkBlock.push(new MirSet(regs.acc, obj, key));
+                    break;
+                }
+                case AbcOp.STOBJBYNAME: {
+                    let obj = regs.getReg(inst.regs[0]);
+                    let key = new MirStr(inst.getStr(0));
+                    arkBlock.push(new MirSet(regs.acc, obj, key));
+                    break;
+                }
                 case AbcOp.ADD2: {
-                    let acc = regs.acc;
                     let val = regs.getReg(inst.regs[0]);
-                    let add = new MirBin(ArkBin.Add, acc, val);
-                    arkBlock.push(add);
+                    let add = arkBlock.push(new MirBin(ArkBin.Add, val, regs.acc));
                     regs.acc = add;
+                    break;
+                }
+                case AbcOp.SUB2: {
+                    let val = regs.getReg(inst.regs[0]);
+                    let sub = arkBlock.push(new MirBin(ArkBin.Sub, val, regs.acc));
+                    regs.acc = sub;
                     break;
                 }
                 case AbcOp.LESS: {
@@ -233,17 +266,27 @@ export class Abc2Mir {
                     break;
                 }
                 case AbcOp.DEFINEMETHOD: {
-                    let id = inst.ids[0];
-                    let sub = this.funcBulder.defFunc(id, currentIndex);
-                    let mirFunc = arkBlock.push(new MirFunc(sub));
+                    let methodId = inst.getMethod(0);
+                    let method = this.funcBulder.defFunc(methodId, currentIndex);
+                    let mirFunc = arkBlock.push(new MirFunc(method));
+                    arkBlock.push(new MirSet(regs.acc, mirFunc, new MirStr("HomeObject")));
                     regs.acc = mirFunc;
                     break;
                 }
                 case AbcOp.DEFINEFUNC: {
-                    let id = inst.ids[0];
-                    let sub = this.funcBulder.defFunc(id, currentIndex);
-                    let mirFunc = arkBlock.push(new MirFunc(sub));
+                    let methodId = inst.ids[0];
+                    let func = this.funcBulder.defFunc(methodId, currentIndex);
+                    let mirFunc = arkBlock.push(new MirFunc(func));
                     regs.acc = mirFunc;
+                    break;
+                }
+                case AbcOp.DEFINEGETTERSETTERBYVALUE: {
+                    let obj = regs.getReg(inst.regs[0]);
+                    let key = regs.getReg(inst.regs[1]);
+                    let getter = regs.getReg(inst.regs[2]);
+                    let setter = regs.getReg(inst.regs[3]);
+                    let mirAccessor = arkBlock.push(new MirAccessor(obj, key, getter, setter));
+                    regs.acc = mirAccessor;
                     break;
                 }
                 // class
@@ -275,13 +318,18 @@ export class Abc2Mir {
                     break;
                 }
                 // throw if
+                case AbcOp.THROW_IFSUPERNOTCORRECTCALL:
                 case AbcOp.THROW_UNDEFINEDIFHOLEWITHNAME: {
                     // pass
                     Asserts.pass("throw if");
                     break;
                 }
                 case AbcOp.RETURNUNDEFINED: {
-                    arkBlock.push(new MirRet(MirMeta.UNDEFINED))
+                    arkBlock.push(new MirRet(MirMeta.UNDEFINED));
+                    break;
+                }
+                case AbcOp.RETURN: {
+                    arkBlock.push(new MirRet(regs.acc));
                     break;
                 }
                 default: {

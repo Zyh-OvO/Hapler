@@ -28,10 +28,15 @@ export interface MirFmt {
 
 export class MirMeta extends MirStmt {
     withDefs_ = false;
+
     static UNDEFINED = new MirMeta("undefined");
     static NULL = new MirMeta("null");
     static GLOBAL = new MirMeta("globalThis");
     static LEXENV = new MirMeta("LexEnv");
+    static HOLE = new MirMeta("hole");
+    static FALSE = new MirMeta("false");
+    static TRUE = new MirMeta("true");
+
     private name: string;
     private constructor(name: string) {
         super([]);
@@ -234,6 +239,16 @@ export class MirFunc extends MirStmt {
     }
     format(fmt: MirFmt): string {
         return `func$${this.arkFunc.name}`;
+    }
+}
+
+export class MirAccessor extends MirStmt {
+    constructor(obj: MirStmt, key: MirStmt, getter: MirStmt, setter: MirStmt) {
+        super([obj, key, getter, setter]);
+    }
+
+    format(fmt: MirFmt): string {
+        return `accessor ${fmt.format(this.useAt(0))} ${fmt.format(this.useAt(1))} ${fmt.format(this.useAt(2))} ${fmt.format(this.useAt(3))}`;
     }
 }
 
