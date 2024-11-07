@@ -61,7 +61,7 @@ export class FuncBuilder {
         return this.abcFunc_;
     }
 
-    build() {
+    build(): ArkFunc {
         this.buildBlocks();
         // general pass
         let passes = [

@@ -6,9 +6,9 @@ export class ClassDefine implements Pass<ArkFunc>{
         return "detach local used stmts";
     }
     setConfig(config: Config): void {
-        throw new Error("Method not implemented.");
+        // throw new Error("Method not implemented.");
     }
     run(t: ArkFunc): void {
-        throw new Error("Method not implemented.");
+        // throw new Error("Method not implemented.");
     }
 }

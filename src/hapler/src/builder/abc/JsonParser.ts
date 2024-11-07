@@ -33,14 +33,14 @@ export class JsonParser {
     }
 
     parseFunction(obj: any) {
-        console.log(obj["name"])
+        // console.log(obj["name"])
         let func = new AbcFunc(obj["name"], obj["sign"], obj["id"], obj["params_num"], obj["regs_num"]);
         let entry = func.block("entry");
         let block = func.block("block0");
         for (let [index, inst] of obj["instructions"].entries()) {
             let label: string = inst["label"];
             if (label) {
-                console.log(label)
+                // console.log(label)
                 block = func.block(label);
             }
             let abcInst = this.parseInst(inst);
@@ -49,7 +49,7 @@ export class JsonParser {
                 !obj["instructions"][index + 1]["label"] && 
                 (abcInst.hasFlag(AbcFlags.JUMP) || abcInst.hasFlag(AbcFlags.COND) || abcInst.hasFlag(AbcFlags.RETURN) || abcInst.hasFlag(AbcFlags.THROWING))) {
                 const newBlockLabel = `label_${index}`;
-                console.log(`label_${index}`)
+                // console.log(`label_${index}`)
                 block = func.block(newBlockLabel);
             }
         }
@@ -95,7 +95,7 @@ export class JsonParser {
 
     parseRecords() {
         for (let m of this.jsdata["records"]) {
-            console.log(m["name"])
+            // console.log(m["name"])
         }
     }
 }

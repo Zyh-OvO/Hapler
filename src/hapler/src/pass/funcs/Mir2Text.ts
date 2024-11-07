@@ -29,6 +29,7 @@ export class Mir2Text implements Pass<ArkFunc, void, string[]> {
         let insts = [];
         for (let block of t.blocks) {
             for (let inst of block.stmts()) {
+                console.log(inst);
                 insts.push((inst as MirStmt).format(fmt))
             }
         }
