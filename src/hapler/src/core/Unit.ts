@@ -121,7 +121,7 @@ export abstract class Unit<T extends Unit<T>> {
 
     protected constructor(uses: T[]) {
         this.uses_ = uses.map((v, i) => new UseBox(v as Unit<T>, i, this));
-        console.log("use len " + uses.length);
+        // console.log("use len " + uses.length);
         for (let i = 0; i < uses.length; i++) {
             uses[i].addUser(this.uses_[i]);
         }
@@ -203,7 +203,7 @@ export abstract class Unit<T extends Unit<T>> {
         let current = this.first_user_;
         do {
             if (!current) {
-                console.log("break num " + useNum);
+                // console.log("break num " + useNum);
                 break;
             }
             useNum++;
@@ -212,11 +212,11 @@ export abstract class Unit<T extends Unit<T>> {
             }
             current = current.next;
             if (current === this.first_user_) {
-                console.log("" + current + " meet header " + useNum);
+                // console.log("" + current + " meet header " + useNum);
                 break;
             }
         } while (true);
-        console.log("user num " + useNum);
+        // console.log("user num " + useNum);
         return Order.cmp(useNum, num)
     }
 
