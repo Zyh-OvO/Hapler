@@ -1,3 +1,5 @@
+import { ArkFile } from "./ArkFile";
+
 /*
  * Scene architecture:
  *

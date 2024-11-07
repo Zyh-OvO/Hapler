@@ -2,7 +2,7 @@ export class ArkFieldRef {
     private base: string;
     private name: string;
 
-    constructor(name: string, base: string = THIS) {
+    constructor(name: string, base: string) {
         this.name = name;
         this.base = base;
     }

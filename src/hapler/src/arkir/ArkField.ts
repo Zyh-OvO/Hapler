@@ -13,18 +13,16 @@ type FieldType = {
 
 export class ArkField {
     // Field type
-    private type: FieldType;
+    private type!: FieldType;
     // Field name
     private name: string;
-    // Has ? in origin code
-    private _isOptional: boolean;
     // Initializer for a field in string format
-    private initializer: string;
+    private initializer: string = "";
     // Decorators
     private decorators: ArkDecorator[] = [];
     // modifiers, include static, public ...
     private modifiers: string[] = [];
-    private declaringClass: ArkClass
+    private declaringClass!: ArkClass
 
     constructor(n: string) {
         this.name = n;
@@ -44,14 +42,6 @@ export class ArkField {
 
     public setName(n: string): void {
         this.name = n;
-    }
-
-    public isOptional(): boolean {
-        return this._isOptional;
-    }
-
-    public setIsOptional(isOptional: boolean): void {
-        this._isOptional = isOptional;
     }
 
     public getInitializer(): string {
