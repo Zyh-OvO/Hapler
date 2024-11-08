@@ -5,11 +5,9 @@ import { AbcInst } from '../../abc/AbcInst';
 import { AbcOp, ArkOpHelper } from '../../abc/AbcOp';
 import { AbcBlock } from '../../abc/AbcBlock';
 import { AbcFlags } from '../../abc/AbcFlags';
-import Logger, { LOG_LEVEL, LOG_MODULE_TYPE } from '../../utils/logger';
+import Logger, { LOG_MODULE_TYPE } from '../../utils/logger';
 
-const logPath = 'out/Abc2ArkIR.log';
-const logger = Logger.getLogger(LOG_MODULE_TYPE.ABC2ARKIR, 'Abc2ArkIRTest');
-Logger.configure(logPath, LOG_LEVEL.DEBUG, LOG_LEVEL.DEBUG);
+const logger = Logger.getLogger(LOG_MODULE_TYPE.ABC2ARKIR, 'JsonParser');
 
 export class JsonParser {
     jsdata: any;
