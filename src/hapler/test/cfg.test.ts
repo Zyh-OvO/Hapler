@@ -12,7 +12,7 @@ describe("cfg test", () => {
             let builder = new AbcBuilder();
             let proj = builder.build(`./test/${path}.json`);
             let dotBuilder = new DotBuilder();
-            dotBuilder.build(proj, `./preview/${path}/`);
+            dotBuilder.build(proj, `./targets/preview/${path}/`);
         });
     }
 });

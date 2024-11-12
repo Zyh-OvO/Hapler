@@ -237,6 +237,18 @@ export class MirSet extends MirStmt {
     format(fmt: MirFmt): string {
         return `set ${fmt.format(this.useAt(0))}.${fmt.format(this.useAt(1))} = ${fmt.format(this.useAt(2))}`;
     }
+
+    get target(): MirStmt {
+        return this.useAt(0);
+    }
+
+    get key(): MirStmt {
+        return this.useAt(1);
+    }
+
+    get obj(): MirStmt {
+        return this.useAt(2);
+    }
 }
 
 export class MirDefFunc extends MirStmt {
@@ -254,12 +266,28 @@ export class MirDefFunc extends MirStmt {
 }
 
 export class MirAccessor extends MirStmt {
-    constructor(obj: MirStmt, key: MirStmt, getter: MirStmt, setter: MirStmt) {
-        super([obj, key, getter, setter]);
+    constructor(target: MirStmt, key: MirStmt, getter: MirStmt, setter: MirStmt) {
+        super([target, key, getter, setter]);
     }
 
     format(fmt: MirFmt): string {
         return `accessor ${fmt.format(this.useAt(0))} ${fmt.format(this.useAt(1))} ${fmt.format(this.useAt(2))} ${fmt.format(this.useAt(3))}`;
+    }
+
+    get target(): MirStmt {
+        return this.useAt(0);
+    }
+
+    get key(): MirStmt {
+        return this.useAt(1);
+    }
+
+    get getter(): MirStmt {
+        return this.useAt(2);
+    }
+
+    get setter(): MirStmt {
+        return this.useAt(3);
     }
 }
 
