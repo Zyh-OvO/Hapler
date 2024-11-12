@@ -6,12 +6,20 @@ export class AnyMap<T> {
         this.map_ = new Map();
     }
 
-    get(key: AnyKey<T>): T | undefined {
-        return this.map_.get(key);
+    get<V extends T>(key: AnyKey<V>): V | undefined {
+        let v = this.map_.get(key);
+        if (v) {
+            return v as V;
+        }
+        return undefined;
     }
 
-    take(key: AnyKey<T>) {
-        return this.map_.delete(key);
+    take<V extends T>(key: AnyKey<V>): V | undefined {
+        let v = this.map_.delete(key);
+        if (v) {
+            return v as V;
+        }
+        return undefined;
     }
 
     set(key: AnyKey<T>, value: T) {

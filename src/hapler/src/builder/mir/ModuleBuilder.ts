@@ -1,6 +1,6 @@
-import { AbcProj } from "../../abc/AbcProj";
-import { ArkModule } from "../../mir/MirModule";
-import { MirLexVar } from "../../mir/Mir";
+import { AbcProj } from "../../model/abc/AbcProj";
+import { ArkModule } from "../../model/mir/MirModule";
+import { MirLexVar } from "../../model/mir/Mir";
 import { FuncBuilder } from "./FuncBuilder";
 import { LexStack } from "./LexStack";
 

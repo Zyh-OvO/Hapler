@@ -1,8 +1,8 @@
-import { AbcBlock } from "../../abc/AbcBlock";
-import { AbcFunc } from "../../abc/AbcFunc";
+import { AbcBlock } from "../../model/abc/AbcBlock";
+import { AbcFunc } from "../../model/abc/AbcFunc";
 import { Config, Pass } from "../../core/Pass";
-import { MirBlock } from "../../mir/MirBlock";
-import { MirFunc } from "../../mir/MirFunc";
+import { MirBlock } from "../../model/mir/MirBlock";
+import { MirFunc } from "../../model/mir/MirFunc";
 
 export class Cfg2Dot implements Pass<MirFunc,void,string> {
     get name(): string {

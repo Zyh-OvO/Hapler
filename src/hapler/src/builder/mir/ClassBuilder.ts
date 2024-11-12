@@ -1,5 +1,5 @@
-import { AbcLit } from "../../abc/AbcInst";
-import { MirClass, ArkProp } from "../../mir/MirClass";
+import { AbcLit } from "../../model/abc/AbcInst";
+import { MirClass, ArkProp } from "../../model/mir/MirClass";
 import { FuncBuilder } from "./FuncBuilder";
 
 export class ClassBuilder {

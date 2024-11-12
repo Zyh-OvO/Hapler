@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
-import { MirCall, MirInstinct } from '../src/mir/Mir';
-import { MirInstinctOp } from '../src/mir/MirOp';
+import { MirCall, MirInstinct } from '../src/model/mir/Mir';
+import { MirInstinctOp } from '../src/model/mir/MirOp';
 function sum(a: number, b: number) {
     return a + b;
 }

@@ -1,5 +1,5 @@
-import { AbcFunc } from "../../abc/AbcFunc";
-import { AbcProj } from "../../abc/AbcProj";
+import { AbcFunc } from "../../model/abc/AbcFunc";
+import { AbcProj } from "../../model/abc/AbcProj";
 import { Pass } from "../../core/Pass";
 import { BuildCfg } from "../../pass/abc/BuildCfg";
 import { Cfg2Dot } from "../../pass/abc/Cfg2Dot";

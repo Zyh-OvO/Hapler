@@ -1,12 +1,12 @@
-import { AbcOp } from "../../abc/AbcOp";
-import { MirBinOp, MirInstinctOp } from "../../mir/MirOp";
-import { MirBlock } from "../../mir/MirBlock";
-import { MirAccessor, MirBin, MirCallThis, MirDefClass, MirCond, MirCopy, MirDefFunc, MirGet, MirGoto, MirInstinct, MirLabel, MirLexVar, MirMeta, MirNum, MirReg, MirRet, MirSet, MirStmt, MirStr } from "../../mir/Mir";
+import { AbcOp } from "../../model/abc/AbcOp";
+import { MirBinOp, MirInstinctOp } from "../../model/mir/MirOp";
+import { MirBlock } from "../../model/mir/MirBlock";
+import { MirAccessor, MirBin, MirCallThis, MirDefClass, MirCond, MirCopy, MirDefFunc, MirGet, MirGoto, MirInstinct, MirLabel, MirLexVar, MirMeta, MirNum, MirReg, MirRet, MirSet, MirStmt, MirStr } from "../../model/mir/Mir";
 import { DebugAsserts } from "../../utils/DebugAsserts";
 import { LexStack } from "./LexStack";
 import { Asserts } from "../../utils/Asserts";
-import { AbcBlock } from "../../abc/AbcBlock";
-import { MirClass } from "../../mir/MirClass";
+import { AbcBlock } from "../../model/abc/AbcBlock";
+import { MirClass } from "../../model/mir/MirClass";
 import { FuncBuilder } from "./FuncBuilder";
 import { ClassBuilder } from "./ClassBuilder";
 

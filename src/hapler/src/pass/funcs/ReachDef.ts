@@ -1,8 +1,8 @@
 import { BlockRegs, BuildBlock } from "../../builder/mir/Abc2Mir";
 import { Block } from "../../core/CFG";
 import { Config, Pass } from "../../core/Pass";
-import { MirFunc } from "../../mir/MirFunc";
-import { MirPhi, MirStmt, MirVar } from "../../mir/Mir";
+import { MirFunc } from "../../model/mir/MirFunc";
+import { MirPhi, MirStmt, MirVar } from "../../model/mir/Mir";
 
 export class ReachDef implements Pass<MirFunc>{
     private blockReg: BuildBlock[];

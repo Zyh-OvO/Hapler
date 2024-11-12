@@ -1,10 +1,11 @@
-import { AbcBlock } from "../../abc/AbcBlock";
-import { AbcFunc } from "../../abc/AbcFunc";
-import { AbcProj } from "../../abc/AbcProj";
-import { MirFunc } from "../../mir/MirFunc";
-import { MirArg, MirCond, MirGoto, MirLabel, MirRet } from "../../mir/Mir";
+import { AbcBlock } from "../../model/abc/AbcBlock";
+import { AbcFunc } from "../../model/abc/AbcFunc";
+import { AbcProj } from "../../model/abc/AbcProj";
+import { MirFunc } from "../../model/mir/MirFunc";
+import { MirArg, MirCond, MirGoto, MirLabel, MirRet } from "../../model/mir/Mir";
 import { ClassDefine } from "../../pass/funcs/ClassDefine";
 import { ReachDef } from "../../pass/funcs/ReachDef";
+import { MirFuncCtx } from "../../pass/mir/FuncPass";
 import { Abc2Mir, BuildBlock } from "./Abc2Mir";
 import { LexStack } from "./LexStack";
 import { ModuleBuilder } from "./ModuleBuilder";
@@ -68,6 +69,7 @@ export class FuncBuilder {
             this.arkFunc_.args.push(arg);
         }
         this.buildBlocks();
+        let funcCtx = new MirFuncCtx();
         // general pass
         let passes = [
             ClassDefine

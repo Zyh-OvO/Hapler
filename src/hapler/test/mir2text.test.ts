@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
-import { MirCall, MirInstinct } from '../src/mir/Mir';
-import { MirInstinctOp } from '../src/mir/MirOp';
-import { AbcProj } from '../src/abc/AbcProj';
+import { MirCall, MirInstinct } from '../src/model/mir/Mir';
+import { MirInstinctOp } from '../src/model/mir/MirOp';
+import { AbcProj } from '../src/model/abc/AbcProj';
 import { AbcBuilder } from '../src/builder/abc/AbcBuilder';
 import { MirModuleBuilder } from '../src/builder/mir/MirBuilder';
 import { Mir2Text } from '../src/pass/mir/funcs/Mir2Text';

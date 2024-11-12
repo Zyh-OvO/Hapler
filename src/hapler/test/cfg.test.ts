@@ -2,7 +2,7 @@ import { expect, test } from 'vitest'
 import { AbcBuilder } from '../src/builder/abc/AbcBuilder';
 import { DotBuilder } from '../src/builder/abc/DotBuilder';
 import { describe } from 'node:test';
-import { AbcProj } from '../src/abc/AbcProj';
+import { AbcProj } from '../src/model/abc/AbcProj';
 
 describe("cfg test", () => {
     let demoNames = ["demo", "demo_trap", "demo_if_for", "demo_branch_loop"];

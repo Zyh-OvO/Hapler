@@ -1,6 +1,6 @@
-import { Block } from "../core/CFG";
-import { LinkList } from "../core/Link";
-import { Asserts } from "../utils/Asserts";
+import { Block } from "../../core/CFG";
+import { LinkList } from "../../core/Link";
+import { Asserts } from "../../utils/Asserts";
 import { MirStmt } from "./Mir";
 
 export class MirBlock implements Block {

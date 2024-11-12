@@ -1,5 +1,5 @@
-import { Link } from "../core/Link";
-import { Unit } from "../core/Unit";
+import { Link } from "../../core/Link";
+import { Unit } from "../../core/Unit";
 import { MirBinOp, MirInstinctOp } from "./MirOp";
 import { MirBlock } from "./MirBlock";
 import { MirClass } from "./MirClass";

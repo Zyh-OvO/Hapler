@@ -1,4 +1,4 @@
-import { Asserts } from "../utils/Asserts";
+import { Asserts } from "../../utils/Asserts";
 import { AbcFlags } from "./AbcFlags";
 import { AbcOp } from "./AbcOp";
 

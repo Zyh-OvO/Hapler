@@ -1,10 +1,12 @@
-import { LinkList } from "../../core/Link";
-import { Config, Pass } from "../../core/Pass";
-import { MirFunc } from "../../mir/MirFunc";
-import { MirCopy, MirPhi, MirStmt, MirVar } from "../../mir/Mir";
-import { DebugAsserts } from "../../utils/DebugAsserts";
+import { LinkList } from "../../../core/Link";
+import { Config, Pass } from "../../../core/Pass";
+import { MirFunc } from "../../../model/mir/MirFunc";
+import { MirCopy, MirPhi, MirStmt, MirVar } from "../../../model/mir/Mir";
+import { DebugAsserts } from "../../../utils/DebugAsserts";
+import { MirFuncArg, MirFuncCtx, MirFuncPass } from "../FuncPass";
+import { Asserts } from "../../../utils/Asserts";
 
-export class PhiSet {
+export class PhiSet implements MirFuncArg {
     private phis_: Set<MirPhi>;
 
     constructor() {
@@ -20,17 +22,20 @@ export class PhiSet {
     }
 }
 
-export class PhiElimination implements Pass<MirFunc, PhiSet> {
+export class PhiElimination implements MirFuncPass {
     private counter: number = 0;
 
     get name(): string {
         return "detach local used stmts";
     }
-    setConfig(config: Config): void {
-        throw new Error("Method not implemented.");
-    }
-    run(t: MirFunc, arg: PhiSet): void {
-        for (let phi of arg.phis) {
+
+    run(t: MirFunc, ctx: MirFuncCtx): void {
+        let pset = ctx.args.take(PhiSet);
+        if (!pset) {
+            DebugAsserts.assert(false, `must have phi set ctx parameter`);
+            return;
+        }
+        for (let phi of pset.phis) {
             let phiBlock = phi.block!;
             let tmp1 = new MirVar(`phi_tmp_${this.counter++}`);
             for (let use of phi.uses()) {

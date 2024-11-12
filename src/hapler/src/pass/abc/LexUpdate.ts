@@ -3,8 +3,8 @@
 
 import { DebugAsserts } from "../../utils/DebugAsserts";
 
-import { AbcFunc } from "../../abc/AbcFunc";
-import { AbcOp } from "../../abc/AbcOp";
+import { AbcFunc } from "../../model/abc/AbcFunc";
+import { AbcOp } from "../../model/abc/AbcOp";
 import { Config, Pass } from "../../core/Pass";
 import { CFG, LexBlock } from "../../core/CFG";
 

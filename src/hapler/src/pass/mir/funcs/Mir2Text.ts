@@ -1,6 +1,6 @@
-import { MirFunc } from "../../../mir/MirFunc";
-import { MirFmt, MirStmt } from "../../../mir/Mir";
-import { FuncPass } from "../FuncPass";
+import { MirFunc } from "../../../model/mir/MirFunc";
+import { MirFmt, MirStmt } from "../../../model/mir/Mir";
+import { MirFuncPass } from "../FuncPass";
 
 class CacheFmt implements MirFmt {
     nodes: Map<MirStmt, number> = new Map();
@@ -16,7 +16,7 @@ class CacheFmt implements MirFmt {
     }
 }
 
-export class Mir2Text implements FuncPass<string[]> {
+export class Mir2Text implements MirFuncPass<string[]> {
     constructor() {
     }
 

@@ -1,5 +1,5 @@
-import { AbcBlock } from "../../abc/AbcBlock";
-import { AbcFunc } from "../../abc/AbcFunc";
+import { AbcBlock } from "../../model/abc/AbcBlock";
+import { AbcFunc } from "../../model/abc/AbcFunc";
 import { Config, Pass } from "../../core/Pass";
 
 export class Cfg2Dot implements Pass<AbcFunc,void,string> {

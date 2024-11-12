@@ -1,5 +1,5 @@
 import { Config, Pass } from "../../core/Pass";
-import { MirFunc } from "../../mir/MirFunc";
+import { MirFunc } from "../../model/mir/MirFunc";
 
 export class ClassDefine implements Pass<MirFunc>{
     get name(): string {

@@ -1,4 +1,4 @@
-import { AbcProj } from "../../abc/AbcProj";
+import { AbcProj } from "../../model/abc/AbcProj";
 import * as fs from 'fs';
 import { Cfg2Dot } from "../../pass/abc/Cfg2Dot";
 import path from "path";

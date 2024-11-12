@@ -1,4 +1,4 @@
-import { AbcBody, AbcFunc } from "../../abc/AbcFunc";
+import { AbcBody, AbcFunc } from "../../model/abc/AbcFunc";
 import { DeadDetect } from "../../common/DeadDect";
 import { Config, Pass } from "../../core/Pass";
 

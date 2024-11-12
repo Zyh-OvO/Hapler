@@ -1,4 +1,4 @@
-import { AbcProj } from '../src/abc/AbcProj';
+import { AbcProj } from '../src/model/abc/AbcProj';
 import { JsonParser } from '../src/builder/abc/JsonParser';
 import { AbcBuilder } from '../src/builder/abc/AbcBuilder';
 import { MirModuleBuilder } from '../src/builder/mir/MirBuilder';

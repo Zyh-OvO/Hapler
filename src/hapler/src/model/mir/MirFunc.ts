@@ -1,4 +1,4 @@
-import { CFG, Trap } from "../core/CFG";
+import { CFG, Trap } from "../../core/CFG";
 import { MirBlock as MirBlock } from "./MirBlock";
 import { MirStmt } from "./Mir";
 

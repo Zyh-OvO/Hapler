@@ -1,4 +1,4 @@
-import { Trap } from "../core/CFG";
+import { Trap } from "../../core/CFG";
 import { AbcBlock } from "./AbcBlock";
 export class AbcTrap implements Trap<AbcBlock>{
     exception:string;

@@ -1,4 +1,4 @@
-import { CFG, Trap } from "../core/CFG";
+import { CFG, Trap } from "../../core/CFG";
 import { AbcBlock } from "./AbcBlock";
 import { AbcInst } from "./AbcInst";
 import { AbcTrap } from "./AbcTrap";

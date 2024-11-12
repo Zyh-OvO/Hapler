@@ -1,4 +1,4 @@
-import { MirLexVar, MirStmt } from "../../mir/Mir";
+import { MirLexVar, MirStmt } from "../../model/mir/Mir";
 import { DebugAsserts } from "../../utils/DebugAsserts";
 
 export class LexEnv {

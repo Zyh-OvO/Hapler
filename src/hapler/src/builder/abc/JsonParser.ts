@@ -1,10 +1,10 @@
 import * as fs from 'fs';
-import { AbcProj } from '../../abc/AbcProj';
-import { AbcFunc } from '../../abc/AbcFunc';
-import { AbcInst } from '../../abc/AbcInst';
-import { AbcOp, ArkOpHelper } from '../../abc/AbcOp';
-import { AbcBlock } from '../../abc/AbcBlock';
-import { AbcFlags } from '../../abc/AbcFlags';
+import { AbcProj } from '../../model/abc/AbcProj';
+import { AbcFunc } from '../../model/abc/AbcFunc';
+import { AbcInst } from '../../model/abc/AbcInst';
+import { AbcOp, ArkOpHelper } from '../../model/abc/AbcOp';
+import { AbcBlock } from '../../model/abc/AbcBlock';
+import { AbcFlags } from '../../model/abc/AbcFlags';
 import Logger, { LOG_MODULE_TYPE } from '../../utils/logger';
 
 const logger = Logger.getLogger(LOG_MODULE_TYPE.ABC2ARKIR, 'JsonParser');
