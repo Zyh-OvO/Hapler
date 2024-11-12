@@ -1,13 +1,11 @@
-import { Config, Pass } from "../../core/Pass";
-import { MirAccessor, MirDefClass, MirDefFunc, MirMeta, MirSet, MirStmt, MirStr } from "../../model/mir/Mir";
-import { MirFunc } from "../../model/mir/MirFunc";
+import { Config, Pass } from "../../../core/Pass";
+import { MirAccessor, MirDefClass, MirDefFunc, MirMeta, MirSet, MirStmt, MirStr } from "../../../model/mir/Mir";
+import { MirFunc } from "../../../model/mir/MirFunc";
+import { MirFuncPass } from "../FuncPass";
 
-export class ClassDefine implements Pass<MirFunc> {
+export class ClassDefine implements MirFuncPass {
     get name(): string {
         return "detach local used stmts";
-    }
-    setConfig(config: Config): void {
-        // throw new Error("Method not implemented.");
     }
     run(t: MirFunc): void {
         for (let block of t.blocks) {
