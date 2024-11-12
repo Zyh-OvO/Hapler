@@ -5,8 +5,30 @@ import { AbcProj } from '../src/abc/AbcProj';
 import { AbcBuilder } from '../src/builder/abc/AbcBuilder';
 import { MirModuleBuilder } from '../src/builder/mir/MirBuilder';
 import { Mir2Text } from '../src/pass/funcs/Mir2Text';
+import { Cfg2Dot } from '../src/pass/funcs/Cfg2Dot';
+import path from 'path';
+import * as fs from 'fs';
+
 function sum(a: number, b: number) {
     return a + b;
+}
+
+function writeDot(funcDot: string, saveDir: string) {
+    let dot = `digraph G {\n`;
+    funcDot = funcDot.split("\n").map((v) => `\t${v}`).join("\n");
+    dot += funcDot;
+    dot += '}\n';
+
+    let filePath = path.join(saveDir, `entry.dot`);
+    // 确保目录存在
+    fs.mkdir(saveDir, { recursive: true }, (err) => {
+        if (err) throw err;
+
+        // 在目录创建完成后写入文件
+        fs.writeFile(filePath, dot, (err) => {
+            if (err) throw err;
+        });
+    });
 }
 
 test('test mir2text', () => {
@@ -19,7 +41,11 @@ test('test mir2text', () => {
     let entry = arkModule[0].entry;
     let pass = new Mir2Text();
     let insts = pass.run(entry);
-    for(let inst of insts) {
+    for (let inst of insts) {
         console.log(inst);
     }
+
+    let dotPass = new Cfg2Dot();
+    let dotFile = dotPass.run(entry);
+    writeDot(dotFile, "./preview/demo_class_complex/");
 })

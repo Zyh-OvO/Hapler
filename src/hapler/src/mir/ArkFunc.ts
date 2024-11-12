@@ -1,5 +1,6 @@
 import { CFG, Trap } from "../core/CFG";
 import { ArkBlock } from "./ArkBlock";
+import { MirStmt } from "./Mir";
 
 export class ArkBody implements CFG<ArkBlock> {
     private blocks_: ArkBlock[];
@@ -34,6 +35,7 @@ export class ArkBody implements CFG<ArkBlock> {
 }
 
 export class ArkFunc {
+    args: MirStmt[] = [];
     parent?: ArkFunc;
     name: string;
     body: ArkBody;

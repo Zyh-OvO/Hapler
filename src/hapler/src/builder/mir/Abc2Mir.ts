@@ -83,6 +83,15 @@ export class Abc2Mir {
         return this.funcBulder.lexStack();
     }
 
+    setArg(abcBlock: AbcBlock, value: MirStmt[]) {
+        let arkBlock = new ArkBlock(abcBlock.label);
+        let regs = new BlockRegs(this.funcBulder.regNum(), this.funcBulder.paraNum(), arkBlock);
+        for (let i = 0; i < value.length; i++) {
+            regs.setArg(i, value[i]);
+        }
+        return new BuildBlock(regs, arkBlock);
+    }
+
     abc2Mir(blockIndex: number, abcBlock: AbcBlock): BuildBlock {
         let currentIndex = this.defIndex + abcBlock.index;
         let arkBlock = new ArkBlock(abcBlock.label);
@@ -184,19 +193,19 @@ export class Abc2Mir {
                 case AbcOp.STOWNBYNAME: {
                     let obj = regs.getReg(inst.regs[0]);
                     let key = inst.getStr(0);
-                    arkBlock.push(new MirSet(regs.acc, obj, new MirStr(key)));
+                    arkBlock.push(new MirSet(obj, new MirStr(key), regs.acc));
                     break;
                 }
                 case AbcOp.STOWNBYVALUE: {
                     let obj = regs.getReg(inst.regs[0]);
                     let key = regs.getReg(inst.regs[1]);
-                    arkBlock.push(new MirSet(regs.acc, obj, key));
+                    arkBlock.push(new MirSet(obj, key, regs.acc));
                     break;
                 }
                 case AbcOp.STOBJBYNAME: {
                     let obj = regs.getReg(inst.regs[0]);
                     let key = new MirStr(inst.getStr(0));
-                    arkBlock.push(new MirSet(regs.acc, obj, key));
+                    arkBlock.push(new MirSet(obj, key, regs.acc,));
                     break;
                 }
                 case AbcOp.ADD2: {
@@ -269,7 +278,7 @@ export class Abc2Mir {
                     let methodId = inst.getMethod(0);
                     let method = this.funcBulder.defFunc(methodId, currentIndex);
                     let mirFunc = arkBlock.push(new MirFunc(method));
-                    arkBlock.push(new MirSet(regs.acc, mirFunc, new MirStr("HomeObject")));
+                    arkBlock.push(new MirSet(mirFunc, new MirStr("HomeObject"), regs.acc));
                     regs.acc = mirFunc;
                     break;
                 }

@@ -93,6 +93,17 @@ export class MirReg extends MirStmt {
     }
 }
 
+export class MirArg extends MirStmt {
+    private index: number;
+    constructor(index: number) {
+        super([]);
+        this.index = index;
+    }
+    format(fmt: MirFmt): string {
+        return `$a${this.index}`;
+    }
+}
+
 export class MirLexVar extends MirStmt {
     private name: string;
     constructor(name: string) {
@@ -220,11 +231,11 @@ export class MirGet extends MirStmt {
 }
 
 export class MirSet extends MirStmt {
-    constructor(target: MirStmt, obj: MirStmt, key: MirStmt) {
-        super([target, obj, key]);
+    constructor(target: MirStmt, key: MirStmt, obj: MirStmt) {
+        super([target, key, obj]);
     }
     format(fmt: MirFmt): string {
-        return `set ${fmt.format(this.useAt(0))} ${fmt.format(this.useAt(1))} ${fmt.format(this.useAt(2))}`;
+        return `set ${fmt.format(this.useAt(0))}.${fmt.format(this.useAt(1))} = ${fmt.format(this.useAt(2))}`;
     }
 }
 

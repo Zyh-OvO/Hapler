@@ -2,8 +2,9 @@ import { AbcBlock } from "../../abc/AbcBlock";
 import { AbcFunc } from "../../abc/AbcFunc";
 import { AbcProj } from "../../abc/AbcProj";
 import { ArkFunc } from "../../mir/ArkFunc";
-import { MirCond, MirGoto, MirLabel, MirRet } from "../../mir/Mir";
+import { MirArg, MirCond, MirGoto, MirLabel, MirRet } from "../../mir/Mir";
 import { ClassDefine } from "../../pass/funcs/ClassDefine";
+import { ReachDef } from "../../pass/funcs/ReachDef";
 import { Abc2Mir } from "./Abc2Mir";
 import { LexStack } from "./LexStack";
 import { ModuleBuilder } from "./ModuleBuilder";
@@ -62,6 +63,10 @@ export class FuncBuilder {
     }
 
     build(): ArkFunc {
+        for (let i = 0; i < this.abcFunc_.paraNum; i++) {
+            let arg = new MirArg(i);
+            this.arkFunc_.args.push(arg);
+        }
         this.buildBlocks();
         // general pass
         let passes = [
@@ -76,9 +81,16 @@ export class FuncBuilder {
 
     buildBlocks() {
         for (let [blockIndex, abcBlock] of this.abcFunc_.blocks.entries()) {
+            let ret;
             let lexIndex = this.defIndex + abcBlock.index;
-            let transformer = new Abc2Mir(this, lexIndex);
-            let ret = transformer.abc2Mir(blockIndex, abcBlock);
+            if (blockIndex === 0) {
+                let transformer = new Abc2Mir(this, lexIndex);
+                ret = transformer.setArg(abcBlock, this.arkFunc_.args);
+            } else {
+                let transformer = new Abc2Mir(this, lexIndex);
+                ret = transformer.abc2Mir(blockIndex, abcBlock);
+            }
+
             this.arkFunc_.push(ret.block);
             // todo: regs
         }
