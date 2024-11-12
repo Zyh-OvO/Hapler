@@ -3,7 +3,7 @@ import { Config, Pass } from "../../../core/Pass";
 import { MirFunc } from "../../../model/mir/MirFunc";
 import { MirCopy, MirPhi, MirStmt, MirVar } from "../../../model/mir/Mir";
 import { DebugAsserts } from "../../../utils/DebugAsserts";
-import { MirFuncArg, MirFuncCtx, MirFuncPass } from "../FuncPass";
+import { MirFuncArg, MirFuncPassMgr, MirFuncPass } from "../FuncPass";
 import { Asserts } from "../../../utils/Asserts";
 
 export class PhiSet implements MirFuncArg {
@@ -29,7 +29,7 @@ export class PhiElimination implements MirFuncPass {
         return "detach local used stmts";
     }
 
-    run(t: MirFunc, ctx: MirFuncCtx): void {
+    run(t: MirFunc, ctx: MirFuncPassMgr): void {
         let pset = ctx.args.take(PhiSet);
         if (!pset) {
             DebugAsserts.assert(false, `must have phi set ctx parameter`);

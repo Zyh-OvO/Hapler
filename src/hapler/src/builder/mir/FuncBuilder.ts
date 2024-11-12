@@ -5,10 +5,11 @@ import { MirFunc } from "../../model/mir/MirFunc";
 import { MirArg, MirCond, MirGoto, MirLabel, MirRet } from "../../model/mir/Mir";
 import { ClassDefine } from "../../pass/mir/funcs/ClassDefine";
 import { ReachDef } from "../../pass/funcs/ReachDef";
-import { MirFuncCtx } from "../../pass/mir/FuncPass";
+import { MirFuncPassMgr } from "../../pass/mir/FuncPass";
 import { Abc2Mir, BuildBlock } from "./Abc2Mir";
 import { LexStack } from "./LexStack";
 import { ModuleBuilder } from "./ModuleBuilder";
+import { Mir2Text } from "../../pass/mir/funcs/Mir2Text";
 
 class FuncLabels {
     private Block2Label: Map<AbcBlock, MirLabel>;
@@ -69,15 +70,12 @@ export class FuncBuilder {
             this.arkFunc_.args.push(arg);
         }
         this.buildBlocks();
-        let funcCtx = new MirFuncCtx();
-        // general pass
-        let passes = [
+        let mgr = new MirFuncPassMgr([
+            // Mir2Text,
             ClassDefine
-        ]
-        for (let Ptype of passes) {
-            let pass = new Ptype();
-            // pass.run(this.arkFunc_);
-        }
+        ]);
+        // general pass
+        mgr.run(this.arkFunc_);
         return this.arkFunc_;
     }
 
