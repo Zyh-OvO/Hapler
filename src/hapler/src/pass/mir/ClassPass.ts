@@ -1,7 +1,13 @@
 import { AnyMap } from "../../core/AnyMap";
 import { Pass } from "../../core/Pass";
-import { MirFunc } from "../../model/mir/MirFunc";
+import { MirFunc as MirClass } from "../../model/mir/MirFunc";
 
-export type ClassCtx = AnyMap<PassArg>;
-export interface PassArg { }
-export interface ClassPass<Ret=void> extends Pass<MirFunc, ClassCtx, Ret> { }
+
+export class MirClassCtx {
+    public args: AnyMap<MirClassArg>;
+    constructor() {
+        this.args = new AnyMap();
+    }
+};
+export interface MirClassArg { }
+export interface MirClassPass<Ret = void> extends Pass<MirClass, MirClassCtx, Ret> { }
