@@ -1,13 +1,15 @@
-import { BlockRegs } from "../../builder/mir/Abc2Mir";
+import { BlockRegs, BuildBlock } from "../../builder/mir/Abc2Mir";
 import { Block } from "../../core/CFG";
 import { Config, Pass } from "../../core/Pass";
-import { Unit } from "../../core/Unit";
-import { ArkBlock } from "../../mir/ArkBlock";
 import { ArkFunc } from "../../mir/ArkFunc";
 import { MirPhi, MirStmt, MirVar } from "../../mir/Mir";
 
 export class ReachDef implements Pass<ArkFunc>{
-    static blockRegMap: Map<Block, BlockRegs> = new Map();
+    private blockReg: BuildBlock[];
+
+    constructor(blockReg: BuildBlock[]) {
+        this.blockReg = blockReg;
+    }
 
     get name(): string {
         return "detach local used stmts";
@@ -16,19 +18,12 @@ export class ReachDef implements Pass<ArkFunc>{
         // ignore, no config
     }
 
-    static addBlockReg(block: Block, reg: BlockRegs): void {
-        this.blockRegMap.set(block, reg);
-    }
+    run(t: ArkFunc): void {
+        let blockRegMap: Map<Block, BlockRegs> = new Map();
+        for(let buildBlock of this.blockReg) {
+            blockRegMap.set(buildBlock.block, buildBlock.regs);
+        }
 
-    static getBlockReg(block: Block): BlockRegs | undefined {
-        return this.blockRegMap.get(block);
-    }
-
-    static clearBlockRegMap(): void {
-        this.blockRegMap.clear();
-    }
-
-    run(t: ArkFunc): void {  
         let inDef: Map<Block, Set<MirStmt>> = new Map();
         let outDef: Map<Block, Set<MirStmt>> = new Map();
 
@@ -44,7 +39,7 @@ export class ReachDef implements Pass<ArkFunc>{
                 let gen: Set<MirStmt> = new Set();
                 let kill: Set<MirStmt> = new Set();
 
-                let defs = ReachDef.getBlockReg(block)!.defs;
+                let defs = blockRegMap.get(block)!.defs;
                 for (let stmt of defs) {
                     gen.add(stmt);
                 }
