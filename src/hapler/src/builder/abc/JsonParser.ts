@@ -5,6 +5,10 @@ import { AbcInst } from '../../abc/AbcInst';
 import { AbcOp, ArkOpHelper } from '../../abc/AbcOp';
 import { AbcBlock } from '../../abc/AbcBlock';
 import { AbcFlags } from '../../abc/AbcFlags';
+import Logger, { LOG_MODULE_TYPE } from '../../utils/logger';
+
+const logger = Logger.getLogger(LOG_MODULE_TYPE.ABC2ARKIR, 'JsonParser');
+
 export class JsonParser {
     jsdata: any;
     arkProj: AbcProj;
@@ -33,6 +37,7 @@ export class JsonParser {
     }
 
     parseFunction(obj: any) {
+        logger.info(obj["name"]);
         // console.log(obj["name"])
         let func = new AbcFunc(obj["name"], obj["sign"], obj["id"], obj["params_num"], obj["regs_num"]);
         let entry = func.block("entry");
@@ -40,6 +45,7 @@ export class JsonParser {
         for (let [index, inst] of obj["instructions"].entries()) {
             let label: string = inst["label"];
             if (label) {
+                logger.info(label);
                 // console.log(label)
                 block = func.block(label);
             }
@@ -49,6 +55,7 @@ export class JsonParser {
                 !obj["instructions"][index + 1]["label"] && 
                 (abcInst.hasFlag(AbcFlags.JUMP) || abcInst.hasFlag(AbcFlags.COND) || abcInst.hasFlag(AbcFlags.RETURN) || abcInst.hasFlag(AbcFlags.THROWING))) {
                 const newBlockLabel = `label_${index}`;
+                logger.info(`label_${index}`);
                 // console.log(`label_${index}`)
                 block = func.block(newBlockLabel);
             }
