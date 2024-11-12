@@ -278,7 +278,7 @@ export class Abc2Mir {
                     let methodId = inst.getMethod(0);
                     let method = this.funcBulder.defFunc(methodId, currentIndex);
                     let mirFunc = arkBlock.push(new MirFunc(method));
-                    arkBlock.push(new MirSet(mirFunc, new MirStr("HomeObject"), regs.acc));
+                    // arkBlock.push(new MirSet(mirFunc, new MirStr("HomeObject"), regs.acc));
                     regs.acc = mirFunc;
                     break;
                 }
