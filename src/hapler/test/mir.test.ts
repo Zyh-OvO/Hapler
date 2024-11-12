@@ -1,17 +1,17 @@
 import { expect, test } from 'vitest'
 import { MirCall, MirInstinct } from '../src/mir/Mir';
-import { ArkInstinct } from '../src/mir/Ark';
+import { MirInstinctOp } from '../src/mir/MirOp';
 function sum(a: number, b: number) {
     return a + b;
 }
 
 test('test withDefs', () => {
-    let ir = new MirInstinct(ArkInstinct.IsFalse,[]);
+    let ir = new MirInstinct(MirInstinctOp.IsFalse,[]);
     expect(ir.withDefs).toBe(true)
 })
 
 test('parse json', () => {
-    let isFalse = new MirInstinct(ArkInstinct.IsFalse,[]);
+    let isFalse = new MirInstinct(MirInstinctOp.IsFalse,[]);
     // expect(isFalse.cmpUserNum(0).eq()).toBe(true)
     let add = new MirCall(isFalse, [isFalse, isFalse]);
     expect(isFalse.cmpUserNum(3).eq()).toBe(true);

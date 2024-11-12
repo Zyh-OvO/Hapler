@@ -1,14 +1,14 @@
 import { Link } from "../core/Link";
 import { Unit } from "../core/Unit";
-import { ArkBin, ArkInstinct } from "./Ark";
-import { ArkBlock } from "./ArkBlock";
-import { ArkClass } from "./ArkClass";
-import { ArkFunc } from "./ArkFunc";
+import { MirBinOp, MirInstinctOp } from "./MirOp";
+import { MirBlock } from "./MirBlock";
+import { MirClass } from "./MirClass";
+import { MirFunc } from "./MirFunc";
 
 export abstract class MirStmt extends Unit<MirStmt> implements Link<MirStmt> {
     prev: Link<MirStmt>;
     next: Link<MirStmt>;
-    block?: ArkBlock;
+    block?: MirBlock;
     isJmp: boolean;
     constructor(uses: MirStmt[], isJmp = false) {
         super(uses);
@@ -50,8 +50,8 @@ export class MirMeta extends MirStmt {
 
 // special inst used by runtime
 export class MirInstinct extends MirStmt {
-    private name: ArkInstinct;
-    constructor(name: ArkInstinct, args: MirStmt[]) {
+    private name: MirInstinctOp;
+    constructor(name: MirInstinctOp, args: MirStmt[]) {
         super(args);
         this.name = name;
     }
@@ -151,8 +151,8 @@ export class MirCopy extends MirStmt {
 }
 
 export class MirBin extends MirStmt {
-    private op: ArkBin;
-    constructor(op: ArkBin, left: MirStmt, right: MirStmt) {
+    private op: MirBinOp;
+    constructor(op: MirBinOp, left: MirStmt, right: MirStmt) {
         super([left, right]);
         this.op = op;
     }
@@ -239,13 +239,13 @@ export class MirSet extends MirStmt {
     }
 }
 
-export class MirFunc extends MirStmt {
-    private arkFunc_: ArkFunc;
-    constructor(arkFunc: ArkFunc) {
+export class MirDefFunc extends MirStmt {
+    private arkFunc_: MirFunc;
+    constructor(arkFunc: MirFunc) {
         super([]);
         this.arkFunc_ = arkFunc;
     }
-    get arkFunc(): ArkFunc {
+    get arkFunc(): MirFunc {
         return this.arkFunc_;
     }
     format(fmt: MirFmt): string {
@@ -263,21 +263,21 @@ export class MirAccessor extends MirStmt {
     }
 }
 
-export class MirClass extends MirStmt {
-    private arkClass_: ArkClass;
-    private parentClass_: ArkClass;
+export class MirDefClass extends MirStmt {
+    private arkClass_: MirClass;
+    private parentClass_: MirClass;
 
-    constructor(arkClass: ArkClass, parent: ArkClass) {
+    constructor(arkClass: MirClass, parent: MirClass) {
         super([]);
         this.arkClass_ = arkClass;
         this.parentClass_ = parent;
     }
 
-    get arkClass(): ArkClass {
+    get arkClass(): MirClass {
         return this.arkClass_;
     }
 
-    get parentClass(): ArkClass {
+    get parentClass(): MirClass {
         return this.parentClass_;
     }
 

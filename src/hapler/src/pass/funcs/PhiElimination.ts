@@ -1,6 +1,6 @@
 import { LinkList } from "../../core/Link";
 import { Config, Pass } from "../../core/Pass";
-import { ArkFunc } from "../../mir/ArkFunc";
+import { MirFunc } from "../../mir/MirFunc";
 import { MirCopy, MirPhi, MirStmt, MirVar } from "../../mir/Mir";
 import { DebugAsserts } from "../../utils/DebugAsserts";
 
@@ -20,7 +20,7 @@ export class PhiSet {
     }
 }
 
-export class PhiElimination implements Pass<ArkFunc, PhiSet> {
+export class PhiElimination implements Pass<MirFunc, PhiSet> {
     private counter: number = 0;
 
     get name(): string {
@@ -29,7 +29,7 @@ export class PhiElimination implements Pass<ArkFunc, PhiSet> {
     setConfig(config: Config): void {
         throw new Error("Method not implemented.");
     }
-    run(t: ArkFunc, arg: PhiSet): void {
+    run(t: MirFunc, arg: PhiSet): void {
         for (let phi of arg.phis) {
             let phiBlock = phi.block!;
             let tmp1 = new MirVar(`phi_tmp_${this.counter++}`);

@@ -1,14 +1,14 @@
 import { Config, Pass } from "../../core/Pass";
-import { ArkFunc } from "../../mir/ArkFunc";
+import { MirFunc } from "../../mir/MirFunc";
 
-export class EnvNaming implements Pass<ArkFunc>{
+export class EnvNaming implements Pass<MirFunc>{
     get name(): string {
         return "detach local used stmts";
     }
     setConfig(config: Config): void {
         throw new Error("Method not implemented.");
     }
-    run(t: ArkFunc): void {
+    run(t: MirFunc): void {
         throw new Error("Method not implemented.");
     }
 }

@@ -1,4 +1,4 @@
-export enum ArkBin{
+export enum MirBinOp{
     Add,
     Sub,
     Less,
@@ -7,6 +7,6 @@ export enum ArkBin{
     NotEq,
 }
 
-export enum ArkInstinct {
+export enum MirInstinctOp {
     IsFalse
 }

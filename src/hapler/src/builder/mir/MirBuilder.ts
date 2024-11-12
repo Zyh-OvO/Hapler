@@ -1,5 +1,5 @@
 import { AbcProj } from "../../abc/AbcProj";
-import { ArkModule } from "../../mir/ArkModule";
+import { ArkModule } from "../../mir/MirModule";
 import { Abc2Mir } from "./Abc2Mir";
 import { FuncBuilder } from "./FuncBuilder";
 import { ModuleBuilder } from "./ModuleBuilder";

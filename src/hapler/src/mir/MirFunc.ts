@@ -1,59 +1,59 @@
 import { CFG, Trap } from "../core/CFG";
-import { ArkBlock } from "./ArkBlock";
+import { MirBlock as MirBlock } from "./MirBlock";
 import { MirStmt } from "./Mir";
 
-export class ArkBody implements CFG<ArkBlock> {
-    private blocks_: ArkBlock[];
+export class MirBody implements CFG<MirBlock> {
+    private blocks_: MirBlock[];
 
     constructor() {
         this.blocks_ = [];
     }
 
-    get entry(): ArkBlock {
+    get entry(): MirBlock {
         return this.blockOf("entry");
     }
-    get exit(): ArkBlock {
+    get exit(): MirBlock {
         return this.blockOf("exit");
     }
-    get blocks(): ArkBlock[] {
+    get blocks(): MirBlock[] {
         return this.blocks_;
     }
-    set blocks(blocks: ArkBlock[]) {
+    set blocks(blocks: MirBlock[]) {
         this.blocks_ = blocks;
     }
-    get traps(): Trap<ArkBlock>[] {
+    get traps(): Trap<MirBlock>[] {
         throw new Error("Method not implemented.");
     }
 
-    push(block: ArkBlock) {
+    push(block: MirBlock) {
         this.blocks_.push(block);
     }
 
-    blockOf(label: string): ArkBlock {
+    blockOf(label: string): MirBlock {
         return this.blocks_.find((v) => v.label == label)!;
     }
 }
 
-export class ArkFunc {
+export class MirFunc {
     args: MirStmt[] = [];
-    parent?: ArkFunc;
+    parent?: MirFunc;
     name: string;
-    body: ArkBody;
+    body: MirBody;
 
     constructor(name:string) {
         this.name = name;
-        this.body = new ArkBody();
+        this.body = new MirBody();
     }
 
-    push(block: ArkBlock) {
+    push(block: MirBlock) {
         this.body.push(block);
     }
 
-    get blocks(): ArkBlock[] {
+    get blocks(): MirBlock[] {
         return this.body.blocks;
     }
 
-    blockOf(label: string): ArkBlock {
+    blockOf(label: string): MirBlock {
         return this.body.blockOf(label);
     }
 }

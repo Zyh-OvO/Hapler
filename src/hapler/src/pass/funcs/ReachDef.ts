@@ -1,10 +1,10 @@
 import { BlockRegs, BuildBlock } from "../../builder/mir/Abc2Mir";
 import { Block } from "../../core/CFG";
 import { Config, Pass } from "../../core/Pass";
-import { ArkFunc } from "../../mir/ArkFunc";
+import { MirFunc } from "../../mir/MirFunc";
 import { MirPhi, MirStmt, MirVar } from "../../mir/Mir";
 
-export class ReachDef implements Pass<ArkFunc>{
+export class ReachDef implements Pass<MirFunc>{
     private blockReg: BuildBlock[];
 
     constructor(blockReg: BuildBlock[]) {
@@ -18,7 +18,7 @@ export class ReachDef implements Pass<ArkFunc>{
         // ignore, no config
     }
 
-    run(t: ArkFunc): void {
+    run(t: MirFunc): void {
         let blockRegMap: Map<Block, BlockRegs> = new Map();
         for(let buildBlock of this.blockReg) {
             blockRegMap.set(buildBlock.block, buildBlock.regs);

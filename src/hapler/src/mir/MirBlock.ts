@@ -3,11 +3,11 @@ import { LinkList } from "../core/Link";
 import { Asserts } from "../utils/Asserts";
 import { MirStmt } from "./Mir";
 
-export class ArkBlock implements Block {
+export class MirBlock implements Block {
     private label_: string;
     private stmts_: LinkList<MirStmt>;
-    private prevs_: ArkBlock[];
-    private nexts_: ArkBlock[];
+    private prevs_: MirBlock[];
+    private nexts_: MirBlock[];
 
     constructor(label: string) {
         this.label_ = label;
@@ -24,18 +24,18 @@ export class ArkBlock implements Block {
         return this.prevs_;
     }
     set prevs(prevs: Block[]) {
-        this.prevs_ = prevs as ArkBlock[];
+        this.prevs_ = prevs as MirBlock[];
     }
 
     get nexts(): Block[] {
         return this.nexts_;
     }
     set nexts(nexts: Block[]) {
-        this.nexts_ = nexts as ArkBlock[];
+        this.nexts_ = nexts as MirBlock[];
     }
 
     link(to: Block): void {
-        Asserts.assert(to instanceof ArkBlock, "to is not an ArkBlock");
+        Asserts.assert(to instanceof MirBlock, "to is not an ArkBlock");
         this.nexts.push(to);
         to.prevs.push(this);
     }

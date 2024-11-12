@@ -1,19 +1,19 @@
 import { AbcBlock } from "../../abc/AbcBlock";
 import { AbcFunc } from "../../abc/AbcFunc";
 import { Config, Pass } from "../../core/Pass";
-import { ArkBlock } from "../../mir/ArkBlock";
-import { ArkFunc } from "../../mir/ArkFunc";
+import { MirBlock } from "../../mir/MirBlock";
+import { MirFunc } from "../../mir/MirFunc";
 
-export class Cfg2Dot implements Pass<ArkFunc,void,string> {
+export class Cfg2Dot implements Pass<MirFunc,void,string> {
     get name(): string {
         throw new Error("Method not implemented.");
     }
     setConfig(config: Config): void {
         throw new Error("Method not implemented.");
     }
-    run(t: ArkFunc): string {
+    run(t: MirFunc): string {
         // bfs遍历CFG，生成DOT文件(subgraph)
-        let visited = new Set<ArkBlock>();
+        let visited = new Set<MirBlock>();
         let queue = [t.body.entry];
 
         let dot = `subgraph "cluster_${t.name}" {\n`;
@@ -27,7 +27,7 @@ export class Cfg2Dot implements Pass<ArkFunc,void,string> {
             visited.add(block);
             
             for (let next of block.nexts) {
-                let to = next as ArkBlock;
+                let to = next as MirBlock;
                 dot += `\t"${t.name}[${block.label}]" -> "${t.name}[${to.label}]";\n`;
                 queue.push(to);
             }

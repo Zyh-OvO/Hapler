@@ -1,5 +1,5 @@
 import { Config, Pass } from "../../core/Pass";
-import { ArkFunc } from "../../mir/ArkFunc";
+import { MirFunc } from "../../mir/MirFunc";
 import { MirFmt, MirStmt } from "../../mir/Mir";
 
 class CacheFmt implements MirFmt {
@@ -16,7 +16,7 @@ class CacheFmt implements MirFmt {
     }
 }
 
-export class Mir2Text implements Pass<ArkFunc, void, string[]> {
+export class Mir2Text implements Pass<MirFunc, void, string[]> {
     constructor() {
     }
 
@@ -27,7 +27,7 @@ export class Mir2Text implements Pass<ArkFunc, void, string[]> {
     setConfig(config: Config): void {
     }
 
-    run(t: ArkFunc): string[] {
+    run(t: MirFunc): string[] {
         let fmt = new CacheFmt();
         let insts = [];
         for (let block of t.blocks) {

@@ -1,12 +1,12 @@
 import { AbcOp } from "../../abc/AbcOp";
-import { ArkBin, ArkInstinct } from "../../mir/Ark";
-import { ArkBlock } from "../../mir/ArkBlock";
-import { MirAccessor, MirBin, MirCallThis, MirClass, MirCond, MirCopy, MirFunc, MirGet, MirGoto, MirInstinct, MirLabel, MirLexVar, MirMeta, MirNum, MirReg, MirRet, MirSet, MirStmt, MirStr } from "../../mir/Mir";
+import { MirBinOp, MirInstinctOp } from "../../mir/MirOp";
+import { MirBlock } from "../../mir/MirBlock";
+import { MirAccessor, MirBin, MirCallThis, MirDefClass, MirCond, MirCopy, MirDefFunc, MirGet, MirGoto, MirInstinct, MirLabel, MirLexVar, MirMeta, MirNum, MirReg, MirRet, MirSet, MirStmt, MirStr } from "../../mir/Mir";
 import { DebugAsserts } from "../../utils/DebugAsserts";
 import { LexStack } from "./LexStack";
 import { Asserts } from "../../utils/Asserts";
 import { AbcBlock } from "../../abc/AbcBlock";
-import { ArkClass } from "../../mir/ArkClass";
+import { MirClass } from "../../mir/MirClass";
 import { FuncBuilder } from "./FuncBuilder";
 import { ClassBuilder } from "./ClassBuilder";
 
@@ -14,12 +14,12 @@ import { ClassBuilder } from "./ClassBuilder";
 // acc regs para
 export class BlockRegs {
     // local regs
-    block: ArkBlock;
+    block: MirBlock;
     uses: MirStmt[];
     defs: MirStmt[];
     regNum: number;
     paraNum: number;
-    constructor(reg: number, para: number, block: ArkBlock) {
+    constructor(reg: number, para: number, block: MirBlock) {
         this.uses = [];
         this.defs = [];
         this.regNum = reg;
@@ -64,8 +64,8 @@ export class BlockRegs {
 
 export class BuildBlock {
     public regs: BlockRegs;
-    public block: ArkBlock;
-    constructor(regs: BlockRegs, block: ArkBlock) {
+    public block: MirBlock;
+    constructor(regs: BlockRegs, block: MirBlock) {
         this.regs = regs;
         this.block = block;
     }
@@ -84,7 +84,7 @@ export class Abc2Mir {
     }
 
     setArg(abcBlock: AbcBlock, value: MirStmt[]) {
-        let arkBlock = new ArkBlock(abcBlock.label);
+        let arkBlock = new MirBlock(abcBlock.label);
         let regs = new BlockRegs(this.funcBulder.regNum(), this.funcBulder.paraNum(), arkBlock);
         for (let i = 0; i < value.length; i++) {
             regs.setArg(i, value[i]);
@@ -94,7 +94,7 @@ export class Abc2Mir {
 
     abc2Mir(blockIndex: number, abcBlock: AbcBlock): BuildBlock {
         let currentIndex = this.defIndex + abcBlock.index;
-        let arkBlock = new ArkBlock(abcBlock.label);
+        let arkBlock = new MirBlock(abcBlock.label);
         let regs = new BlockRegs(this.funcBulder.regNum(), this.funcBulder.paraNum(), arkBlock);
         for (let [instIndex, inst] of abcBlock.insts.entries()) {
             switch (inst.op) {
@@ -210,20 +210,20 @@ export class Abc2Mir {
                 }
                 case AbcOp.ADD2: {
                     let val = regs.getReg(inst.regs[0]);
-                    let add = arkBlock.push(new MirBin(ArkBin.Add, val, regs.acc));
+                    let add = arkBlock.push(new MirBin(MirBinOp.Add, val, regs.acc));
                     regs.acc = add;
                     break;
                 }
                 case AbcOp.SUB2: {
                     let val = regs.getReg(inst.regs[0]);
-                    let sub = arkBlock.push(new MirBin(ArkBin.Sub, val, regs.acc));
+                    let sub = arkBlock.push(new MirBin(MirBinOp.Sub, val, regs.acc));
                     regs.acc = sub;
                     break;
                 }
                 case AbcOp.LESS: {
                     let acc = regs.acc;
                     let val = regs.getReg(inst.regs[0]);
-                    let less = new MirBin(ArkBin.Less, val, acc);
+                    let less = new MirBin(MirBinOp.Less, val, acc);
                     arkBlock.push(less);
                     regs.acc = acc;
                     break;
@@ -231,20 +231,20 @@ export class Abc2Mir {
                 case AbcOp.GREATER: {
                     let acc = regs.acc;
                     let val = regs.getReg(inst.regs[0]);
-                    let gt = new MirBin(ArkBin.Greater, val, acc);
+                    let gt = new MirBin(MirBinOp.Greater, val, acc);
                     arkBlock.push(gt);
                     regs.acc = acc;
                     break;
                 }
                 case AbcOp.ISFALSE: {
                     let acc = regs.acc;
-                    let ret = new MirInstinct(ArkInstinct.IsFalse, [acc]);
+                    let ret = new MirInstinct(MirInstinctOp.IsFalse, [acc]);
                     regs.acc = ret;
                     break;
                 }
                 case AbcOp.INC: {
                     let acc = regs.acc;
-                    let mir = arkBlock.push(new MirBin(ArkBin.Add, acc, new MirNum(1)));
+                    let mir = arkBlock.push(new MirBin(MirBinOp.Add, acc, new MirNum(1)));
                     regs.acc = mir;
                     break;
                 }
@@ -267,7 +267,7 @@ export class Abc2Mir {
                     DebugAsserts.assert(blockIndex + 1 < this.funcBulder.abcFunc().blocks.length, "jnez must have false block");
                     let falseBlock = this.funcBulder.abcFunc().blocks[blockIndex + 1];
                     let acc = regs.acc;
-                    let cond = arkBlock.push(new MirBin(ArkBin.NotEq, acc, new MirNum(0)));
+                    let cond = arkBlock.push(new MirBin(MirBinOp.NotEq, acc, new MirNum(0)));
                     let trueLabel = this.funcBulder.labels().getOrInit(trueBlock);
                     let falseLabel = this.funcBulder.labels().getOrInit(falseBlock);
                     arkBlock.push(new MirCond(cond, trueLabel, falseLabel));
@@ -277,7 +277,7 @@ export class Abc2Mir {
                 case AbcOp.DEFINEMETHOD: {
                     let methodId = inst.getMethod(0);
                     let method = this.funcBulder.defFunc(methodId, currentIndex);
-                    let mirFunc = arkBlock.push(new MirFunc(method));
+                    let mirFunc = arkBlock.push(new MirDefFunc(method));
                     // arkBlock.push(new MirSet(mirFunc, new MirStr("HomeObject"), regs.acc));
                     regs.acc = mirFunc;
                     break;
@@ -285,7 +285,7 @@ export class Abc2Mir {
                 case AbcOp.DEFINEFUNC: {
                     let methodId = inst.ids[0];
                     let func = this.funcBulder.defFunc(methodId, currentIndex);
-                    let mirFunc = arkBlock.push(new MirFunc(func));
+                    let mirFunc = arkBlock.push(new MirDefFunc(func));
                     regs.acc = mirFunc;
                     break;
                 }
@@ -301,9 +301,9 @@ export class Abc2Mir {
                 // class
                 case AbcOp.DEFINECLASSWITHBUFFER: {
                     let clsBuilder = new ClassBuilder(this.funcBulder, inst.imms[1], currentIndex);
-                    let arkClass: ArkClass = clsBuilder.parseLits(inst.getMethod(0), inst.getLitArray(1));
-                    let parentClass: MirClass = regs.getReg(inst.regs[0]) as MirClass;
-                    let mirClass: MirClass = new MirClass(arkClass, parentClass.arkClass);
+                    let arkClass: MirClass = clsBuilder.parseLits(inst.getMethod(0), inst.getLitArray(1));
+                    let parentClass: MirDefClass = regs.getReg(inst.regs[0]) as MirDefClass;
+                    let mirClass: MirDefClass = new MirDefClass(arkClass, parentClass.arkClass);
                     regs.acc = mirClass;
                     arkBlock.push(mirClass);
                     break;

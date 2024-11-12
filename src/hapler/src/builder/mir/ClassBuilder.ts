@@ -1,5 +1,5 @@
 import { AbcLit } from "../../abc/AbcInst";
-import { ArkClass, ArkProp } from "../../mir/ArkClass";
+import { MirClass, ArkProp } from "../../mir/MirClass";
 import { FuncBuilder } from "./FuncBuilder";
 
 export class ClassBuilder {
@@ -10,7 +10,7 @@ export class ClassBuilder {
         this.defIndex = defIndex;
     }
 
-    parseLits(ctor: string, lits: AbcLit[]): ArkClass {
+    parseLits(ctor: string, lits: AbcLit[]): MirClass {
         // todo: class
         let ctFunc = this.funcBuilder.defFunc(ctor, this.defIndex);
         let props: ArkProp[] = [];
@@ -19,6 +19,6 @@ export class ClassBuilder {
             // 区分
             props.push(new ArkProp(propFunc));
         }
-        return new ArkClass(ctFunc, props);
+        return new MirClass(ctFunc, props);
     }
 }

@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 import { MirCall, MirInstinct } from '../src/mir/Mir';
-import { ArkInstinct } from '../src/mir/Ark';
+import { MirInstinctOp } from '../src/mir/MirOp';
 import { AbcProj } from '../src/abc/AbcProj';
 import { AbcBuilder } from '../src/builder/abc/AbcBuilder';
 import { MirModuleBuilder } from '../src/builder/mir/MirBuilder';

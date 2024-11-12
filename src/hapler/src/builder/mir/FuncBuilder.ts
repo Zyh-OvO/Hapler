@@ -1,7 +1,7 @@
 import { AbcBlock } from "../../abc/AbcBlock";
 import { AbcFunc } from "../../abc/AbcFunc";
 import { AbcProj } from "../../abc/AbcProj";
-import { ArkFunc } from "../../mir/ArkFunc";
+import { MirFunc } from "../../mir/MirFunc";
 import { MirArg, MirCond, MirGoto, MirLabel, MirRet } from "../../mir/Mir";
 import { ClassDefine } from "../../pass/funcs/ClassDefine";
 import { ReachDef } from "../../pass/funcs/ReachDef";
@@ -27,14 +27,14 @@ class FuncLabels {
 export class FuncBuilder {
     private moduleBuilder_: ModuleBuilder;
     private abcFunc_: AbcFunc;
-    private arkFunc_: ArkFunc;
+    private arkFunc_: MirFunc;
     private defIndex: number;
     private labels_ = new FuncLabels();
     constructor(moduleBuilder: ModuleBuilder, func: AbcFunc, defIndex: number) {
         this.moduleBuilder_ = moduleBuilder;
         this.abcFunc_ = func;
         this.defIndex = defIndex;
-        this.arkFunc_ = new ArkFunc(func.name);
+        this.arkFunc_ = new MirFunc(func.name);
     }
     id(): number {
         return this.abcFunc_.id;
@@ -62,7 +62,7 @@ export class FuncBuilder {
         return this.abcFunc_;
     }
 
-    build(): ArkFunc {
+    build(): MirFunc {
         for (let i = 0; i < this.abcFunc_.paraNum; i++) {
             let arg = new MirArg(i);
             this.arkFunc_.args.push(arg);
@@ -105,7 +105,7 @@ export class FuncBuilder {
         // phi.run(this.arkFunc_,new PhiSet());
     }
 
-    defFunc(id: string, index: number): ArkFunc {
+    defFunc(id: string, index: number): MirFunc {
         let sub = this.abcProj().findFunc(id)!;
         let builder = new FuncBuilder(this.moduleBuilder_, sub, index);
         builder.build();
