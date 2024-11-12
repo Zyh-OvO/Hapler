@@ -22,7 +22,7 @@ export class AnyMap<T> {
         return undefined;
     }
 
-    set(key: AnyKey<T>, value: T) {
+    set<V extends T>(key: AnyKey<V>, value: V) {
         this.map_.set(key, value);
     }
 }
