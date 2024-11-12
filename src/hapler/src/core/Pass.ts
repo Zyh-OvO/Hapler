@@ -7,6 +7,5 @@ export abstract class Config {
 
 export interface Pass<T, Arg = void, Ret = void> {
     get name(): string;
-    setConfig(config: Config): void;
     run(t: T, arg: Arg): Ret;
 }
