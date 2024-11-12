@@ -12,7 +12,7 @@ export class MirModuleBuilder {
     build() {
         let entries = [];
         for (let [k, v] of this.arkProj.funcs) {
-            if (k.endsWith("func_main_0")) {
+            if (k.includes(".func_main_0:")) {
                 entries.push(k);
             }
         }

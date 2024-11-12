@@ -5,7 +5,7 @@ import { ArkFunc } from "../../mir/ArkFunc";
 import { MirArg, MirCond, MirGoto, MirLabel, MirRet } from "../../mir/Mir";
 import { ClassDefine } from "../../pass/funcs/ClassDefine";
 import { ReachDef } from "../../pass/funcs/ReachDef";
-import { Abc2Mir } from "./Abc2Mir";
+import { Abc2Mir, BuildBlock } from "./Abc2Mir";
 import { LexStack } from "./LexStack";
 import { ModuleBuilder } from "./ModuleBuilder";
 
@@ -80,6 +80,7 @@ export class FuncBuilder {
     }
 
     buildBlocks() {
+        let blockRegMap: BuildBlock[] = [];
         for (let [blockIndex, abcBlock] of this.abcFunc_.blocks.entries()) {
             let ret;
             let lexIndex = this.defIndex + abcBlock.index;
@@ -90,7 +91,7 @@ export class FuncBuilder {
                 let transformer = new Abc2Mir(this, lexIndex);
                 ret = transformer.abc2Mir(blockIndex, abcBlock);
             }
-
+            blockRegMap.push(new BuildBlock(ret.regs, ret.block));
             this.arkFunc_.push(ret.block);
             // todo: regs
         }
@@ -98,8 +99,8 @@ export class FuncBuilder {
         this.buildCfg();
         // run reg pass
         // reach def, mirreg -> phi -> copy
-        // let def = new ReachDef();
-        // let ret = def.run(this.arkFunc_);
+        let def = new ReachDef(blockRegMap);
+        let ret = def.run(this.arkFunc_);
         // let phi =  new PhiElimination();
         // phi.run(this.arkFunc_,new PhiSet());
     }
