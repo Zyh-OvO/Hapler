@@ -1,6 +1,7 @@
 import { Block } from "../../core/CFG";
-import { LinkList } from "../../core/Link";
+import { LinkList, ReadOnlyList } from "../../core/Link";
 import { Asserts } from "../../utils/Asserts";
+import { DebugAsserts } from "../../utils/DebugAsserts";
 import { MirStmt } from "./Mir";
 
 export class MirBlock implements Block {
@@ -46,8 +47,12 @@ export class MirBlock implements Block {
         return stmt;
     }
 
-    stmts(): LinkList<MirStmt> {
+    stmts(): ReadOnlyList<MirStmt> {
         return this.stmts_
+    }
+
+    replace(from:MirStmt,to:MirStmt){
+        Asserts.todo("fix replace");
     }
 
     last(): MirStmt | undefined {

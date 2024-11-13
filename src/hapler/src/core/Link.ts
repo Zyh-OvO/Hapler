@@ -5,7 +5,11 @@ export interface Link<T> {
     next?: Link<T>;
 }
 
-export class LinkList<T> {
+export interface ReadOnlyList<T> extends Iterable<Link<T>> {
+    header(): Link<T> | undefined;
+}
+
+export class LinkList<T> implements ReadOnlyList<T> {
     header_?: Link<T>;
     constructor() {
     }
@@ -14,7 +18,7 @@ export class LinkList<T> {
         let list = this;
         let nextLink = this.header_;
         return {
-            next() {
+            next(): IteratorResult<Link<T>> {
                 if (!nextLink) {
                     return { value: undefined, done: true }
                 }
@@ -52,7 +56,7 @@ export class LinkList<T> {
     }
 
     insertBefore(before: Link<T>, newLink: Link<T>): void {
-        DebugAsserts.assertNot(this.isEmpty(),"list must not empty");
+        DebugAsserts.assertNot(this.isEmpty(), "list must not empty");
         newLink.next = before;
         newLink.prev = before.prev;
         if (before.prev) {
@@ -135,7 +139,7 @@ export class LinkList<T> {
         return link.next;
     }
 
-    getEnd(): Link<T> | undefined {
+    getTail(): Link<T> | undefined {
         return this.header_ ? this.header_!.prev! : undefined;
     }
 }
