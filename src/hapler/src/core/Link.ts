@@ -10,7 +10,7 @@ export interface ReadOnlyList<T> extends Iterable<Link<T>> {
 }
 
 export class LinkList<T> implements ReadOnlyList<T> {
-    header_?: Link<T>;
+    private header_?: Link<T>;
     constructor() {
     }
 

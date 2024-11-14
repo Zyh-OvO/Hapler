@@ -41,21 +41,29 @@ export class MirBlock implements Block {
         to.prevs.push(this);
     }
 
+    stmts(): ReadOnlyList<MirStmt> {
+        return this.stmts_
+    }
+
     push(stmt: MirStmt): MirStmt {
         stmt.block = this;
         this.stmts_.append(stmt);
         return stmt;
     }
 
-    stmts(): ReadOnlyList<MirStmt> {
-        return this.stmts_
+    contains(stmt: MirStmt): boolean {
+        return Asserts.todo("fix contains");
     }
 
-    replace(from:MirStmt,to:MirStmt){
+    replace(from: MirStmt, to: MirStmt) {
         Asserts.todo("fix replace");
     }
 
+    insertBefore(next: MirStmt, prev: MirStmt) {
+        Asserts.todo("fix insertBefore");
+    }
+
     last(): MirStmt | undefined {
-        return this.stmts_.header_?.prev as MirStmt;
+        return this.stmts_.header()?.prev as MirStmt;
     }
 }
