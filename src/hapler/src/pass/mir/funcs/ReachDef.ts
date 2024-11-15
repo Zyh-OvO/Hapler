@@ -53,9 +53,9 @@ export class ReachDef implements MirFuncPass {
             let defs = blockRegMap.get(block)!.defs;
             inDefs.set(block, new Array(length).fill(new Set()));
             let arr = new Array(length);
-            for(let regIndex = 0; regIndex < length; regIndex++) {
+            for (let regIndex = 0; regIndex < length; regIndex++) {
                 arr[regIndex] = new Set();
-                if(defs[regIndex]){
+                if (defs[regIndex]) {
                     arr[regIndex].add(defs[regIndex]);
                 }
             }
@@ -106,7 +106,7 @@ export class ReachDef implements MirFuncPass {
             for (let regIndex = 0; regIndex < length; regIndex++) {
                 let reg = blockReg?.uses[regIndex];
                 if (reg) {
-                    DebugAsserts.assert(reg instanceof MirReg,"reg must be MirReg");
+                    DebugAsserts.assert(reg instanceof MirReg, "reg must be MirReg");
                     let set = inDefs.get(block)![regIndex];
                     if (set.size == 1) {
                         reg.replaceUsers(Array.from(set)[0]);
