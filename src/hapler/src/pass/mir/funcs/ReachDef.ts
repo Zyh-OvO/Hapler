@@ -1,26 +1,40 @@
-import { BlockRegs, BuildBlock } from "../../builder/mir/Abc2Mir";
-import { Block } from "../../core/CFG";
-import { Config, Pass } from "../../core/Pass";
-import { MirFunc } from "../../model/mir/MirFunc";
-import { MirPhi, MirStmt, MirVar } from "../../model/mir/Mir";
+import { BlockRegs, BuildBlock } from "../../../builder/mir/Abc2Mir";
+import { Block } from "../../../core/CFG";
+import { Config, Pass } from "../../../core/Pass";
+import { MirFunc } from "../../../model/mir/MirFunc";
+import { MirPhi, MirStmt, MirVar } from "../../../model/mir/Mir";
+import { MirFuncArg, MirFuncPass, MirFuncPassMgr } from "../FuncPass";
+import { DebugAsserts } from "../../../utils/DebugAsserts";
 
-export class ReachDef implements Pass<MirFunc>{
-    private blockReg: BuildBlock[];
+export class BlockReg implements MirFuncArg {
+    private blockReg_: BuildBlock[];
 
-    constructor(blockReg: BuildBlock[]) {
-        this.blockReg = blockReg;
+    constructor() {
+        this.blockReg_ = [];
     }
 
+    addBlockReg(buildBlock: BuildBlock) {
+        this.blockReg_.push(buildBlock);
+    }
+
+    get blockReg(): BuildBlock[] {
+        return this.blockReg_;
+    }
+}
+
+export class ReachDef implements MirFuncPass {
     get name(): string {
         return "detach local used stmts";
     }
-    setConfig(config: Config): void {
-        // ignore, no config
-    }
 
-    run(t: MirFunc): void {
+    run(t: MirFunc, ctx: MirFuncPassMgr): void {
+        let blockReg = ctx.args.take(BlockReg);
+        if (!blockReg) {
+            DebugAsserts.assert(false, `must have blockReg ctx parameter`);
+            return;
+        }
         let blockRegMap: Map<Block, BlockRegs> = new Map();
-        for(let buildBlock of this.blockReg) {
+        for(let buildBlock of blockReg.blockReg) {
             blockRegMap.set(buildBlock.block, buildBlock.regs);
         }
 
@@ -80,10 +94,10 @@ export class ReachDef implements Pass<MirFunc>{
                     .filter(def => def instanceof MirVar && (def as MirVar) === stmt);
         
                     if (reachingDefs.length === 1) {
-                        block.stmts().replace(stmt,reachingDefs[0]);
+                        block.replace(stmt,reachingDefs[0]);
                     } else if (reachingDefs.length > 1) {
                         let phiNode = new MirPhi(reachingDefs);
-                        block.stmts().replace(stmt,phiNode);
+                        block.replace(stmt,phiNode);
                     }
                 }
             }

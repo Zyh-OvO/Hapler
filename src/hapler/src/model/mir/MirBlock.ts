@@ -56,7 +56,10 @@ export class MirBlock implements Block {
     }
 
     replace(from: MirStmt, to: MirStmt) {
-        Asserts.todo("fix replace");
+        DebugAsserts.assert(this.stmts_.contains(from), "The statement to be replaced must exist in the block.");
+        from.block = undefined;
+        to.block = this;
+        this.stmts_.replace(from, to);
     }
 
     insertBefore(next: MirStmt, prev: MirStmt) {
