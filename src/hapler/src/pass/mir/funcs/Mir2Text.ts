@@ -9,12 +9,16 @@ class CacheFmt implements MirFmt {
     nodes: Set<MirStmt> = new Set();
     lines: string[] = []
     format(unit: MirStmt): string {
-        if (!this.nodes.has(unit)) {
+        if (!this.nodes.has(unit) && !unit.block) {
             this.nodes.add(unit);
             let s = unit.format(this);
-            this.lines.push(`$n${unit.id()} -> ${s}`);
+            this.lines.push(`%${unit.id()} -> ${s}`);
         }
-        return `$n${unit.id()}`;
+        return `%${unit.id()}`;
+    }
+    stmt(unit: MirStmt): string {
+        let s = unit.format(this);
+        return `%${unit.id()} -> ${s}`;
     }
     id(unit: MirStmt): number {
         return unit.id()
@@ -41,8 +45,8 @@ export class Mir2Text implements MirFuncPass<string[]> {
             insts.push(`:${block.label}`)
             for (let inst of block.stmts()) {
                 // console.log(inst);
-                let ins = fmt.format(inst as MirStmt);
-                // insts.push(`${fmt.id(inst as MirStmt)}:${ins}`)
+                let ins = fmt.stmt(inst as MirStmt);
+                fmt.lines.push(ins);
             }
             insts.push(...fmt.take());
         }
