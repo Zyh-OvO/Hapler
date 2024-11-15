@@ -109,17 +109,21 @@ export class ReachDef implements MirFuncPass {
                     DebugAsserts.assert(reg instanceof MirReg, "reg must be MirReg");
                     let set = inDefs.get(block)![regIndex];
                     if (set.size == 1) {
-                        reg.replaceUsers(Array.from(set)[0]);
+                        logger.info(`replace to value reg ${reg.id()} to ${Array.from(set)[0].id()}`)
+                        let stmt = Array.from(set)[0];
+                        reg.replaceUsers(stmt);
                     }
                     else if (set.size == 0) {
-                        logger.info("stmt no use");
+                        logger.info(`${reg.id()} no use`);
+                        block.detach(reg);
                     }
                     else {
                         let phiNode = new MirPhi(Array.from(set));
+                        logger.info(`replace to phi reg ${reg.id()} to ${phiNode.id()}`);
+                        block.replace(reg,phiNode);
                         reg.replaceUsers(phiNode);
                         phiSet.addPhi(phiNode);
                     }
-                    block.detach(reg);
                 }
             }
         });
