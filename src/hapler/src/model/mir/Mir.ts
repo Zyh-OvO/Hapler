@@ -56,7 +56,11 @@ export class MirInstinct extends MirStmt {
         this.name = name;
     }
     format(fmt: MirFmt): string {
-        throw new Error("Method not implemented.");
+        let args = "";
+        for (let use of this.uses()) {
+            args += `${fmt.format(use.use)}, `;
+        }
+        return `${this.name} ${args}`;
     }
 }
 
@@ -226,7 +230,7 @@ export class MirGet extends MirStmt {
         super([obj, key]);
     }
     format(fmt: MirFmt): string {
-        return `get ${fmt.format(this.useAt(0))} ${fmt.format(this.useAt(1))}}`;
+        return `get ${fmt.format(this.useAt(0))} ${fmt.format(this.useAt(1))}`;
     }
 }
 

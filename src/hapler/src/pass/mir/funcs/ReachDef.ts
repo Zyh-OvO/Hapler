@@ -2,7 +2,7 @@ import { BlockRegs, BuildBlock } from "../../../builder/mir/Abc2Mir";
 import { Block } from "../../../core/CFG";
 import { Config, Pass } from "../../../core/Pass";
 import { MirFunc } from "../../../model/mir/MirFunc";
-import { MirPhi, MirStmt, MirVar } from "../../../model/mir/Mir";
+import { MirPhi, MirReg, MirStmt, MirVar } from "../../../model/mir/Mir";
 import { MirFuncArg, MirFuncPass, MirFuncPassMgr } from "../FuncPass";
 import { DebugAsserts } from "../../../utils/DebugAsserts";
 import { PhiSet } from "./PhiElimination";
@@ -38,7 +38,7 @@ export class ReachDef implements MirFuncPass {
             return;
         }
         let blockRegMap: Map<Block, BlockRegs> = new Map();
-        for(let buildBlock of blockRegArr.blockReg) {
+        for (let buildBlock of blockRegArr.blockReg) {
             blockRegMap.set(buildBlock.block, buildBlock.regs);
         }
         let length = blockRegArr.blockReg[0].regs.getLength();
@@ -50,21 +50,27 @@ export class ReachDef implements MirFuncPass {
         let kills: Map<Block, Array<boolean>> = new Map();
 
         t.blocks.forEach(block => {
-            inDefs.set(block, new Array(length).fill(new Set()));
-            outDefs.set(block, new Array(length).fill(new Set()));
-            
             let defs = blockRegMap.get(block)!.defs;
+            inDefs.set(block, new Array(length).fill(new Set()));
+            let arr = new Array(length);
+            for(let regIndex = 0; regIndex < length; regIndex++) {
+                arr[regIndex] = new Set();
+                if(defs[regIndex]){
+                    arr[regIndex].add(defs[regIndex]);
+                }
+            }
+            outDefs.set(block, arr);
 
             let gen = new Array(length).fill(false);
             let kill = new Array(length).fill(false);
-            for(let i=0;i<length;i++){
-                if(defs[i]){
-                    gen[i]=true;
-                    kill[i]=true;
+            for (let i = 0; i < length; i++) {
+                if (defs[i]) {
+                    gen[i] = true;
+                    kill[i] = true;
                 }
             }
-            gens.set(block,gen);
-            kills.set(block,gen);
+            gens.set(block, gen);
+            kills.set(block, gen);
         });
 
         let changed = true;
@@ -72,8 +78,7 @@ export class ReachDef implements MirFuncPass {
             changed = false;
             t.blocks.forEach(block => {
                 // 计算 in[block] 为每个前驱的 out[pred] 的并集
-                let inSet: Array<Set<MirStmt>> = new Array(length).fill(new Set());
-                for(let regIndex = 0; regIndex< length; regIndex++){
+                for (let regIndex = 0; regIndex < length; regIndex++) {
                     let in_ = new Set<MirStmt>();
                     block.prevs.forEach((pred: Block) => {
                         let outDef = outDefs.get(pred)![regIndex];
@@ -81,14 +86,14 @@ export class ReachDef implements MirFuncPass {
                             in_.add(elem);
                         }
                     });
-                    
-                    if(!this.setEquals(inDefs.get(block)![regIndex], in_)){
+
+                    if (!this.setEquals(inDefs.get(block)![regIndex], in_)) {
                         changed = true;
-                        inDefs.get(block)![regIndex]=in_;
+                        inDefs.get(block)![regIndex] = in_;
                     }
 
                     // out[block] = (in[block] - kill) ∪ gen
-                    if(!kills.get(block)![regIndex]){
+                    if (!kills.get(block)![regIndex]) {
                         outDefs.get(block)![regIndex] = in_;
                     }
                 }
@@ -98,23 +103,25 @@ export class ReachDef implements MirFuncPass {
         let phiSet: PhiSet = new PhiSet();
         t.blocks.forEach(block => {
             let blockReg = blockRegMap.get(block);
-            for(let regIndex = 0; regIndex< length; regIndex++){
-                let stmt = blockReg?.uses[regIndex];
-                if(stmt){
-                    let set = outDefs.get(block)![regIndex];
-                    if(set.size==1){
-                        stmt.replaceUsers(Array.from(set)[0]);
+            for (let regIndex = 0; regIndex < length; regIndex++) {
+                let reg = blockReg?.uses[regIndex];
+                if (reg) {
+                    DebugAsserts.assert(reg instanceof MirReg,"reg must be MirReg");
+                    let set = inDefs.get(block)![regIndex];
+                    if (set.size == 1) {
+                        reg.replaceUsers(Array.from(set)[0]);
                     }
-                    else if(set.size == 0){
+                    else if (set.size == 0) {
                         logger.info("stmt no use");
                     }
-                    else{
+                    else {
                         let phiNode = new MirPhi(Array.from(set));
-                        stmt.replaceUsers(phiNode);
+                        reg.replaceUsers(phiNode);
                         phiSet.addPhi(phiNode);
                     }
+                    block.detach(reg);
                 }
-            } 
+            }
         });
 
         ctx.args.set(PhiSet, phiSet);
