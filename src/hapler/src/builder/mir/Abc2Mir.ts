@@ -20,8 +20,8 @@ export class BlockRegs {
     regNum: number;
     paraNum: number;
     constructor(reg: number, para: number, block: MirBlock) {
-        this.uses = [];
-        this.defs = [];
+        this.uses = new Array(1 + reg + para);
+        this.defs = new Array(1 + reg + para);
         this.regNum = reg;
         this.paraNum = para;
         this.block = block;
@@ -53,7 +53,7 @@ export class BlockRegs {
 
     getOrInit(index: number): MirStmt {
         if (!this.defs[index]) {
-            if(this.uses[index]){
+            if (this.uses[index]) {
                 return this.uses[index];
             }
             let reg = new MirReg(index);
