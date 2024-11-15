@@ -1,9 +1,10 @@
 import { expect, test } from 'vitest'
 import { MirCall, MirInstinct } from '../src/model/mir/Mir';
 import { MirInstinctOp } from '../src/model/mir/MirOp';
-function sum(a: number, b: number) {
-    return a + b;
-}
+import Logger, { LOG_LEVEL, LOG_MODULE_TYPE } from '../src/utils/logger';
+const logPath = 'out/Abc2ArkIR.log';
+const logger = Logger.getLogger(LOG_MODULE_TYPE.ABC2ARKIR, 'Abc2ArkIRTest');
+Logger.configure(logPath, LOG_LEVEL.DEBUG, LOG_LEVEL.DEBUG);
 
 test('test withDefs', () => {
     let ir = new MirInstinct(MirInstinctOp.IsFalse,[]);

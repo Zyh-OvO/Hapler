@@ -101,6 +101,7 @@ export class ReachDef implements MirFuncPass {
         }
 
         let phiSet: PhiSet = new PhiSet();
+        let reg2phi = new Map<MirStmt, MirStmt>();
         t.blocks.forEach(block => {
             let blockReg = blockRegMap.get(block);
             for (let regIndex = 0; regIndex < length; regIndex++) {
@@ -108,21 +109,26 @@ export class ReachDef implements MirFuncPass {
                 if (reg) {
                     DebugAsserts.assert(reg instanceof MirReg, "reg must be MirReg");
                     let set = inDefs.get(block)![regIndex];
+                    let arr = Array.from(set).map((v) => reg2phi.has(v) ? reg2phi.get(v)! : v);
+                    set = new Set(arr);
                     if (set.size == 1) {
-                        logger.info(`replace to value reg ${reg.id()} to ${Array.from(set)[0].id()}`)
-                        let stmt = Array.from(set)[0];
+                        let stmt = arr[0];
+                        logger.info(`reg ${reg.id()} replace to value ${stmt.id()}`);
                         reg.replaceUsers(stmt);
+                        reg2phi.set(reg, stmt);
+                        block.detach(reg);
                     }
                     else if (set.size == 0) {
-                        logger.info(`${reg.id()} no use`);
+                        logger.info(`reg ${reg.id()} no use`);
                         block.detach(reg);
                     }
                     else {
-                        let phiNode = new MirPhi(Array.from(set));
-                        logger.info(`replace to phi reg ${reg.id()} to ${phiNode.id()}`);
-                        block.replace(reg,phiNode);
+                        let phiNode = new MirPhi(arr);
+                        logger.info(`reg ${reg.id()} replace to phi ${phiNode.id()}`);
+                        block.replace(reg, phiNode);
                         reg.replaceUsers(phiNode);
                         phiSet.addPhi(phiNode);
+                        reg2phi.set(reg, phiNode);
                     }
                 }
             }

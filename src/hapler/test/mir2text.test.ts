@@ -9,9 +9,10 @@ import { Cfg2Dot } from '../src/pass/mir/funcs/Cfg2Dot';
 import path from 'path';
 import * as fs from 'fs';
 
-function sum(a: number, b: number) {
-    return a + b;
-}
+import Logger, { LOG_LEVEL, LOG_MODULE_TYPE } from '../src/utils/logger';
+const logPath = 'out/Abc2ArkIR.log';
+const logger = Logger.getLogger(LOG_MODULE_TYPE.ABC2ARKIR, 'Abc2ArkIRTest');
+Logger.configure(logPath, LOG_LEVEL.DEBUG, LOG_LEVEL.DEBUG);
 
 function writeDot(funcDot: string, saveDir: string) {
     let dot = `digraph G {\n`;
@@ -33,10 +34,10 @@ function writeDot(funcDot: string, saveDir: string) {
 
 test('test mir2text', () => {
     let abcBuilder: AbcBuilder = new AbcBuilder();
-    let arkProj: AbcProj = abcBuilder.build("./test/demo_class_complex.json");
+    let arkProj: AbcProj = abcBuilder.build("./test/demo_branch_loop.json");
 
     let mirModuleBuilder: MirModuleBuilder = new MirModuleBuilder(arkProj);
-    let arkModule = mirModuleBuilder.buildTest("com.example.myapplication.entry.ets.case.class_complex.func_main_0:(any,any,any)");
+    let arkModule = mirModuleBuilder.buildTest("com.example.myapplication.entry.ets.case.branch_loop.test:(any,any,any,any)");
     console.log(arkModule);
     let entry = arkModule[0].entry;
     let pass = new Mir2Text();
