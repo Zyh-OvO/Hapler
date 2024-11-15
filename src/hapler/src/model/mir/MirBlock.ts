@@ -71,4 +71,9 @@ export class MirBlock implements Block {
     last(): MirStmt | undefined {
         return this.stmts_.header()?.prev as MirStmt;
     }
+
+    detach(stmt: MirStmt) {
+        this.stmts_.remove(stmt);
+        stmt.block = undefined;
+    }
 }
