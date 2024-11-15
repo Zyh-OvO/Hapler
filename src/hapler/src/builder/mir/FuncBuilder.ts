@@ -9,6 +9,7 @@ import { MirFuncPassMgr } from "../../pass/mir/FuncPass";
 import { Abc2Mir, BuildBlock } from "./Abc2Mir";
 import { LexStack } from "./LexStack";
 import { ModuleBuilder } from "./ModuleBuilder";
+import { PhiElimination } from "../../pass/mir/funcs/PhiElimination";
 
 class FuncLabels {
     private Block2Label: Map<AbcBlock, MirLabel>;
@@ -69,12 +70,7 @@ export class FuncBuilder {
             this.arkFunc_.args.push(arg);
         }
         this.buildBlocks();
-        let mgr = new MirFuncPassMgr([
-            // Mir2Text,
-            ClassDefine
-        ]);
-        // general pass
-        mgr.run(this.arkFunc_);
+        
         return this.arkFunc_;
     }
 
@@ -98,10 +94,19 @@ export class FuncBuilder {
         this.buildCfg();
         // run reg pass
         // reach def, mirreg -> phi -> copy
-        let ctx: MirFuncPassMgr = new MirFuncPassMgr([]);;
-        ctx.args.set(BlockRegArr, blockReg);
-        let reachDef = new ReachDef();
-        reachDef.run(this.arkFunc_,ctx);
+
+        let mgr = new MirFuncPassMgr([
+            // Mir2Text,
+            ReachDef,
+            PhiElimination,
+            // ClassDefine,
+        ]);
+        mgr.args.set(BlockRegArr, blockReg);
+        // general pass
+        mgr.run(this.arkFunc_);
+
+        // let reachDef = new ReachDef();
+        // reachDef.run(this.arkFunc_,ctx);
         // let phi =  new PhiElimination();
         // phi.run(this.arkFunc_,new PhiSet());
     }
