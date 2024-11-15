@@ -6,18 +6,18 @@ import Logger, { LOG_MODULE_TYPE } from '../../../utils/logger';
 const logger = Logger.getLogger(LOG_MODULE_TYPE.ABC2ARKIR, 'Mir2Text');
 
 class CacheFmt implements MirFmt {
-    nodes: Map<MirStmt, number> = new Map();
+    nodes: Set<MirStmt> = new Set();
     lines: string[] = []
     format(unit: MirStmt): string {
         if (!this.nodes.has(unit)) {
-            this.nodes.set(unit, this.nodes.size);
+            this.nodes.add(unit);
             let s = unit.format(this);
-            this.lines.push(`${unit.id()}->${this.id(unit)}: ${s}`);
+            this.lines.push(`$n${unit.id()} -> ${s}`);
         }
-        return `$n${this.nodes.get(unit)}`;
+        return `$n${unit.id()}`;
     }
     id(unit: MirStmt): number {
-        return this.nodes.get(unit)!
+        return unit.id()
     }
     take(): string[] {
         let s = this.lines;
