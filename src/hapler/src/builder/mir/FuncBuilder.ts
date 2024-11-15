@@ -4,7 +4,7 @@ import { AbcProj } from "../../model/abc/AbcProj";
 import { MirFunc } from "../../model/mir/MirFunc";
 import { MirArg, MirCond, MirGoto, MirLabel, MirRet } from "../../model/mir/Mir";
 import { ClassDefine } from "../../pass/mir/funcs/ClassDefine";
-import { BlockReg, ReachDef } from "../../pass/mir/funcs/ReachDef";
+import { BlockRegArr, ReachDef } from "../../pass/mir/funcs/ReachDef";
 import { MirFuncPassMgr } from "../../pass/mir/FuncPass";
 import { Abc2Mir, BuildBlock } from "./Abc2Mir";
 import { LexStack } from "./LexStack";
@@ -79,7 +79,7 @@ export class FuncBuilder {
     }
 
     buildBlocks() {
-        let blockReg = new BlockReg();
+        let blockReg = new BlockRegArr();
         for (let [blockIndex, abcBlock] of this.abcFunc_.blocks.entries()) {
             let ret;
             let lexIndex = this.defIndex + abcBlock.index;
@@ -99,7 +99,7 @@ export class FuncBuilder {
         // run reg pass
         // reach def, mirreg -> phi -> copy
         let ctx: MirFuncPassMgr = new MirFuncPassMgr([]);;
-        ctx.args.set(BlockReg, blockReg);
+        ctx.args.set(BlockRegArr, blockReg);
         let reachDef = new ReachDef();
         reachDef.run(this.arkFunc_,ctx);
         // let phi =  new PhiElimination();

@@ -15,7 +15,8 @@ export class AnyMap<T> {
     }
 
     take<V extends T>(key: AnyKey<V>): V | undefined {
-        let v = this.map_.delete(key);
+        let v = this.map_.get(key);
+        this.map_.delete(key);
         if (v) {
             return v as V;
         }

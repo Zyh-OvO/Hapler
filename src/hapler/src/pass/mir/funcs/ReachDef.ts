@@ -6,7 +6,7 @@ import { MirPhi, MirStmt, MirVar } from "../../../model/mir/Mir";
 import { MirFuncArg, MirFuncPass, MirFuncPassMgr } from "../FuncPass";
 import { DebugAsserts } from "../../../utils/DebugAsserts";
 
-export class BlockReg implements MirFuncArg {
+export class BlockRegArr implements MirFuncArg {
     private blockReg_: BuildBlock[];
 
     constructor() {
@@ -28,13 +28,13 @@ export class ReachDef implements MirFuncPass {
     }
 
     run(t: MirFunc, ctx: MirFuncPassMgr): void {
-        let blockReg = ctx.args.take(BlockReg);
-        if (!blockReg) {
+        let blockRegArr = ctx.args.take(BlockRegArr);
+        if (!blockRegArr) {
             DebugAsserts.assert(false, `must have blockReg ctx parameter`);
             return;
         }
         let blockRegMap: Map<Block, BlockRegs> = new Map();
-        for(let buildBlock of blockReg.blockReg) {
+        for(let buildBlock of blockRegArr.blockReg) {
             blockRegMap.set(buildBlock.block, buildBlock.regs);
         }
 
