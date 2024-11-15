@@ -243,7 +243,7 @@ export abstract class Unit<T extends Unit<T>> {
             if (current === first) {
                 break;
             }
-        } while (0);
+        } while (true);
 
     }
 }
