@@ -83,7 +83,7 @@ export class Abc2Mir {
         return this.funcBulder.lexStack();
     }
 
-    setArg(abcBlock: AbcBlock, value: MirStmt[]) {
+    setArg(abcBlock: AbcBlock, value: MirStmt[]):BuildBlock {
         let arkBlock = new MirBlock(abcBlock.label);
         let regs = new BlockRegs(this.funcBulder.regNum(), this.funcBulder.paraNum(), arkBlock);
         for (let i = 0; i < value.length; i++) {

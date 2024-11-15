@@ -97,8 +97,8 @@ export class FuncBuilder {
 
         let mgr = new MirFuncPassMgr([
             // Mir2Text,
-            ReachDef,
-            PhiElimination,
+            // ReachDef,
+            // PhiElimination,
             // ClassDefine,
         ]);
         mgr.args.set(BlockRegArr, blockReg);

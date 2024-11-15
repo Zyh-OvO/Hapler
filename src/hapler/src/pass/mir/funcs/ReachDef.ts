@@ -5,6 +5,7 @@ import { MirFunc } from "../../../model/mir/MirFunc";
 import { MirPhi, MirStmt, MirVar } from "../../../model/mir/Mir";
 import { MirFuncArg, MirFuncPass, MirFuncPassMgr } from "../FuncPass";
 import { DebugAsserts } from "../../../utils/DebugAsserts";
+import { PhiSet } from "./PhiElimination";
 
 export class BlockRegArr implements MirFuncArg {
     private blockReg_: BuildBlock[];

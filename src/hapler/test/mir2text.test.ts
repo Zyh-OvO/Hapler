@@ -5,7 +5,7 @@ import { AbcProj } from '../src/model/abc/AbcProj';
 import { AbcBuilder } from '../src/builder/abc/AbcBuilder';
 import { MirModuleBuilder } from '../src/builder/mir/MirBuilder';
 import { Mir2Text } from '../src/pass/mir/funcs/Mir2Text';
-import { Cfg2Dot } from '../src/pass/funcs/Cfg2Dot';
+import { Cfg2Dot } from '../src/pass/mir/funcs/Cfg2Dot';
 import path from 'path';
 import * as fs from 'fs';
 

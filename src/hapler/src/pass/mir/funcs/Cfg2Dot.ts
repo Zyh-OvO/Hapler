@@ -1,10 +1,11 @@
-import { AbcBlock } from "../../model/abc/AbcBlock";
-import { AbcFunc } from "../../model/abc/AbcFunc";
-import { Config, Pass } from "../../core/Pass";
-import { MirBlock } from "../../model/mir/MirBlock";
-import { MirFunc } from "../../model/mir/MirFunc";
+import { AbcBlock } from "../../../model/abc/AbcBlock";
+import { AbcFunc } from "../../../model/abc/AbcFunc";
+import { Config, Pass } from "../../../core/Pass";
+import { MirBlock } from "../../../model/mir/MirBlock";
+import { MirFunc } from "../../../model/mir/MirFunc";
+import { MirFuncPass } from "../FuncPass";
 
-export class Cfg2Dot implements Pass<MirFunc,void,string> {
+export class Cfg2Dot implements MirFuncPass<string> {
     get name(): string {
         throw new Error("Method not implemented.");
     }
@@ -25,7 +26,7 @@ export class Cfg2Dot implements Pass<MirFunc,void,string> {
                 continue;
             }
             visited.add(block);
-            
+
             for (let next of block.nexts) {
                 let to = next as MirBlock;
                 dot += `\t"${t.name}[${block.label}]" -> "${t.name}[${to.label}]";\n`;
