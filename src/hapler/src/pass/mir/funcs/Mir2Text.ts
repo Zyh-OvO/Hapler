@@ -5,13 +5,12 @@ class CacheFmt implements MirFmt {
     nodes: Map<MirStmt, number> = new Map();
     lines: string[] = []
     format(unit: MirStmt): string {
-        if (this.nodes.has(unit)) {
-            return `$n${this.nodes.get(unit)}`;
+        if (!this.nodes.has(unit)) {
+            this.nodes.set(unit, this.nodes.size);
+            let s = unit.format(this);
+            this.lines.push(`${this.id(unit)}: ${s}`);
         }
-        this.nodes.set(unit, this.nodes.size);
-        let s = unit.format(this);
-        this.lines.push(`${this.id(unit)}: ${s}`);
-        return s;
+        return `$n${this.nodes.get(unit)}`;
     }
     id(unit: MirStmt): number {
         return this.nodes.get(unit)!
