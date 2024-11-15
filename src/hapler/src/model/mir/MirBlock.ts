@@ -52,7 +52,7 @@ export class MirBlock implements Block {
     }
 
     contains(stmt: MirStmt): boolean {
-        return Asserts.todo("fix contains");
+        return this.stmts_.contains(stmt);
     }
 
     replace(from: MirStmt, to: MirStmt) {
@@ -63,7 +63,9 @@ export class MirBlock implements Block {
     }
 
     insertBefore(next: MirStmt, prev: MirStmt) {
-        Asserts.todo("fix insertBefore");
+        DebugAsserts.assert(this.stmts_.contains(next), "The next statement must exist in the block.");
+        prev.block = this;
+        this.stmts_.insertBefore(next, prev);
     }
 
     last(): MirStmt | undefined {

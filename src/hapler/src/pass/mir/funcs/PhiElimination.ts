@@ -44,21 +44,21 @@ export class PhiElimination implements MirFuncPass {
                 DebugAsserts.assert(stmtBlock !== undefined, "stmt block is undefined");
                 let copyStmt = new MirCopy(tmp1, stmt);
                 // todo: tmpStmt1 or copyStmt
-                if (stmtBlock.stmts().contains(stmt)) {
-                    stmtBlock.stmts().replace(stmt, copyStmt);
+                if (stmtBlock.contains(stmt)) {
+                    stmtBlock.replace(stmt, copyStmt);
                 } else {
                     let endStmt = stmtBlock.last();
                     if (endStmt && endStmt.isJmp) {
-                        stmtBlock.stmts().insertBefore(endStmt, copyStmt);
+                        stmtBlock.insertBefore(endStmt, copyStmt);
                     } else {
-                        stmtBlock.stmts().append(copyStmt);
+                        stmtBlock.push(copyStmt);
                     }
                 }
             }
             let tmp2 = new MirVar(`phi_tmp_${this.counter++}`);
             let copyStmt = new MirCopy(tmp2, tmp1);
             phi.replaceUsers(tmp2);
-            phiBlock.stmts().replace(phi, copyStmt);
+            phiBlock.replace(phi, copyStmt);
         }
     }
 }
