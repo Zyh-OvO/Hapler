@@ -70,7 +70,7 @@ export class MirInstinct extends MirStmt {
         for (let use of this.uses()) {
             args += `${fmt.format(use.use)}, `;
         }
-        return `${this.name} ${args}`;
+        return `instinct(${MirInstinctOp[this.name]}) ${args}`;
     }
 }
 
@@ -171,7 +171,7 @@ export class MirBin extends MirStmt {
         this.op = op;
     }
     format(fmt: MirFmt): string {
-        return `bin(${this.op}) ${fmt.format(this.useAt(0))}, ${fmt.format(this.useAt(1))}`;
+        return `bin(${MirBinOp[this.op]}) ${fmt.format(this.useAt(0))}, ${fmt.format(this.useAt(1))}`;
     }
 }
 

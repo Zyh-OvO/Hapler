@@ -1,6 +1,10 @@
 import { MirFunc } from "../../../model/mir/MirFunc";
 import { MirFmt, MirStmt } from "../../../model/mir/Mir";
 import { MirFuncPass } from "../FuncPass";
+import Logger, { LOG_MODULE_TYPE } from '../../../utils/logger';
+
+const logger = Logger.getLogger(LOG_MODULE_TYPE.ABC2ARKIR, 'Mir2Text');
+
 class CacheFmt implements MirFmt {
     nodes: Map<MirStmt, number> = new Map();
     lines: string[] = []
@@ -8,7 +12,7 @@ class CacheFmt implements MirFmt {
         if (!this.nodes.has(unit)) {
             this.nodes.set(unit, this.nodes.size);
             let s = unit.format(this);
-            this.lines.push(`${this.id(unit)}: ${s}`);
+            this.lines.push(`${unit.id()}->${this.id(unit)}: ${s}`);
         }
         return `$n${this.nodes.get(unit)}`;
     }

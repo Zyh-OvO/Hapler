@@ -10,6 +10,7 @@ import { Abc2Mir, BuildBlock } from "./Abc2Mir";
 import { LexStack } from "./LexStack";
 import { ModuleBuilder } from "./ModuleBuilder";
 import { PhiElimination } from "../../pass/mir/funcs/PhiElimination";
+import { Mir2Text } from "../../pass/mir/funcs/Mir2Text";
 
 class FuncLabels {
     private Block2Label: Map<AbcBlock, MirLabel>;
@@ -96,7 +97,7 @@ export class FuncBuilder {
         // reach def, mirreg -> phi -> copy
 
         let mgr = new MirFuncPassMgr([
-            // Mir2Text,
+            Mir2Text,
             ReachDef,
             // PhiElimination,
             // ClassDefine,
