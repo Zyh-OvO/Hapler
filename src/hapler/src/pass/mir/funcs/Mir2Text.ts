@@ -1,18 +1,25 @@
 import { MirFunc } from "../../../model/mir/MirFunc";
 import { MirFmt, MirStmt } from "../../../model/mir/Mir";
 import { MirFuncPass } from "../FuncPass";
-
 class CacheFmt implements MirFmt {
     nodes: Map<MirStmt, number> = new Map();
+    lines: string[] = []
     format(unit: MirStmt): string {
         if (this.nodes.has(unit)) {
             return `$n${this.nodes.get(unit)}`;
         }
         this.nodes.set(unit, this.nodes.size);
-        return unit.format(this);
+        let s = unit.format(this);
+        this.lines.push(`${this.id(unit)}: ${s}`);
+        return s;
     }
-    id(unit: MirStmt):number{
+    id(unit: MirStmt): number {
         return this.nodes.get(unit)!
+    }
+    take(): string[] {
+        let s = this.lines;
+        this.lines = [];
+        return s;
     }
 }
 
@@ -32,9 +39,11 @@ export class Mir2Text implements MirFuncPass<string[]> {
             for (let inst of block.stmts()) {
                 // console.log(inst);
                 let ins = fmt.format(inst as MirStmt);
-                insts.push(`${fmt.id(inst as MirStmt)}:${ins}`)
+                // insts.push(`${fmt.id(inst as MirStmt)}:${ins}`)
             }
+            insts.push(...fmt.take());
         }
+        // console.log(insts);
         return insts
     }
 }
