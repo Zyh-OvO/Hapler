@@ -4,7 +4,7 @@ import { AbcProj } from "../../model/abc/AbcProj";
 import { MirFunc } from "../../model/mir/MirFunc";
 import { MirArg, MirCond, MirGoto, MirLabel, MirRet } from "../../model/mir/Mir";
 import { ClassDefine } from "../../pass/mir/funcs/ClassDefine";
-import { BlockRegArr, ReachDef } from "../../pass/mir/funcs/ReachDef";
+import { ReachDefArg, ReachDef } from "../../pass/mir/funcs/ReachDef";
 import { MirFuncPassMgr } from "../../pass/mir/FuncPass";
 import { Abc2Mir, BuildBlock } from "./Abc2Mir";
 import { LexStack } from "./LexStack";
@@ -70,13 +70,26 @@ export class FuncBuilder {
             let arg = new MirArg(i);
             this.arkFunc_.args.push(arg);
         }
-        this.buildBlocks();
-        
+        let blockReg = this.buildBlocks();
+
+        let mgr = new MirFuncPassMgr([
+            // // run reg pass
+            // // reach def, mirreg -> phi -> copy
+            Mir2Text,
+            ReachDef,
+            Mir2Text,
+            PhiElimination,
+            // // general pass
+            // ClassDefine,
+        ]);
+        mgr.args.set(ReachDefArg, blockReg);
+        mgr.run(this.arkFunc_);
+
         return this.arkFunc_;
     }
 
-    buildBlocks() {
-        let blockReg = new BlockRegArr();
+    buildBlocks(): ReachDefArg {
+        let blockReg = new ReachDefArg();
         for (let [blockIndex, abcBlock] of this.abcFunc_.blocks.entries()) {
             let ret;
             let lexIndex = this.defIndex + abcBlock.index;
@@ -89,28 +102,10 @@ export class FuncBuilder {
             }
             blockReg.addBlockReg(new BuildBlock(ret.regs, ret.block));
             this.arkFunc_.push(ret.block);
-            // todo: regs
         }
         // link blocks
         this.buildCfg();
-        // run reg pass
-        // reach def, mirreg -> phi -> copy
-
-        let mgr = new MirFuncPassMgr([
-            Mir2Text,
-            ReachDef,
-            Mir2Text,
-            // PhiElimination,
-            // ClassDefine,
-        ]);
-        mgr.args.set(BlockRegArr, blockReg);
-        // general pass
-        mgr.run(this.arkFunc_);
-
-        // let reachDef = new ReachDef();
-        // reachDef.run(this.arkFunc_,ctx);
-        // let phi =  new PhiElimination();
-        // phi.run(this.arkFunc_,new PhiSet());
+        return blockReg;
     }
 
     defFunc(id: string, index: number): MirFunc {

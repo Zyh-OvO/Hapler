@@ -10,7 +10,7 @@ import Logger, { LOG_MODULE_TYPE } from '../../../utils/logger';
 
 const logger = Logger.getLogger(LOG_MODULE_TYPE.ABC2ARKIR, 'ReachDef');
 
-export class BlockRegArr implements MirFuncArg {
+export class ReachDefArg implements MirFuncArg {
     private blockReg_: BuildBlock[];
 
     constructor() {
@@ -32,7 +32,7 @@ export class ReachDef implements MirFuncPass {
     }
 
     run(t: MirFunc, ctx: MirFuncPassMgr): void {
-        let blockRegArr = ctx.args.take(BlockRegArr);
+        let blockRegArr = ctx.args.take(ReachDefArg);
         if (!blockRegArr) {
             DebugAsserts.assert(false, `must have blockReg ctx parameter`);
             return;
