@@ -53,10 +53,13 @@ export class BlockRegs {
 
     getOrInit(index: number): MirStmt {
         if (!this.defs[index]) {
+            if(this.uses[index]){
+                return this.uses[index];
+            }
             let reg = new MirReg(index);
             this.block.push(reg);
             this.uses[index] = reg;
-            this.defs[index] = reg;
+            // this.defs[index] = reg;
         }
         return this.defs[index]
     }
