@@ -5,13 +5,20 @@ import { MirBlock } from "./MirBlock";
 import { MirClass } from "./MirClass";
 import { MirFunc } from "./MirFunc";
 
+const nodeId = function () {
+    let count = 1;
+    return function () { return count++; }
+}();
+
 export abstract class MirStmt extends Unit<MirStmt> implements Link<MirStmt> {
+    id_: number;
     prev: Link<MirStmt>;
     next: Link<MirStmt>;
     block?: MirBlock;
     isJmp: boolean;
     constructor(uses: MirStmt[], isJmp = false) {
         super(uses);
+        this.id_ = nodeId();
         this.prev = this;
         this.next = this;
         this.isJmp = isJmp;
@@ -19,6 +26,9 @@ export abstract class MirStmt extends Unit<MirStmt> implements Link<MirStmt> {
     abstract format(fmt: MirFmt): string;
     useAt(index: number): MirStmt {
         return super.useAt(index) as MirStmt;
+    }
+    id(): number {
+        return this.id_;
     }
 }
 
