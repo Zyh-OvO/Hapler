@@ -63,6 +63,10 @@ export class BlockRegs {
         }
         return this.defs[index]
     }
+
+    public getLength(): number {
+        return 1 + this.regNum + this.paraNum;
+    }
 }
 
 export class BuildBlock {
@@ -188,6 +192,7 @@ export class Abc2Mir {
                     arkBlock.push(new MirCopy(val, acc));
                     break;
                 }
+                case AbcOp.LDEXTERNALMODULEVAR: 
                 case AbcOp.STMODULEVAR: {
                     let slot = inst.imms[0];
                     Asserts.pass("module");
