@@ -47,6 +47,7 @@ export class Mir2Text implements MirFuncPass<string[]> {
             insts.push(...fmt.take());
         }
         // console.log(insts);
+        logger.info(insts);
         return insts
     }
 }
