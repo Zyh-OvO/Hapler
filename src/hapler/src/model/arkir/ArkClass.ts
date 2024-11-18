@@ -3,7 +3,7 @@ import { ArkField } from "./ArkField";
 import { ArkFile } from "./ArkFile";
 import { ArkMethod } from "./ArkMethod";
 
-enum ArkClassType { INTERFACE, CLASS, STRUCT, ENUM, OBJECT}
+export enum ArkClassType { INTERFACE, CLASS, STRUCT, ENUM, OBJECT}
 
 export class ArkClass {
     // Name

@@ -237,7 +237,7 @@ export class Abc2Mir {
                     let val = regs.getReg(inst.regs[0]);
                     let less = new MirBin(MirBinOp.Less, val, acc);
                     arkBlock.push(less);
-                    regs.acc = acc;
+                    regs.acc = less;
                     break;
                 }
                 case AbcOp.GREATER: {
@@ -245,7 +245,7 @@ export class Abc2Mir {
                     let val = regs.getReg(inst.regs[0]);
                     let gt = new MirBin(MirBinOp.Greater, val, acc);
                     arkBlock.push(gt);
-                    regs.acc = acc;
+                    regs.acc = gt;
                     break;
                 }
                 case AbcOp.ISFALSE: {
