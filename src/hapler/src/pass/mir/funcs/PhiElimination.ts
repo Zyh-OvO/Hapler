@@ -39,7 +39,7 @@ export class PhiElimination implements MirFuncPass {
             let phiBlock = phi.block!;
             let tmp1 = new MirVar(`phi_tmp_${this.counter++}`);
             for (let use of phi.uses()) {
-                let stmt = use.use as MirStmt;
+                let stmt = use;
                 let stmtBlock = stmt.block!;
                 DebugAsserts.assert(stmtBlock !== undefined, "stmt block is undefined");
                 let copyStmt = new MirCopy(tmp1, stmt);

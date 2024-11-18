@@ -27,6 +27,9 @@ export abstract class MirStmt extends Unit<MirStmt> implements Link<MirStmt> {
     useAt(index: number): MirStmt {
         return super.useAt(index) as MirStmt;
     }
+    uses(): Iterable<MirStmt> {
+        return super.uses() as Iterable<MirStmt>;
+    }
     id(): number {
         return this.id_;
     }
@@ -68,7 +71,7 @@ export class MirInstinct extends MirStmt {
     format(fmt: MirFmt): string {
         let args = "";
         for (let use of this.uses()) {
-            args += `${fmt.format(use.use)}, `;
+            args += `${fmt.format(use)}, `;
         }
         return `instinct(${MirInstinctOp[this.name]}) ${args}`;
     }
@@ -223,7 +226,7 @@ export class MirCall extends MirStmt {
     format(fmt: MirFmt): string {
         let args = "";
         for (let use of this.uses()) {
-            args += `${fmt.format(use.use)}, `;
+            args += `${fmt.format(use)}, `;
         }
         return `call ${args}`;
     }
@@ -337,7 +340,7 @@ export class MirPhi extends MirStmt {
     format(fmt: MirFmt): string {
         let str = "phi ";
         for (let use of this.uses()) {
-            str += `${fmt.format(use.use)}, `;
+            str += `${fmt.format(use)}, `;
         }
         return str;
     }

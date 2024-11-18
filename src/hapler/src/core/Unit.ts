@@ -138,8 +138,8 @@ export abstract class Unit<T extends Unit<T>> {
     /**
      * uses
      */
-    uses(): ReadonlyArray<Use<Unit<T>>> {
-        return this.uses_
+    uses(): Iterable<Unit<T>> {
+        return this.uses_.map((v) => v.use)
     }
 
     replaceUse(index: number, use: Unit<T>): Unit<T> {
