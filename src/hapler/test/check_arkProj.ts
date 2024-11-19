@@ -5,7 +5,7 @@ import { MirModuleBuilder } from '../src/builder/mir/MirBuilder';
 import Logger, { LOG_LEVEL, LOG_MODULE_TYPE } from '../src/utils/logger';
 import { Mir2Text } from '../src/pass/mir/funcs/Mir2Text';
 
-const logPath = 'out/Abc2ArkIR.log';
+const logPath = 'targets/log/Abc2ArkIR.log';
 const logger = Logger.getLogger(LOG_MODULE_TYPE.ABC2ARKIR, 'Abc2ArkIRTest');
 Logger.configure(logPath, LOG_LEVEL.DEBUG, LOG_LEVEL.DEBUG);
 
