@@ -12,13 +12,13 @@ class CacheFmt implements MirFmt {
         if (!this.nodes.has(unit) && !unit.block) {
             this.nodes.add(unit);
             let s = unit.format(this);
-            this.lines.push(`%${unit.id()} -> ${s}`);
+            this.lines.push(`  %${unit.id()} -> ${s}`);
         }
         return `%${unit.id()}`;
     }
     stmt(unit: MirStmt): string {
         let s = unit.format(this);
-        return `%${unit.id()} -> ${s}`;
+        return `> %${unit.id()} -> ${s}`;
     }
     id(unit: MirStmt): number {
         return unit.id()

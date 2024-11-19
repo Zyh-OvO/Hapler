@@ -37,7 +37,7 @@ export class PhiElimination implements MirFuncPass {
         }
         for (let phi of pset.phis) {
             let phiBlock = phi.block!;
-            let tmp1 = new MirVar(`phi_tmp_${this.counter++}`);
+            let tmp1 = new MirVar(`phi_${this.counter++}`);
             for (let use of phi.uses()) {
                 let stmt = use;
                 let stmtBlock = stmt.block!;
@@ -45,7 +45,7 @@ export class PhiElimination implements MirFuncPass {
                 let copyStmt = new MirCopy(tmp1, stmt);
                 // todo: tmpStmt1 or copyStmt
                 if (stmtBlock.contains(stmt)) {
-                    stmtBlock.replace(stmt, copyStmt);
+                    stmtBlock.insertAfter(stmt, copyStmt);
                 } else {
                     let endStmt = stmtBlock.last();
                     if (endStmt && endStmt.isJmp) {
@@ -55,7 +55,7 @@ export class PhiElimination implements MirFuncPass {
                     }
                 }
             }
-            let tmp2 = new MirVar(`phi_tmp_${this.counter++}`);
+            let tmp2 = new MirVar(`phi_${this.counter++}`);
             let copyStmt = new MirCopy(tmp2, tmp1);
             phi.replaceUsers(tmp2);
             phiBlock.replace(phi, copyStmt);
