@@ -85,7 +85,8 @@ export class FuncBuilder {
             ReachDef,
             Mir2Text,
             PhiElimination,
-            BlockNaming
+            BlockNaming,
+            ClassDefine,
             // // general pass
             // ClassDefine,
         ]);

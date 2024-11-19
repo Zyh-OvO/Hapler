@@ -1,5 +1,4 @@
 import { LinkList } from "../../../core/Link";
-import { Config, Pass } from "../../../core/Pass";
 import { MirFunc } from "../../../model/mir/MirFunc";
 import { MirCopy, MirPhi, MirStmt, MirVar } from "../../../model/mir/Mir";
 import { DebugAsserts } from "../../../utils/DebugAsserts";

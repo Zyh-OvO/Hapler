@@ -22,7 +22,7 @@ export class MirModuleBuilder {
         }
     }
 
-    buildTest(name: string):ArkModule[] {
+    buildTest(name: string): ArkModule[] {
         let entries = [];
 
         for (let [k, v] of this.arkProj.funcs) {

@@ -4,14 +4,18 @@ import { DebugAsserts } from "../../../utils/DebugAsserts";
 import { MirFuncPass, MirFuncPassMgr } from "../FuncPass";
 
 export class ClassDefineArg {
-    classDefines: MirDefClass[];
+    private classDefines_: MirDefClass[];
 
     constructor() {
-        this.classDefines = [];
+        this.classDefines_ = [];
     }
 
     add(c: MirDefClass) {
         this.classDefines.push(c);
+    }
+
+    get classDefines(): MirDefClass[] {
+        return this.classDefines_;
     }
 }
 
@@ -20,9 +24,11 @@ export class ClassDefine implements MirFuncPass {
         return "detach local used stmts";
     }
 
-    define(t: MirFunc, c: MirDefClass) {
+    private define(c: MirDefClass) {
         let prototypes: MirGet[] = [];
-        for (let user of c.users()) {
+        for (let use of c.users()) {
+            let user = use!.user;
+            DebugAsserts.assert(user !== undefined, "user must not be undefined");
             if (user instanceof MirGet) {
                 let obj = user.obj;
                 let key = user.key as MirStr;
@@ -34,7 +40,9 @@ export class ClassDefine implements MirFuncPass {
         }
 
         for (let p of prototypes) {
-            for (let user of p.users()) {
+            for (let use of p.users()) {
+                let user = use!.user;
+                DebugAsserts.assert(user !== undefined, "user must not be undefined");
                 if (user instanceof MirAccessor) {
                     let target: MirGet = user.target as MirGet;
                     DebugAsserts.assert(target === p, "mirAccessor target must be prototype");
@@ -67,7 +75,7 @@ export class ClassDefine implements MirFuncPass {
             }
         }
         for (let c of classDefineArg.classDefines) {
-            this.define(t, c);
+            this.define(c);
         }
     }
 }

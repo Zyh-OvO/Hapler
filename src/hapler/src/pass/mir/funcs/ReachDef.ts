@@ -1,6 +1,5 @@
 import { BlockRegs, BuildBlock } from "../../../builder/mir/Abc2Mir";
 import { Block } from "../../../core/CFG";
-import { Config, Pass } from "../../../core/Pass";
 import { MirFunc } from "../../../model/mir/MirFunc";
 import { MirPhi, MirReg, MirStmt, MirVar } from "../../../model/mir/Mir";
 import { MirFuncArg, MirFuncPass, MirFuncPassMgr } from "../FuncPass";
