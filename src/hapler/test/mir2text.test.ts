@@ -48,5 +48,5 @@ test('test mir2text', () => {
 
     let dotPass = new Cfg2Dot();
     let dotFile = dotPass.run(entry);
-    writeDot(dotFile, "./targets/preview/demo_class_complex/");
+    writeDot(dotFile, "./targets/preview/demo_test/");
 })
