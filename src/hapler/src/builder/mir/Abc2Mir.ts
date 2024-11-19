@@ -318,6 +318,7 @@ export class Abc2Mir {
                     let parentClass: MirDefClass = regs.getReg(inst.regs[0]) as MirDefClass;
                     let mirClass: MirDefClass = new MirDefClass(arkClass, parentClass.arkClass);
                     regs.acc = mirClass;
+                    this.funcBulder.classDefines().add(mirClass);
                     arkBlock.push(mirClass);
                     break;
                 }

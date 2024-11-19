@@ -78,13 +78,17 @@ export class MirInstinct extends MirStmt {
 }
 
 export class MirStr extends MirStmt {
-    private value: string;
+    private value_: string;
     constructor(value: string) {
         super([]);
-        this.value = value;
+        this.value_ = value;
     }
     format(fmt: MirFmt): string {
-        return `"${this.value}"`;
+        return `"${this.value_}"`;
+    }
+
+    get value(): string {
+        return this.value_;
     }
 }
 
@@ -244,6 +248,14 @@ export class MirGet extends MirStmt {
     }
     format(fmt: MirFmt): string {
         return `get ${fmt.format(this.useAt(0))} ${fmt.format(this.useAt(1))}`;
+    }
+
+    get obj(): MirStmt {
+        return this.useAt(0);
+    }
+
+    get key(): MirStmt {
+        return this.useAt(1);
     }
 }
 

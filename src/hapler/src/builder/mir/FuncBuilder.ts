@@ -3,7 +3,7 @@ import { AbcFunc } from "../../model/abc/AbcFunc";
 import { AbcProj } from "../../model/abc/AbcProj";
 import { MirFunc } from "../../model/mir/MirFunc";
 import { MirArg, MirCond, MirGoto, MirLabel, MirRet } from "../../model/mir/Mir";
-import { ClassDefine } from "../../pass/mir/funcs/ClassDefine";
+import { ClassDefine, ClassDefineArg } from "../../pass/mir/funcs/ClassDefine";
 import { ReachDefArg, ReachDef } from "../../pass/mir/funcs/ReachDef";
 import { MirFuncPassMgr } from "../../pass/mir/FuncPass";
 import { Abc2Mir, BuildBlock } from "./Abc2Mir";
@@ -34,6 +34,7 @@ export class FuncBuilder {
     private arkFunc_: MirFunc;
     private defIndex: number;
     private labels_ = new FuncLabels();
+    private classDefines_: ClassDefineArg = new ClassDefineArg();
     constructor(moduleBuilder: ModuleBuilder, func: AbcFunc, defIndex: number) {
         this.moduleBuilder_ = moduleBuilder;
         this.abcFunc_ = func;
@@ -52,6 +53,10 @@ export class FuncBuilder {
 
     labels(): FuncLabels {
         return this.labels_;
+    }
+
+    classDefines(): ClassDefineArg {
+        return this.classDefines_;
     }
 
     lexStack(): LexStack {
@@ -85,6 +90,7 @@ export class FuncBuilder {
             // ClassDefine,
         ]);
         mgr.args.set(ReachDefArg, blockReg);
+        mgr.args.set(ClassDefineArg, this.classDefines_);
         mgr.run(this.arkFunc_);
 
         return this.arkFunc_;
