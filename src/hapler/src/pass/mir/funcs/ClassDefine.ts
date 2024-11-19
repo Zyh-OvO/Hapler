@@ -1,4 +1,3 @@
-import { Config, Pass } from "../../../core/Pass";
 import { MirAccessor, MirDefClass, MirDefFunc, MirMeta, MirSet, MirStmt, MirStr } from "../../../model/mir/Mir";
 import { MirFunc } from "../../../model/mir/MirFunc";
 import { MirFuncPass } from "../FuncPass";

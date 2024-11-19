@@ -1,14 +1,11 @@
 import { AbcFunc } from "../../model/abc/AbcFunc";
 import { AbcOp } from "../../model/abc/AbcOp";
-import { Config, Pass } from "../../core/Pass";
+import { Pass } from "../../core/Pass";
 
 export class InitLex implements Pass<AbcFunc> {
     // set lex update of every block
     get name(): string {
-        throw new Error("Method not implemented.");
-    }
-    setConfig(config: Config): void {
-        throw new Error("Method not implemented.");
+        return "set lex update of every block";
     }
     run(func: AbcFunc): void {
         for (let block of func.blocks) {
