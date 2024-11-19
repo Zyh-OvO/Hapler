@@ -95,7 +95,8 @@ export class JsonParser {
             obj["imms"],
             obj["regs"],
             obj["ids"],
-            obj["flag"]);
+            obj["flag"],
+            obj["toString"]);
         // console.log(inst);
         return inst
     }

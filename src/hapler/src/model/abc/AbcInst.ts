@@ -20,13 +20,15 @@ export class AbcInst {
     regs: number[];
     ids: string[];
     flag: number;
+    toString_: string;
 
-    constructor(op: AbcOp, imms: number[], regs: number[], ids: string[], flag: number) {
+    constructor(op: AbcOp, imms: number[], regs: number[], ids: string[], flag: number, toString_: string) {
         this.op = op
         this.imms = imms;
         this.regs = regs;
         this.ids = ids;
         this.flag = flag;
+        this.toString_ = toString_;
     }
 
     getStr(index: number): string {
@@ -62,5 +64,9 @@ export class AbcInst {
 
     hasFlag(flagToCheck: AbcFlags): boolean {
         return (this.flag & flagToCheck) !== 0;
+    }
+
+    toString(): string {
+        return this.toString_;
     }
 }
