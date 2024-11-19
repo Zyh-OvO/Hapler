@@ -1,13 +1,11 @@
 import { AbcFunc } from "../../model/abc/AbcFunc";
 import { AbcOp } from "../../model/abc/AbcOp";
-import { Config, Pass } from "../../core/Pass";
+import { Pass } from "../../core/Pass";
 
 export class BuildCfg implements Pass<AbcFunc> {
     constructor() { }
     get name(): string {
         throw new Error("Method not implemented.");
-    }
-    setConfig(config: Config): void {
     }
     run(func: AbcFunc) {
         let exitBlock = func.blockOf("exit")
@@ -56,9 +54,9 @@ export class BuildCfg implements Pass<AbcFunc> {
                     case AbcOp.THROW_DELETESUPERPROPERTY:
                     case AbcOp.THROW_CONSTASSIGNMENT: {
                         block.link(exitBlock);
-                        for(let trap of func.traps){
-                            if(trap.tries.includes(block)){
-                                if(trap.catches.length > 0){
+                        for (let trap of func.traps) {
+                            if (trap.tries.includes(block)) {
+                                if (trap.catches.length > 0) {
                                     block.link(trap.catches[0]);
                                 }
                             }

@@ -1,12 +1,9 @@
 import { AbcBlock } from "../../model/abc/AbcBlock";
 import { AbcFunc } from "../../model/abc/AbcFunc";
-import { Config, Pass } from "../../core/Pass";
+import { Pass } from "../../core/Pass";
 
 export class Cfg2Dot implements Pass<AbcFunc,void,string> {
     get name(): string {
-        throw new Error("Method not implemented.");
-    }
-    setConfig(config: Config): void {
         throw new Error("Method not implemented.");
     }
     run(t: AbcFunc): string {
