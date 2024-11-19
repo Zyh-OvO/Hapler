@@ -8,6 +8,7 @@ import { InitLex } from "../../pass/abc/InitLex";
 import { UpdateLex } from "../../pass/abc/LexUpdate";
 import { DotBuilder } from "./DotBuilder";
 import { JsonParser } from "./JsonParser";
+import { Abc2Text } from "../../pass/abc/abc2text";
 
 export class AbcBuilder {
 
@@ -27,6 +28,7 @@ export class AbcBuilder {
             DeadBlocks,
             InitLex,
             UpdateLex,
+            Abc2Text
         ]
 
         for (let Ptype of passes) {
