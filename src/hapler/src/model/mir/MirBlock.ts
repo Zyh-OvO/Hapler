@@ -62,10 +62,16 @@ export class MirBlock implements Block {
         this.stmts_.replace(from, to);
     }
 
-    insertBefore(next: MirStmt, prev: MirStmt) {
-        DebugAsserts.assert(this.stmts_.contains(next), "The next statement must exist in the block.");
-        prev.block = this;
-        this.stmts_.insertBefore(next, prev);
+    insertBefore(beforeStmt: MirStmt, newStmt: MirStmt) {
+        DebugAsserts.assert(this.stmts_.contains(beforeStmt), "The old statement must exist in the block.");
+        newStmt.block = this;
+        this.stmts_.insertBefore(beforeStmt, newStmt);
+    }
+
+    insertAfter(afterStmt: MirStmt, newStmt: MirStmt) {
+        DebugAsserts.assert(this.stmts_.contains(afterStmt), "The old statement must exist in the block.");
+        newStmt.block = this;
+        this.stmts_.insertAfter(afterStmt, newStmt);
     }
 
     last(): MirStmt | undefined {
