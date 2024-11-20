@@ -5,6 +5,10 @@ export class Asserts {
         }
     }
 
+    static unreachable(msg: string):any {
+        throw `unreachable, msg: ${msg}`
+    }
+
     static todo(msg: string):any {
         throw `todo, msg: ${msg}`
     }

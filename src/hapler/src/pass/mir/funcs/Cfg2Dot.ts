@@ -1,15 +1,11 @@
 import { AbcBlock } from "../../../model/abc/AbcBlock";
 import { AbcFunc } from "../../../model/abc/AbcFunc";
-import { Config, Pass } from "../../../core/Pass";
 import { MirBlock } from "../../../model/mir/MirBlock";
 import { MirFunc } from "../../../model/mir/MirFunc";
 import { MirFuncPass } from "../FuncPass";
 
 export class Cfg2Dot implements MirFuncPass<string> {
     get name(): string {
-        throw new Error("Method not implemented.");
-    }
-    setConfig(config: Config): void {
         throw new Error("Method not implemented.");
     }
     run(t: MirFunc): string {

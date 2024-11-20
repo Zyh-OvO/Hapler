@@ -31,7 +31,7 @@ export class DebugAsserts {
         if (!DebugAsserts.DEBUG) {
             return
         }
-        if (right !== right) {
+        if (left !== right) {
             throw new Error(`assertEq failed, ${left} !== ${right}, msg: ${msg}`)
         }
     }

@@ -111,10 +111,15 @@ export class ReachDef implements MirFuncPass {
                     let arr = Array.from(set).map((v) => reg2phi.has(v) ? reg2phi.get(v)! : v);
                     set = new Set(arr);
                     if (set.size == 1) {
-                        let stmt = arr[0];
-                        logger.info(`reg ${reg.id()} replace to value ${stmt.id()}`);
-                        reg.replaceUsers(stmt);
-                        reg2phi.set(reg, stmt);
+                        let val = arr[0];
+                        logger.info(`reg ${reg.id()} replace to value ${val.id()}`);
+                        let bval = val.userNum();
+                        let breg = reg.userNum();
+                        reg.replaceUsers(val);
+                        let aval = val.userNum();
+                        logger.info(`val ${val.id()} user num after ${aval} , before val ${bval} reg ${breg}`);
+                        DebugAsserts.assertEq(aval , bval+breg,"must have same user");
+                        reg2phi.set(reg, val);
                         block.detach(reg);
                     }
                     else if (set.size == 0) {
@@ -123,9 +128,12 @@ export class ReachDef implements MirFuncPass {
                     }
                     else {
                         let phiNode = new MirPhi(arr);
+                        DebugAsserts.assert(phiNode.cmpUserNum(0).eq(),"must has no user");
+                        DebugAsserts.assert(!reg.cmpUserNum(0).eq(),"must has user");
                         logger.info(`reg ${reg.id()} replace to phi ${phiNode.id()}`);
                         block.replace(reg, phiNode);
                         reg.replaceUsers(phiNode);
+                        DebugAsserts.assert(!phiNode.cmpUserNum(0).eq(),"must has user");
                         phiSet.addPhi(phiNode);
                         reg2phi.set(reg, phiNode);
                     }

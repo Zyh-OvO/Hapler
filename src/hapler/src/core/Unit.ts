@@ -1,3 +1,4 @@
+import { Asserts } from "../utils/Asserts";
 import { DebugAsserts } from "../utils/DebugAsserts";
 import { Order } from "./Order";
 
@@ -31,6 +32,10 @@ class UseBox<T extends Unit<T>> implements Use<T> {
 
     get next(): UseBox<T> | undefined {
         return this.next_;
+    }
+
+    get prev(): UseBox<T> | undefined {
+        return this.prev_;
     }
 
     // this must be first_use
@@ -74,37 +79,37 @@ class UseBox<T extends Unit<T>> implements Use<T> {
         this.prev_ = this;
     }
 
-    concat(use: UseBox<T>) {
-        let mtail = this.next_!;
-        let tail = use.next_!;
-        this.next_ = use.prev_;
+    concat(head: UseBox<T>) {
+        DebugAsserts.assertEq(this.use.firstUser(), this, "this must be first user");
+        DebugAsserts.assertEq(head.use.firstUser(), head, "head must be first user");
+        let mtail = this.prev_!;
+        let tail = head.prev_!;
         this.prev_ = tail;
-        use.prev_ = mtail;
-        use.next_ = this;
-        mtail.next_ = use;
         tail.next_ = this;
+        head.prev_ = mtail;
+        mtail.next_ = head;
     }
 }
 
 export class UserList<T extends Unit<T>> {
-    private first_use?: UseBox<T>;
+    private first_user?: UseBox<T>;
     private current?: UseBox<T>;
     constructor(first_use?: UseBox<T>) {
-        this.first_use = first_use;
+        this.first_user = first_use;
         this.current = first_use;
     }
     [Symbol.iterator]() {
-        let list = this;
+        let iter = this;
         return {
             next() {
-                if (!list.current) {
+                if (!iter.current) {
                     return { value: undefined, done: true }
                 }
-                DebugAsserts.assertEq(list.current!.use_, list.first_use!.use_, "first use changes");
-                let current = list.current!;
-                list.current = current.next;
-                if (!current.next || current.next === list.first_use) {
-                    list.current = undefined;
+                DebugAsserts.assertEq(iter.current!.use_, iter.first_user!.use_, "first use changes");
+                let current = iter.current!;
+                iter.current = current.next;
+                if (!current.next || current.next === iter.first_user) {
+                    iter.current = undefined;
                 }
                 return { value: current as Use<T>, done: false }
             }
@@ -152,19 +157,15 @@ export abstract class Unit<T extends Unit<T>> {
 
     private addUser(use: UseBox<Unit<T>>) {
         if (!this.first_user_) {
-            // console.log("first use " + use);
             use.link(use);
             if (this.withDefs_) {
                 this.first_user_ = use;
             }
-            // console.log(`use num ${this.cmpUserNum(3)} 3`);
             return;
         }
         else {
-            // console.log("add use " + use);
             this.first_user_.link(use);
         }
-        // console.log(`use num ${this.cmpUserNum(3)} 3`);
     }
 
     private removeUser(use: UseBox<Unit<T>>) {
@@ -225,12 +226,14 @@ export abstract class Unit<T extends Unit<T>> {
             return
         }
         let first = this.first_user_!;
+        let end = first.prev;
         if (to.first_user_) {
             to.first_user_.concat(first);
         }
         else if (to.withDefs) {
             to.first_user_ = first;
         }
+        this.first_user_ = undefined;
 
         let current = first;
         do {
@@ -240,10 +243,28 @@ export abstract class Unit<T extends Unit<T>> {
             if (!to.withDefs) {
                 prev.isolate();
             }
-            if (current === first) {
+            if (prev === end) {
                 break;
             }
         } while (true);
+    }
 
+    userNum(): number {
+        if (!this.withDefs) {
+            return Asserts.unreachable("must not get num without defs");
+        }
+        let useNum = 0;
+        let current = this.first_user_;
+        do {
+            if (!current) {
+                break;
+            }
+            useNum++;
+            current = current.next;
+            if (current === this.first_user_) {
+                break;
+            }
+        } while (true);
+        return useNum;
     }
 }

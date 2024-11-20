@@ -3,6 +3,10 @@ import { MirFunc } from "../../../model/mir/MirFunc";
 import { DebugAsserts } from "../../../utils/DebugAsserts";
 import { MirFuncPass, MirFuncPassMgr } from "../FuncPass";
 
+import Logger, { LOG_MODULE_TYPE } from '../../../utils/logger';
+
+const logger = Logger.getLogger(LOG_MODULE_TYPE.ABC2ARKIR, 'ReachDef');
+
 export class ClassDefineArg {
     private classDefines_: MirDefClass[];
 
@@ -40,8 +44,10 @@ export class ClassDefine implements MirFuncPass {
         }
 
         for (let p of prototypes) {
+            logger.info(`prototype ${p.id()}`);
             for (let use of p.users()) {
-                let user = use!.user;
+                let user = use!.user as MirStmt;
+                logger.info(`prototype user ${user.id()}`);
                 DebugAsserts.assert(user !== undefined, "user must not be undefined");
                 if (user instanceof MirAccessor) {
                     let target: MirGet = user.target as MirGet;
