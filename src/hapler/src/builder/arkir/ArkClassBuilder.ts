@@ -1,4 +1,4 @@
-import { ArkClass, ArkClassType } from "../../model/arkir/ArkClass";
+import { ArkClass } from "../../model/arkir/ArkClass";
 import { ArkMethod } from "../../model/arkir/ArkMethod";
 import { MirClass } from "../../model/mir/MirClass";
 import { ArkFileBuilder } from "./ArkFileBuilder";
@@ -12,7 +12,7 @@ export class ArkClassBuilder{
     constructor(arkFileBuilder: ArkFileBuilder, mirClass: MirClass){
         this.mirClass = mirClass;
         this.arkFileBuilder = arkFileBuilder;
-        this.arkClass = new ArkClass(mirClass.name,ArkClassType.CLASS);
+        this.arkClass = new ArkClass();
     }
     build(): ArkClass{
         for(let prop of this.mirClass.props){

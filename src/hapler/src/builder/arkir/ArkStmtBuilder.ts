@@ -1,6 +1,7 @@
-import { ArkStmt } from "../../model/arkir/ArkStmt";
-import { MirBin, MirDefClass, MirDefFunc, MirInstinct, MirStmt } from "../../model/mir/Mir";
+import { Stmt } from "../../model/arkir/Stmt";
+import { MirAccessor, MirArg, MirBin, MirCall, MirCallThis, MirCond, MirCopy, MirDefClass, MirDefFunc, MirGet, MirGoto, MirInstinct, MirLabel, MirLexVar, MirMeta, MirNum, MirRet, MirSet, MirStmt, MirStr, MirVar } from "../../model/mir/Mir";
 import { MirClass } from "../../model/mir/MirClass";
+import { DebugAsserts } from "../../utils/DebugAsserts";
 import { ArkBlockBuilder } from "./ArkBlockBuilder";
 import { ArkClassBuilder } from "./ArkClassBuilder";
 import { ArkMethodBuilder } from "./ArkMethodBuilder";
@@ -14,7 +15,7 @@ export class ArkStmtBuilder{
         if(mirStmt instanceof MirDefClass){
             let fileBuilder = this.arkBlockBuilder.arkMethodBuilder.arkFileBuilder;
             let builder = new ArkClassBuilder(fileBuilder,(mirStmt as MirDefClass).mirClass);
-            fileBuilder.arkFile.addClass(builder.build());
+            fileBuilder.arkFile.addArkClass(builder.build());
         }
         else if(mirStmt instanceof MirDefFunc){
             let fileBuilder = this.arkBlockBuilder.arkMethodBuilder.arkFileBuilder;
@@ -46,6 +47,9 @@ export class ArkStmtBuilder{
             
         }
         else if(mirStmt instanceof MirCopy){
+            let source = mirStmt.from();
+            let target = mirStmt.to();
+            DebugAsserts.assert(target instanceof MirVar,"copy to must be MirVar");
             
         }
         else if(mirStmt instanceof MirBin){

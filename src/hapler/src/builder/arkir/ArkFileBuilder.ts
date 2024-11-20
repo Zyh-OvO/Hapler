@@ -1,4 +1,4 @@
-import { ArkClass, ArkClassType } from "../../model/arkir/ArkClass";
+import { ArkClass } from "../../model/arkir/ArkClass";
 import { ArkFile } from "../../model/arkir/ArkFile";
 import { ArkMethod } from "../../model/arkir/ArkMethod";
 import { MirModule } from "../../model/mir/MirModule";
@@ -13,8 +13,8 @@ export class ArkFileBuilder {
     constructor(arkBuilder: ArkBuilder, mirModule: MirModule) {
         this.arkBuilder = arkBuilder;
         this.mirModule = mirModule;
-        this.defaultClass = new ArkClass("DefaultClass",ArkClassType.CLASS);
-        this.arkFile = new ArkFile(mirModule.name);
+        this.defaultClass = new ArkClass();
+        this.arkFile = new ArkFile();
         this.arkFile.setDefaultClass(this.defaultClass);
     }
     getDefaultClass(): ArkClass{

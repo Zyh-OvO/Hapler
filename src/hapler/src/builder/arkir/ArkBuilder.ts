@@ -13,7 +13,7 @@ export class ArkBuilder {
     build(): Scene {
         for (let arkModule of this.mirProj.modules()) {
             let builder = new ArkFileBuilder(this,arkModule);
-            this.scene.addFile(builder.build());
+            this.scene.setFile(builder.build());
         }
         return this.scene;
     }

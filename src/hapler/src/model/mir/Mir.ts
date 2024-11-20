@@ -169,6 +169,12 @@ export class MirCopy extends MirStmt {
     format(fmt: MirFmt): string {
         return `copy ${fmt.format(this.useAt(0))}, ${fmt.format(this.useAt(1))}`;
     }
+    to(){
+        return this.useAt(0);
+    }
+    from(){
+        return this.useAt(1);
+    }
 }
 
 export class MirBin extends MirStmt {

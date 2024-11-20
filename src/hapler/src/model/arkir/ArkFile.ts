@@ -1,102 +1,232 @@
-import { ArkClass } from "./ArkClass";
-import { ArkImportElement } from "./ArkImportElement";
-import { ArkNamespace } from "./ArkNamespace";
+import { ModuleScene, Scene } from './Scene';
+import { ExportInfo } from './ArkExport';
+import { ImportInfo } from './ArkImport';
+import { ArkClass } from './ArkClass';
+import { ArkNamespace } from './ArkNamespace';
+import { ClassSignature, FileSignature, NamespaceSignature } from './ArkSignature';
+import { ALL } from "./TSConst";
 
+export const notStmtOrExprKind = ['ModuleDeclaration', 'ClassDeclaration', 'InterfaceDeclaration', 'EnumDeclaration', 'ExportDeclaration',
+    'ExportAssignment', 'MethodDeclaration', 'Constructor', 'FunctionDeclaration', 'GetAccessor', 'SetAccessor', 'ArrowFunction',
+    'FunctionExpression', 'MethodSignature', 'ConstructSignature', 'CallSignature'];
+
+/**
+ * @category core/model
+ */
 export class ArkFile {
-    // Name
-    private name: string;
-    // File's original absolute path
-    private filePath: string = "";
-    // Default class to put the non-member functions (not in a class)
+    private absoluteFilePath: string = '';
+    private projectDir: string = '';
+    private code: string = '';
+
     private defaultClass!: ArkClass;
-    // Classes in this file
-    private classes: ArkClass[] = [];
-    // Namespaces in this file
-    private namespaces: ArkNamespace[] = [];
-    // Imports in this file
-    private importInfoMap: Map<string, ArkImportElement[]> = new Map<string, ArkImportElement[]>();
 
-    constructor(name: string) {
-        this.name = name;
+    // name to model
+    private namespaces: Map<string, ArkNamespace> = new Map<string, ArkNamespace>(); // don't contain nested namespaces
+    private classes: Map<string, ArkClass> = new Map<string, ArkClass>(); // don't contain class in namespace
+
+    private importInfoMap: Map<string, ImportInfo> = new Map<string, ImportInfo>();
+    private exportInfoMap: Map<string, ExportInfo> = new Map<string, ExportInfo>();
+
+    private scene!: Scene;
+    private moduleScene?: ModuleScene;
+
+    private fileSignature: FileSignature = FileSignature.DEFAULT;
+
+    private ohPackageJson5Path: string[] = [];
+
+    private anonymousClassNumber: number = 0;
+
+    constructor() {
     }
 
-    public getName(): string {
-        return this.name;
+    /**
+     * Returns the **string** name of the file, which also acts as the file's relative path.
+     * @returns The file's name (also means its relative path).
+     */
+    public getName() {
+        return this.fileSignature.getFileName();
     }
 
-    public setName(name: string): void {
-        this.name = name;
+    public setScene(scene: Scene) {
+        this.scene = scene;
     }
 
+    /**
+     * Returns the scene (i.e., {@link Scene}) built for the project. The {@link Scene} is the core class of ArkAnalyzer, 
+     * through which users can access all the information of the analyzed code (project), 
+     * including file list, class list, method list, property list, etc.
+     * @returns The scene of the file.
+     */
+    public getScene() {
+        return this.scene;
+    }
+
+    public getModuleScene() {
+        return this.moduleScene;
+    }
+
+    public setModuleScene(moduleScene: ModuleScene) {
+        this.moduleScene = moduleScene;
+    }
+
+    public setProjectDir(projectDir: string) {
+        this.projectDir = projectDir;
+    }
+
+    public getProjectDir(): string {
+        return this.projectDir;
+    }
+
+    /**
+     * Get a file path.
+     * @returns The absolute file path.
+     * @example
+     * 1. Read source code based on file path.
+
+    ```typescript
+    let str = fs.readFileSync(arkFile.getFilePath(), 'utf8');
+    ```
+     */
     public getFilePath(): string {
-        return this.filePath;
+        return this.absoluteFilePath;
     }
 
-    public setFilePath(filePath: string): void {
-        this.filePath = filePath;
+    public setFilePath(absoluteFilePath: string) {
+        this.absoluteFilePath = absoluteFilePath;
     }
 
-    public getDefaultClass(): ArkClass {
+    public setCode(code: string) {
+        this.code = code;
+    }
+
+    /**
+     * Returns the codes of file as a **string.**
+     * @returns the codes of file.
+     */
+    public getCode() {
+        return this.code;
+    }
+
+    public addArkClass(arkClass: ArkClass) {
+        this.classes.set(arkClass.getName(), arkClass);
+    }
+
+    public getDefaultClass() {
         return this.defaultClass;
     }
 
-    public setDefaultClass(defaultClass: ArkClass): void {
+    public setDefaultClass(defaultClass: ArkClass) {
         this.defaultClass = defaultClass;
     }
 
-    public getClasses(): ArkClass[] {
-        return this.classes;
+    public getNamespace(namespaceSignature: NamespaceSignature): ArkNamespace | null {
+        const namespaceName = namespaceSignature.getNamespaceName();
+        return this.getNamespaceWithName(namespaceName);
     }
 
-    public addClass(arkclass: ArkClass): void {
-        this.classes.push(arkclass);
-    }
-
-    public setClasses(classes: ArkClass[]): void {
-        this.classes = classes;
+    public getNamespaceWithName(namespaceName: string): ArkNamespace | null {
+        return this.namespaces.get(namespaceName) || null;
     }
 
     public getNamespaces(): ArkNamespace[] {
-        return this.namespaces;
+        return Array.from(this.namespaces.values());
     }
 
-    public addNamespace(arkNamespace: ArkNamespace): void {
-        this.namespaces.push(arkNamespace);
+    /**
+     * Returns the class based on its class signature. If the class could not be found, **null** will be returned.
+     * @param classSignature - the class signature.
+     * @returns A class. If there is no class, the return will be a **null**.
+     */
+    public getClass(classSignature: ClassSignature): ArkClass | null {
+        const className = classSignature.getClassName();
+        return this.getClassWithName(className);
     }
 
-    public setNamespaces(namespaces: ArkNamespace[]): void {
-        this.namespaces = namespaces;
+    public getClassWithName(Class: string): ArkClass | null {
+        return this.classes.get(Class) || null;
     }
 
-    public getImportInfoMap(): Map<string, ArkImportElement[]> {
-        return this.importInfoMap;
+    public getClasses(): ArkClass[] {
+        return Array.from(this.classes.values());
     }
 
-    public getImportInfoBy(name: string): ArkImportElement[] | undefined {
+    public addNamespace(namespace: ArkNamespace) {
+        this.namespaces.set(namespace.getName(), namespace);
+    }
+
+    /**
+     * Returns an **array** of import information. 
+     * The import information includes: clause's name, type, modifiers, location where it is imported from, etc.
+     * @returns An **array** of import information.
+     */
+    public getImportInfos(): ImportInfo[] {
+        return Array.from(this.importInfoMap.values());
+    }
+
+    public getImportInfoBy(name: string): ImportInfo | undefined {
         return this.importInfoMap.get(name);
     }
 
-    public addImportInfo(importSource: string, elementName: string, namedImport: boolean) {
-        if (!this.importInfoMap.has(importSource)) {
-            this.importInfoMap.set(importSource, []);
-        }
-        if (elementName !== "") {
-            const importElements = this.importInfoMap.get(importSource)!;
-            let importElement = new ArkImportElement(elementName, namedImport);
-            let alreadyExists = false;
-            for (let element of importElements) {
-                if (element.equals(importElement)) {
-                    alreadyExists = true;
-                    break;
-                }
-            }
-            if (!alreadyExists) {
-                importElements.push(importElement);
-            }
-        }
+    public addImportInfo(importInfo: ImportInfo) {
+        this.importInfoMap.set(importInfo.getImportClauseName(), importInfo);
     }
 
-    public getClassByName(name:string): ArkClass | undefined {
-        return this.classes.find(arkClass => arkClass.getName() === name)
+    public getExportInfos(): ExportInfo[] {
+        const exportInfos: ExportInfo[] = [];
+        this.exportInfoMap.forEach((value, key) => {
+            if (key !== ALL || value.getFrom()) {
+                exportInfos.push(value);
+            }
+        })
+        return exportInfos;
+    }
+
+    public getExportInfoBy(name: string): ExportInfo | undefined {
+        return this.exportInfoMap.get(name);
+    }
+
+    public addExportInfo(exportInfo: ExportInfo, key?: string) {
+        this.exportInfoMap.set(key ?? exportInfo.getExportClauseName(), exportInfo);
+    }
+
+    public getProjectName() {
+        return this.fileSignature.getProjectName();
+    }
+
+    public getModuleName() {
+        return this.moduleScene?.getModuleName();
+    }
+
+    public setOhPackageJson5Path(ohPackageJson5Path: string[]) {
+        this.ohPackageJson5Path = ohPackageJson5Path;
+    }
+
+    public getOhPackageJson5Path() {
+        return this.ohPackageJson5Path;
+    }
+
+    /**
+     * Returns the file signature of this file. A file signature consists of project's name and file's name.
+     * @returns The file signature of this file.
+     */
+    public getFileSignature() {
+        return this.fileSignature;
+    }
+
+    public setFileSignature(fileSignature: FileSignature): void {
+        this.fileSignature = fileSignature;
+    }
+
+    public getAllNamespacesUnderThisFile(): ArkNamespace[] {
+        let namespaces: ArkNamespace[] = [];
+        namespaces.push(...this.namespaces.values());
+        this.namespaces.forEach((ns) => {
+            namespaces.push(...ns.getAllNamespacesUnderThisNamespace());
+        });
+        return namespaces;
+    }
+
+    public getAnonymousClassNumber() {
+        return this.anonymousClassNumber++;
     }
 }

@@ -1,60 +1,161 @@
-import { ArkDecorator } from "./ArkDecorator";
+import { ArkBaseModel } from "./ArkBaseModel";
+import { ArkExport, ExportType } from "./ArkExport";
 import { ArkField } from "./ArkField";
 import { ArkFile } from "./ArkFile";
 import { ArkMethod } from "./ArkMethod";
+import { ArkNamespace } from "./ArkNamespace";
+import { ClassSignature, FieldSignature, FileSignature, MethodSignature, NamespaceSignature } from "./ArkSignature";
+import { Local } from "./base/Local";
+import { getColNo, getLineNo, LineCol, setCol, setLine } from "./base/Position";
+import { ClassType, GenericType } from "./base/Type";
+import { ANONYMOUS_CLASS_PREFIX, DEFAULT_ARK_CLASS_NAME } from "./Const";
 
-export enum ArkClassType { INTERFACE, CLASS, STRUCT, ENUM, OBJECT}
+export enum ClassCategory {
+    CLASS = 0,
+    STRUCT = 1,
+    INTERFACE = 2,
+    ENUM = 3,
+    TYPE_LITERAL = 4,
+    OBJECT = 5,
+}
 
-export class ArkClass {
-    // Name
-    private name: string;
-    // Class type
-    private type: ArkClassType;
-    // Decorators
-    private decorators: ArkDecorator[] = [];
-    private modifiers: string[] = [];
-    private implementClasses: ArkClass[] = [];
-    // Father class
+/**
+ * @category core/model
+ */
+export class ArkClass extends ArkBaseModel implements ArkExport {
+    private category!: ClassCategory;
+    private code?: string;
+    private lineCol: LineCol = 0;
+
+    private declaringArkFile!: ArkFile;
+    private declaringArkNamespace: ArkNamespace | undefined;
+    private classSignature!: ClassSignature;
+
     private superClassName: string = '';
     private superClass?: ArkClass | null;
-    // Methods in this class
-    private methods: ArkMethod[] = [];
-    // Fields in this class
-    private fields: ArkField[] = [];
-    private declaringFile!: ArkFile;
+    private implementedInterfaceNames: string[] = [];
+    private genericsTypes?: GenericType[];
+
     private defaultMethod: ArkMethod | null = null;
 
-    constructor(name: string, type: ArkClassType) {
-        this.name = name;
-        this.type = type;
+    // name to model
+    private methods: Map<string, ArkMethod> = new Map<string, ArkMethod>();
+    private fields: Map<string, ArkField> = new Map<string, ArkField>();
+    private extendedClasses: Map<string, ArkClass> = new Map<string, ArkClass>();
+    private staticMethods: Map<string, ArkMethod> = new Map<string, ArkMethod>();
+    private staticFields: Map<string, ArkField> = new Map<string, ArkField>();
+
+    private instanceInitMethod: ArkMethod = new ArkMethod();
+    private staticInitMethod: ArkMethod = new ArkMethod();
+
+    private anonymousMethodNumber: number = 0;
+    private indexSignatureNumber: number = 0;
+
+    constructor() {
+        super();
     }
 
-    public getName(): string {
-        return this.name;
+    /**
+     * Returns the **string**name of this class.
+     * @returns The name of this class.
+     */
+    public getName() {
+        return this.classSignature.getClassName();
     }
 
-    public setName(name: string): void {
-        this.name = name;
+    /**
+     * Returns the codes of class as a **string.**
+     * @returns the codes of class.
+     */
+    public getCode() {
+        return this.code;
     }
 
-    public getType(): ArkClassType {
-        return this.type;
+    public setCode(code: string) {
+        this.code = code;
     }
 
-    public setType(type: ArkClassType): void {
-        this.type = type;
+    /**
+     * Returns the line position of this class.
+     * @returns The line position of this class.
+     */
+    public getLine() {
+        return getLineNo(this.lineCol);
     }
 
-    public getDecorators(): ArkDecorator[] {
-        return this.decorators;
+    public setLine(line: number) {
+        this.lineCol = setLine(this.lineCol, line);
     }
 
-    public addDecorator(decorator: ArkDecorator): void {
-        this.decorators.push(decorator);
+    /**
+     * Returns the column position of this class.
+     * @returns The column position of this class.
+     */
+    public getColumn() {
+        return getColNo(this.lineCol);
     }
 
-    public setDecorators(decorators: ArkDecorator[]): void {
-        this.decorators = decorators;
+    public setColumn(column: number) {
+        this.lineCol = setCol(this.lineCol, column);
+    }
+
+    public getCategory(): ClassCategory {
+        return this.category;
+    }
+
+    public setCategory(category: ClassCategory): void {
+        this.category = category;
+    }
+
+    /**
+     * Returns the declaring file.
+     * @returns A file defined by ArkAnalyzer.
+     * @example
+     * 1. Get the {@link ArkFile} which the ArkClass is in.
+
+    ```typescript
+    const arkFile = arkClass.getDeclaringArkFile();
+    ```
+     */
+    public getDeclaringArkFile() {
+        return this.declaringArkFile;
+    }
+
+    public setDeclaringArkFile(declaringArkFile: ArkFile) {
+        this.declaringArkFile = declaringArkFile;
+    }
+
+    /**
+     * Returns the declaring namespace of this class, which may also be an **undefined**.
+     * @returns The declaring namespace (may be **undefined**) of this class.
+     */
+    public getDeclaringArkNamespace(): ArkNamespace | undefined {
+        return this.declaringArkNamespace;
+    }
+
+    public setDeclaringArkNamespace(declaringArkNamespace: ArkNamespace | undefined) {
+        this.declaringArkNamespace = declaringArkNamespace;
+    }
+
+    public isDefaultArkClass(): boolean {
+        return this.getName() === DEFAULT_ARK_CLASS_NAME;
+    }
+
+    public isAnonymousClass(): boolean {
+        return this.getName().startsWith(ANONYMOUS_CLASS_PREFIX);
+    }
+
+    /**
+     * Returns the signature of current class (i.e., {@link ClassSignature}). 
+     * The {@link ClassSignature} can uniquely identify a class, according to which we can find the class from the scene.
+     * @returns The class signature.
+     */
+    public getSignature() {
+        return this.classSignature;
+    }
+
+    public setSignature(classSig: ClassSignature) {
+        this.classSignature = classSig;
     }
 
     public getSuperClassName() {
@@ -65,56 +166,142 @@ export class ArkClass {
         this.superClassName = superClassName;
     }
 
-    public getSuperClass(): ArkClass | null | undefined {
-        return this.superClass;
+    /**
+     * Returns the superclass of this class.
+     * @returns The superclass of this class.
+     */
+    public getSuperClass(): ArkClass | null {
+        return this.superClass!;
     }
 
     public setSuperClass(superClass: ArkClass) {
         this.superClass = superClass;
     }
 
-    public getMethods(): ArkMethod[] {
-        return this.methods;
+    public getExtendedClasses(): Map<string, ArkClass> {
+        return this.extendedClasses;
     }
 
-    public addMethod(method: ArkMethod): void {
-        this.methods.push(method);
+    public addExtendedClass(extendedClass: ArkClass) {
+        this.extendedClasses.set(extendedClass.getName(), extendedClass);
     }
 
-    public setMethods(methods: ArkMethod[]): void {
-        this.methods = methods;
+    public getImplementedInterfaceNames() {
+        return this.implementedInterfaceNames;
     }
 
+    public addImplementedInterfaceName(interfaceName: string) {
+        this.implementedInterfaceNames.push(interfaceName);
+    }
+
+    public hasImplementedInterface(interfaceName: string) {
+        return (this.implementedInterfaceNames.indexOf(interfaceName) > -1);
+    }
+
+    /**
+     * Get the field according to its field signature. 
+     * If no field cound be found, **null**will be returned.
+     * @param fieldSignature - the field's signature.
+     * @returns A field. If there is no field in this class, the return will be a **null**.
+     */
+    public getField(fieldSignature: FieldSignature): ArkField | null {
+        const fieldName = fieldSignature.getFieldName();
+        let fieldSearched: ArkField | null = this.getFieldWithName(fieldName);
+        if (!fieldSearched) {
+            fieldSearched = this.getStaticFieldWithName(fieldName);
+        }
+        return fieldSearched;
+    }
+
+    public getFieldWithName(fieldName: string): ArkField | null {
+        return this.fields.get(fieldName) || null;
+    }
+
+    public getStaticFieldWithName(fieldName: string): ArkField | null {
+        return this.staticFields.get(fieldName) || null;
+    }
+
+    /**
+     * Returns an **array** of fields in the class.
+     * @returns an **array** of fields in the class. 
+     */
     public getFields(): ArkField[] {
-        return this.fields;
+        const allFields: ArkField[] = Array.from(this.fields.values());
+        allFields.push(...this.staticFields.values());
+        return allFields;
     }
 
-    public addField(field: ArkField): void {
-        this.fields.push(field);
+    public addField(field: ArkField) {
+        if (field.isStatic()) {
+            this.staticFields.set(field.getName(), field);
+        } else {
+            this.fields.set(field.getName(), field);
+        }
     }
 
-    public setFields(fields: ArkField[]): void {
-        this.fields = fields;
+    public addFields(fields: ArkField[]) {
+        fields.forEach((field) => {
+            this.addField(field);
+        });
     }
 
-    public addModifier(modifier: string): void {
-        this.modifiers.push(modifier);
+    public getGenericsTypes() {
+        return this.genericsTypes;
     }
 
-    public getModifiers(): string[] {
-        return this.modifiers;
+    public addGenericType(gType: GenericType) {
+        if (!this.genericsTypes) {
+            this.genericsTypes = [];
+        }
+        this.genericsTypes.push(gType);
     }
 
-    public addImplementedClass(arkClass: ArkClass): void {
-        this.implementClasses.push(arkClass);
+    /**
+     * Returns all methods defined in the specific class in the form of an array.
+     * @param generated - indicating whether this API returns the methods that are dynamically 
+     * generated at runtime. If it is not specified as true or false, the return will not include the generated method.
+     * @returns An array of all methods in this class.
+     * @example
+     * 1. Get methods defined in class `BookService`.
+     
+    ```typescript
+    let classes: ArkClass[] = scene.getClasses();
+    let serviceClass : ArkClass = classes[1];
+    let methods: ArkMethod[] = serviceClass.getMethods();
+    let methodNames: string[] = methods.map(mthd => mthd.name);
+    console.log(methodNames);
+    ```
+     */
+    public getMethods(generated?: boolean): ArkMethod[] {
+        const allMethods = Array.from(this.methods.values())
+            .filter(f => !generated && !f.isGenerated() || generated);
+        allMethods.push(...this.staticMethods.values());
+        return allMethods;
     }
 
-    public setDeclaringFile(arkFile: ArkFile) {
-        this.declaringFile = arkFile
+    public getMethod(methodSignature: MethodSignature): ArkMethod | null {
+        const methodName = methodSignature.getMethodSubSignature().getMethodName();
+        let methodSearched: ArkMethod | null = this.getMethodWithName(methodName);
+        if (!methodSearched) {
+            methodSearched = this.getStaticMethodWithName(methodName);
+        }
+        return methodSearched;
     }
 
-    public getDeclaringFile(): ArkFile {
-        return this.declaringFile
+    public getMethodWithName(methodName: string): ArkMethod | null {
+        return this.methods.get(methodName) || null;
+    }
+
+    public getStaticMethodWithName(methodName: string): ArkMethod | null {
+        return this.staticMethods.get(methodName) || null;
+    }
+
+    public addMethod(method: ArkMethod) {
+        if (method.isStatic()) {
+            this.staticMethods.set(method.getName(), method);
+        } else {
+            this.methods.set(method.getName(), method);
+        }
     }
 
     public setDefaultArkMethod(defaultMethod: ArkMethod) {
@@ -124,5 +311,58 @@ export class ArkClass {
 
     public getDefaultArkMethod(): ArkMethod | null {
         return this.defaultMethod;
+    }
+
+    public getStaticFields(classMap: Map<FileSignature | NamespaceSignature, ArkClass[]>): ArkField[] {
+        const fields: ArkField[] = [];
+        let classes: ArkClass[] = [];
+        if (this.declaringArkNamespace) {
+            classes = classMap.get(this.declaringArkNamespace.getNamespaceSignature())!;
+        } else {
+            classes = classMap.get(this.declaringArkFile.getFileSignature())!;
+        }
+        for (const arkClass of classes) {
+            for (const field of arkClass.getFields()) {
+                if (field.isStatic()) {
+                    fields.push(field);
+                }
+            }
+        }
+        return fields;
+    }
+
+    public getGlobalVariable(globalMap: Map<FileSignature | NamespaceSignature, Local[]>): Local[] {
+        if (this.declaringArkNamespace) {
+            return globalMap.get(this.declaringArkNamespace.getNamespaceSignature())!;
+        }
+        return globalMap.get(this.declaringArkFile.getFileSignature())!;
+    }
+
+    public getAnonymousMethodNumber() {
+        return this.anonymousMethodNumber++;
+    }
+
+    public getIndexSignatureNumber() {
+        return this.indexSignatureNumber++;
+    }
+
+    getExportType(): ExportType {
+        return ExportType.CLASS;
+    }
+
+    public getInstanceInitMethod(): ArkMethod {
+        return this.instanceInitMethod;
+    }
+
+    public getStaticInitMethod(): ArkMethod {
+        return this.staticInitMethod;
+    }
+
+    public setInstanceInitMethod(arkMethod: ArkMethod): void {
+        this.instanceInitMethod = arkMethod;
+    }
+
+    public setStaticInitMethod(arkMethod: ArkMethod): void {
+        this.staticInitMethod = arkMethod;
     }
 }
