@@ -1,25 +1,36 @@
 import { MirFunc } from "./MirFunc";
 
+export enum MirPropType {
+    Getter,
+    Setter,
+    Function
+}
+
 export class MirClass {
     name: string;
     ctFunc: MirFunc;
-    props: ArkProp[];
+    props: MirProp[];
 
-    constructor(ctFunc: MirFunc, propFuncs: ArkProp[]) {
+        
+    constructor(ctFunc: MirFunc, propFuncs: MirProp[]) {
         this.name = "";
         this.ctFunc = ctFunc;
         this.props = propFuncs;
     }
 
-    addPropFunc(func: MirFunc) {
-        this.props.push(new ArkProp(func));
+    addPropFunc(func: MirFunc, propType: MirPropType, field: string) {
+        this.props.push(new MirProp(func, propType, field));
     }
 }
 
-export class ArkProp {
+export class MirProp {
     func: MirFunc;
-    
-    constructor(func: MirFunc) {
+    field: string;
+    propType: MirPropType;
+
+    constructor(func: MirFunc, propType: MirPropType, field: string) {
         this.func = func;
+        this.propType = propType;
+        this.field = field;
     }
 }
