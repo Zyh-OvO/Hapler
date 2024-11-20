@@ -339,8 +339,7 @@ export class MirDefClass extends MirStmt {
     }
 
     format(fmt: MirFmt): string {
-        return `class$${this.mirClass.ctFunc.name
-            }$${this.mirClass.props.map((v) => v.func.name).join("$")}`;
+        return `class$${this.mirClass.ctFunc.name}$`;
     }
 }
 
