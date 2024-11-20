@@ -8,7 +8,7 @@ import { GenericType } from './base/Type';
 import { ANONYMOUS_METHOD_PREFIX, DEFAULT_ARK_METHOD_NAME } from './Const';
 import { Cfg } from './Cfg';
 import { Value } from './base/Value';
-import { ArkAssignStmt, ArkReturnStmt, Stmt } from './Stmt';
+import { ArkAssignStmt, ArkReturnStmt, Stmt } from './base/Stmt';
 import { ArkParameterRef, ArkThisRef } from './base/Ref';
 
 export const arkMethodNodeKind = ['MethodDeclaration', 'Constructor', 'FunctionDeclaration', 'GetAccessor',

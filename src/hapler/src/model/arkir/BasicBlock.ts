@@ -1,4 +1,4 @@
-import { Stmt } from "./Stmt";
+import { Stmt } from "./base/Stmt";
 
 export class BasicBlock{
     private id: number = -1;

@@ -2,7 +2,7 @@ import { ArkMethod } from "./ArkMethod";
 import { DefUseChain } from "./base/DefUseChain";
 import { Local } from "./base/Local";
 import { BasicBlock } from "./BasicBlock";
-import { Stmt } from "./Stmt";
+import { Stmt } from "./base/Stmt";
 
 /**
  * @category core/graph

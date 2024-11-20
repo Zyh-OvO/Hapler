@@ -14,7 +14,7 @@
  */
 
 import { LineColPosition } from './base/Position';
-import { Stmt } from './Stmt';
+import { Stmt } from './base/Stmt';
 import { ArkClass } from './ArkClass';
 import { FieldSignature } from './ArkSignature';
 import { ArkBaseModel } from './ArkBaseModel';

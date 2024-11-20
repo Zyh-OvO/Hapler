@@ -93,13 +93,17 @@ export class MirStr extends MirStmt {
 }
 
 export class MirNum extends MirStmt {
-    private value: number;
+    private value_: number;
     constructor(value: number) {
         super([]);
-        this.value = value;
+        this.value_ = value;
     }
     format(fmt: MirFmt): string {
         return `${this.value}`;
+    }
+
+    get value(): number {
+        return this.value_;
     }
 }
 
@@ -137,13 +141,16 @@ export class MirLexVar extends MirStmt {
 }
 
 export class MirVar extends MirStmt {
-    private value: string;
-    constructor(value: string) {
+    private name_: string;
+    constructor(name: string) {
         super([]);
-        this.value = value;
+        this.name_ = name;
     }
     format(fmt: MirFmt): string {
-        return `$v$${this.value}`;
+        return `$v$${this.name}`;
+    }
+    public name(): string{
+        return this.name_;
     }
 }
 
@@ -195,6 +202,9 @@ export class MirRet extends MirStmt {
     format(fmt: MirFmt): string {
         return `return ${fmt.format(this.useAt(0))}`;
     }
+    get value(): MirStmt{
+        return this.useAt(0);
+    }
 }
 
 export class MirGoto extends MirStmt {
@@ -239,6 +249,14 @@ export class MirCall extends MirStmt {
             args += `${fmt.format(use)}, `;
         }
         return `call ${args}`;
+    }
+
+    caller(){
+        return this.useAt(0);
+    }
+
+    args(){
+        return Array.from(this.uses()).slice(1);
     }
 }
 

@@ -1,5 +1,6 @@
 import { ArkClass } from "../../model/arkir/ArkClass";
 import { ArkMethod } from "../../model/arkir/ArkMethod";
+import { ClassSignature } from "../../model/arkir/ArkSignature";
 import { MirClass } from "../../model/mir/MirClass";
 import { ArkFileBuilder } from "./ArkFileBuilder";
 import { ArkMethodBuilder } from "./ArkMethodBuilder";
@@ -13,6 +14,7 @@ export class ArkClassBuilder{
         this.mirClass = mirClass;
         this.arkFileBuilder = arkFileBuilder;
         this.arkClass = new ArkClass();
+        this.arkClass.setSignature(new ClassSignature(mirClass.name,arkFileBuilder.arkFile.getFileSignature()));
     }
     build(): ArkClass{
         for(let prop of this.mirClass.props){

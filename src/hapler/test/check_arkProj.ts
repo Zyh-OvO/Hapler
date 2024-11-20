@@ -19,6 +19,12 @@ let arkProj : AbcProj = abcBuilder.build("./test/demo_class_complex.json");
 let mirModuleBuilder : MirModuleBuilder = new MirModuleBuilder(arkProj);
 let arkModules = mirModuleBuilder.buildTest("com.example.myapplication.entry.ets.case.class_complex.func_main_0:(any,any,any)");
 
+let pass = new Mir2Text();
+let insts = pass.run(arkModules.mirModules[0].entry);
+for (let inst of insts) {
+    console.log(inst);
+}
+
 // let mirModuleBuilder : MirModuleBuilder = new MirModuleBuilder(arkProj);
 // let arkModules : ArkModule[] = mirModuleBuilder.build();
 

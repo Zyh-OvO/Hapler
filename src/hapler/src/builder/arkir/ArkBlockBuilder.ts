@@ -17,7 +17,10 @@ export class ArkBlockBuilder{
     build(): BasicBlock{
         let arkStmtBuilder = new ArkStmtBuilder(this);
         for(let stmt of this.mirBlock.stmts()){
-            arkStmtBuilder.build(stmt as MirStmt);
+            let arkStmt = arkStmtBuilder.stmt(stmt as MirStmt);
+            if(arkStmt){
+                this.arkBlock.addStmt(arkStmt);
+            }
         }
         return this.arkBlock;
     }
