@@ -321,17 +321,17 @@ export class MirAccessor extends MirStmt {
 }
 
 export class MirDefClass extends MirStmt {
-    private arkClass_: MirClass;
+    private mirClass_: MirClass;
     private parentClass_: MirClass;
 
     constructor(arkClass: MirClass, parent: MirClass) {
         super([]);
-        this.arkClass_ = arkClass;
+        this.mirClass_ = arkClass;
         this.parentClass_ = parent;
     }
 
-    get arkClass(): MirClass {
-        return this.arkClass_;
+    get mirClass(): MirClass {
+        return this.mirClass_;
     }
 
     get parentClass(): MirClass {
@@ -339,8 +339,8 @@ export class MirDefClass extends MirStmt {
     }
 
     format(fmt: MirFmt): string {
-        return `class$${this.arkClass.ctFunc.name
-            }$${this.arkClass.props.map((v) => v.func.name).join("$")}`;
+        return `class$${this.mirClass.ctFunc.name
+            }$${this.mirClass.props.map((v) => v.func.name).join("$")}`;
     }
 }
 

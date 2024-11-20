@@ -2,7 +2,7 @@ import { AbcBlock } from "../../model/abc/AbcBlock";
 import { AbcFunc } from "../../model/abc/AbcFunc";
 import { AbcProj } from "../../model/abc/AbcProj";
 import { MirFunc } from "../../model/mir/MirFunc";
-import { MirArg, MirCond, MirGoto, MirLabel, MirRet } from "../../model/mir/Mir";
+import { MirArg, MirCond, MirDefFunc, MirGoto, MirLabel, MirRet } from "../../model/mir/Mir";
 import { ClassDefine, ClassDefineArg } from "../../pass/mir/funcs/ClassDefine";
 import { ReachDefArg, ReachDef } from "../../pass/mir/funcs/ReachDef";
 import { MirFuncPassMgr } from "../../pass/mir/FuncPass";
@@ -31,15 +31,16 @@ class FuncLabels {
 export class FuncBuilder {
     private moduleBuilder_: ModuleBuilder;
     private abcFunc_: AbcFunc;
-    private arkFunc_: MirFunc;
+    private mirFunc_: MirFunc;
     private defIndex: number;
     private labels_ = new FuncLabels();
     private classDefines_: ClassDefineArg = new ClassDefineArg();
+    private funcDefines_: MirDefFunc[] = [];
     constructor(moduleBuilder: ModuleBuilder, func: AbcFunc, defIndex: number) {
         this.moduleBuilder_ = moduleBuilder;
         this.abcFunc_ = func;
         this.defIndex = defIndex;
-        this.arkFunc_ = new MirFunc(func.name);
+        this.mirFunc_ = new MirFunc(func.name);
     }
     id(): number {
         return this.abcFunc_.id;
@@ -59,6 +60,10 @@ export class FuncBuilder {
         return this.classDefines_;
     }
 
+    defineFunc(mirDefFunc: MirDefFunc) {
+        this.funcDefines_.push(mirDefFunc);
+    } 
+
     lexStack(): LexStack {
         return this.moduleBuilder_.lexStack();
     }
@@ -74,10 +79,12 @@ export class FuncBuilder {
     build(): MirFunc {
         for (let i = 0; i < this.abcFunc_.paraNum; i++) {
             let arg = new MirArg(i);
-            this.arkFunc_.args.push(arg);
+            this.mirFunc_.args.push(arg);
         }
         let blockReg = this.buildBlocks();
-
+        for(let cls of this.classDefines_.classDefines){
+            this.mirFunc_.classes.push(cls.mirClass);
+        }
         let mgr = new MirFuncPassMgr([
             // // run reg pass
             // // reach def, mirreg -> phi -> copy
@@ -92,9 +99,9 @@ export class FuncBuilder {
         ]);
         mgr.args.set(ReachDefArg, blockReg);
         mgr.args.set(ClassDefineArg, this.classDefines_);
-        mgr.run(this.arkFunc_);
+        mgr.run(this.mirFunc_);
 
-        return this.arkFunc_;
+        return this.mirFunc_;
     }
 
     buildBlocks(): ReachDefArg {
@@ -104,13 +111,13 @@ export class FuncBuilder {
             let lexIndex = this.defIndex + abcBlock.index;
             if (blockIndex === 0) {
                 let transformer = new Abc2Mir(this, lexIndex);
-                ret = transformer.setArg(abcBlock, this.arkFunc_.args);
+                ret = transformer.setArg(abcBlock, this.mirFunc_.args);
             } else {
                 let transformer = new Abc2Mir(this, lexIndex);
                 ret = transformer.abc2Mir(blockIndex, abcBlock);
             }
             blockReg.addBlockReg(new BuildBlock(ret.regs, ret.block));
-            this.arkFunc_.push(ret.block);
+            this.mirFunc_.push(ret.block);
         }
         // link blocks
         this.buildCfg();
@@ -121,28 +128,28 @@ export class FuncBuilder {
         let sub = this.abcProj().findFunc(id)!;
         let builder = new FuncBuilder(this.moduleBuilder_, sub, index);
         builder.build();
-        return builder.arkFunc_;
+        return builder.mirFunc_;
     }
 
     private buildCfg() {
-        let exitBlock = this.arkFunc_.blockOf("exit")
-        for (let i = 0; i < this.arkFunc_.blocks.length - 1; i++) {
-            let block = this.arkFunc_.blocks[i];
-            let nextBlock = this.arkFunc_.blocks[i + 1];
+        let exitBlock = this.mirFunc_.blockOf("exit")
+        for (let i = 0; i < this.mirFunc_.blocks.length - 1; i++) {
+            let block = this.mirFunc_.blocks[i];
+            let nextBlock = this.mirFunc_.blocks[i + 1];
             let stmt = block.last();
             if (stmt) {
                 switch (true) {
                     case stmt instanceof MirGoto: {
                         let target = stmt.target;
-                        let to = this.arkFunc_.blockOf(target.label);
+                        let to = this.mirFunc_.blockOf(target.label);
                         block.link(to);
                         break;
                     }
                     case stmt instanceof MirCond: {
                         let trueLabel = stmt.trueLabel;
                         let falseLabel = stmt.falseLabel;
-                        let trueBlock = this.arkFunc_.blockOf(trueLabel.label);
-                        let falseBlock = this.arkFunc_.blockOf(falseLabel.label);
+                        let trueBlock = this.mirFunc_.blockOf(trueLabel.label);
+                        let falseBlock = this.mirFunc_.blockOf(falseLabel.label);
                         block.link(trueBlock);
                         block.link(falseBlock);
                         break;

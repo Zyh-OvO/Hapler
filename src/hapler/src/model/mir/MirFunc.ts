@@ -1,6 +1,7 @@
 import { CFG, Trap } from "../../core/CFG";
 import { MirBlock as MirBlock } from "./MirBlock";
 import { MirStmt } from "./Mir";
+import { MirClass } from "./MirClass";
 
 export class MirBody implements CFG<MirBlock> {
     private blocks_: MirBlock[];
@@ -39,6 +40,8 @@ export class MirFunc {
     parent?: MirFunc;
     name: string;
     body: MirBody;
+    //defined classes in func
+    classes: MirClass[] = [];
 
     constructor(name:string) {
         this.name = name;

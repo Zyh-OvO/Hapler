@@ -1,5 +1,6 @@
 import { AbcProj } from "../../model/abc/AbcProj";
-import { ArkModule } from "../../model/mir/MirModule";
+import { MirModule } from "../../model/mir/MirModule";
+import { MirProj } from "../../model/mir/MirProj";
 import { Abc2Mir } from "./Abc2Mir";
 import { FuncBuilder } from "./FuncBuilder";
 import { ModuleBuilder } from "./ModuleBuilder";
@@ -9,7 +10,8 @@ export class MirModuleBuilder {
     constructor(arkProj: AbcProj) {
         this.arkProj = arkProj;
     }
-    build() {
+    build(): MirProj {
+        let proj = new MirProj();
         let entries = [];
         for (let [k, v] of this.arkProj.funcs) {
             if (k.includes(".func_main_0:")) {
@@ -18,11 +20,12 @@ export class MirModuleBuilder {
         }
 
         for (let entry of entries) {
-            this.buildModule(entry);
+            proj.addModule(this.buildModule(entry));
         }
+        return proj;
     }
 
-    buildTest(name: string): ArkModule[] {
+    buildTest(name: string): MirProj {
         let entries = [];
 
         for (let [k, v] of this.arkProj.funcs) {
@@ -31,14 +34,14 @@ export class MirModuleBuilder {
                 entries.push(k);
             }
         }
-        let modules = [];
+        let proj = new MirProj();
         for (let entry of entries) {
-            modules.push(this.buildModule(entry));
+            proj.addModule(this.buildModule(entry));
         }
-        return modules;
+        return proj;
     }
 
-    buildModule(entry: string): ArkModule {
+    buildModule(entry: string): MirModule {
         let builder = new ModuleBuilder(this.arkProj);
         return builder.fromEntry(entry)
     }

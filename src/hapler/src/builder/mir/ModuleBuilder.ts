@@ -1,5 +1,5 @@
 import { AbcProj } from "../../model/abc/AbcProj";
-import { ArkModule } from "../../model/mir/MirModule";
+import { MirModule } from "../../model/mir/MirModule";
 import { MirLexVar } from "../../model/mir/Mir";
 import { FuncBuilder } from "./FuncBuilder";
 import { LexStack } from "./LexStack";
@@ -28,7 +28,7 @@ export class ModuleBuilder {
     fromEntry(name: string) {
         let entry = this.arkProj_.findFunc(name)!;
         let builder = new FuncBuilder(this, entry, 0)
-        let arkModule = new ArkModule(builder.build());
+        let arkModule = new MirModule(name, builder.build());
         return arkModule;
     }
 }

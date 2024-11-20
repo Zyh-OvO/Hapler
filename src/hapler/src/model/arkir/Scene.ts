@@ -16,7 +16,7 @@ import { ArkFile } from "./ArkFile";
  *               v
  *            ArkFieldRef
  */
-export class ArkScene {
+export class Scene {
     // All of ArkFiles
     private files: ArkFile[] = [];
 

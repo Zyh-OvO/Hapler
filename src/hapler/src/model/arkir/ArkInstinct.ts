@@ -2,7 +2,7 @@ import { Asserts } from "../../utils/Asserts";
 import { ArkClass, ArkClassType } from "./ArkClass";
 import { ArkFile } from "./ArkFile";
 import { ArkMethod } from "./ArkMethod";
-import { ArkScene } from "./ArkScene";
+import { Scene } from "./Scene";
 
 export class ArkInstinct {
     public static readonly fileName: string = "Ark";
@@ -15,7 +15,7 @@ export class ArkInstinct {
         this.arkCls_ = arkCls_;
     }
 
-    static init(scene: ArkScene) {
+    static init(scene: Scene) {
         scene.addFile(ArkInstinct.getFile());
     }
 

@@ -22,6 +22,7 @@ export class ArkClass {
     // Fields in this class
     private fields: ArkField[] = [];
     private declaringFile!: ArkFile;
+    private defaultMethod: ArkMethod | null = null;
 
     constructor(name: string, type: ArkClassType) {
         this.name = name;
@@ -114,5 +115,14 @@ export class ArkClass {
 
     public getDeclaringFile(): ArkFile {
         return this.declaringFile
+    }
+
+    public setDefaultArkMethod(defaultMethod: ArkMethod) {
+        this.defaultMethod = defaultMethod;
+        this.addMethod(defaultMethod);
+    }
+
+    public getDefaultArkMethod(): ArkMethod | null {
+        return this.defaultMethod;
     }
 }

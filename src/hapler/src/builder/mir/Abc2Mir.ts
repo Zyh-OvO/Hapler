@@ -300,6 +300,7 @@ export class Abc2Mir {
                     let func = this.funcBulder.defFunc(methodId, currentIndex);
                     let mirFunc = arkBlock.push(new MirDefFunc(func));
                     regs.acc = mirFunc;
+                    this.funcBulder.defineFunc(mirFunc as MirDefFunc);
                     break;
                 }
                 case AbcOp.DEFINEGETTERSETTERBYVALUE: {
@@ -316,7 +317,7 @@ export class Abc2Mir {
                     let clsBuilder = new ClassBuilder(this.funcBulder, inst.imms[1], currentIndex);
                     let arkClass: MirClass = clsBuilder.parseLits(inst.getMethod(0), inst.getLitArray(1));
                     let parentClass: MirDefClass = regs.getReg(inst.regs[0]) as MirDefClass;
-                    let mirClass: MirDefClass = new MirDefClass(arkClass, parentClass.arkClass);
+                    let mirClass: MirDefClass = new MirDefClass(arkClass, parentClass.mirClass);
                     regs.acc = mirClass;
                     this.funcBulder.classDefines().add(mirClass);
                     arkBlock.push(mirClass);

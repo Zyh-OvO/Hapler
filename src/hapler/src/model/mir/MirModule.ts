@@ -1,9 +1,10 @@
 import { MirFunc } from "./MirFunc";
 
-export class ArkModule {
+export class MirModule {
     entry: MirFunc;
-
-    constructor(entry: MirFunc) {
+    name: string;
+    constructor(name: string, entry: MirFunc) {
         this.entry = entry;
+        this.name = name
     }
 }
