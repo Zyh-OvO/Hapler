@@ -170,6 +170,10 @@ export abstract class Unit<T extends Unit<T>> {
 
     private removeUser(use: UseBox<Unit<T>>) {
         DebugAsserts.assertEq(use.use, this, "use must in this");
+        if(!use.use.withDefs){
+            // has no user chain, no need to remove
+            return;
+        }
         if (use.use.firstUser() === use) {
             if (use.isOnlyUser()) {
                 // only one user
@@ -195,6 +199,9 @@ export abstract class Unit<T extends Unit<T>> {
         return this.first_user_
     }
 
+    hasNoUser():boolean{
+        return this.cmpUserNum(0).eq();
+    }
     // return: Order
     cmpUserNum(num: number): Order {
         if (!this.withDefs) {
@@ -266,5 +273,21 @@ export abstract class Unit<T extends Unit<T>> {
             }
         } while (true);
         return useNum;
+    }
+
+    remove(rec:boolean=false){
+        DebugAsserts.assert(this.cmpUserNum(0).eq(),"must has no user");
+        for (let use of this.uses_){
+            use.use.removeUser(use);
+        }
+        if(rec){
+            // todo: check recursive use
+            for (let use of this.uses_){
+                if(use.use.hasNoUser()){
+                    use.use.remove(rec);
+                }
+            }
+        }
+        // this.uses_ = [];
     }
 }
