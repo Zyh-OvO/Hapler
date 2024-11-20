@@ -8,13 +8,13 @@ export enum MirPropType {
 
 export class MirClass {
     name: string;
-    ctFunc: MirFunc;
+    ctor: MirFunc;
     props: MirProp[];
 
-        
-    constructor(ctFunc: MirFunc, propFuncs: MirProp[]) {
-        this.name = "";
-        this.ctFunc = ctFunc;
+
+    constructor(ctor: MirFunc, propFuncs: MirProp[]) {
+        this.name = ctor.name;
+        this.ctor = ctor;
         this.props = propFuncs;
     }
 
@@ -25,12 +25,12 @@ export class MirClass {
 
 export class MirProp {
     func: MirFunc;
-    field: string;
+    name: string;
     propType: MirPropType;
 
-    constructor(func: MirFunc, propType: MirPropType, field: string) {
+    constructor(func: MirFunc, propType: MirPropType, name: string) {
         this.func = func;
         this.propType = propType;
-        this.field = field;
+        this.name = name;
     }
 }

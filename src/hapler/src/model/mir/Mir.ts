@@ -345,7 +345,7 @@ export class MirDefClass extends MirStmt {
     }
 
     format(fmt: MirFmt): string {
-        return `class$${this.mirClass.ctFunc.name}$`;
+        return `class$${this.mirClass.ctor.name}$`;
     }
 }
 
