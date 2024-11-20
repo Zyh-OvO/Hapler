@@ -4,7 +4,7 @@ import { MethodSignature, MethodSubSignature } from "../../model/arkir/ArkSignat
 import { Local } from "../../model/arkir/base/Local";
 import { Type, UnknownType } from "../../model/arkir/base/Type";
 import { Cfg } from "../../model/arkir/Cfg";
-import { MirVar } from "../../model/mir/Mir";
+import { MirStmt, MirVar } from "../../model/mir/Mir";
 import { MirFunc } from "../../model/mir/MirFunc";
 import { ArkBlockBuilder } from "./ArkBlockBuilder";
 import { ArkClassBuilder } from "./ArkClassBuilder";
@@ -14,7 +14,8 @@ export class ArkMethodBuilder{
     arkFileBuilder: ArkFileBuilder;
     mirFunc: MirFunc;
     arkMethod: ArkMethod;
-    mirVar2Local: Map<MirVar,Local> = new Map();
+    mirVar2Local: Map<MirStmt,Local> = new Map();
+    tmpVarSum: number = 0;
 
     constructor(arkFileBuilder: ArkFileBuilder,mirFunc: MirFunc,arkClassBuilder?: ArkClassBuilder){
         this.arkFileBuilder = arkFileBuilder;
@@ -36,6 +37,14 @@ export class ArkMethodBuilder{
             this.mirVar2Local.set(mirVar,new Local(mirVar.name()));
         }
         return this.mirVar2Local.get(mirVar)!;
+    }
+
+    setMirLocal(mirVar: MirStmt, local:Local){
+        this.mirVar2Local.set(mirVar,local);
+    }
+
+    getNextTmpVar(): number{
+        return this.tmpVarSum++;
     }
 
     build(): ArkMethod{

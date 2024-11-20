@@ -50,7 +50,7 @@ export class ArkStmtBuilder{
             let base = this.makeLocal(this.expr(mirStmt.obj));
             let fieldSig = new FieldSignature(this.caseField(mirStmt.key)!,new ClassSignature(UNKNOWN_CLASS_NAME,new FileSignature(UNKNOWN_PROJECT_NAME,UNKNOWN_FILE_NAME)),UnknownType.getInstance());
             let field = new ArkInstanceFieldRef(base,fieldSig);
-            return new ArkAssignStmt(field,this.expr(mirStmt.obj))
+            return new ArkAssignStmt(field,this.expr(mirStmt.obj));
         }
         else if(mirStmt instanceof MirGoto){
             
@@ -60,6 +60,12 @@ export class ArkStmtBuilder{
         }
         else if(mirStmt instanceof MirCond){
             
+        }
+        else {
+            let mirValue = this.expr(mirStmt);
+            let tmpVar = new Local(this.getNextTmpVarName());
+            this.getMethodBuilder().setMirLocal(mirStmt,tmpVar);
+            return new ArkAssignStmt(tmpVar,mirValue);
         }
         return null as any;
     }
@@ -156,11 +162,15 @@ export class ArkStmtBuilder{
         else if(mirStmt instanceof MirGet){
             let base = this.makeLocal(this.expr(mirStmt.obj))
             let index = this.expr(mirStmt.key);
-            new ArkArrayRef(base,index);
+            return new ArkArrayRef(base,index);
         }
         else if(mirStmt instanceof MirAccessor){
             
         }
-        return null as any;
+        return new Local(`unfinished MirStmt ${mirStmt.constructor.name}`);
+    }
+
+    getNextTmpVarName(): string{
+        return `$tmp${this.getMethodBuilder().getNextTmpVar()}`;
     }
 }
