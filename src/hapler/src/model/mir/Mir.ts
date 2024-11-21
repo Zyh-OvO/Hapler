@@ -185,13 +185,22 @@ export class MirCopy extends MirStmt {
 }
 
 export class MirBin extends MirStmt {
-    private op: MirBinOp;
+    private op_: MirBinOp;
     constructor(op: MirBinOp, left: MirStmt, right: MirStmt) {
         super([left, right]);
-        this.op = op;
+        this.op_ = op;
     }
     format(fmt: MirFmt): string {
-        return `bin(${MirBinOp[this.op]}) ${fmt.format(this.useAt(0))}, ${fmt.format(this.useAt(1))}`;
+        return `bin(${MirBinOp[this.op_]}) ${fmt.format(this.useAt(0))}, ${fmt.format(this.useAt(1))}`;
+    }
+    op(){
+        return this.op_;
+    }
+    left(){
+        return this.useAt(0);
+    }
+    right(){
+        return this.useAt(1);
     }
 }
 

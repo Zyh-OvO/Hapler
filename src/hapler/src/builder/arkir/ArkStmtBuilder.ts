@@ -1,6 +1,6 @@
 import { ClassSignature, FieldSignature, FileSignature, MethodSignature, MethodSubSignature } from "../../model/arkir/ArkSignature";
 import { Constant } from "../../model/arkir/base/Constant";
-import { AbstractInvokeExpr, ArkInstanceInvokeExpr } from "../../model/arkir/base/Expr";
+import { AbstractInvokeExpr, ArkInstanceInvokeExpr, ArkNormalBinopExpr, NormalBinaryOperator, RelationalBinaryOperator } from "../../model/arkir/base/Expr";
 import { Local } from "../../model/arkir/base/Local";
 import { ArkArrayRef, ArkInstanceFieldRef } from "../../model/arkir/base/Ref";
 import { BooleanType, NumberType, StringType, UnknownType } from "../../model/arkir/base/Type";
@@ -16,6 +16,7 @@ import { ArkMethodBuilder } from "./ArkMethodBuilder";
 import Logger, { LOG_LEVEL, LOG_MODULE_TYPE } from '../../utils/logger';
 import { ValueUtil } from "../../model/arkir/ValueUtil";
 import { ArkInstinct } from "../../model/arkir/ArkInstinct";
+import { MirBinOp } from "../../model/mir/MirOp";
 
 const logger = Logger.getLogger(LOG_MODULE_TYPE.ABC2ARKIR, 'ArkStmtBuilder');
 
@@ -151,6 +152,12 @@ export class ArkStmtBuilder{
             
         }
         else if(mirStmt instanceof MirBin){
+            let op1 = this.expr(mirStmt.left());
+            let op2 = this.expr(mirStmt.right());
+            let normalOp = this.mirOp2ArkNormalOp(mirStmt.op());
+            if(normalOp){
+                return new ArkNormalBinopExpr(op1,op2,normalOp);
+            }
             
         }
         else if(mirStmt instanceof MirCall){
@@ -167,10 +174,38 @@ export class ArkStmtBuilder{
         else if(mirStmt instanceof MirAccessor){
             
         }
-        return new Local(`unfinished MirStmt ${mirStmt.constructor.name}`);
+        return new Local(`unfinished Expr ${mirStmt.constructor.name} ${mirStmt.id()}`);
     }
 
     getNextTmpVarName(): string{
         return `$tmp${this.getMethodBuilder().getNextTmpVar()}`;
+    }
+
+    mirOp2ArkNormalOp(mirBinOp:MirBinOp):NormalBinaryOperator|undefined{
+        switch(mirBinOp){
+            case MirBinOp.Add:
+                return NormalBinaryOperator.Addition;
+            case MirBinOp.Sub:
+                return NormalBinaryOperator.Subtraction;
+            default:
+                logger.error(`unsupported opcode ${MirBinOp[mirBinOp]}`)
+                return undefined;
+        }
+    }
+    
+    mirOp2RelationOp(mirBinOp:MirBinOp):RelationalBinaryOperator|undefined{
+        switch(mirBinOp){
+            case MirBinOp.Eq:
+                return RelationalBinaryOperator.Equality;
+            case MirBinOp.NotEq:
+                return RelationalBinaryOperator.InEquality;
+            case MirBinOp.Less:
+                return RelationalBinaryOperator.LessThan;
+            case MirBinOp.Greater:
+                return RelationalBinaryOperator.GreaterThan;
+            default:
+                logger.error(`unsupported opcode ${MirBinOp[mirBinOp]}`)
+                return undefined;
+        }
     }
 }
