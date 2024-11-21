@@ -1,6 +1,6 @@
 export type AnyKey<T> = { new(): T };
 
-export class AnyMap<T> {
+export class AnyMap<T extends Object> {
     private map_: Map<AnyKey<T>, T>;
     constructor() {
         this.map_ = new Map();
@@ -24,6 +24,7 @@ export class AnyMap<T> {
     }
 
     set<V extends T>(key: AnyKey<V>, value: V) {
+        // this.map_.set(value.constructor as AnyKey<V>, value);
         this.map_.set(key, value);
     }
 }
