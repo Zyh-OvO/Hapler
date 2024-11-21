@@ -5,20 +5,20 @@ import { MirClass } from "../../model/mir/MirClass";
 import { ArkFileBuilder } from "./ArkFileBuilder";
 import { ArkMethodBuilder } from "./ArkMethodBuilder";
 
-export class ArkClassBuilder{
+export class ArkClassBuilder {
     arkFileBuilder: ArkFileBuilder;
     mirClass: MirClass;
     arkClass: ArkClass;
 
-    constructor(arkFileBuilder: ArkFileBuilder, mirClass: MirClass){
+    constructor(arkFileBuilder: ArkFileBuilder, mirClass: MirClass) {
         this.mirClass = mirClass;
         this.arkFileBuilder = arkFileBuilder;
         this.arkClass = new ArkClass();
-        this.arkClass.setSignature(new ClassSignature(mirClass.name,arkFileBuilder.arkFile.getFileSignature()));
+        this.arkClass.setSignature(new ClassSignature(mirClass.name, arkFileBuilder.arkFile.getFileSignature()));
     }
-    build(): ArkClass{
-        for(let prop of this.mirClass.props){
-            let builder = new ArkMethodBuilder(this.arkFileBuilder,prop.func)
+    build(): ArkClass {
+        for (let prop of this.mirClass.props) {
+            let builder = new ArkMethodBuilder(this.arkFileBuilder, prop.func)
             this.arkClass.addMethod(builder.build());
         }
         return this.arkClass;

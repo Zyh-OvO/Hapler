@@ -12,13 +12,13 @@ export class ArkBuilder {
         this.scene = new Scene();
     }
 
-    getProjectName(): string{
+    getProjectName(): string {
         return UNKNOWN_PROJECT_NAME;
     }
 
     build(): Scene {
         for (let arkModule of this.mirProj.modules()) {
-            let builder = new ArkFileBuilder(this,arkModule);
+            let builder = new ArkFileBuilder(this, arkModule);
             let file = builder.build();
             this.scene.setFile(file);
         }

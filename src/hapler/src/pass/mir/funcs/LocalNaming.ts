@@ -12,7 +12,10 @@ export class LocalNaming implements MirFuncPass {
         t.blocks.forEach(block => {
             for (let inst of block.stmts()) {
                 let ins = inst as MirStmt;
-                if (ins.cmpUserNum(1).ge()) {
+                if (ins.cmpUserNum(1).eq()) {
+                    block.detach(ins);
+                }
+                else if (ins.cmpUserNum(2).ge()) {
                     let tmpVar = new MirVar(`local${this.tmpNum}`);
                     ins.replaceUsers(tmpVar);
                     this.tmpNum++;

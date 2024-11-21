@@ -50,14 +50,18 @@ export class MirMeta extends MirStmt {
     static FALSE = new MirMeta("false");
     static TRUE = new MirMeta("true");
 
-    private name: string;
+    private name_: string;
     private constructor(name: string) {
         super([]);
-        this.name = name;
+        this.name_ = name;
     }
 
     format(fmt: MirFmt): string {
-        return this.name;
+        return this.name_;
+    }
+
+    get name(){
+        return this.name_;
     }
 }
 
@@ -293,11 +297,11 @@ export class MirGet extends MirStmt {
         return `get ${fmt.format(this.useAt(0))} ${fmt.format(this.useAt(1))}`;
     }
 
-    get obj(): MirStmt {
+    obj(): MirStmt {
         return this.useAt(0);
     }
 
-    get key(): MirStmt {
+    key(): MirStmt {
         return this.useAt(1);
     }
 }

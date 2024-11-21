@@ -8,6 +8,9 @@ import { Constant } from "./base/Constant";
 import { Value } from "./base/Value";
 import { UNKNOWN_PROJECT_NAME } from "./Const";
 import { Scene } from "./Scene";
+import Logger, { LOG_MODULE_TYPE } from '../../utils/logger';
+
+const logger = Logger.getLogger(LOG_MODULE_TYPE.ABC2ARKIR, 'ArkInstinct');
 
 export class ArkInstinct {
     public static readonly fileName: string = "Ark";
@@ -15,6 +18,7 @@ export class ArkInstinct {
     private static intance?: ArkInstinct;
     private arkFile_: ArkFile;
     private arkCls_: ArkClass;
+    private constVarMap: Map<MirMeta,Constant> = new Map();
     private constructor(arkFile_: ArkFile, arkCls_: ArkClass) {
         this.arkFile_ = arkFile_;
         this.arkCls_ = arkCls_;
@@ -51,12 +55,20 @@ export class ArkInstinct {
     }
 
     static getValue(mirMeta:MirMeta): Constant|undefined{
+        let instance = ArkInstinct.getInstance();
         switch(mirMeta){
             case MirMeta.HOLE:
-                return new Constant("hole");
             case MirMeta.GLOBAL:
-                return new Constant("globalThis");
+                return instance.getOrInitConstVar(mirMeta);
+            default:
+                logger.warn("unfinished mirMeta-Const")
         }
         return undefined;
+    }
+
+    getOrInitConstVar(mirMeta: MirMeta): Constant{
+        if(!this.constVarMap.has(mirMeta))
+            this.constVarMap.set(mirMeta,new Constant(mirMeta.name))
+        return this.constVarMap.get(mirMeta)!;
     }
 }

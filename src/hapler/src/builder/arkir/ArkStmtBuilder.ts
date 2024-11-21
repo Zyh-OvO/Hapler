@@ -102,12 +102,38 @@ export class ArkStmtBuilder {
         return undefined;
     }
 
+    caseArg(mirStmt: MirStmt): Local {
+        let argExp = this.expr(mirStmt);
+        if (argExp instanceof Local) {
+            return argExp;
+        }
+        let local = this.creatLocal();
+        this.arkBlockBuilder.push(new ArkAssignStmt(local, argExp));
+        return local;
+    }
+
     caseCall(mirCall: MirCall): AbstractInvokeExpr {
+        let mirCaller = mirCall.caller();
+        if (mirCaller instanceof MirGet) {
+            let key = mirCaller.key();
+            let obj = mirCaller.obj();
+            if (key instanceof MirStr) {
+                let caller = this.expr(obj);
+                let localCaller = this.makeLocal(caller);
+                let args = [];
+                for (let arg of mirCall.args()) {
+                    args.push(this.caseArg(arg));
+                }
+                let subSig = new MethodSubSignature(key.value, [], UnknownType.getInstance());
+                let methodSig = new MethodSignature(new ClassSignature(UNKNOWN_CLASS_NAME, new FileSignature(UNKNOWN_PROJECT_NAME, UNKNOWN_FILE_NAME)), subSig);
+                return new ArkInstanceInvokeExpr(localCaller, methodSig, args);
+            }
+        }
         let caller = this.expr(mirCall.caller());
         let localCaller = this.makeLocal(caller);
         let args = [];
         for (let arg of mirCall.args()) {
-            args.push(this.expr(arg));
+            args.push(this.caseArg(arg));
         }
         return new ArkInstanceInvokeExpr(localCaller, this.getMethodSignature(), args);
     }
@@ -122,14 +148,19 @@ export class ArkStmtBuilder {
 
         logger.warn("key not instinct");
     }
+
+    creatLocal(): Local {
+        return new Local(this.getNextTmpVarName());;
+    }
+
     makeLocal(caller: Value): Local {
         let localCaller;
         if (caller instanceof Local) {
             localCaller = caller;
         }
         else {
-            localCaller = new Local("");
-            new ArkAssignStmt(localCaller, caller);
+            localCaller = this.creatLocal();
+            this.arkBlockBuilder.push(new ArkAssignStmt(localCaller, caller));
         }
         return localCaller;
     }
@@ -200,8 +231,8 @@ export class ArkStmtBuilder {
 
         }
         else if (mirStmt instanceof MirGet) {
-            let base = this.makeLocal(this.expr(mirStmt.obj))
-            let index = this.expr(mirStmt.key);
+            let base = this.makeLocal(this.expr(mirStmt.obj()))
+            let index = this.expr(mirStmt.key());
             return new ArkArrayRef(base, index);
         }
         else if (mirStmt instanceof MirAccessor) {

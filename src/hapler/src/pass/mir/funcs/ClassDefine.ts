@@ -35,8 +35,8 @@ export class ClassDefine implements MirFuncPass {
             let user = use!.user;
             DebugAsserts.assert(user !== undefined, "user must not be undefined");
             if (user instanceof MirGet) {
-                let obj = user.obj;
-                let key = user.key as MirStr;
+                let obj = user.obj();
+                let key = user.key() as MirStr;
                 DebugAsserts.assert(key instanceof MirStr, "mirget key must be a mirstr");
                 if (obj === c && key.value === "prototype") {
                     prototypes.push(user);
