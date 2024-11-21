@@ -34,7 +34,7 @@ export class ArkMethodBuilder{
 
     getOrInit(mirVar: MirVar): Local{
         if(!this.mirVar2Local.has(mirVar)){
-            this.mirVar2Local.set(mirVar,new Local(mirVar.name()));
+            this.mirVar2Local.set(mirVar,new Local(mirVar.name));
         }
         return this.mirVar2Local.get(mirVar)!;
     }

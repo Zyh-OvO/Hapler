@@ -63,7 +63,7 @@ export class FuncBuilder {
 
     defineFunc(mirDefFunc: MirDefFunc) {
         this.funcDefines_.push(mirDefFunc);
-    } 
+    }
 
     lexStack(): LexStack {
         return this.moduleBuilder_.lexStack();
@@ -83,7 +83,7 @@ export class FuncBuilder {
             this.mirFunc_.args.push(arg);
         }
         let blockReg = this.buildBlocks();
-        for(let cls of this.classDefines_.classDefines){
+        for (let cls of this.classDefines_.classDefines) {
             this.mirFunc_.classes.push(cls.mirClass);
         }
         let mgr = new MirFuncPassMgr([
@@ -142,14 +142,14 @@ export class FuncBuilder {
             if (stmt) {
                 switch (true) {
                     case stmt instanceof MirGoto: {
-                        let target = stmt.target;
+                        let target = stmt.target();
                         let to = this.mirFunc_.blockOf(target.label);
                         block.link(to);
                         break;
                     }
                     case stmt instanceof MirCond: {
-                        let trueLabel = stmt.trueLabel;
-                        let falseLabel = stmt.falseLabel;
+                        let trueLabel = stmt.trueLabel();
+                        let falseLabel = stmt.falseLabel();
                         let trueBlock = this.mirFunc_.blockOf(trueLabel.label);
                         let falseBlock = this.mirFunc_.blockOf(falseLabel.label);
                         block.link(trueBlock);

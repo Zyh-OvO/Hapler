@@ -48,22 +48,22 @@ export class ArkStmtBuilder {
             return new ArkInvokeStmt(expr);
         }
         else if (mirStmt instanceof MirSet) {
-            let base = this.makeLocal(this.expr(mirStmt.obj));
-            let fieldSig = new FieldSignature(this.caseField(mirStmt.key)!, new ClassSignature(UNKNOWN_CLASS_NAME, new FileSignature(UNKNOWN_PROJECT_NAME, UNKNOWN_FILE_NAME)), UnknownType.getInstance());
+            let base = this.makeLocal(this.expr(mirStmt.obj()));
+            let fieldSig = new FieldSignature(this.caseField(mirStmt.key())!, new ClassSignature(UNKNOWN_CLASS_NAME, new FileSignature(UNKNOWN_PROJECT_NAME, UNKNOWN_FILE_NAME)), UnknownType.getInstance());
             let field = new ArkInstanceFieldRef(base, fieldSig);
-            return new ArkAssignStmt(field, this.expr(mirStmt.obj));
+            return new ArkAssignStmt(field, this.expr(mirStmt.value()));
         }
         else if (mirStmt instanceof MirGoto) {
 
         }
         else if (mirStmt instanceof MirRet) {
-            return new ArkReturnStmt(this.expr(mirStmt.value));
+            return new ArkReturnStmt(this.expr(mirStmt.value()));
         }
         else if (mirStmt instanceof MirCond) {
-            let cond = this.caseCond(mirStmt.cond);
-            if(!cond){
-                let val = this.expr(mirStmt.cond);
-                cond = new ArkConditionExpr(val,ValueUtil.getBooleanConstant(false),RelationalBinaryOperator.InEquality);
+            let cond = this.caseCond(mirStmt.cond());
+            if (!cond) {
+                let val = this.expr(mirStmt.cond());
+                cond = new ArkConditionExpr(val, ValueUtil.getBooleanConstant(false), RelationalBinaryOperator.InEquality);
             }
             return new ArkIfStmt(cond!)
         }
@@ -112,14 +112,14 @@ export class ArkStmtBuilder {
         return new ArkInstanceInvokeExpr(localCaller, this.getMethodSignature(), args);
     }
 
-    caseInstinct(mir:MirInstinct):Value{
-        switch(mir.name){
-            case MirInstinctOp.IsFalse:{
+    caseInstinct(mir: MirInstinct): Value {
+        switch (mir.name) {
+            case MirInstinctOp.IsFalse: {
                 let arg = this.expr(mir.useAt(0));
-                return new ArkUnopExpr(arg,UnaryOperator.LogicalNot);
+                return new ArkUnopExpr(arg, UnaryOperator.LogicalNot);
             }
         }
-        
+
         logger.warn("key not instinct");
     }
     makeLocal(caller: Value): Local {
@@ -188,7 +188,7 @@ export class ArkStmtBuilder {
                 return new ArkNormalBinopExpr(op1, op2, normalOp);
             }
             let condOp = this.mirOp2RelationOp(mirStmt.op());
-            if(condOp){
+            if (condOp) {
                 return new ArkConditionExpr(op1, op2, condOp);
             }
 

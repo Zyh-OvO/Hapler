@@ -151,9 +151,9 @@ export class MirVar extends MirStmt {
         this.name_ = name;
     }
     format(fmt: MirFmt): string {
-        return `$v$${this.name}`;
+        return `$v$${this.name_}`;
     }
-    public name(): string {
+    get name(): string {
         return this.name_;
     }
 }
@@ -168,6 +168,7 @@ export class MirLabel extends MirStmt {
     get label(): string {
         return this.value;
     }
+
     format(fmt: MirFmt): string {
         return `$l$${this.value}`;
     }
@@ -215,7 +216,7 @@ export class MirRet extends MirStmt {
     format(fmt: MirFmt): string {
         return `return ${fmt.format(this.useAt(0))}`;
     }
-    get value(): MirStmt {
+    public value(): MirStmt {
         return this.useAt(0);
     }
 }
@@ -225,9 +226,10 @@ export class MirGoto extends MirStmt {
         super([target], true);
     }
 
-    get target(): MirLabel {
+    public target(): MirLabel {
         return this.useAt(0) as MirLabel;
     }
+
     format(fmt: MirFmt): string {
         return `goto ${fmt.format(this.useAt(0))}`;
     }
@@ -238,15 +240,18 @@ export class MirCond extends MirStmt {
         super([cond, trueLabel, falseLabel], true);
     }
 
-    get cond(): MirStmt {
+    public cond(): MirStmt {
         return this.useAt(0) as MirStmt
     }
-    get trueLabel(): MirLabel {
+
+    public trueLabel(): MirLabel {
         return this.useAt(1) as MirLabel;
     }
-    get falseLabel(): MirLabel {
+
+    public falseLabel(): MirLabel {
         return this.useAt(2) as MirLabel;
     }
+
     format(fmt: MirFmt): string {
         return `cond ${fmt.format(this.useAt(0))} ${fmt.format(this.useAt(1))} ${fmt.format(this.useAt(2))}`;
     }
@@ -283,6 +288,7 @@ export class MirGet extends MirStmt {
     constructor(obj: MirStmt, key: MirStmt) {
         super([obj, key]);
     }
+
     format(fmt: MirFmt): string {
         return `get ${fmt.format(this.useAt(0))} ${fmt.format(this.useAt(1))}`;
     }
@@ -297,22 +303,22 @@ export class MirGet extends MirStmt {
 }
 
 export class MirSet extends MirStmt {
-    constructor(target: MirStmt, key: MirStmt, obj: MirStmt) {
-        super([target, key, obj]);
+    constructor(obj: MirStmt, key: MirStmt, value: MirStmt) {
+        super([obj, key, value]);
     }
     format(fmt: MirFmt): string {
-        return `set ${fmt.format(this.useAt(0))}.${fmt.format(this.useAt(1))} = ${fmt.format(this.useAt(2))}`;
+        return `set ${fmt.format(this.obj())}.${fmt.format(this.key())} = ${fmt.format(this.value())}`;
     }
 
-    get target(): MirStmt {
+    obj(): MirStmt {
         return this.useAt(0);
     }
 
-    get key(): MirStmt {
+    key(): MirStmt {
         return this.useAt(1);
     }
 
-    get obj(): MirStmt {
+    value(): MirStmt {
         return this.useAt(2);
     }
 }

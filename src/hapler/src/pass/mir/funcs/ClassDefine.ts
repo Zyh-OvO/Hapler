@@ -68,10 +68,10 @@ export class ClassDefine implements MirFuncPass {
                         setter.block.remove(setter);
                     }
                 } else if (user instanceof MirSet) {
-                    let target: MirGet = user.target as MirGet;
+                    let target: MirGet = user.obj() as MirGet;
                     DebugAsserts.assert(target === p, "mirSet target must be prototype");
-                    let key: MirStr = user.key as MirStr;
-                    let obj: MirDefFunc = user.obj as MirDefFunc;
+                    let key: MirStr = user.key() as MirStr;
+                    let obj: MirDefFunc = user.value() as MirDefFunc;
                     c.mirClass.addPropFunc(obj.arkFunc, MirPropType.Function, key.value);
                     if (user.block) {
                         user.block.remove(user);
