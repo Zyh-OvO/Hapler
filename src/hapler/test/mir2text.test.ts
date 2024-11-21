@@ -39,7 +39,7 @@ test('test mir2text', () => {
     let mirModuleBuilder: MirModuleBuilder = new MirModuleBuilder(arkProj);
     let arkModule = mirModuleBuilder.buildTest("com.example.myapplication.entry.ets.case.branch_loop.test:(any,any,any,any)");
     console.log(arkModule);
-    let entry = arkModule[0].entry;
+    let entry = arkModule.mirModules[0].entry;
     let pass = new Mir2Text();
     let insts = pass.run(entry);
     for (let inst of insts) {

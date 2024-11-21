@@ -63,17 +63,21 @@ export class MirMeta extends MirStmt {
 
 // special inst used by runtime
 export class MirInstinct extends MirStmt {
-    private name: MirInstinctOp;
+    private name_: MirInstinctOp;
     constructor(name: MirInstinctOp, args: MirStmt[]) {
         super(args);
-        this.name = name;
+        this.name_ = name;
     }
     format(fmt: MirFmt): string {
         let args = "";
         for (let use of this.uses()) {
             args += `${fmt.format(use)}, `;
         }
-        return `instinct(${MirInstinctOp[this.name]}) ${args}`;
+        return `instinct(${MirInstinctOp[this.name_]}) ${args}`;
+    }
+
+    get name(): MirInstinctOp {
+        return this.name_
     }
 }
 
@@ -149,7 +153,7 @@ export class MirVar extends MirStmt {
     format(fmt: MirFmt): string {
         return `$v$${this.name}`;
     }
-    public name(): string{
+    public name(): string {
         return this.name_;
     }
 }
@@ -176,10 +180,10 @@ export class MirCopy extends MirStmt {
     format(fmt: MirFmt): string {
         return `copy ${fmt.format(this.useAt(0))}, ${fmt.format(this.useAt(1))}`;
     }
-    to(){
+    to() {
         return this.useAt(0);
     }
-    from(){
+    from() {
         return this.useAt(1);
     }
 }
@@ -193,13 +197,13 @@ export class MirBin extends MirStmt {
     format(fmt: MirFmt): string {
         return `bin(${MirBinOp[this.op_]}) ${fmt.format(this.useAt(0))}, ${fmt.format(this.useAt(1))}`;
     }
-    op(){
+    op(): MirBinOp {
         return this.op_;
     }
-    left(){
+    left() {
         return this.useAt(0);
     }
-    right(){
+    right() {
         return this.useAt(1);
     }
 }
@@ -211,7 +215,7 @@ export class MirRet extends MirStmt {
     format(fmt: MirFmt): string {
         return `return ${fmt.format(this.useAt(0))}`;
     }
-    get value(): MirStmt{
+    get value(): MirStmt {
         return this.useAt(0);
     }
 }
@@ -260,11 +264,11 @@ export class MirCall extends MirStmt {
         return `call ${args}`;
     }
 
-    caller(){
+    caller() {
         return this.useAt(0);
     }
 
-    args(){
+    args() {
         return Array.from(this.uses()).slice(1);
     }
 }
