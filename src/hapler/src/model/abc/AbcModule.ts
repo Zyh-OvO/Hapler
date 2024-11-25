@@ -1,23 +1,43 @@
+import { BlobOptions } from "buffer";
 import { Asserts } from "../../utils/Asserts";
-import { DebugAsserts } from "../../utils/DebugAsserts";
 
 export class AbcModule {
+    id:number;
+    name:string;
+    moduleRecordIdx:string = "";
+    paramsNum:number;
+    conflict:boolean;
+    bodyPresence:boolean;
+    imports: AbcImport[] = [];
+    exports: AbcExport[] = [];
 
-    imports(): AbcImport[] {
-        return [];
+    constructor(id:number, name:string, paramsNum:number, conflict:boolean, bodyPresence:boolean) {
+        this.id = id;
+        this.name = name;
+        this.paramsNum = paramsNum;
+        this.conflict = conflict;
+        this.bodyPresence = bodyPresence;
+    }
+
+    setImports(imports: AbcImport[]) {
+        this.imports = imports;
+    }
+
+    setExports(exports: AbcExport[]) {
+        this.exports = exports;
     }
 
     importAt(index:number) :AbcImport {
         return Asserts.todo("unfinished import");
     } 
 
-    exports(): AbcExport[] {
-        return [];
-    }
-
     exportAt(index:number) :AbcExport {
         return Asserts.todo("unfinished export");
-    } 
+    }
+
+    setModuleRecordIdx(moduleRecordIdx:string) {
+        this.moduleRecordIdx = moduleRecordIdx;
+    }
 }
 
 export class AbcImport {
