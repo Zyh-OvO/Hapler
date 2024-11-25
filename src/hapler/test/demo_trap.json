@@ -14022,6 +14022,101 @@
             "try_catch": []
         }
     ],
+    "literals": [
+        {
+            "id": "0 0x2c0b",
+            "type": "literal",
+            "value": "{ 13 [ string:\"setInitiallyProvidedValue\", method:setInitiallyProvidedValue, method_affiliate:1, string:\"updateStateVars\", method:updateStateVars, method_affiliate:1, string:\"purgeVariableDependenciesOnElmtId\", method:purgeVariableDependenciesOnElmtId, method_affiliate:1, string:\"aboutToBeDeleted\", method:aboutToBeDeleted, method_affiliate:0, i32:4, ]}"
+        },
+        {
+            "id": "1 0x2bee",
+            "type": "literal",
+            "value": "{ 5 [ i32:2, string:\"4newTarget\", i32:0, string:\"this\", i32:1, ]}"
+        },
+        {
+            "id": "11 0x1aea",
+            "type": "literal",
+            "value": "{ 7 [ string:\"onCreate\", method:onCreate, method_affiliate:2, string:\"onWindowStageCreate\", method:onWindowStageCreate, method_affiliate:1, i32:2, ]}"
+        },
+        {
+            "id": "3 0x1ae1",
+            "type": "literal",
+            "value": "{ 1 [ i32:1, ]}"
+        },
+        {
+            "id": "4 0x1ac4",
+            "type": "literal",
+            "value": "{ 5 [ i32:2, string:\"4newTarget\", i32:0, string:\"this\", i32:1, ]}"
+        },
+        {
+            "id": "5 0x5f4",
+            "type": "literal",
+            "value": "{ 16 [ string:\"duration\", i32:1500, string:\"easing\", string:\"friction\", string:\"delay\", i32:0, string:\"fill\", string:\"forwards\", string:\"direction\", string:\"normal\", string:\"iterations\", i32:3, string:\"begin\", i32:200, string:\"end\", i32:400, ]}"
+        },
+        {
+            "id": "9 0x11a0",
+            "type": "literal",
+            "value": "{ 3 [ i32:1, string:\"divideNumbers\", i32:0, ]}"
+        },
+        {
+            "id": "10 0x117c",
+            "modules": [
+                "ModuleTag: LOCAL_EXPORT, local_name: safeDivide, export_name: safeDivide"
+            ],
+            "size": 1,
+            "type": "module",
+            "value": "{ 1 [ ModuleTag: LOCAL_EXPORT, local_name: safeDivide, export_name: safeDivide; ]}"
+        },
+        {
+            "id": "12 0x5c2",
+            "modules": [
+                "ModuleTag: REGULAR_IMPORT, local_name: Animator, import_name: default, module_request: @ohos:animator",
+                "ModuleTag: LOCAL_EXPORT, local_name: AnimatorTest, export_name: AnimatorTest, module_request: @ohos:animator"
+            ],
+            "size": 2,
+            "type": "module",
+            "value": "{ 2 [ ModuleTag: REGULAR_IMPORT, local_name: Animator, import_name: default, module_request: @ohos:animator; ModuleTag: LOCAL_EXPORT, local_name: AnimatorTest, export_name: AnimatorTest, module_request: @ohos:animator; ]}"
+        },
+        {
+            "id": "2 0x2bd2",
+            "modules": [],
+            "type": "module",
+            "value": ""
+        },
+        {
+            "id": "6 0xd43",
+            "modules": [
+                "ModuleTag: LOCAL_EXPORT, local_name: mainCase, export_name: mainCase"
+            ],
+            "size": 1,
+            "type": "module",
+            "value": "{ 1 [ ModuleTag: LOCAL_EXPORT, local_name: mainCase, export_name: mainCase; ]}"
+        },
+        {
+            "id": "7 0x8f0",
+            "modules": [
+                "ModuleTag: LOCAL_EXPORT, local_name: sumPositiveNumbers, export_name: sumPositiveNumbers"
+            ],
+            "size": 1,
+            "type": "module",
+            "value": "{ 1 [ ModuleTag: LOCAL_EXPORT, local_name: sumPositiveNumbers, export_name: sumPositiveNumbers; ]}"
+        },
+        {
+            "id": "8 0x1a4c",
+            "modules": [
+                "ModuleTag: REGULAR_IMPORT, local_name: AnimatorTest, import_name: AnimatorTest, module_request: @bundle:com.example.myapplication/entry/ets/case/api_test",
+                "ModuleTag: REGULAR_IMPORT, local_name: UIAbility, import_name: default, module_request: @ohos:app.ability.UIAbility",
+                "ModuleTag: REGULAR_IMPORT, local_name: hilog, import_name: default, module_request: @ohos:hilog",
+                "ModuleTag: REGULAR_IMPORT, local_name: mainCase, import_name: mainCase, module_request: @bundle:com.example.myapplication/entry/ets/case/lex",
+                "ModuleTag: REGULAR_IMPORT, local_name: safeDivide, import_name: safeDivide, module_request: @bundle:com.example.myapplication/entry/ets/case/trap",
+                "ModuleTag: REGULAR_IMPORT, local_name: sumPositiveNumbers, import_name: sumPositiveNumbers, module_request: @bundle:com.example.myapplication/entry/ets/case/if_for",
+                "ModuleTag: LOCAL_EXPORT, local_name: EntryAbility, export_name: default, module_request: @ohos:hilog"
+            ],
+            "size": 7,
+            "type": "module",
+            "value": "{ 7 [ ModuleTag: REGULAR_IMPORT, local_name: AnimatorTest, import_name: AnimatorTest, module_request: @bundle:com.example.myapplication/entry/ets/case/api_test; ModuleTag: REGULAR_IMPORT, local_name: UIAbility, import_name: default, module_request: @ohos:app.ability.UIAbility; ModuleTag: REGULAR_IMPORT, local_name: hilog, import_name: default, module_request: @ohos:hilog; ModuleTag: REGULAR_IMPORT, local_name: mainCase, import_name: mainCase, module_request: @bundle:com.example.myapplication/entry/ets/case/lex; ModuleTag: REGULAR_IMPORT, local_name: safeDivide, import_name: safeDivide, module_request: @bundle:com.example.myapplication/entry/ets/case/trap; ModuleTag: REGULAR_IMPORT, local_name: sumPositiveNumbers, import_name: sumPositiveNumbers, module_request: @bundle:com.example.myapplication/entry/ets/case/if_for; ModuleTag: LOCAL_EXPORT, local_name: EntryAbility, export_name: default, module_request: @ohos:hilog; ]}"
+        }
+    ],
     "opcodes": [
         "LDUNDEFINED",
         "LDNULL",
@@ -14281,7 +14376,7 @@
         {
             "body_presence": false,
             "conflict": false,
-            "field_list": [],
+            "field_list": {},
             "id": 695,
             "name": "_ESSlotNumberAnnotation",
             "params_num": 0,
@@ -14290,7 +14385,7 @@
         {
             "body_presence": false,
             "conflict": false,
-            "field_list": [],
+            "field_list": {},
             "id": 592,
             "name": "_ESTypeAnnotation",
             "params_num": 0,
@@ -14299,7 +14394,7 @@
         {
             "body_presence": false,
             "conflict": false,
-            "field_list": [],
+            "field_list": {},
             "id": 733,
             "name": "_ESTypeInfoRecord",
             "params_num": 0,
@@ -14308,11 +14403,11 @@
         {
             "body_presence": false,
             "conflict": false,
-            "field_list": [
-                "pkgName@entry",
-                "isCommonjs",
-                "moduleRecordIdx"
-            ],
+            "field_list": {
+                "isCommonjs": "0x0",
+                "moduleRecordIdx": "0x5c2",
+                "pkgName@entry": "0x0"
+            },
             "id": 764,
             "name": "com.example.myapplication.entry.ets.case.api_test",
             "params_num": 0,
@@ -14321,11 +14416,11 @@
         {
             "body_presence": false,
             "conflict": false,
-            "field_list": [
-                "pkgName@entry",
-                "isCommonjs",
-                "moduleRecordIdx"
-            ],
+            "field_list": {
+                "isCommonjs": "0x0",
+                "moduleRecordIdx": "0x8f0",
+                "pkgName@entry": "0x0"
+            },
             "id": 1804,
             "name": "com.example.myapplication.entry.ets.case.if_for",
             "params_num": 0,
@@ -14334,11 +14429,11 @@
         {
             "body_presence": false,
             "conflict": false,
-            "field_list": [
-                "pkgName@entry",
-                "isCommonjs",
-                "moduleRecordIdx"
-            ],
+            "field_list": {
+                "isCommonjs": "0x0",
+                "moduleRecordIdx": "0xd43",
+                "pkgName@entry": "0x0"
+            },
             "id": 2379,
             "name": "com.example.myapplication.entry.ets.case.lex",
             "params_num": 0,
@@ -14347,11 +14442,11 @@
         {
             "body_presence": false,
             "conflict": false,
-            "field_list": [
-                "pkgName@entry",
-                "isCommonjs",
-                "moduleRecordIdx"
-            ],
+            "field_list": {
+                "isCommonjs": "0x0",
+                "moduleRecordIdx": "0x117c",
+                "pkgName@entry": "0x0"
+            },
             "id": 3642,
             "name": "com.example.myapplication.entry.ets.case.trap",
             "params_num": 0,
@@ -14360,11 +14455,11 @@
         {
             "body_presence": false,
             "conflict": false,
-            "field_list": [
-                "pkgName@entry",
-                "isCommonjs",
-                "moduleRecordIdx"
-            ],
+            "field_list": {
+                "isCommonjs": "0x0",
+                "moduleRecordIdx": "0x1a4c",
+                "pkgName@entry": "0x0"
+            },
             "id": 4910,
             "name": "com.example.myapplication.entry.ets.entryability.EntryAbility",
             "params_num": 0,
@@ -14373,11 +14468,11 @@
         {
             "body_presence": false,
             "conflict": false,
-            "field_list": [
-                "pkgName@entry",
-                "isCommonjs",
-                "moduleRecordIdx"
-            ],
+            "field_list": {
+                "isCommonjs": "0x0",
+                "moduleRecordIdx": "0x2bd2",
+                "pkgName@entry": "0x0"
+            },
             "id": 8137,
             "name": "com.example.myapplication.entry.ets.pages.Index",
             "params_num": 0,

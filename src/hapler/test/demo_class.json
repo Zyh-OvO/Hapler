@@ -10439,6 +10439,60 @@
             "try_catch": []
         }
     ],
+    "literals": [
+        {
+            "id": "0 0x1eb4",
+            "type": "literal",
+            "value": "{ 5 [ i32:2, string:\"4newTarget\", i32:0, string:\"this\", i32:1, ]}"
+        },
+        {
+            "id": "2 0xe3f",
+            "type": "literal",
+            "value": "{ 7 [ string:\"onCreate\", method:onCreate, method_affiliate:2, string:\"onWindowStageCreate\", method:onWindowStageCreate, method_affiliate:1, i32:2, ]}"
+        },
+        {
+            "id": "3 0xe22",
+            "type": "literal",
+            "value": "{ 5 [ i32:2, string:\"4newTarget\", i32:0, string:\"this\", i32:1, ]}"
+        },
+        {
+            "id": "5 0x5a7",
+            "type": "literal",
+            "value": "{ 4 [ string:\"greet\", method:greet, method_affiliate:0, i32:1, ]}"
+        },
+        {
+            "id": "6 0x1ed1",
+            "type": "literal",
+            "value": "{ 13 [ string:\"setInitiallyProvidedValue\", method:setInitiallyProvidedValue, method_affiliate:1, string:\"updateStateVars\", method:updateStateVars, method_affiliate:1, string:\"purgeVariableDependenciesOnElmtId\", method:purgeVariableDependenciesOnElmtId, method_affiliate:1, string:\"aboutToBeDeleted\", method:aboutToBeDeleted, method_affiliate:0, i32:4, ]}"
+        },
+        {
+            "id": "1 0x1e98",
+            "modules": [],
+            "type": "module",
+            "value": ""
+        },
+        {
+            "id": "4 0xdd4",
+            "modules": [
+                "ModuleTag: REGULAR_IMPORT, local_name: Person, import_name: Person, module_request: @bundle:com.example.myapplication/entry/ets/case/class_",
+                "ModuleTag: REGULAR_IMPORT, local_name: UIAbility, import_name: default, module_request: @ohos:app.ability.UIAbility",
+                "ModuleTag: REGULAR_IMPORT, local_name: hilog, import_name: default, module_request: @ohos:hilog",
+                "ModuleTag: LOCAL_EXPORT, local_name: EntryAbility, export_name: default, module_request: @ohos:hilog"
+            ],
+            "size": 4,
+            "type": "module",
+            "value": "{ 4 [ ModuleTag: REGULAR_IMPORT, local_name: Person, import_name: Person, module_request: @bundle:com.example.myapplication/entry/ets/case/class_; ModuleTag: REGULAR_IMPORT, local_name: UIAbility, import_name: default, module_request: @ohos:app.ability.UIAbility; ModuleTag: REGULAR_IMPORT, local_name: hilog, import_name: default, module_request: @ohos:hilog; ModuleTag: LOCAL_EXPORT, local_name: EntryAbility, export_name: default, module_request: @ohos:hilog; ]}"
+        },
+        {
+            "id": "7 0x583",
+            "modules": [
+                "ModuleTag: LOCAL_EXPORT, local_name: Person, export_name: Person"
+            ],
+            "size": 1,
+            "type": "module",
+            "value": "{ 1 [ ModuleTag: LOCAL_EXPORT, local_name: Person, export_name: Person; ]}"
+        }
+    ],
     "opcodes": [
         "LDUNDEFINED",
         "LDNULL",
@@ -10698,7 +10752,7 @@
         {
             "body_presence": false,
             "conflict": false,
-            "field_list": [],
+            "field_list": {},
             "id": 678,
             "name": "_ESSlotNumberAnnotation",
             "params_num": 0,
@@ -10707,7 +10761,7 @@
         {
             "body_presence": false,
             "conflict": false,
-            "field_list": [],
+            "field_list": {},
             "id": 520,
             "name": "_ESTypeAnnotation",
             "params_num": 0,
@@ -10716,7 +10770,7 @@
         {
             "body_presence": false,
             "conflict": false,
-            "field_list": [],
+            "field_list": {},
             "id": 716,
             "name": "_ESTypeInfoRecord",
             "params_num": 0,
@@ -10725,11 +10779,11 @@
         {
             "body_presence": false,
             "conflict": false,
-            "field_list": [
-                "pkgName@entry",
-                "isCommonjs",
-                "moduleRecordIdx"
-            ],
+            "field_list": {
+                "isCommonjs": "0x0",
+                "moduleRecordIdx": "0x583",
+                "pkgName@entry": "0x0"
+            },
             "id": 747,
             "name": "com.example.myapplication.entry.ets.case.class_",
             "params_num": 0,
@@ -10738,11 +10792,11 @@
         {
             "body_presence": false,
             "conflict": false,
-            "field_list": [
-                "pkgName@entry",
-                "isCommonjs",
-                "moduleRecordIdx"
-            ],
+            "field_list": {
+                "isCommonjs": "0x0",
+                "moduleRecordIdx": "0xdd4",
+                "pkgName@entry": "0x0"
+            },
             "id": 1861,
             "name": "com.example.myapplication.entry.ets.entryability.EntryAbility",
             "params_num": 0,
@@ -10751,11 +10805,11 @@
         {
             "body_presence": false,
             "conflict": false,
-            "field_list": [
-                "pkgName@entry",
-                "isCommonjs",
-                "moduleRecordIdx"
-            ],
+            "field_list": {
+                "isCommonjs": "0x0",
+                "moduleRecordIdx": "0x1e98",
+                "pkgName@entry": "0x0"
+            },
             "id": 4752,
             "name": "com.example.myapplication.entry.ets.pages.Index",
             "params_num": 0,
