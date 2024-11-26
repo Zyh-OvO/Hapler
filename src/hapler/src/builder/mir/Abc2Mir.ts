@@ -1,7 +1,7 @@
 import { AbcOp } from "../../model/abc/AbcOp";
 import { MirBinOp, MirInstinctOp } from "../../model/mir/MirOp";
 import { MirBlock } from "../../model/mir/MirBlock";
-import { MirAccessor, MirBin, MirCallThis, MirDefClass, MirCond, MirCopy, MirDefFunc, MirGet, MirGoto, MirInstinct, MirLabel, MirLexVar, MirMeta, MirNum, MirReg, MirRet, MirSet, MirStmt, MirStr, MirVar } from "../../model/mir/Mir";
+import { MirAccessor, MirBin, MirCallThis, MirDefClass, MirCond, MirCopy, MirDefFunc, MirGet, MirGoto, MirInstinct, MirLabel, MirLexVar, MirMeta, MirNum, MirReg, MirRet, MirSet, MirStmt, MirStr, MirVar, MirObject, MirArray } from "../../model/mir/Mir";
 import { DebugAsserts } from "../../utils/DebugAsserts";
 import { LexStack } from "./LexStack";
 import { Asserts } from "../../utils/Asserts";
@@ -9,6 +9,9 @@ import { AbcBlock } from "../../model/abc/AbcBlock";
 import { MirClass } from "../../model/mir/MirClass";
 import { FuncBuilder } from "./FuncBuilder";
 import { ClassBuilder } from "./ClassBuilder";
+import { AbcLitType } from "../../model/abc/AbcInst";
+import { assert } from "console";
+import { a } from "vitest/dist/chunks/suite.B2jumIFP";
 
 // ark vm regs:
 // acc regs para
@@ -94,7 +97,7 @@ export class Abc2Mir {
         return this.funcBulder.lexStack();
     }
 
-    setArg(abcBlock: AbcBlock, value: MirStmt[]):BuildBlock {
+    setArg(abcBlock: AbcBlock, value: MirStmt[]): BuildBlock {
         let arkBlock = new MirBlock(abcBlock.label);
         let regs = new BlockRegs(this.funcBulder.regNum(), this.funcBulder.paraNum(), arkBlock);
         for (let i = 0; i < value.length; i++) {
@@ -118,6 +121,67 @@ export class Abc2Mir {
                     regs.acc = MirMeta.LEXENV;
                     break;
                 }
+                case AbcOp.NEWOBJRANGE: {
+                    Asserts.todo(`unimplement ${inst}`);
+                    let paraNum = inst.imms[0];
+                    let classObj = regs.getReg(inst.regs[0]);
+                    break;
+                }
+                // create
+                case AbcOp.CREATEEMPTYOBJECT: {
+                    regs.acc = new MirObject(new Map());
+                    break;
+                }
+                case AbcOp.CREATEEMPTYARRAY: {
+                    regs.acc = new MirArray([]);
+                    break;
+                }
+                case AbcOp.CREATEARRAYWITHBUFFER: {
+                    let buffer = inst.getLitArray(0);
+                    let items: MirStmt[] = [];
+                    for (let item of buffer) {
+                        switch (item.litType) {
+                            case AbcLitType.I32: {
+                                items.push(new MirNum(item.value as number));
+                                break;
+                            }
+                            case AbcLitType.STRING: {
+                                items.push(new MirStr(item.value as string));
+                                break;
+                            }
+                            default: {
+                                Asserts.unreachable("create array with buffer");
+                            }
+                        }
+                    }
+                    regs.acc = new MirArray(items);
+                    break;
+                }
+                case AbcOp.CREATEOBJECTWITHBUFFER: {
+                    let buffer = inst.getLitArray(0);
+                    let properties = new Map<string, MirStmt>();
+                    for (let [index, item] of buffer.entries()) {
+                        if (index % 2 == 0) {
+                            let key = item.value as string;
+                            Asserts.assert(index + 1 < buffer.length, "create object index out of range");
+                            let lit = buffer[index + 1];
+                            switch (lit.litType) {
+                                case AbcLitType.I32: {
+                                    properties.set(key, new MirNum(lit.value as number));
+                                    break;
+                                }
+                                case AbcLitType.STRING: {
+                                    properties.set(key, new MirStr(lit.value as string));
+                                    break;
+                                }
+                                default: {
+                                    Asserts.unreachable("create object with buffer");
+                                }
+                            }
+                        }
+                    }
+                    break;
+                }
                 case AbcOp.MOV: {
                     let to = inst.regs[0];
                     let from = inst.regs[1];
@@ -138,6 +202,10 @@ export class Abc2Mir {
                 }
                 case AbcOp.LDUNDEFINED: {
                     regs.acc = MirMeta.UNDEFINED;
+                    break;
+                }
+                case AbcOp.LDNULL: {
+                    regs.acc = MirMeta.NULL;
                     break;
                 }
                 case AbcOp.LDHOLE: {
@@ -196,7 +264,7 @@ export class Abc2Mir {
                     arkBlock.push(new MirCopy(val, acc));
                     break;
                 }
-                case AbcOp.LDEXTERNALMODULEVAR: 
+                case AbcOp.LDEXTERNALMODULEVAR:
                 case AbcOp.STMODULEVAR: {
                     let slot = inst.imms[0];
                     regs.acc = new MirVar(`modulevar_${slot}`);
@@ -221,6 +289,7 @@ export class Abc2Mir {
                     arkBlock.push(new MirSet(obj, key, regs.acc,));
                     break;
                 }
+                // bin
                 case AbcOp.ADD2: {
                     let val = regs.getReg(inst.regs[0]);
                     let add = arkBlock.push(new MirBin(MirBinOp.Add, val, regs.acc));
@@ -233,26 +302,99 @@ export class Abc2Mir {
                     regs.acc = sub;
                     break;
                 }
-                case AbcOp.LESS: {
-                    let acc = regs.acc;
+                case AbcOp.MUL2: {
                     let val = regs.getReg(inst.regs[0]);
-                    let less = new MirBin(MirBinOp.Less, val, acc);
-                    arkBlock.push(less);
+                    let mul = arkBlock.push(new MirBin(MirBinOp.Mul, val, regs.acc));
+                    regs.acc = mul;
+                    break;
+                }
+                case AbcOp.DIV2: {
+                    let val = regs.getReg(inst.regs[0]);
+                    let div = arkBlock.push(new MirBin(MirBinOp.Div, val, regs.acc));
+                    regs.acc = div;
+                }
+                case AbcOp.MOD2: {
+                    let val = regs.getReg(inst.regs[0]);
+                    let mod = arkBlock.push(new MirBin(MirBinOp.Mod, val, regs.acc));
+                    regs.acc = mod;
+                    break;
+                }
+                case AbcOp.EQ: {
+                    let val = regs.getReg(inst.regs[0]);
+                    let eq = arkBlock.push(new MirBin(MirBinOp.Eq, val, regs.acc));
+                    regs.acc = eq;
+                    break;
+                }
+                case AbcOp.NOTEQ: {
+                    let val = regs.getReg(inst.regs[0]);
+                    let neq = arkBlock.push(new MirBin(MirBinOp.NotEq, val, regs.acc));
+                    regs.acc = neq;
+                    break;
+                }
+                case AbcOp.LESS: {
+                    let val = regs.getReg(inst.regs[0]);
+                    let less = arkBlock.push(new MirBin(MirBinOp.Less, val, regs.acc));
                     regs.acc = less;
                     break;
                 }
-                case AbcOp.GREATER: {
-                    let acc = regs.acc;
+                case AbcOp.LESSEQ: {
                     let val = regs.getReg(inst.regs[0]);
-                    let gt = new MirBin(MirBinOp.Greater, val, acc);
-                    arkBlock.push(gt);
+                    let leq = arkBlock.push(new MirBin(MirBinOp.Lesseq, val, regs.acc));
+                    regs.acc = leq;
+                    break;
+                }
+                case AbcOp.GREATER: {
+                    let val = regs.getReg(inst.regs[0]);
+                    let gt = arkBlock.push(new MirBin(MirBinOp.Greater, val, regs.acc));
                     regs.acc = gt;
                     break;
                 }
-                case AbcOp.ISFALSE: {
-                    let acc = regs.acc;
-                    let ret = new MirInstinct(MirInstinctOp.IsFalse, [acc]);
-                    regs.acc = ret;
+                case AbcOp.GREATEREQ: {
+                    let val = regs.getReg(inst.regs[0]);
+                    let geq = arkBlock.push(new MirBin(MirBinOp.Greatereq, val, regs.acc));
+                    regs.acc = geq;
+                    break;
+                }
+                case AbcOp.SHL2: {
+                    let val = regs.getReg(inst.regs[0]);
+                    let shl = arkBlock.push(new MirBin(MirBinOp.Shl, val, regs.acc));
+                    regs.acc = shl;
+                    break;
+                }
+                case AbcOp.SHR2: {
+                    let val = regs.getReg(inst.regs[0]);
+                    let shr = arkBlock.push(new MirBin(MirBinOp.Shr, val, regs.acc));
+                    regs.acc = shr;
+                    break;
+                }
+                case AbcOp.ASHR2: {
+                    let val = regs.getReg(inst.regs[0]);
+                    let ashr = arkBlock.push(new MirBin(MirBinOp.Ashr, val, regs.acc));
+                    regs.acc = ashr;
+                    break;
+                }
+                case AbcOp.AND2: {
+                    let val = regs.getReg(inst.regs[0]);
+                    let and = arkBlock.push(new MirBin(MirBinOp.And, val, regs.acc));
+                    regs.acc = and;
+                    break;
+                }
+                case AbcOp.OR2: {
+                    let val = regs.getReg(inst.regs[0]);
+                    let or = arkBlock.push(new MirBin(MirBinOp.Or, val, regs.acc));
+                    regs.acc = or;
+                    break;
+                }
+                case AbcOp.XOR2: {
+                    let val = regs.getReg(inst.regs[0]);
+                    let xor = arkBlock.push(new MirBin(MirBinOp.Xor, val, regs.acc));
+                    regs.acc = xor;
+                    break;
+                }
+                case AbcOp.EXP: {
+                    let val = regs.getReg(inst.regs[0]);
+                    let exp = arkBlock.push(new MirBin(MirBinOp.Exp, val, regs.acc));
+                    regs.acc = exp;
                     break;
                 }
                 case AbcOp.INC: {
@@ -261,8 +403,47 @@ export class Abc2Mir {
                     regs.acc = mir;
                     break;
                 }
+                case AbcOp.DEC: {
+                    let acc = regs.acc;
+                    let mir = arkBlock.push(new MirBin(MirBinOp.Sub, acc, new MirNum(1)));
+                    regs.acc = mir;
+                    break;
+                }
+                case AbcOp.NEG: {
+                    let acc = regs.acc;
+                    let mir = arkBlock.push(new MirBin(MirBinOp.Sub, new MirNum(0), acc));
+                    regs.acc = mir;
+                    break;
+                }
+                case AbcOp.NOT: {
+                    // todo: check
+                    let acc = regs.acc;
+                    let mir = arkBlock.push(new MirBin(MirBinOp.Sub, new MirNum(-1), acc));
+                    regs.acc = mir;
+                    break;
+                }
+                // instinct
+                case AbcOp.TYPEOF: {
+                    let acc = regs.acc;
+                    let ret = new MirInstinct(MirInstinctOp.TypeOf, [acc]);
+                    regs.acc = ret;
+                    break;
+                }
+                case AbcOp.ISFALSE: {
+                    let acc = regs.acc;
+                    let ret = new MirInstinct(MirInstinctOp.IsFalse, [acc]);
+                    regs.acc = ret;
+                    break;
+                }
+                case AbcOp.ISTRUE: {
+                    let acc = regs.acc;
+                    let ret = new MirInstinct(MirInstinctOp.isTrue, [acc]);
+                    regs.acc = ret;
+                    break;
+                }
+                case AbcOp.TONUMBER:
                 case AbcOp.TONUMERIC: {
-                    Asserts.pass("tonumeric");
+                    Asserts.pass("tonumeric or tonumber");
                     break;
                 }
                 // jump

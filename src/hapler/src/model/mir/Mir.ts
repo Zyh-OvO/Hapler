@@ -60,7 +60,7 @@ export class MirMeta extends MirStmt {
         return this.name_;
     }
 
-    get name(){
+    get name() {
         return this.name_;
     }
 }
@@ -401,5 +401,32 @@ export class MirPhi extends MirStmt {
             str += `${fmt.format(use)}, `;
         }
         return str;
+    }
+}
+
+export class MirObject extends MirStmt {
+    private properties_: Map<string, MirStmt>;
+    
+    constructor(properties: Map<string, MirStmt>) {
+        super(Array.from(properties.values()));
+        this.properties_ = properties;
+    }
+
+    get properties(): Map<string, MirStmt> {
+        return this.properties_;
+    }
+
+    format(fmt: MirFmt): string {
+        throw new Error("Method not implemented.");
+    }
+}
+
+export class MirArray extends MirStmt {
+    constructor(items: MirStmt[]) {
+        super(items);
+    }
+
+    format(fmt: MirFmt): string {
+        throw new Error("Method not implemented.");
     }
 }
