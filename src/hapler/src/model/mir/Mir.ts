@@ -72,7 +72,7 @@ export class MirInstinct extends MirStmt {
         super(args);
         this.name_ = name;
     }
-    
+
     format(fmt: MirFmt): string {
         let args = "";
         for (let use of this.uses()) {
@@ -442,21 +442,20 @@ export class MirPhi extends MirStmt {
 }
 
 export class MirObject extends MirStmt {
-    private properties_: Map<string, MirStmt>;
-    
-    constructor(properties: Map<string, MirStmt>) {
-        super(Array.from(properties.values()));
-        this.properties_ = properties;
-    }
-
-    get properties(): Map<string, MirStmt> {
-        return this.properties_;
+    constructor(properties: MirStmt[]) {
+        super(properties);
     }
 
     format(fmt: MirFmt): string {
         let str = "object{ ";
-        for (let [key, value] of this.properties_) {
-            str += `${key}: ${fmt.format(value)}, `;
+        let conuter = 0;
+        for (let use of this.uses()) {
+            if (conuter % 2 == 0) {
+                str += `${fmt.format(use)}:`;
+            } else {
+                str += `${fmt.format(use)}, `;
+            }
+            conuter++;
         }
         return str + "}";
     }

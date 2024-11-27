@@ -127,11 +127,11 @@ export class Abc2Mir {
                 }
                 // create
                 case AbcOp.CREATEEMPTYOBJECT: {
-                    regs.acc = new MirObject(new Map());
+                    regs.acc = arkBlock.push(new MirObject([]));
                     break;
                 }
                 case AbcOp.CREATEEMPTYARRAY: {
-                    regs.acc = new MirArray([]);
+                    regs.acc = arkBlock.push(new MirArray([]));
                     break;
                 }
                 case AbcOp.CREATEARRAYWITHBUFFER: {
@@ -152,32 +152,28 @@ export class Abc2Mir {
                             }
                         }
                     }
-                    regs.acc = new MirArray(items);
+                    regs.acc = arkBlock.push(new MirArray(items));
                     break;
                 }
                 case AbcOp.CREATEOBJECTWITHBUFFER: {
                     let buffer = inst.getLitArray(0);
-                    let properties = new Map<string, MirStmt>();
-                    for (let [index, item] of buffer.entries()) {
-                        if (index % 2 == 0) {
-                            let key = item.value as string;
-                            Asserts.assert(index + 1 < buffer.length, "create object index out of range");
-                            let lit = buffer[index + 1];
-                            switch (lit.litType) {
-                                case AbcLitType.I32: {
-                                    properties.set(key, new MirNum(lit.value as number));
-                                    break;
-                                }
-                                case AbcLitType.STRING: {
-                                    properties.set(key, new MirStr(lit.value as string));
-                                    break;
-                                }
-                                default: {
-                                    Asserts.unreachable("create object with buffer");
-                                }
+                    let properties: MirStmt[] = [];
+                    for (let lit of buffer) {
+                        switch (lit.litType) {
+                            case AbcLitType.I32: {
+                                properties.push(new MirNum(lit.value as number));
+                                break;
+                            }
+                            case AbcLitType.STRING: {
+                                properties.push(new MirStr(lit.value as string));
+                                break;
+                            }
+                            default: {
+                                Asserts.unreachable("create object with buffer");
                             }
                         }
                     }
+                    regs.acc = arkBlock.push(new MirObject(properties));
                     break;
                 }
                 case AbcOp.MOV: {
