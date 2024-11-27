@@ -9,7 +9,9 @@ export enum MirBinOp {
     Greater,
     GreaterEq,
     Eq,
+    StrictEq,
     NotEq,
+    StrictNotEq,
     And,
     Or,
     Xor,
@@ -20,11 +22,13 @@ export enum MirBinOp {
 }
 
 export enum MirUniOp {
+    Not,
     TypeOf,
 }
 
 export enum MirInstinctOp {
     IsFalse,
     isTrue,
-    TypeOf,
+    IsIn,
+    InstanceOf,
 }

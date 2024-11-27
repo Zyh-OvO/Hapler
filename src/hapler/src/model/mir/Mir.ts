@@ -454,7 +454,11 @@ export class MirObject extends MirStmt {
     }
 
     format(fmt: MirFmt): string {
-        throw new Error("Method not implemented.");
+        let str = "object{ ";
+        for (let [key, value] of this.properties_) {
+            str += `${key}: ${fmt.format(value)}, `;
+        }
+        return str + "}";
     }
 }
 
@@ -464,6 +468,10 @@ export class MirArray extends MirStmt {
     }
 
     format(fmt: MirFmt): string {
-        throw new Error("Method not implemented.");
+        let str = "array[ ";
+        for (let use of this.uses()) {
+            str += `${fmt.format(use)}, `;
+        }
+        return str + "]";
     }
 }
