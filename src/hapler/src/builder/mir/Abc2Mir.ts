@@ -230,6 +230,33 @@ export class Abc2Mir {
                     regs.acc = getObj;
                     break;
                 }
+                case AbcOp.LDOBJBYVALUE: {
+                    let obj = regs.acc;
+                    let key = regs.getReg(inst.regs[0]);
+                    let getObj = arkBlock.push(new MirGet(obj, key));
+                    regs.acc = getObj;
+                    break;
+                }
+                case AbcOp.LDOBJBYINDEX: {
+                    let obj = regs.acc;
+                    let key = new MirNum(inst.imms[0]);
+                    let getObj = arkBlock.push(new MirGet(obj, key));
+                    regs.acc = getObj;
+                    break;
+                }
+                case AbcOp.LDTHISBYNAME: {
+                    let key = inst.getStr(0);
+                    Asserts.todo(`ld this by name`);
+                }
+                case AbcOp.LDTHISBYVALUE: {
+                    Asserts.todo(`ld this by value`);
+                }
+                case AbcOp.LDSUPERBYVALUE: {
+                    Asserts.todo(`ld super by value`);
+                }
+                case AbcOp.LDSUPERBYNAME: {
+                    Asserts.todo(`ld super by name`);
+                }
                 case AbcOp.LDLEXVAR: {
                     let level = inst.imms[0];
                     let slot = inst.imms[1];
@@ -238,11 +265,18 @@ export class Abc2Mir {
                     regs.acc = val;
                     break;
                 }
+                case AbcOp.LDGLOBALVAR: {
+                    let key = inst.getStr(0);
+                    let global_ = MirMeta.GLOBAL;
+                    let getObj = arkBlock.push(new MirGet(global_, new MirStr(key)));
+                    regs.acc = getObj;
+                    // todo: may throw error
+                    break;
+                }
                 case AbcOp.TRYLDGLOBALBYNAME: {
                     let key = inst.getStr(0);
                     let global_ = MirMeta.GLOBAL;
-                    let getObj = new MirGet(global_, new MirStr(key));
-                    arkBlock.push(getObj);
+                    let getObj = arkBlock.push(new MirGet(global_, new MirStr(key)));
                     regs.acc = getObj;
                     // todo: may throw error
                     break;
@@ -284,7 +318,49 @@ export class Abc2Mir {
                 case AbcOp.STOBJBYNAME: {
                     let obj = regs.getReg(inst.regs[0]);
                     let key = new MirStr(inst.getStr(0));
-                    arkBlock.push(new MirSet(obj, key, regs.acc,));
+                    arkBlock.push(new MirSet(obj, key, regs.acc));
+                    break;
+                }
+                case AbcOp.STOBJBYVALUE: {
+                    let obj = regs.getReg(inst.regs[0]);
+                    let key = regs.getReg(inst.regs[1]);
+                    arkBlock.push(new MirSet(obj, key, regs.acc));
+                    break;
+                }
+                case AbcOp.STOBJBYINDEX: {
+                    let obj = regs.getReg(inst.regs[0]);
+                    let key = new MirNum(inst.imms[0]);
+                    arkBlock.push(new MirSet(obj, key, regs.acc));
+                    break;
+                }
+                case AbcOp.STTHISBYNAME: {
+                    Asserts.todo(`st this by name`);
+                }
+                case AbcOp.STTHISBYVALUE: {
+                    Asserts.todo(`st this by value`);
+                }
+                case AbcOp.STCONSTTOGLOBALRECORD: {
+                    // todo: check const
+                    let key = inst.getStr(0);
+                    let global_ = MirMeta.GLOBAL;
+                    let setObj = new MirSet(global_, new MirStr(key), regs.acc);
+                    arkBlock.push(setObj);
+                    break;
+                }
+                case AbcOp.STTOGLOBALRECORD: {
+                    // todo: check let
+                    let key = inst.getStr(0);
+                    let global_ = MirMeta.GLOBAL;
+                    let setObj = new MirSet(global_, new MirStr(key), regs.acc);
+                    arkBlock.push(setObj);
+                    break;
+                }
+                case AbcOp.TRYSTGLOBALBYNAME: {
+                    let key = inst.getStr(0);
+                    let global_ = MirMeta.GLOBAL;
+                    let setObj = new MirSet(global_, new MirStr(key), regs.acc);
+                    arkBlock.push(setObj);
+                    // todo: may throw error
                     break;
                 }
                 // bin
@@ -613,6 +689,9 @@ export class Abc2Mir {
                     // let call = arkBlock.push(new MirCallThis(target, super, args));
                     // regs.acc = call;
                     break;
+                }
+                case AbcOp.GETNEXTPROPNAME: {
+                    Asserts.todo(`get next prop name`);
                 }
                 // throw if
                 case AbcOp.THROW_IFSUPERNOTCORRECTCALL:
