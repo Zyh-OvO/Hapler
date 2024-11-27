@@ -17,6 +17,7 @@ import Logger, { LOG_LEVEL, LOG_MODULE_TYPE } from '../../utils/logger';
 import { ValueUtil } from "../../model/arkir/ValueUtil";
 import { ArkInstinct } from "../../model/arkir/ArkInstinct";
 import { MirBinOp, MirInstinctOp } from "../../model/mir/MirOp";
+import { Asserts } from "../../utils/Asserts";
 
 const logger = Logger.getLogger(LOG_MODULE_TYPE.ABC2ARKIR, 'ArkStmtBuilder');
 
@@ -145,8 +146,7 @@ export class ArkStmtBuilder {
                 return new ArkUnopExpr(arg, UnaryOperator.LogicalNot);
             }
         }
-
-        logger.warn("key not instinct");
+        return Asserts.todo("key not instinct");
     }
 
     creatLocal(): Local {
@@ -191,7 +191,7 @@ export class ArkStmtBuilder {
             }
         }
         else if (mirStmt instanceof MirInstinct) {
-            return this.caseInstinct(mirStmt)
+            return this.caseInstinct(mirStmt)!
         }
         else if (mirStmt instanceof MirStr) {
             return new Constant(mirStmt.value, StringType.getInstance());

@@ -1,6 +1,6 @@
 import { Link } from "../../core/Link";
 import { Unit } from "../../core/Unit";
-import { MirBinOp, MirInstinctOp } from "./MirOp";
+import { MirBinOp, MirInstinctOp, MirUniOp } from "./MirOp";
 import { MirBlock } from "./MirBlock";
 import { MirClass } from "./MirClass";
 import { MirFunc } from "./MirFunc";
@@ -72,6 +72,7 @@ export class MirInstinct extends MirStmt {
         super(args);
         this.name_ = name;
     }
+    
     format(fmt: MirFmt): string {
         let args = "";
         for (let use of this.uses()) {
@@ -91,6 +92,7 @@ export class MirStr extends MirStmt {
         super([]);
         this.value_ = value;
     }
+
     format(fmt: MirFmt): string {
         return `"${this.value_}"`;
     }
@@ -106,6 +108,7 @@ export class MirNum extends MirStmt {
         super([]);
         this.value_ = value;
     }
+
     format(fmt: MirFmt): string {
         return `${this.value}`;
     }
@@ -121,6 +124,7 @@ export class MirReg extends MirStmt {
         super([]);
         this.index = index;
     }
+
     format(fmt: MirFmt): string {
         return `$r${this.index}`;
     }
@@ -132,6 +136,7 @@ export class MirArg extends MirStmt {
         super([]);
         this.index = index;
     }
+
     format(fmt: MirFmt): string {
         return `$a${this.index}`;
     }
@@ -143,6 +148,7 @@ export class MirLexVar extends MirStmt {
         super([]);
         this.name = name;
     }
+
     format(fmt: MirFmt): string {
         return `$e$${this.name}`;
     }
@@ -154,9 +160,11 @@ export class MirVar extends MirStmt {
         super([]);
         this.name_ = name;
     }
+
     format(fmt: MirFmt): string {
         return `$v$${this.name_}`;
     }
+
     get name(): string {
         return this.name_;
     }
@@ -169,12 +177,12 @@ export class MirLabel extends MirStmt {
         this.value = value;
     }
 
-    get label(): string {
-        return this.value;
-    }
-
     format(fmt: MirFmt): string {
         return `$l$${this.value}`;
+    }
+
+    get label(): string {
+        return this.value;
     }
 }
 
@@ -182,14 +190,37 @@ export class MirCopy extends MirStmt {
     constructor(to: MirStmt, from: MirStmt) {
         super([to, from]);
     }
+
     format(fmt: MirFmt): string {
         return `copy ${fmt.format(this.useAt(0))}, ${fmt.format(this.useAt(1))}`;
     }
+
     to() {
         return this.useAt(0);
     }
+
     from() {
         return this.useAt(1);
+    }
+}
+
+export class MirUni extends MirStmt {
+    private op_: MirUniOp;
+    constructor(op: MirUniOp, rand: MirStmt) {
+        super([rand]);
+        this.op_ = op;
+    }
+
+    format(fmt: MirFmt): string {
+        return `uni(${MirBinOp[this.op_]}) ${fmt.format(this.useAt(0))}`;
+    }
+
+    op(): MirUniOp {
+        return this.op_;
+    }
+
+    rand() {
+        return this.useAt(0);
     }
 }
 
@@ -199,15 +230,19 @@ export class MirBin extends MirStmt {
         super([left, right]);
         this.op_ = op;
     }
+
     format(fmt: MirFmt): string {
         return `bin(${MirBinOp[this.op_]}) ${fmt.format(this.useAt(0))}, ${fmt.format(this.useAt(1))}`;
     }
+
     op(): MirBinOp {
         return this.op_;
     }
+
     left() {
         return this.useAt(0);
     }
+
     right() {
         return this.useAt(1);
     }
@@ -217,9 +252,11 @@ export class MirRet extends MirStmt {
     constructor(value: MirStmt) {
         super([value], true);
     }
+
     format(fmt: MirFmt): string {
         return `return ${fmt.format(this.useAt(0))}`;
     }
+
     public value(): MirStmt {
         return this.useAt(0);
     }

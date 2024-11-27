@@ -5,9 +5,9 @@ export enum MirBinOp {
     Div,
     Mod,
     Less,
-    Lesseq,
+    LessEq,
     Greater,
-    Greatereq,
+    GreaterEq,
     Eq,
     NotEq,
     And,
@@ -17,6 +17,10 @@ export enum MirBinOp {
     Shr,
     Ashr,
     Exp,
+}
+
+export enum MirUniOp {
+    TypeOf,
 }
 
 export enum MirInstinctOp {

@@ -10,8 +10,6 @@ import { MirClass } from "../../model/mir/MirClass";
 import { FuncBuilder } from "./FuncBuilder";
 import { ClassBuilder } from "./ClassBuilder";
 import { AbcLitType } from "../../model/abc/AbcInst";
-import { assert } from "console";
-import { a } from "vitest/dist/chunks/suite.B2jumIFP";
 
 // ark vm regs:
 // acc regs para
@@ -339,7 +337,7 @@ export class Abc2Mir {
                 }
                 case AbcOp.LESSEQ: {
                     let val = regs.getReg(inst.regs[0]);
-                    let leq = arkBlock.push(new MirBin(MirBinOp.Lesseq, val, regs.acc));
+                    let leq = arkBlock.push(new MirBin(MirBinOp.LessEq, val, regs.acc));
                     regs.acc = leq;
                     break;
                 }
@@ -351,7 +349,7 @@ export class Abc2Mir {
                 }
                 case AbcOp.GREATEREQ: {
                     let val = regs.getReg(inst.regs[0]);
-                    let geq = arkBlock.push(new MirBin(MirBinOp.Greatereq, val, regs.acc));
+                    let geq = arkBlock.push(new MirBin(MirBinOp.GreaterEq, val, regs.acc));
                     regs.acc = geq;
                     break;
                 }
