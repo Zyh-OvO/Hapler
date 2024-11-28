@@ -14,7 +14,7 @@ import { Mir2Text } from "../../pass/mir/funcs/Mir2Text";
 import { BlockNaming } from "../../pass/mir/funcs/BlockNaming";
 import { LocalNaming } from "../../pass/mir/funcs/LocalNaming";
 import { MirContextName } from "../../model/mir/MirOp";
-import { Asserts } from "../../utils/Asserts";
+import { AbcModule } from "../../model/abc/AbcModule";
 
 class FuncLabels {
     private Block2Label: Map<AbcBlock, MirLabel>;
@@ -82,6 +82,10 @@ export class FuncBuilder {
 
     abcProj(): AbcProj {
         return this.moduleBuilder_.abcProj();
+    }
+
+    abcModule(): AbcModule {
+        return this.moduleBuilder_.abcModule_;
     }
 
     abcFunc(): AbcFunc {

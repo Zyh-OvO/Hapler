@@ -1,17 +1,18 @@
 import { BlobOptions } from "buffer";
 import { Asserts } from "../../utils/Asserts";
+import { DebugAsserts } from "../../utils/DebugAsserts";
 
 export class AbcModule {
-    id:number;
-    name:string;
-    moduleRecordIdx:string = "";
-    paramsNum:number;
-    conflict:boolean;
-    bodyPresence:boolean;
+    id: number;
+    name: string;
+    moduleRecordIdx: string = "";
+    paramsNum: number;
+    conflict: boolean;
+    bodyPresence: boolean;
     imports: AbcImport[] = [];
     exports: AbcExport[] = [];
 
-    constructor(id:number, name:string, paramsNum:number, conflict:boolean, bodyPresence:boolean) {
+    constructor(id: number, name: string, paramsNum: number, conflict: boolean, bodyPresence: boolean) {
         this.id = id;
         this.name = name;
         this.paramsNum = paramsNum;
@@ -27,33 +28,35 @@ export class AbcModule {
         this.exports = exports;
     }
 
-    importAt(index:number) :AbcImport {
-        return Asserts.todo("unfinished import");
-    } 
-
-    exportAt(index:number) :AbcExport {
-        return Asserts.todo("unfinished export");
+    importAt(index: number): AbcImport {
+        DebugAsserts.assert(index < this.imports.length, "index out of bound");
+        return this.imports[index];
     }
 
-    setModuleRecordIdx(moduleRecordIdx:string) {
+    exportAt(index: number): AbcExport {
+        DebugAsserts.assert(index < this.exports.length, "index out of bound");
+        return this.exports[index];
+    }
+
+    setModuleRecordIdx(moduleRecordIdx: string) {
         this.moduleRecordIdx = moduleRecordIdx;
     }
 }
 
 export class AbcImport {
-    localName:string;
-    importName:string;
-    moduleRequest:string;
-    constructor(localName:string, importName:string, moduleRequest:string){
+    localName: string;
+    importName: string;
+    moduleRequest: string;
+    constructor(localName: string, importName: string, moduleRequest: string) {
         this.importName = importName;
         this.localName = localName;
         this.moduleRequest = moduleRequest;
     }
 }
 export class AbcExport {
-    localName:string;
-    exportName:string;
-    constructor(localName:string, exportName:string){
+    localName: string;
+    exportName: string;
+    constructor(localName: string, exportName: string) {
         this.exportName = exportName;
         this.localName = localName;
     }

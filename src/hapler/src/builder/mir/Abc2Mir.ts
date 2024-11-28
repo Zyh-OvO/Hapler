@@ -307,7 +307,12 @@ export class Abc2Mir {
                     arkBlock.push(new MirCopy(val, acc));
                     break;
                 }
-                case AbcOp.LDEXTERNALMODULEVAR:
+                case AbcOp.LDEXTERNALMODULEVAR: {
+                    let index = inst.imms[0];
+                    let name = this.funcBulder.abcModule().importAt(index).localName;
+                    regs.acc = new MirVar(name);
+                    break;
+                }
                 case AbcOp.STMODULEVAR: {
                     let slot = inst.imms[0];
                     regs.acc = new MirVar(`modulevar_${slot}`);
