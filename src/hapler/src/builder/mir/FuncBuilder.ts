@@ -2,7 +2,7 @@ import { AbcBlock } from "../../model/abc/AbcBlock";
 import { AbcFunc } from "../../model/abc/AbcFunc";
 import { AbcProj } from "../../model/abc/AbcProj";
 import { MirFunc } from "../../model/mir/MirFunc";
-import { MirArg, MirCond, MirDefFunc, MirGoto, MirLabel, MirRet } from "../../model/mir/Mir";
+import { MirArg, MirCond, MirContext, MirDefFunc, MirGoto, MirLabel, MirRet } from "../../model/mir/Mir";
 import { ClassDefine, ClassDefineArg } from "../../pass/mir/funcs/ClassDefine";
 import { ReachDefArg, ReachDef } from "../../pass/mir/funcs/ReachDef";
 import { MirFuncPassMgr } from "../../pass/mir/FuncPass";
@@ -13,6 +13,8 @@ import { PhiElimination } from "../../pass/mir/funcs/PhiElimination";
 import { Mir2Text } from "../../pass/mir/funcs/Mir2Text";
 import { BlockNaming } from "../../pass/mir/funcs/BlockNaming";
 import { LocalNaming } from "../../pass/mir/funcs/LocalNaming";
+import { MirContextName } from "../../model/mir/MirOp";
+import { Asserts } from "../../utils/Asserts";
 
 class FuncLabels {
     private Block2Label: Map<AbcBlock, MirLabel>;
@@ -37,6 +39,8 @@ export class FuncBuilder {
     private labels_ = new FuncLabels();
     private classDefines_: ClassDefineArg = new ClassDefineArg();
     private funcDefines_: MirDefFunc[] = [];
+    private mirContexts_: Map<MirContextName, MirContext> = new Map();
+
     constructor(moduleBuilder: ModuleBuilder, func: AbcFunc, defIndex: number) {
         this.moduleBuilder_ = moduleBuilder;
         this.abcFunc_ = func;
@@ -67,6 +71,13 @@ export class FuncBuilder {
 
     lexStack(): LexStack {
         return this.moduleBuilder_.lexStack();
+    }
+
+    getOrInitCtx(ctxName: MirContextName): MirContext {
+        if (!this.mirContexts_.has(ctxName)) {
+            this.mirContexts_.set(ctxName, new MirContext(ctxName));
+        }
+        return this.mirContexts_.get(ctxName)!;
     }
 
     abcProj(): AbcProj {

@@ -31,4 +31,12 @@ export enum MirInstinctOp {
     isTrue,
     IsIn,
     InstanceOf,
+    ForInNext,
+    ForOfIter,
+    SuperCall,
+}
+
+export enum MirContextName {
+    This,
+    Super,
 }

@@ -1,7 +1,7 @@
 import { AbcOp } from "../../model/abc/AbcOp";
-import { MirBinOp, MirInstinctOp, MirUniOp } from "../../model/mir/MirOp";
+import { MirBinOp, MirContextName, MirInstinctOp, MirUniOp } from "../../model/mir/MirOp";
 import { MirBlock } from "../../model/mir/MirBlock";
-import { MirAccessor, MirBin, MirCallThis, MirDefClass, MirCond, MirCopy, MirDefFunc, MirGet, MirGoto, MirInstinct, MirLabel, MirLexVar, MirMeta, MirNum, MirReg, MirRet, MirSet, MirStmt, MirStr, MirVar, MirObject, MirArray, MirUni, MirCall } from "../../model/mir/Mir";
+import { MirAccessor, MirBin, MirCallThis, MirDefClass, MirCond, MirCopy, MirDefFunc, MirGet, MirGoto, MirInstinct, MirLabel, MirLexVar, MirMeta, MirNum, MirReg, MirRet, MirSet, MirStmt, MirStr, MirVar, MirObject, MirArray, MirUni, MirCall, MirContext, MirGetSuper, MirNew } from "../../model/mir/Mir";
 import { DebugAsserts } from "../../utils/DebugAsserts";
 import { LexStack } from "./LexStack";
 import { Asserts } from "../../utils/Asserts";
@@ -120,9 +120,13 @@ export class Abc2Mir {
                     break;
                 }
                 case AbcOp.NEWOBJRANGE: {
-                    Asserts.todo(`unimplement ${inst}`);
                     let paraNum = inst.imms[0];
                     let classObj = regs.getReg(inst.regs[0]);
+                    let args = [];
+                    for (let i = 1; i < paraNum; i++) {
+                        args.push(new MirBin(MirBinOp.Add, classObj, new MirNum(i)));
+                    }
+                    regs.acc = arkBlock.push(new MirNew(classObj, args));
                     break;
                 }
                 // create
@@ -242,16 +246,27 @@ export class Abc2Mir {
                 }
                 case AbcOp.LDTHISBYNAME: {
                     let key = inst.getStr(0);
-                    Asserts.todo(`ld this by name`);
+                    let this_ = this.funcBulder.getOrInitCtx(MirContextName.This);
+                    let getObj = arkBlock.push(new MirGet(this_, new MirStr(key)));
+                    regs.acc = getObj;
+                    break;
                 }
                 case AbcOp.LDTHISBYVALUE: {
-                    Asserts.todo(`ld this by value`);
+                    let this_ = this.funcBulder.getOrInitCtx(MirContextName.This);
+                    regs.acc = arkBlock.push(new MirGet(this_, regs.acc));
+                    break;
                 }
                 case AbcOp.LDSUPERBYVALUE: {
-                    Asserts.todo(`ld super by value`);
+                    let super_ = this.funcBulder.getOrInitCtx(MirContextName.Super);
+                    let accessorThis = regs.getReg(inst.regs[0]);
+                    regs.acc = arkBlock.push(new MirGetSuper(super_, regs.acc, accessorThis));
+                    break;
                 }
                 case AbcOp.LDSUPERBYNAME: {
-                    Asserts.todo(`ld super by name`);
+                    let super_ = this.funcBulder.getOrInitCtx(MirContextName.Super);
+                    let key = new MirStr(inst.getStr(0));
+                    regs.acc = arkBlock.push(new MirGetSuper(super_, key, regs.acc));
+                    break;
                 }
                 case AbcOp.LDLEXVAR: {
                     let level = inst.imms[0];
@@ -330,21 +345,19 @@ export class Abc2Mir {
                     break;
                 }
                 case AbcOp.STTHISBYNAME: {
-                    Asserts.todo(`st this by name`);
-                }
-                case AbcOp.STTHISBYVALUE: {
-                    Asserts.todo(`st this by value`);
-                }
-                case AbcOp.STCONSTTOGLOBALRECORD: {
-                    // todo: check const
-                    let key = inst.getStr(0);
-                    let global_ = MirMeta.GLOBAL;
-                    let setObj = new MirSet(global_, new MirStr(key), regs.acc);
-                    arkBlock.push(setObj);
+                    let this_ = this.funcBulder.getOrInitCtx(MirContextName.This);
+                    let key = new MirStr(inst.getStr(0));
+                    arkBlock.push(new MirSet(this_, key, regs.acc));
                     break;
                 }
+                case AbcOp.STTHISBYVALUE: {
+                    let this_ = this.funcBulder.getOrInitCtx(MirContextName.This);
+                    let key = regs.getReg(inst.regs[0]);
+                    arkBlock.push(new MirSet(this_, key, regs.acc));
+                    break;
+                }
+                case AbcOp.STCONSTTOGLOBALRECORD:
                 case AbcOp.STTOGLOBALRECORD: {
-                    // todo: check let
                     let key = inst.getStr(0);
                     let global_ = MirMeta.GLOBAL;
                     let setObj = new MirSet(global_, new MirStr(key), regs.acc);
@@ -506,35 +519,34 @@ export class Abc2Mir {
                 }
                 case AbcOp.TYPEOF: {
                     let acc = regs.acc;
-                    let mir = new MirUni(MirUniOp.Not, acc);
-                    regs.acc = mir;
+                    regs.acc = arkBlock.push(new MirUni(MirUniOp.Not, acc));
                     break;
                 }
                 // instinct
                 case AbcOp.ISFALSE: {
                     let acc = regs.acc;
-                    let ret = new MirInstinct(MirInstinctOp.IsFalse, [acc]);
-                    regs.acc = ret;
+                    regs.acc = arkBlock.push(new MirInstinct(MirInstinctOp.IsFalse, [acc]));
                     break;
                 }
                 case AbcOp.ISTRUE: {
                     let acc = regs.acc;
-                    let ret = new MirInstinct(MirInstinctOp.isTrue, [acc]);
-                    regs.acc = ret;
+                    regs.acc = arkBlock.push(new MirInstinct(MirInstinctOp.isTrue, [acc]));
                     break;
                 }
                 case AbcOp.ISIN: {
                     let acc = regs.acc;
                     let val = regs.getReg(inst.regs[0]);
-                    let ret = new MirInstinct(MirInstinctOp.IsIn, [val, acc]);
-                    regs.acc = ret;
+                    regs.acc = arkBlock.push(new MirInstinct(MirInstinctOp.IsIn, [val, acc]));
                     break;
                 }
                 case AbcOp.INSTANCEOF: {
                     let acc = regs.acc;
                     let val = regs.getReg(inst.regs[0]);
-                    let ret = new MirInstinct(MirInstinctOp.InstanceOf, [val, acc]);
-                    regs.acc = ret;
+                    regs.acc = arkBlock.push(new MirInstinct(MirInstinctOp.InstanceOf, [val, acc]));
+                    break;
+                }
+                case AbcOp.GETNEXTPROPNAME: {
+                    regs.acc = arkBlock.push(new MirInstinct(MirInstinctOp.ForInNext, [regs.acc]));
                     break;
                 }
                 case AbcOp.TONUMBER:
@@ -633,6 +645,19 @@ export class Abc2Mir {
                     regs.acc = callThis;
                     break;
                 }
+                case AbcOp.CALLTHISRANGE: {
+                    let target = regs.acc;
+                    let this_ = regs.getReg(inst.regs[0]);
+                    let argNum = inst.imms[0];
+                    let args: MirStmt[] = [];
+                    for (let i = 1; i <= argNum; i++) {
+                        let arg = arkBlock.push(new MirBin(MirBinOp.Add, this_, new MirNum(i)));
+                        args.push(arg);
+                    }
+                    let call = arkBlock.push(new MirCallThis(target, this_, args));
+                    regs.acc = call;
+                    break;
+                }
                 case AbcOp.CALLARG0: {
                     let target = regs.acc;
                     let call = arkBlock.push(new MirCall(target, []));
@@ -662,14 +687,14 @@ export class Abc2Mir {
                 }
                 case AbcOp.CALLRANGE: {
                     let target = regs.acc;
-                    let this_ = regs.getReg(inst.regs[0]);
+                    let argStart = regs.getReg(inst.regs[0]);
                     let argNum = inst.imms[0];
                     let args: MirStmt[] = [];
-                    for (let i = 1; i <= argNum; i++) {
-                        let arg = arkBlock.push(new MirBin(MirBinOp.Add, this_, new MirNum(i)));
+                    for (let i = 0; i < argNum; i++) {
+                        let arg = arkBlock.push(new MirBin(MirBinOp.Add, argStart, new MirNum(i)));
                         args.push(arg);
                     }
-                    let call = arkBlock.push(new MirCallThis(target, this_, args));
+                    let call = arkBlock.push(new MirCall(target, args));
                     regs.acc = call;
                     break;
                 }
@@ -681,13 +706,9 @@ export class Abc2Mir {
                         let arg = arkBlock.push(new MirBin(MirBinOp.Add, argStart, new MirNum(i)));
                         args.push(arg);
                     }
-                    Asserts.todo(`super call this range`);
-                    // let call = arkBlock.push(new MirCallThis(target, super, args));
-                    // regs.acc = call;
+                    let call = arkBlock.push(new MirInstinct(MirInstinctOp.SuperCall, args));
+                    regs.acc = call;
                     break;
-                }
-                case AbcOp.GETNEXTPROPNAME: {
-                    Asserts.todo(`get next prop name`);
                 }
                 // throw if
                 case AbcOp.THROW_IFSUPERNOTCORRECTCALL:

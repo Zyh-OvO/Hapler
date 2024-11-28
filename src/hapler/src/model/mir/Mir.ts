@@ -1,6 +1,6 @@
 import { Link } from "../../core/Link";
 import { Unit } from "../../core/Unit";
-import { MirBinOp, MirInstinctOp, MirUniOp } from "./MirOp";
+import { MirBinOp, MirContextName, MirInstinctOp, MirUniOp } from "./MirOp";
 import { MirBlock } from "./MirBlock";
 import { MirClass } from "./MirClass";
 import { MirFunc } from "./MirFunc";
@@ -61,6 +61,23 @@ export class MirMeta extends MirStmt {
     }
 
     get name() {
+        return this.name_;
+    }
+}
+
+export class MirContext extends MirStmt {
+    private name_: MirContextName;
+
+    constructor(name: MirContextName) {
+        super([]);
+        this.name_ = name;
+    }
+
+    format(fmt: MirFmt): string {
+        return `${MirContextName[this.name_]}`;
+    }
+
+    get name(): MirContextName {
         return this.name_;
     }
 }
@@ -326,8 +343,8 @@ export class MirCallThis extends MirCall {
 }
 
 export class MirGet extends MirStmt {
-    constructor(obj: MirStmt, key: MirStmt) {
-        super([obj, key]);
+    constructor(obj: MirStmt, key: MirStmt, accessorThis?: MirStmt) {
+        super(accessorThis ? [obj, key, accessorThis] : [obj, key]);
     }
 
     format(fmt: MirFmt): string {
@@ -340,6 +357,20 @@ export class MirGet extends MirStmt {
 
     key(): MirStmt {
         return this.useAt(1);
+    }
+}
+
+export class MirGetSuper extends MirGet {
+    constructor(obj: MirStmt, key: MirStmt, accessorThis: MirStmt) {
+        super(obj, key, accessorThis);
+    }
+
+    format(fmt: MirFmt): string {
+        return `getSuper ${fmt.format(this.useAt(0))}.${fmt.format(this.useAt(1))}(${fmt.format(this.useAt(2))})`;
+    }
+
+    accessorThis(): MirStmt {
+        return this.useAt(2);
     }
 }
 
@@ -458,6 +489,30 @@ export class MirObject extends MirStmt {
             conuter++;
         }
         return str + "}";
+    }
+}
+
+export class MirNew extends MirStmt {
+    constructor(class_: MirStmt, args: MirStmt[]) {
+        super([class_, ...args]);
+    }
+
+    format(fmt: MirFmt): string {
+        let str = "new ";
+        let conuter = 0;
+        for (let use of this.uses()) {
+            if (conuter == 0) {
+                str += `${fmt.format(use)}(`;
+            } else {
+                str += `${fmt.format(use)}, `;
+            }
+            conuter++;
+        }
+        return str + ")";
+    }
+
+    defClass(): MirStmt {
+        return this.useAt(0);
     }
 }
 
