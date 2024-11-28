@@ -32,7 +32,9 @@ export enum MirInstinctOp {
     IsIn,
     InstanceOf,
     ForInNext,
+    ForInIter,
     ForOfIter,
+    IterClose,
     SuperCall,
 }
 

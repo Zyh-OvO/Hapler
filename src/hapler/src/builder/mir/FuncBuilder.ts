@@ -92,6 +92,10 @@ export class FuncBuilder {
         return this.abcFunc_;
     }
 
+    args(): MirArg[] {
+        return this.mirFunc_.args;
+    }
+
     build(): MirFunc {
         for (let i = 0; i < this.abcFunc_.paraNum; i++) {
             let arg = new MirArg(i);

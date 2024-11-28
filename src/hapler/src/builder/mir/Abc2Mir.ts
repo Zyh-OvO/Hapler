@@ -122,6 +122,10 @@ export class Abc2Mir {
                     regs.acc = MirMeta.LEXENV;
                     break;
                 }
+                case AbcOp.POPLEXENV: {
+                    currentIndex -= 1;
+                    break;
+                }
                 case AbcOp.NEWOBJRANGE: {
                     let paraNum = inst.imms[0];
                     let classObj = regs.getReg(inst.regs[0]);
@@ -196,7 +200,8 @@ export class Abc2Mir {
                     regs.acc = val;
                     break;
                 }
-                case AbcOp.LDAI: {
+                case AbcOp.LDAI:
+                case AbcOp.FLDAI: {
                     let val = inst.imms[0];
                     regs.acc = new MirNum(val);
                     break;
@@ -219,6 +224,30 @@ export class Abc2Mir {
                 }
                 case AbcOp.LDFALSE: {
                     regs.acc = MirMeta.FALSE;
+                    break;
+                }
+                case AbcOp.LDNAN: {
+                    regs.acc = MirMeta.NAN;
+                    break;
+                }
+                case AbcOp.LDINFINITY: {
+                    regs.acc = MirMeta.INFINITY;
+                    break;
+                }
+                case AbcOp.LDGLOBAL: {
+                    regs.acc = MirMeta.GLOBAL;
+                    break;
+                }
+                case AbcOp.LDNEWTARGET: {
+                    Asserts.pass("new target");
+                    break;
+                }
+                case AbcOp.LDTHIS: {
+                    regs.acc = this.funcBulder.getOrInitCtx(MirContextName.This);
+                    break;
+                }
+                case AbcOp.GETUNMAPPEDARGS: {
+                    regs.acc = arkBlock.push(new MirArray(this.funcBulder.args()));
                     break;
                 }
                 case AbcOp.LDA_STR: {
@@ -554,6 +583,19 @@ export class Abc2Mir {
                 }
                 case AbcOp.GETNEXTPROPNAME: {
                     regs.acc = arkBlock.push(new MirInstinct(MirInstinctOp.ForInNext, [regs.acc]));
+                    break;
+                }
+                case AbcOp.GETPROPITERATOR: {
+                    regs.acc = arkBlock.push(new MirInstinct(MirInstinctOp.ForInIter, [regs.acc]));
+                    break;
+                }
+                case AbcOp.GETITERATOR: {
+                    regs.acc = arkBlock.push(new MirInstinct(MirInstinctOp.ForOfIter, [regs.acc]));
+                    break;
+                }
+                case AbcOp.CLOSEITERATOR: {
+                    let arg = regs.getReg(inst.regs[0]);
+                    regs.acc = arkBlock.push(new MirInstinct(MirInstinctOp.IterClose, [arg]));
                     break;
                 }
                 case AbcOp.TONUMBER:
