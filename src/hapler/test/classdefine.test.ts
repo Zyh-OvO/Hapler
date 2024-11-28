@@ -3,7 +3,7 @@ import { MirCall, MirInstinct } from '../src/model/mir/Mir';
 import { MirInstinctOp } from '../src/model/mir/MirOp';
 import { AbcProj } from '../src/model/abc/AbcProj';
 import { AbcBuilder } from '../src/builder/abc/AbcBuilder';
-import { MirModuleBuilder } from '../src/builder/mir/MirBuilder';
+import { MirBuilder } from '../src/builder/mir/MirBuilder';
 import { Mir2Text } from '../src/pass/mir/funcs/Mir2Text';
 import { Cfg2Dot } from '../src/pass/mir/funcs/Cfg2Dot';
 import path from 'path';
@@ -36,7 +36,7 @@ test('test mir2text', () => {
     let abcBuilder: AbcBuilder = new AbcBuilder();
     let arkProj: AbcProj = abcBuilder.build("./test/demo_class_complex.json");
 
-    let mirModuleBuilder: MirModuleBuilder = new MirModuleBuilder(arkProj);
+    let mirModuleBuilder: MirBuilder = new MirBuilder(arkProj);
     let arkModule = mirModuleBuilder.buildTest("com.example.myapplication.entry.ets.case.class_complex.func_main_0:(any,any,any)");
     console.log(arkModule);
     let entry = arkModule.mirModules[0].entry;
