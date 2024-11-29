@@ -51,6 +51,7 @@ export class MirMeta extends MirStmt {
     static TRUE = new MirMeta("true");
     static NAN = new MirMeta("nan");
     static INFINITY = new MirMeta("infinity");
+    static SYMBOL = new MirMeta("Symbol");
 
     private name_: string;
 
@@ -378,8 +379,8 @@ export class MirGetSuper extends MirGet {
 }
 
 export class MirSet extends MirStmt {
-    constructor(obj: MirStmt, key: MirStmt, value: MirStmt) {
-        super([obj, key, value]);
+    constructor(obj: MirStmt, key: MirStmt, value: MirStmt, accessorThis?: MirStmt) {
+        super(accessorThis ? [obj, key, value, accessorThis] : [obj, key, value]);
     }
     format(fmt: MirFmt): string {
         return `set ${fmt.format(this.obj())}.${fmt.format(this.key())} = ${fmt.format(this.value())}`;
@@ -395,6 +396,20 @@ export class MirSet extends MirStmt {
 
     value(): MirStmt {
         return this.useAt(2);
+    }
+}
+
+export class MirSetSuper extends MirSet {
+    constructor(obj: MirStmt, key: MirStmt, value: MirStmt, accessorThis: MirStmt) {
+        super(obj, key, value, accessorThis);
+    }
+
+    format(fmt: MirFmt): string {
+        return `setSuper ${fmt.format(this.obj())}.${fmt.format(this.key())} = ${fmt.format(this.value())}(${fmt.format(this.accessorThis())})`;
+    }
+
+    accessorThis(): MirStmt {
+        return this.useAt(3);
     }
 }
 
@@ -530,5 +545,41 @@ export class MirArray extends MirStmt {
             str += `${fmt.format(use)}, `;
         }
         return str + "]";
+    }
+}
+
+export class MirRegex extends MirStmt {
+    private regex_: string;
+    private modifier_: number;
+    constructor(regex: string, modifier: number) {
+        super([]);
+        this.regex_ = regex;
+        this.modifier_ = modifier;
+    }
+
+    get regex(): string {
+        return this.regex_;
+    }
+
+    get modifier(): number {
+        return this.modifier_;
+    }
+
+    format(fmt: MirFmt): string {
+        return `regex ${this.regex_} ${this.modifier_}`;
+    }
+}
+
+export class MirGenerator extends MirStmt {
+    constructor(funcObj: MirStmt) {
+        super([funcObj]);
+    }
+
+    format(fmt: MirFmt): string {
+        return `generator from ${fmt.format(this.useAt(0))}`;
+    }
+
+    funcObj(): MirStmt {
+        return this.useAt(0);
     }
 }

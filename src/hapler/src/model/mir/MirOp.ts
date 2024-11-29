@@ -36,6 +36,9 @@ export enum MirInstinctOp {
     ForOfIter,
     IterClose,
     SuperCall,
+    GetTemplateObject,
+    GetModuleNamespace,
+    CreateIterResultObject,
 }
 
 export enum MirContextName {

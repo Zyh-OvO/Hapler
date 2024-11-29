@@ -43,7 +43,7 @@ export class MirFunc {
     //defined classes in func
     classes: MirClass[] = [];
 
-    constructor(name:string) {
+    constructor(name: string) {
         this.name = name;
         this.body = new MirBody();
     }

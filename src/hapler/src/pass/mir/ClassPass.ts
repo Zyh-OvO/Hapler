@@ -1,7 +1,6 @@
 import { AnyMap } from "../../core/AnyMap";
 import { Pass } from "../../core/Pass";
-import { MirFunc as MirClass } from "../../model/mir/MirFunc";
-
+import { MirClass } from "../../model/mir/MirClass";
 
 export class MirClassPassMgr {
     public args: AnyMap<MirClassArg>;

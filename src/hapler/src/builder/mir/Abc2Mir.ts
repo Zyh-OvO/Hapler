@@ -1,7 +1,7 @@
 import { AbcOp } from "../../model/abc/AbcOp";
 import { MirBinOp, MirContextName, MirInstinctOp, MirUniOp } from "../../model/mir/MirOp";
 import { MirBlock } from "../../model/mir/MirBlock";
-import { MirAccessor, MirBin, MirCallThis, MirDefClass, MirCond, MirCopy, MirDefFunc, MirGet, MirGoto, MirInstinct, MirLabel, MirLexVar, MirMeta, MirNum, MirReg, MirRet, MirSet, MirStmt, MirStr, MirVar, MirObject, MirArray, MirUni, MirCall, MirContext, MirGetSuper, MirNew } from "../../model/mir/Mir";
+import { MirAccessor, MirBin, MirCallThis, MirDefClass, MirCond, MirCopy, MirDefFunc, MirGet, MirGoto, MirInstinct, MirLabel, MirLexVar, MirMeta, MirNum, MirReg, MirRet, MirSet, MirStmt, MirStr, MirVar, MirObject, MirArray, MirUni, MirCall, MirContext, MirGetSuper, MirNew, MirRegex, MirSetSuper, MirGenerator } from "../../model/mir/Mir";
 import { DebugAsserts } from "../../utils/DebugAsserts";
 import { LexStack } from "./LexStack";
 import { Asserts } from "../../utils/Asserts";
@@ -187,6 +187,17 @@ export class Abc2Mir {
                     regs.acc = arkBlock.push(new MirObject(properties));
                     break;
                 }
+                case AbcOp.CREATEREGEXPWITHLITERAL: {
+                    let regexStr = inst.getStr(0);
+                    let modifier = inst.imms[0];
+                    regs.acc = arkBlock.push(new MirRegex(regexStr, modifier));
+                    break;
+                }
+                case AbcOp.CREATEGENERATOROBJ: {
+                    let funcObj = regs.getReg(inst.regs[0]);
+                    regs.acc = arkBlock.push(new MirGenerator(funcObj));
+                    break;
+                }
                 case AbcOp.MOV: {
                     let to = inst.regs[0];
                     let from = inst.regs[1];
@@ -238,6 +249,10 @@ export class Abc2Mir {
                     regs.acc = MirMeta.GLOBAL;
                     break;
                 }
+                case AbcOp.LDSYMBOL: {
+                    regs.acc = MirMeta.SYMBOL;
+                    break;
+                }
                 case AbcOp.LDNEWTARGET: {
                     Asserts.pass("new target");
                     break;
@@ -245,6 +260,9 @@ export class Abc2Mir {
                 case AbcOp.LDTHIS: {
                     regs.acc = this.funcBulder.getOrInitCtx(MirContextName.This);
                     break;
+                }
+                case AbcOp.LDFUNCTION: {
+                    Asserts.todo("ldfunction");
                 }
                 case AbcOp.GETUNMAPPEDARGS: {
                     regs.acc = arkBlock.push(new MirArray(this.funcBulder.args()));
@@ -324,6 +342,16 @@ export class Abc2Mir {
                     // todo: may throw error
                     break;
                 }
+                case AbcOp.LDEXTERNALMODULEVAR: {
+                    let index = inst.imms[0];
+                    regs.acc = this.moduleBuilder.getOrInitImportVar(index);
+                    break;
+                }
+                case AbcOp.LDLOCALMODULEVAR: {
+                    let index = inst.imms[0];
+                    regs.acc = this.moduleBuilder.getOrInitExportVar(index);
+                    break;
+                }
                 case AbcOp.STA: {
                     let reg = inst.regs[0];
                     let val = regs.acc;
@@ -339,15 +367,14 @@ export class Abc2Mir {
                     arkBlock.push(new MirCopy(val, acc));
                     break;
                 }
-                case AbcOp.LDEXTERNALMODULEVAR: {
-                    let index = inst.imms[0];
-                    regs.acc = this.moduleBuilder.getOrInitImportVar(index);
+                case AbcOp.STGLOBALVAR: {
+                    let key = new MirStr(inst.getStr(0));
+                    arkBlock.push(new MirSet(MirMeta.GLOBAL, key, regs.acc));
                     break;
                 }
                 case AbcOp.STMODULEVAR: {
-                    let slot = inst.imms[0];
-                    regs.acc = new MirVar(`modulevar_${slot}`);
-                    Asserts.pass("module");
+                    let index = inst.imms[0];
+                    arkBlock.push(new MirCopy(this.moduleBuilder.getOrInitExportVar(index), regs.acc));
                     break;
                 }
                 case AbcOp.STOWNBYNAME: {
@@ -360,6 +387,31 @@ export class Abc2Mir {
                     let obj = regs.getReg(inst.regs[0]);
                     let key = regs.getReg(inst.regs[1]);
                     arkBlock.push(new MirSet(obj, key, regs.acc));
+                    break;
+                }
+                case AbcOp.STOWNBYINDEX: {
+                    let obj = regs.getReg(inst.regs[0]);
+                    let key = new MirNum(inst.imms[0]);
+                    arkBlock.push(new MirSet(obj, key, regs.acc));
+                    break;
+                }
+                case AbcOp.STOWNBYNAMEWITHNAMESET: {
+                    let obj = regs.getReg(inst.regs[0]);
+                    let key = inst.getStr(0);
+                    arkBlock.push(new MirSet(obj, new MirStr(key), regs.acc));
+                    DebugAsserts.assert(regs.acc instanceof MirDefFunc, "acc is not a mirdeffunc");
+                    let defFunc = regs.acc as MirDefFunc;
+                    defFunc.arkFunc.name = key;
+                    break;
+                }
+                case AbcOp.STOWNBYVALUEWITHNAMESET: {
+                    let obj = regs.getReg(inst.regs[0]);
+                    let key = regs.getReg(inst.regs[1]);
+                    arkBlock.push(new MirSet(obj, key, regs.acc));
+                    DebugAsserts.assert(regs.acc instanceof MirDefFunc, "acc is not a mirdeffunc");
+                    DebugAsserts.assert(key instanceof MirStr, "key is not a mirstr");
+                    let defFunc = regs.acc as MirDefFunc;
+                    defFunc.arkFunc.name = (key as MirStr).value;
                     break;
                 }
                 case AbcOp.STOBJBYNAME: {
@@ -392,6 +444,13 @@ export class Abc2Mir {
                     arkBlock.push(new MirSet(this_, key, regs.acc));
                     break;
                 }
+                case AbcOp.STSUPERBYVALUE: {
+                    let super_ = this.funcBulder.getOrInitCtx(MirContextName.Super);
+                    let accessorThis = regs.getReg(inst.regs[0]);
+                    let key = regs.getReg(inst.regs[1]);
+                    arkBlock.push(new MirSetSuper(super_, key, regs.acc, accessorThis));
+                    break;
+                }
                 case AbcOp.STCONSTTOGLOBALRECORD:
                 case AbcOp.STTOGLOBALRECORD: {
                     let key = inst.getStr(0);
@@ -406,6 +465,11 @@ export class Abc2Mir {
                     let setObj = new MirSet(global_, new MirStr(key), regs.acc);
                     arkBlock.push(setObj);
                     // todo: may throw error
+                    break;
+                }
+                case AbcOp.SETOBJECTWITHPROTO: {
+                    let val = regs.getReg(inst.regs[0]);
+                    arkBlock.push(new MirSet(regs.acc, new MirStr("__protp__"), val));
                     break;
                 }
                 // bin
@@ -596,6 +660,21 @@ export class Abc2Mir {
                 case AbcOp.CLOSEITERATOR: {
                     let arg = regs.getReg(inst.regs[0]);
                     regs.acc = arkBlock.push(new MirInstinct(MirInstinctOp.IterClose, [arg]));
+                    break;
+                }
+                case AbcOp.GETTEMPLATEOBJECT: {
+                    regs.acc = arkBlock.push(new MirInstinct(MirInstinctOp.GetTemplateObject, [regs.acc]));
+                    break;
+                }
+                case AbcOp.GETMODULENAMESPACE: {
+                    let index = new MirNum(inst.imms[0]);
+                    regs.acc = arkBlock.push(new MirInstinct(MirInstinctOp.GetModuleNamespace, [index]));
+                    break;
+                }
+                case AbcOp.CREATEITERRESULTOBJ: {
+                    let val = regs.getReg(inst.regs[0]);
+                    let done = regs.getReg(inst.regs[1]);
+                    regs.acc = arkBlock.push(new MirInstinct(MirInstinctOp.CreateIterResultObject, [val, done]));
                     break;
                 }
                 case AbcOp.TONUMBER:
@@ -957,6 +1036,16 @@ export class Abc2Mir {
                     let call = arkBlock.push(new MirInstinct(MirInstinctOp.SuperCall, args));
                     regs.acc = call;
                     break;
+                }
+                // async
+                case AbcOp.ASYNCFUNCTIONRESOLVE:
+                case AbcOp.ASYNCFUNCTIONREJECT:
+                case AbcOp.ASYNCGENERATORREJECT:
+                case AbcOp.ASYNCFUNCTIONENTER: {
+                    Asserts.todo('async');
+                }
+                case AbcOp.DEBUGGER: {
+                    Asserts.pass("debugger");
                 }
                 // throw if
                 case AbcOp.THROW_IFSUPERNOTCORRECTCALL:
