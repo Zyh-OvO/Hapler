@@ -34,14 +34,16 @@ export enum MirInstinctOp {
     ForInNext,
     ForInIter,
     ForOfIter,
-    IterClose,
+    ForOfClose,
     SuperCall,
     GetTemplateObject,
     GetModuleNamespace,
     CreateIterResultObject,
+    CreateGeneratorObj,
 }
 
 export enum MirContextName {
     This,
     Super,
+    Arguments,
 }

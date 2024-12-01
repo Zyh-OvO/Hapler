@@ -49,8 +49,8 @@ export class MirMeta extends MirStmt {
     static HOLE = new MirMeta("hole");
     static FALSE = new MirMeta("false");
     static TRUE = new MirMeta("true");
-    static NAN = new MirMeta("nan");
-    static INFINITY = new MirMeta("infinity");
+    static NAN = new MirMeta("NaN");
+    static INFINITY = new MirMeta("Infinity");
     static SYMBOL = new MirMeta("Symbol");
 
     private name_: string;

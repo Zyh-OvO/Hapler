@@ -57,6 +57,10 @@ export class FuncBuilder {
         return this.abcFunc_.paraNum
     }
 
+    moduleBuilder(): ModuleBuilder {
+        return this.moduleBuilder_;
+    }
+
     labels(): FuncLabels {
         return this.labels_;
     }
@@ -131,10 +135,10 @@ export class FuncBuilder {
             let ret;
             let lexIndex = this.defIndex + abcBlock.index;
             if (blockIndex === 0) {
-                let transformer = new Abc2Mir(this.moduleBuilder_, this, lexIndex);
+                let transformer = new Abc2Mir(this, lexIndex);
                 ret = transformer.setArg(abcBlock, this.mirFunc_.args);
             } else {
-                let transformer = new Abc2Mir(this.moduleBuilder_, this, lexIndex);
+                let transformer = new Abc2Mir(this, lexIndex);
                 ret = transformer.abc2Mir(blockIndex, abcBlock);
             }
             blockReg.addBlockReg(new BuildBlock(ret.regs, ret.block));

@@ -85,11 +85,9 @@ export class BuildBlock {
 }
 
 export class Abc2Mir {
-    moduleBuilder: ModuleBuilder;
     funcBulder: FuncBuilder;
     defIndex: number;
-    constructor(moduleBuilder: ModuleBuilder, funcBulder: FuncBuilder, defIndex: number) {
-        this.moduleBuilder = moduleBuilder;
+    constructor(funcBulder: FuncBuilder, defIndex: number) {
         this.funcBulder = funcBulder;
         this.defIndex = defIndex;
     }
@@ -193,11 +191,6 @@ export class Abc2Mir {
                     regs.acc = arkBlock.push(new MirRegex(regexStr, modifier));
                     break;
                 }
-                case AbcOp.CREATEGENERATOROBJ: {
-                    let funcObj = regs.getReg(inst.regs[0]);
-                    regs.acc = arkBlock.push(new MirGenerator(funcObj));
-                    break;
-                }
                 case AbcOp.MOV: {
                     let to = inst.regs[0];
                     let from = inst.regs[1];
@@ -265,7 +258,7 @@ export class Abc2Mir {
                     Asserts.todo("ldfunction");
                 }
                 case AbcOp.GETUNMAPPEDARGS: {
-                    regs.acc = arkBlock.push(new MirArray(this.funcBulder.args()));
+                    regs.acc = this.funcBulder.getOrInitCtx(MirContextName.Arguments);
                     break;
                 }
                 case AbcOp.LDA_STR: {
@@ -344,12 +337,12 @@ export class Abc2Mir {
                 }
                 case AbcOp.LDEXTERNALMODULEVAR: {
                     let index = inst.imms[0];
-                    regs.acc = this.moduleBuilder.getOrInitImportVar(index);
+                    regs.acc = this.funcBulder.moduleBuilder().getOrInitImportVar(index);
                     break;
                 }
                 case AbcOp.LDLOCALMODULEVAR: {
                     let index = inst.imms[0];
-                    regs.acc = this.moduleBuilder.getOrInitExportVar(index);
+                    regs.acc = this.funcBulder.moduleBuilder().getOrInitExportVar(index);
                     break;
                 }
                 case AbcOp.STA: {
@@ -374,7 +367,7 @@ export class Abc2Mir {
                 }
                 case AbcOp.STMODULEVAR: {
                     let index = inst.imms[0];
-                    arkBlock.push(new MirCopy(this.moduleBuilder.getOrInitExportVar(index), regs.acc));
+                    arkBlock.push(new MirCopy(this.funcBulder.moduleBuilder().getOrInitExportVar(index), regs.acc));
                     break;
                 }
                 case AbcOp.STOWNBYNAME: {
@@ -469,7 +462,7 @@ export class Abc2Mir {
                 }
                 case AbcOp.SETOBJECTWITHPROTO: {
                     let val = regs.getReg(inst.regs[0]);
-                    arkBlock.push(new MirSet(regs.acc, new MirStr("__protp__"), val));
+                    arkBlock.push(new MirSet(regs.acc, new MirStr("__proto__"), val));
                     break;
                 }
                 // bin
@@ -659,7 +652,7 @@ export class Abc2Mir {
                 }
                 case AbcOp.CLOSEITERATOR: {
                     let arg = regs.getReg(inst.regs[0]);
-                    regs.acc = arkBlock.push(new MirInstinct(MirInstinctOp.IterClose, [arg]));
+                    regs.acc = arkBlock.push(new MirInstinct(MirInstinctOp.ForOfClose, [arg]));
                     break;
                 }
                 case AbcOp.GETTEMPLATEOBJECT: {
@@ -675,6 +668,11 @@ export class Abc2Mir {
                     let val = regs.getReg(inst.regs[0]);
                     let done = regs.getReg(inst.regs[1]);
                     regs.acc = arkBlock.push(new MirInstinct(MirInstinctOp.CreateIterResultObject, [val, done]));
+                    break;
+                }
+                case AbcOp.CREATEGENERATOROBJ: {
+                    let funcObj = regs.getReg(inst.regs[0]);
+                    regs.acc = arkBlock.push(new MirInstinct(MirInstinctOp.CreateGeneratorObj, [funcObj]));
                     break;
                 }
                 case AbcOp.TONUMBER:
