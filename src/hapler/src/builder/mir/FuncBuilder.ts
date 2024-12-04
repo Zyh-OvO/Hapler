@@ -2,7 +2,7 @@ import { AbcBlock } from "../../model/abc/AbcBlock";
 import { AbcFunc } from "../../model/abc/AbcFunc";
 import { AbcProj } from "../../model/abc/AbcProj";
 import { MirFunc } from "../../model/mir/MirFunc";
-import { MirArg, MirCond, MirContext, MirDefFunc, MirGoto, MirLabel, MirRet } from "../../model/mir/Mir";
+import { MirArg, MirCond, MirContext, MirDefFunc, MirGoto, MirLabel, MirRet, MirStmt, MirValue } from "../../model/mir/Mir";
 import { ClassDefine, ClassDefineArg } from "../../pass/mir/funcs/ClassDefine";
 import { ReachDefArg, ReachDef } from "../../pass/mir/funcs/ReachDef";
 import { MirFuncPassMgr } from "../../pass/mir/FuncPass";
@@ -46,6 +46,7 @@ export class FuncBuilder {
         this.abcFunc_ = func;
         this.defIndex = defIndex;
         this.mirFunc_ = new MirFunc(func.name);
+        this.mirFunc_.args = [this.getOrInitCtx(MirContextName.FunctionObject), this.getOrInitCtx(MirContextName.NewTarget), this.getOrInitCtx(MirContextName.This)];
     }
     id(): number {
         return this.abcFunc_.id;
@@ -96,7 +97,7 @@ export class FuncBuilder {
         return this.abcFunc_;
     }
 
-    args(): MirArg[] {
+    args(): MirValue[] {
         return this.mirFunc_.args;
     }
 

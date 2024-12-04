@@ -1,7 +1,7 @@
 import { AbcOp } from "../../model/abc/AbcOp";
 import { MirBinOp, MirContextName, MirInstinctOp, MirUniOp } from "../../model/mir/MirOp";
 import { MirBlock } from "../../model/mir/MirBlock";
-import { MirAccessor, MirBin, MirCallThis, MirDefClass, MirCond, MirCopy, MirDefFunc, MirGet, MirGoto, MirInstinct, MirLabel, MirLexVar, MirMeta, MirNum, MirReg, MirRet, MirSet, MirStmt, MirStr, MirVar, MirObject, MirArray, MirUni, MirCall, MirContext, MirGetSuper, MirNew, MirRegex, MirSetSuper, MirGenerator } from "../../model/mir/Mir";
+import { MirAccessor, MirBin, MirCallThis, MirDefClass, MirCond, MirCopy, MirDefFunc, MirGet, MirGoto, MirInstinct, MirMeta, MirNum, MirReg, MirRet, MirSet, MirStmt, MirStr, MirObject, MirArray, MirUni, MirCall, MirGetSuper, MirNew, MirRegex, MirSetSuper } from "../../model/mir/Mir";
 import { DebugAsserts } from "../../utils/DebugAsserts";
 import { LexStack } from "./LexStack";
 import { Asserts } from "../../utils/Asserts";
@@ -10,7 +10,6 @@ import { MirClass } from "../../model/mir/MirClass";
 import { FuncBuilder } from "./FuncBuilder";
 import { ClassBuilder } from "./ClassBuilder";
 import { AbcLitType } from "../../model/abc/AbcInst";
-import { ModuleBuilder } from "./ModuleBuilder";
 
 // ark vm regs:
 // acc regs para
@@ -191,6 +190,18 @@ export class Abc2Mir {
                     regs.acc = arkBlock.push(new MirRegex(regexStr, modifier));
                     break;
                 }
+                case AbcOp.CREATEOBJECTWITHEXCLUDEDKEYS: {
+                    let range = inst.imms[0];
+                    let obj = regs.getReg(inst.regs[0]) as MirObject;
+                    DebugAsserts.assert(obj instanceof MirObject, "create object with excluded keys");
+                    let begin = regs.getReg(inst.regs[1]);
+                    let excludes = [];
+                    for (let i = 0; i <= range; i++) {
+                        excludes.push(new MirBin(MirBinOp.Add, begin, new MirNum(i)));
+                    }
+                    regs.acc = arkBlock.push(new MirInstinct(MirInstinctOp.CreateObjectWithExcludedKeys, [obj, ...excludes]));
+                    break;
+                }
                 case AbcOp.MOV: {
                     let to = inst.regs[0];
                     let from = inst.regs[1];
@@ -255,7 +266,8 @@ export class Abc2Mir {
                     break;
                 }
                 case AbcOp.LDFUNCTION: {
-                    Asserts.todo("ldfunction");
+                    regs.acc = this.funcBulder.getOrInitCtx(MirContextName.FunctionObject);
+                    break;
                 }
                 case AbcOp.GETUNMAPPEDARGS: {
                     regs.acc = this.funcBulder.getOrInitCtx(MirContextName.Arguments);

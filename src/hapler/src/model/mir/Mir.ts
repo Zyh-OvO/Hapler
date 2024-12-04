@@ -35,11 +35,18 @@ export abstract class MirStmt extends Unit<MirStmt> implements Link<MirStmt> {
     }
 }
 
+export abstract class MirValue extends MirStmt {
+
+}
+
 export interface MirFmt {
     format(unit: Unit<MirStmt>): string;
 }
 
-export class MirMeta extends MirStmt {
+// -------------------------------------
+// mirvalue begin
+
+export class MirMeta extends MirValue {
     withDefs_ = false;
 
     static UNDEFINED = new MirMeta("undefined");
@@ -69,7 +76,7 @@ export class MirMeta extends MirStmt {
     }
 }
 
-export class MirContext extends MirStmt {
+export class MirContext extends MirValue {
     private name_: MirContextName;
 
     constructor(name: MirContextName) {
@@ -85,6 +92,31 @@ export class MirContext extends MirStmt {
         return this.name_;
     }
 }
+
+
+export class MirRegex extends MirValue {
+    private regex_: string;
+    private modifier_: number;
+    constructor(regex: string, modifier: number) {
+        super([]);
+        this.regex_ = regex;
+        this.modifier_ = modifier;
+    }
+
+    get regex(): string {
+        return this.regex_;
+    }
+
+    get modifier(): number {
+        return this.modifier_;
+    }
+
+    format(fmt: MirFmt): string {
+        return `regex ${this.regex_} ${this.modifier_}`;
+    }
+}
+// stmt begin
+// -------------------------------------
 
 // special inst used by runtime
 export class MirInstinct extends MirStmt {
@@ -107,7 +139,7 @@ export class MirInstinct extends MirStmt {
     }
 }
 
-export class MirStr extends MirStmt {
+export class MirStr extends MirValue {
     private value_: string;
     constructor(value: string) {
         super([]);
@@ -123,7 +155,7 @@ export class MirStr extends MirStmt {
     }
 }
 
-export class MirNum extends MirStmt {
+export class MirNum extends MirValue {
     private value_: number;
     constructor(value: number) {
         super([]);
@@ -139,7 +171,7 @@ export class MirNum extends MirStmt {
     }
 }
 
-export class MirReg extends MirStmt {
+export class MirReg extends MirValue {
     private index: number;
     constructor(index: number) {
         super([]);
@@ -151,7 +183,7 @@ export class MirReg extends MirStmt {
     }
 }
 
-export class MirArg extends MirStmt {
+export class MirArg extends MirValue {
     private index: number;
     constructor(index: number) {
         super([]);
@@ -163,7 +195,7 @@ export class MirArg extends MirStmt {
     }
 }
 
-export class MirLexVar extends MirStmt {
+export class MirLexVar extends MirValue {
     private name: string;
     constructor(name: string) {
         super([]);
@@ -175,7 +207,7 @@ export class MirLexVar extends MirStmt {
     }
 }
 
-export class MirVar extends MirStmt {
+export class MirVar extends MirValue {
     private name_: string;
     constructor(name: string) {
         super([]);
@@ -191,7 +223,7 @@ export class MirVar extends MirStmt {
     }
 }
 
-export class MirLabel extends MirStmt {
+export class MirLabel extends MirValue {
     private value: string;
     constructor(value: string) {
         super([]);
@@ -491,6 +523,7 @@ export class MirPhi extends MirStmt {
 }
 
 export class MirObject extends MirStmt {
+    // k1, v1, k2, v2, ...
     constructor(properties: MirStmt[]) {
         super(properties);
     }
@@ -507,6 +540,21 @@ export class MirObject extends MirStmt {
             conuter++;
         }
         return str + "}";
+    }
+
+    properties(): Map<string, MirStmt> {
+        let props = new Map<string, MirStmt>();
+        let conuter = 0;
+        let key = "";
+        for (let use of this.uses()) {
+            if (conuter % 2 == 0) {
+                key = (use as MirStr).value;
+            } else {
+                props.set(key, use);
+            }
+            conuter++;
+        }
+        return props;
     }
 }
 
@@ -545,41 +593,5 @@ export class MirArray extends MirStmt {
             str += `${fmt.format(use)}, `;
         }
         return str + "]";
-    }
-}
-
-export class MirRegex extends MirStmt {
-    private regex_: string;
-    private modifier_: number;
-    constructor(regex: string, modifier: number) {
-        super([]);
-        this.regex_ = regex;
-        this.modifier_ = modifier;
-    }
-
-    get regex(): string {
-        return this.regex_;
-    }
-
-    get modifier(): number {
-        return this.modifier_;
-    }
-
-    format(fmt: MirFmt): string {
-        return `regex ${this.regex_} ${this.modifier_}`;
-    }
-}
-
-export class MirGenerator extends MirStmt {
-    constructor(funcObj: MirStmt) {
-        super([funcObj]);
-    }
-
-    format(fmt: MirFmt): string {
-        return `generator from ${fmt.format(this.useAt(0))}`;
-    }
-
-    funcObj(): MirStmt {
-        return this.useAt(0);
     }
 }

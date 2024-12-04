@@ -40,9 +40,12 @@ export enum MirInstinctOp {
     GetModuleNamespace,
     CreateIterResultObject,
     CreateGeneratorObj,
+    CreateObjectWithExcludedKeys,
 }
 
 export enum MirContextName {
+    FunctionObject,
+    NewTarget,
     This,
     Super,
     Arguments,

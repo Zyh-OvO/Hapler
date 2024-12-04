@@ -1,6 +1,6 @@
 import { CFG, Trap } from "../../core/CFG";
 import { MirBlock as MirBlock } from "./MirBlock";
-import { MirArg, MirStmt } from "./Mir";
+import { MirArg, MirContext, MirStmt, MirValue } from "./Mir";
 import { MirClass } from "./MirClass";
 
 export class MirBody implements CFG<MirBlock> {
@@ -36,7 +36,7 @@ export class MirBody implements CFG<MirBlock> {
 }
 
 export class MirFunc {
-    args: MirArg[] = [];
+    args: MirValue[] = [];
     parent?: MirFunc;
     name: string;
     body: MirBody;
