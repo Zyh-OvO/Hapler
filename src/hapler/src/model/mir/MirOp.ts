@@ -19,6 +19,8 @@ export enum MirBinOp {
     Shr,
     Ashr,
     Exp,
+    IsIn,
+    InstanceOf,
 }
 
 export enum MirUniOp {
@@ -29,18 +31,33 @@ export enum MirUniOp {
 export enum MirInstinctOp {
     IsFalse,
     isTrue,
-    IsIn,
-    InstanceOf,
     ForInNext,
     ForInIter,
     ForOfIter,
     ForOfClose,
+    SuperCallThis,
     SuperCall,
     GetTemplateObject,
     GetModuleNamespace,
     CreateIterResultObject,
     CreateGeneratorObj,
+    CreateAsyncGeneratorObj,
     CreateObjectWithExcludedKeys,
+    AsyncGeneratorResolve,
+    ImportCalls,
+    GeneratorResume,
+    GetResumeMode,
+    DelObjProp,
+    GeneratorSuspend,
+    AwaitExpression,
+    CopyDataProperties,
+    StArraySpread,
+    AsyncFunctionResolve,
+    AsyncFunctionReject,
+    SetGeneratorState,
+    GetAsyncIter,
+    NotifyConcurrentResult,
+    ToPropertyKey,
 }
 
 export enum MirContextName {

@@ -115,29 +115,6 @@ export class MirRegex extends MirValue {
         return `regex ${this.regex_} ${this.modifier_}`;
     }
 }
-// stmt begin
-// -------------------------------------
-
-// special inst used by runtime
-export class MirInstinct extends MirStmt {
-    private name_: MirInstinctOp;
-    constructor(name: MirInstinctOp, args: MirStmt[]) {
-        super(args);
-        this.name_ = name;
-    }
-
-    format(fmt: MirFmt): string {
-        let args = "";
-        for (let use of this.uses()) {
-            args += `${fmt.format(use)}, `;
-        }
-        return `instinct(${MirInstinctOp[this.name_]}) ${args}`;
-    }
-
-    get name(): MirInstinctOp {
-        return this.name_
-    }
-}
 
 export class MirStr extends MirValue {
     private value_: string;
@@ -167,6 +144,22 @@ export class MirNum extends MirValue {
     }
 
     get value(): number {
+        return this.value_;
+    }
+}
+export class MirBigInt extends MirValue {
+    private value_: bigint;
+
+    constructor(value: bigint) {
+        super([]);
+        this.value_ = value;
+    }
+
+    format(fmt: MirFmt): string {
+        return `${this.value_}n`;
+    }
+
+    get value(): bigint {
         return this.value_;
     }
 }
@@ -238,6 +231,54 @@ export class MirLabel extends MirValue {
         return this.value;
     }
 }
+
+export class MirError extends MirValue {
+    private name_: string;
+
+    static NOT_EXIST = new MirError("notExist");
+    static PATTERN_NON_COERCIBLE = new MirError("patternNonCoercible");
+    static DELETE_SUPER_PROPERTY = new MirError("deleteSuperProperty");
+    static CONST_ASSIGNMENT = new MirError("constAssignment");
+
+    private constructor(name: string) {
+        super([]);
+        this.name_ = name;
+    }
+
+    format(fmt: MirFmt): string {
+        return `error ${this.name_}`;
+    }
+
+    get name(): string {
+        return this.name_;
+    }
+}
+
+// -------------------------------------
+// stmt begin
+
+// special inst used by runtime
+export class MirInstinct extends MirStmt {
+    private name_: MirInstinctOp;
+    constructor(name: MirInstinctOp, args: MirStmt[]) {
+        super(args);
+        this.name_ = name;
+    }
+
+    format(fmt: MirFmt): string {
+        let args = "";
+        for (let use of this.uses()) {
+            args += `${fmt.format(use)}, `;
+        }
+        return `instinct(${MirInstinctOp[this.name_]}) ${args}`;
+    }
+
+    get name(): MirInstinctOp {
+        return this.name_
+    }
+}
+
+
 
 export class MirCopy extends MirStmt {
     constructor(to: MirStmt, from: MirStmt) {
@@ -375,6 +416,12 @@ export class MirCall extends MirStmt {
 export class MirCallThis extends MirCall {
     constructor(target: MirStmt, this_: MirStmt, args: MirStmt[]) {
         super(target, [this_, ...args]);
+    }
+}
+
+export class MirApply extends MirCall {
+    constructor(target: MirStmt, this_: MirStmt, args: MirStmt) {
+        super(target, [this_, args]);
     }
 }
 
@@ -593,5 +640,19 @@ export class MirArray extends MirStmt {
             str += `${fmt.format(use)}, `;
         }
         return str + "]";
+    }
+}
+
+export class MirThrow extends MirStmt {
+    constructor(error: MirStmt) {
+        super([error], true);
+    }
+
+    format(fmt: MirFmt): string {
+        return `throw ${fmt.format(this.useAt(0))}`;
+    }
+
+    error(): MirStmt {
+        return this.useAt(0);
     }
 }
