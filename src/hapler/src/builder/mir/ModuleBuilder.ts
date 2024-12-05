@@ -5,6 +5,7 @@ import { LexStack } from "./LexStack";
 import { AbcModule } from "../../model/abc/AbcModule";
 import { MirVar } from "../../model/mir/Mir";
 import { DebugAsserts } from "../../utils/DebugAsserts";
+import { Asserts } from "../../utils/Asserts";
 
 export class ModuleBuilder {
     abcProj_: AbcProj;
@@ -48,7 +49,11 @@ export class ModuleBuilder {
     }
 
     static fromModule(abcProj: AbcProj, name: string): MirModule {
-        let builder = new ModuleBuilder(abcProj, abcProj.findModule(name)!);
+        let module_ = abcProj.findModule(name);
+        if(!module_){
+            return Asserts.todo(`module ${name} not found`);
+        }
+        let builder = new ModuleBuilder(abcProj, module_);
         let entryName = name + ".func_main_0:(any,any,any)";
         //todo name2entryname
         return builder.fromEntry(entryName);

@@ -14,12 +14,12 @@ Logger.configure(logPath, LOG_LEVEL.DEBUG, LOG_LEVEL.DEBUG);
 
 
 let abcBuilder : AbcBuilder = new AbcBuilder();
-let arkProj : AbcProj = abcBuilder.build("./test/demo_branch_loop.json");
+let arkProj : AbcProj = abcBuilder.build("./test/demo_class_complex.json");
 // let arkProj : AbcProj = abcBuilder.build("./test/demo_class_complex.json");
 
 let mirBuilder : MirBuilder = new MirBuilder(arkProj);
 // mirBuilder.build();
-let arkModules = mirBuilder.buildTest("com.example.myapplication.entry.ets.case.branch_loop.test:(any,any,any,any)");
+let arkModules = mirBuilder.build();
 // let arkModules = mirBuilder.buildTest("com.example.myapplication.entry.ets.case.class_complex.func_main_0:(any,any,any)");
 
 let pass = new Mir2Text();
