@@ -9,6 +9,7 @@ import { UpdateLex } from "../../pass/abc/LexUpdate";
 import { DotBuilder } from "./DotBuilder";
 import { JsonParser } from "./JsonParser";
 import { Abc2Text } from "../../pass/abc/abc2text";
+import { MergeBlocks } from "../../pass/abc/MergeBlocks";
 
 export class AbcBuilder {
 
@@ -28,6 +29,7 @@ export class AbcBuilder {
             DeadBlocks,
             InitLex,
             UpdateLex,
+            MergeBlocks,
             Abc2Text
         ]
 
