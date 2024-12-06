@@ -26,6 +26,7 @@ export enum MirBinOp {
 export enum MirUniOp {
     Not,
     TypeOf,
+    Neg,
 }
 
 export enum MirInstinctOp {
@@ -58,6 +59,9 @@ export enum MirInstinctOp {
     GetAsyncIter,
     NotifyConcurrentResult,
     ToPropertyKey,
+    SetFuncName,
+    AsyncGeneratorReject,
+    AsyncFunctionEnter,
 }
 
 export enum MirContextName {

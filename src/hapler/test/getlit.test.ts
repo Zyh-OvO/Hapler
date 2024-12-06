@@ -6,8 +6,9 @@ function getLitArray(litStr: string): AbcLit[] {
     // "{ 4 [ string:\"greet\", method:greet, method_affiliate:0, i32:1, ] }"
 
     // 提取数组长度
-    const arrayLengthMatch = litStr.match(/^\{\s*(\d+)/);
+    const arrayLengthMatch = litStr.match(/^{\s*(\d+)/);
     const arrayLength = arrayLengthMatch ? parseInt(arrayLengthMatch[1], 10) : null;
+    console.log(arrayLength);
     Asserts.assert(arrayLength != null, "arrayLength is null");
 
     // 正则解析每种类型的字段

@@ -605,7 +605,7 @@ export class MirObject extends MirStmt {
     }
 }
 
-export class MirNew extends MirStmt {
+export class MirInstance extends MirStmt {
     constructor(class_: MirStmt, args: MirStmt[]) {
         super([class_, ...args]);
     }

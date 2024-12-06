@@ -58,7 +58,7 @@ export class AbcInst {
         const litStr = this.ids[index];
 
         // 提取数组长度
-        const arrayLengthMatch = litStr.match(/^\{\s*(\d+)/);
+        const arrayLengthMatch = litStr.match(/^{\s*(\d+)/);
         const arrayLength = arrayLengthMatch ? parseInt(arrayLengthMatch[1], 10) : null;
         Asserts.assert(arrayLength != null, "arrayLength is null");
 
