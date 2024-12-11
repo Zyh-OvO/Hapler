@@ -7,6 +7,8 @@
 * *+CCCC*：16位立即数
 * *vDD*：8位寄存器索引
 
+完成情况：255/276
+
 |    操作码   |   格式    |  助记符/语法   |     参数       |      说明     | 完成情况 |
 |   :------   |  -------  |  ----------  |   ----------   |   --------   |   -------   |
 |  0x00	|  NONE	|  ldundefined	|   |  	将**undefined**加载进acc。   | 已完成 |
@@ -216,7 +218,7 @@
 |  0xcc	|  IMM16_ID16_V8	|  stownbyname RRRR, @AAAA, vBB	|  默认入参：acc：值<br>R：方舟运行时内部使用的16位保留数字<br>A：string id<br>B：对象	|  将acc中的值存放到对象B的键值为索引A对应的字符串的属性上。   | 已完成 |
 |  0xcd	|  V8	|  asyncfunctionresolve vAA	|  默认入参：acc：值<br>A：异步的函数对象	|  使用acc中的值，解析对象A的Promise对象，并将结果存放到acc中。   | 已完成 |
 |  0xce	|  V8	|  asyncfunctionreject vAA	|  默认入参：acc：值<br>A：异步的函数对象	|  使用acc中的值，驳回对象A的Promise对象，并将结果存放到acc中。   | 已完成 |
-|  0xcf	|  IMM8	|  copyrestargs +AA	|  A：形参列表中[剩余参数](https://262.ecma-international.org/12.0/#prod-FunctionRestParameter)所在的位次	|  复制剩余参数，并将复制出的参数数组副本存放到acc中。   | 未完成 |
+|  0xcf	|  IMM8	|  copyrestargs +AA	|  A：形参列表中[剩余参数](https://262.ecma-international.org/12.0/#prod-FunctionRestParameter)所在的位次	|  复制剩余参数，并将复制出的参数数组副本存放到acc中。   | 已完成 |
 |  0xd0	|  IMM8_ID16_V8	|  stsuperbyname RR, @AAAA, vBB	|  默认入参：acc：值<br>R：方舟运行时内部使用的8位保留数字<br>A：string id<br>B：对象	|  在当前函数中，将acc中的值存放到`super`的键值为索引A对应的字符串的属性上。<br>若该属性为访问器属性，则将B中的对象作为调用该属性setter函数时的`this`参数。   | 已完成 |
 |  0xd1	|  IMM16_ID16_V8	|  stsuperbyname RRRR, @AAAA, vBB	|  默认入参：acc：值<br>R：方舟运行时内部使用的16位保留数字<br>A：string id<br>B：对象	|  在当前函数中，将acc中的值存放到`super`的键值为索引A对应的字符串的属性上。<br>若该属性为访问器属性，则将B中的对象作为调用该属性setter函数时的`this`参数。   | 已完成 |
 |  0xd2	|  IMM16_V8_V8	|  stownbyvaluewithnameset RRRR, vAA, vBB	|  默认入参：acc：函数对象<br>R：方舟运行时内部使用的8位保留数字<br>A：对象<br>B：属性键值	|  将acc中的值存放到对象A的键值为B的属性上，并将函数的名称设置为B。   | 已完成 |
@@ -246,11 +248,11 @@
 |  0x03fc	|  (deprecated)	 |  |  | （弃用的操作码） |  |
 |  0x03fd	|  PREF_IMM16_ID16	|  wide.newlexenvwithname +AAAA, @BBBB	|  A：词法环境中的槽位数量<br>B：literal id	|  使用索引B对应的字面量数组中所存放的词法变量名称，创建一个具有A个槽位的词法环境，将这个词法环境存放到acc中，并进入该词法环境。   | 已完成 |
 |  0x03fe	|  PREF_NONE	|  throw.deletesuperproperty	|   |  	抛出异常：删除父类的属性。   | 已完成 |
-|  0x04fb	|  PREF_IMM_16_ID16	|  callruntime.createprivateproperty +AAAA, @BBBB	|  A：要创建的符号数量<br>B：literal id	|  创建A个符号；从索引B对应的字面量数组中获取存放的私有方法，如果其中存在私有实例方法，则额外创建一个符号（"method"），将所有创建出的符号按照创建顺序，依次放到当前类所在的词法环境的末尾。<br>此指令仅出现在定义类的时候。   | 未完成 |
+|  0x04fb	|  PREF_IMM_16_ID16	|  callruntime.createprivateproperty +AAAA, @BBBB	|  A：要创建的符号数量<br>B：literal id	|  创建A个符号；从索引B对应的字面量数组中获取存放的私有方法，如果其中存在私有实例方法，则额外创建一个符号（"method"），将所有创建出的符号按照创建顺序，依次放到当前类所在的词法环境的末尾。<br>此指令仅出现在定义类的时候。   | 已完成 |
 |  0x04fc	|  (deprecated)	 |  |  | （弃用的操作码） |  |
 |  0x04fd	|  PREF_IMM16_V8	|  wide.callrange +AAAA, vBB	|  默认入参：acc：函数对象<br>A：参数数量<br>B, ..., B + A - 1：参数	|  以B, ..., B + A - 1作为参数，调用acc中存放的函数对象，并将结果存放到acc中。   | 已完成 |
 |  0x04fe	|  PREF_V8	|  throw.constassignment vAA	|  A：常量变量的名称	|  抛出异常：对常量变量进行赋值。   | 已完成 |
-|  0x05fb	|  PREF_IMM8_IMM_16_IMM_16_V8	|  callruntime.defineprivateproperty RR, +AAAA, +BBBB, vCC	|  默认入参：acc：值<br>A：词法环境层数<br>B：槽位号<br>C：对象	|  加载A个层次外的词法环境的B号槽位上的符号，赋值为acc，将其作为私有属性添加到对象C上。   | 未完成 |
+|  0x05fb	|  PREF_IMM8_IMM_16_IMM_16_V8	|  callruntime.defineprivateproperty RR, +AAAA, +BBBB, vCC	|  默认入参：acc：值<br>A：词法环境层数<br>B：槽位号<br>C：对象	|  加载A个层次外的词法环境的B号槽位上的符号，赋值为acc，将其作为私有属性添加到对象C上。   | 已完成 |
 |  0x05fc	|  (deprecated)	 |  |  | （弃用的操作码） |  |
 |  0x05fd	|  PREF_IMM16_V8	|  wide.callthisrange +AAAA, vBB	|  默认入参：acc：函数对象<br>A：参数数量<br>B：对象<br>B + 1, ..., B + A：参数	|  将`this`的值设置为B，以B + 1，...，B + A作为参数，调用acc中存放的函数对象，并将计算结果存放到acc中。   | 已完成 |
 |  0x05fe	|  PREF_V8	|  throw.ifnotobject vAA	|  A：对象	|  如果A不是一个对象，抛出异常。   | 已完成 |
@@ -275,7 +277,7 @@
 |  0x0afd	|  PREF_V8_IMM32	|  wide.stownbyindex vAA, +BBBBBBBB	|  默认入参：acc：值<br>A：对象<br>B：属性键值	|  将acc中的值存放到对象A的键值为B的属性上。   | 已完成 |
 |  0x0bfb	|  PREF_IMM8	|  callruntime.newsendableenv +AA	|  A：共享词法环境中的槽位数目	|  创建一个槽位数为A的共享词法环境，并进入该词法环境。   | 未完成 |
 |  0x0bfc	|  (deprecated)	 |  |  | （弃用的操作码） |  |
-|  0x0bfd	|  PREF_IMM16	|  wide.copyrestargs +AAAA	|  A：形参列表中剩余参数起始的位次	|  复制剩余参数，并将复制出的参数数组副本存放到acc中。   | 未完成 |
+|  0x0bfd	|  PREF_IMM16	|  wide.copyrestargs +AAAA	|  A：形参列表中剩余参数起始的位次	|  复制剩余参数，并将复制出的参数数组副本存放到acc中。   | 已完成 |
 |  0x0cfb	|  PREF_IMM16	|  callruntime.widenewsendableenv +AAAA	|  A：共享词法环境中的槽位数目	| 创建一个槽位数为A的共享词法环境，并进入该词法环境 。   | 未完成 |
 |  0x0cfc	|  (deprecated)	 |  |  | （弃用的操作码） |  |
 |  0x0cfd	|  PREF_IMM16_IMM16	|  wide.ldlexvar +AAAA, +BBBB	|  A：词法环境层级<br>B：槽位号	|  将A个层次外的词法环境的B号槽位上的值存放到acc中。   | 已完成 |
