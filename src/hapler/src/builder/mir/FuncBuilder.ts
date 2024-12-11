@@ -15,6 +15,7 @@ import { BlockNaming } from "../../pass/mir/funcs/BlockNaming";
 import { LocalNaming } from "../../pass/mir/funcs/LocalNaming";
 import { MirContextName } from "../../model/mir/MirOp";
 import { AbcModule } from "../../model/abc/AbcModule";
+import { CheckRegExist } from "../../pass/mir/funcs/CheckRegExist";
 
 class FuncLabels {
     private Block2Label: Map<AbcBlock, MirLabel>;
@@ -117,6 +118,7 @@ export class FuncBuilder {
             ReachDef,
             Mir2Text,
             PhiElimination,
+            CheckRegExist,
             ClassDefine,
             BlockNaming,
             LocalNaming,

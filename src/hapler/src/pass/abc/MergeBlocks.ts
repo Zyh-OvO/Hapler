@@ -4,7 +4,7 @@ import { AbcBlock } from "../../model/abc/AbcBlock";
 
 export class MergeBlocks implements Pass<AbcFunc> {
     get name(): string {
-        return "remove unreachable blocks";
+        return "merge blocks";
     }
     run(t: AbcFunc) {
         let i = 0;
