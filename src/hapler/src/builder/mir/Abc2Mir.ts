@@ -1,7 +1,7 @@
 import { AbcOp } from "../../model/abc/AbcOp";
 import { MirBinOp, MirContextName, MirInstinctOp, MirUniOp } from "../../model/mir/MirOp";
 import { MirBlock } from "../../model/mir/MirBlock";
-import { MirAccessor, MirBin, MirCallThis, MirDefClass, MirCond, MirCopy, MirDefFunc, MirGet, MirGoto, MirInstinct, MirMeta, MirNum, MirReg, MirRet, MirSet, MirStmt, MirStr, MirObject, MirArray, MirUni, MirCall, MirGetSuper, MirInstance, MirRegex, MirSetSuper, MirBigInt, MirThrow, MirError, MirLabel } from "../../model/mir/Mir";
+import { MirAccessor, MirBin, MirCallThis, MirDefClass, MirCond, MirCopy, MirDefFunc, MirGet, MirGoto, MirInstinct, MirMeta, MirNum, MirReg, MirRet, MirSet, MirStmt, MirStr, MirObject, MirArray, MirUni, MirCall, MirGetSuper, MirInstance, MirRegex, MirSetSuper, MirBigInt, MirThrow, MirError, MirLabel, MirApply } from "../../model/mir/Mir";
 import { DebugAsserts } from "../../utils/DebugAsserts";
 import { LexStack } from "./LexStack";
 import { Asserts } from "../../utils/Asserts";
@@ -10,6 +10,9 @@ import { MirClass } from "../../model/mir/MirClass";
 import { FuncBuilder } from "./FuncBuilder";
 import { ClassBuilder } from "./ClassBuilder";
 import { AbcLitType } from "../../model/abc/AbcInst";
+import Logger, { LOG_MODULE_TYPE } from '../../utils/logger';
+
+const logger = Logger.getLogger(LOG_MODULE_TYPE.ABC2ARKIR, 'Abc2Mir');
 
 // ark vm regs:
 // acc regs para
@@ -244,7 +247,7 @@ export class Abc2Mir {
                 // ----------------object operation begin----------------
                 case AbcOp.DELOBJPROP: {
                     let obj = regs.getReg(inst.regs[0]);
-                    arkBlock.push(new MirInstinct(MirInstinctOp.DelObjProp, [obj, regs.acc]));
+                    arkBlock.push(new MirBin(MirBinOp.Delete, obj, regs.acc));
                     break;
                 }
                 case AbcOp.COPYDATAPROPERTIES: {
@@ -273,7 +276,8 @@ export class Abc2Mir {
                 case AbcOp.COPYRESTARGS:
                 case AbcOp.WIDE_COPYRESTARGS: {
                     let start = inst.imms[0];
-                    Asserts.todo("copy rest args");
+                    DebugAsserts.assert(start == this.funcBulder.abcFunc().paraNum - 4, "copyrestargs: restargs start is not equal with args length");
+                    regs.acc = this.funcBulder.getOrInitCtx(MirContextName.RestArgs);
                     break;
                 }
                 // ----------------copy end----------------
@@ -838,7 +842,7 @@ export class Abc2Mir {
                     break;
                 }
                 case AbcOp.DYNAMICIMPORT: {
-                    regs.acc = arkBlock.push(new MirInstinct(MirInstinctOp.ImportCalls, [regs.acc]));
+                    regs.acc = arkBlock.push(new MirInstinct(MirInstinctOp.ImportCall, [regs.acc]));
                     break;
                 }
                 // ----------------special insinct end----------------
@@ -866,7 +870,9 @@ export class Abc2Mir {
                     break;
                 }
                 case AbcOp.CALLRUNTIME_CREATEPRIVATEPROPERTY: {
-                    Asserts.todo("create private property");
+                    let cnt = inst.imms[0];
+                    // todo: add lit array
+                    arkBlock.push(new MirInstinct(MirInstinctOp.CreatePrivateProperty, [new MirNum(cnt)]))
                     break;
                 }
                 case AbcOp.CALLRUNTIME_DEFINEPRIVATEPROPERTY: {
@@ -876,7 +882,7 @@ export class Abc2Mir {
                     let env = this.lexStack().getTop(level)
                     let val = env.getSlot(slot);
                     arkBlock.push(new MirCopy(val, regs.acc));
-                    Asserts.todo("define private property");
+                    arkBlock.push(new MirInstinct(MirInstinctOp.DefinePrivateProperty, [obj, val]));
                     break;
                 }
                 case AbcOp.CALLRUNTIME_CALLINIT: {
@@ -1175,6 +1181,7 @@ export class Abc2Mir {
                     let methodId = inst.getMethod(0);
                     let method = this.funcBulder.defFunc(methodId, currentIndex);
                     let mirFunc = arkBlock.push(new MirDefFunc(method));
+                    // todo: set mirfunc.HomeObject
                     // arkBlock.push(new MirSet(mirFunc, new MirStr("HomeObject"), regs.acc));
                     regs.acc = mirFunc;
                     break;
@@ -1241,7 +1248,7 @@ export class Abc2Mir {
                     let target = regs.acc;
                     let this_ = regs.getReg(inst.regs[0]);
                     let args = regs.getReg(inst.regs[1]);
-                    regs.acc = arkBlock.push(new MirCallThis(target, this_, [args]));
+                    regs.acc = arkBlock.push(new MirApply(target, this_, args));
                     break;
                 }
                 case AbcOp.CALLTHISRANGE: {

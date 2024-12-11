@@ -6,6 +6,7 @@ import { AbcModule } from "../../model/abc/AbcModule";
 import { MirVar } from "../../model/mir/Mir";
 import { DebugAsserts } from "../../utils/DebugAsserts";
 import { Asserts } from "../../utils/Asserts";
+import { MirFuncPassMgr } from "../../pass/mir/FuncPass";
 
 export class ModuleBuilder {
     abcProj_: AbcProj;
@@ -48,7 +49,7 @@ export class ModuleBuilder {
         return this.exportVars_[index];
     }
 
-    static fromModule(abcProj: AbcProj, name: string): MirModule {
+    static fromModule(abcProj: AbcProj, name: string, mgr: MirFuncPassMgr): MirModule {
         let module_ = abcProj.findModule(name);
         if(!module_){
             return Asserts.todo(`module ${name} not found`);
@@ -56,12 +57,12 @@ export class ModuleBuilder {
         let builder = new ModuleBuilder(abcProj, module_);
         let entryName = name + ".func_main_0:(any,any,any)";
         //todo name2entryname
-        return builder.fromEntry(entryName);
+        return builder.fromEntry(entryName, mgr);
     }
 
-    fromEntry(name: string): MirModule {
+    fromEntry(name: string, mgr: MirFuncPassMgr): MirModule {
         let entry = this.abcProj_.findFunc(name)!;
-        let builder = new FuncBuilder(this, entry, 0)
+        let builder = new FuncBuilder(this, entry, 0, mgr);
         let mirModule = new MirModule(name, builder.build());
         return mirModule;
     }

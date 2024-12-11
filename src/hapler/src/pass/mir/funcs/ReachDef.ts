@@ -1,8 +1,8 @@
 import { BlockRegs, BuildBlock } from "../../../builder/mir/Abc2Mir";
 import { Block } from "../../../core/CFG";
 import { MirFunc } from "../../../model/mir/MirFunc";
-import { MirPhi, MirReg, MirStmt, MirVar } from "../../../model/mir/Mir";
-import { MirFuncArg, MirFuncPass, MirFuncPassMgr } from "../FuncPass";
+import { MirPhi, MirReg, MirStmt } from "../../../model/mir/Mir";
+import { MirFuncArg, MirFuncPass, MirFuncPassCtx } from "../FuncPass";
 import { DebugAsserts } from "../../../utils/DebugAsserts";
 import { PhiSet } from "./PhiElimination";
 import Logger, { LOG_MODULE_TYPE } from '../../../utils/logger';
@@ -30,7 +30,7 @@ export class ReachDef implements MirFuncPass {
         return "detach local used stmts";
     }
 
-    run(t: MirFunc, ctx: MirFuncPassMgr): void {
+    run(t: MirFunc, ctx: MirFuncPassCtx): void {
         let blockRegArr = ctx.args.take(ReachDefArg);
         if (!blockRegArr) {
             DebugAsserts.assert(false, `must have blockReg ctx parameter`);

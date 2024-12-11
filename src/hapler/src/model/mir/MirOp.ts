@@ -21,6 +21,7 @@ export enum MirBinOp {
     Exp,
     IsIn,
     InstanceOf,
+    Delete,
 }
 
 export enum MirUniOp {
@@ -45,10 +46,9 @@ export enum MirInstinctOp {
     CreateAsyncGeneratorObj,
     CreateObjectWithExcludedKeys,
     AsyncGeneratorResolve,
-    ImportCalls,
+    ImportCall,
     GeneratorResume,
     GetResumeMode,
-    DelObjProp,
     GeneratorSuspend,
     AwaitExpression,
     CopyDataProperties,
@@ -62,6 +62,9 @@ export enum MirInstinctOp {
     SetFuncName,
     AsyncGeneratorReject,
     AsyncFunctionEnter,
+    CopyRestArgs,
+    CreatePrivateProperty,
+    DefinePrivateProperty,
 }
 
 export enum MirContextName {
@@ -70,4 +73,5 @@ export enum MirContextName {
     This,
     Super,
     Arguments,
+    RestArgs,
 }

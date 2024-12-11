@@ -1,6 +1,5 @@
 import { Asserts } from "../../utils/Asserts";
 import { AbcFlags } from "./AbcFlags";
-import { AbcFunc } from "./AbcFunc";
 import { AbcOp } from "./AbcOp";
 
 export enum AbcLitType {

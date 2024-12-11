@@ -1,14 +1,13 @@
-import { Order } from "../../../core/Order";
-import { MirCopy, MirReg, MirStmt, MirVar } from "../../../model/mir/Mir";
+import { MirCopy, MirStmt, MirVar } from "../../../model/mir/Mir";
 import { MirFunc } from "../../../model/mir/MirFunc";
-import { MirFuncPassMgr, MirFuncPass } from "../FuncPass";
+import { MirFuncPass, MirFuncPassCtx } from "../FuncPass";
 
 export class LocalNaming implements MirFuncPass {
     private tmpNum: number = 0;
     get name(): string {
         return "detach in-function used stmts";
     }
-    run(t: MirFunc, ctx: MirFuncPassMgr): void {
+    run(t: MirFunc, ctx: MirFuncPassCtx): void {
         t.blocks.forEach(block => {
             for (let inst of block.stmts()) {
                 let ins = inst as MirStmt;

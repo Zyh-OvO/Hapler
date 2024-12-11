@@ -27,4 +27,8 @@ export class AnyMap<T extends Object> {
         // this.map_.set(value.constructor as AnyKey<V>, value);
         this.map_.set(key, value);
     }
+
+    clear() {
+        this.map_.clear();
+    }
 }

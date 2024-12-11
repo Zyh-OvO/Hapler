@@ -1,9 +1,7 @@
-import { LinkList } from "../../../core/Link";
 import { MirFunc } from "../../../model/mir/MirFunc";
-import { MirCopy, MirPhi, MirStmt, MirVar } from "../../../model/mir/Mir";
+import { MirCopy, MirPhi, MirVar } from "../../../model/mir/Mir";
 import { DebugAsserts } from "../../../utils/DebugAsserts";
-import { MirFuncArg, MirFuncPassMgr, MirFuncPass } from "../FuncPass";
-import { Asserts } from "../../../utils/Asserts";
+import { MirFuncArg, MirFuncPass, MirFuncPassCtx } from "../FuncPass";
 
 export class PhiSet implements MirFuncArg {
     private phis_: Set<MirPhi>;
@@ -28,7 +26,7 @@ export class PhiElimination implements MirFuncPass {
         return "detach local used stmts";
     }
 
-    run(t: MirFunc, ctx: MirFuncPassMgr): void {
+    run(t: MirFunc, ctx: MirFuncPassCtx): void {
         let pset = ctx.args.take(PhiSet);
         if (!pset) {
             DebugAsserts.assert(false, `must have phi set ctx parameter`);

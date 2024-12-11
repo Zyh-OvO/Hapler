@@ -1,7 +1,7 @@
 import { MirAccessor, MirDefClass, MirDefFunc, MirGet, MirMeta, MirSet, MirStmt, MirStr } from "../../../model/mir/Mir";
 import { MirFunc } from "../../../model/mir/MirFunc";
 import { DebugAsserts } from "../../../utils/DebugAsserts";
-import { MirFuncPass, MirFuncPassMgr } from "../FuncPass";
+import { MirFuncPass, MirFuncPassCtx } from "../FuncPass";
 
 import Logger, { LOG_MODULE_TYPE } from '../../../utils/logger';
 import { MirPropType } from "../../../model/mir/MirClass";
@@ -84,7 +84,7 @@ export class ClassDefine implements MirFuncPass {
         }
     }
 
-    run(t: MirFunc, mgr: MirFuncPassMgr): void {
+    run(t: MirFunc, mgr: MirFuncPassCtx): void {
         let classDefineArg = mgr.args.take(ClassDefineArg);
         if (!classDefineArg) {
             classDefineArg = new ClassDefineArg();

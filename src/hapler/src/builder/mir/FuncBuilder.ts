@@ -2,17 +2,13 @@ import { AbcBlock } from "../../model/abc/AbcBlock";
 import { AbcFunc } from "../../model/abc/AbcFunc";
 import { AbcProj } from "../../model/abc/AbcProj";
 import { MirFunc } from "../../model/mir/MirFunc";
-import { MirArg, MirCond, MirContext, MirDefFunc, MirGoto, MirLabel, MirRet, MirStmt, MirValue } from "../../model/mir/Mir";
-import { ClassDefine, ClassDefineArg } from "../../pass/mir/funcs/ClassDefine";
-import { ReachDefArg, ReachDef } from "../../pass/mir/funcs/ReachDef";
-import { MirFuncPassMgr } from "../../pass/mir/FuncPass";
+import { MirArg, MirCond, MirContext, MirDefFunc, MirGoto, MirLabel, MirRet, MirValue } from "../../model/mir/Mir";
+import { ClassDefineArg } from "../../pass/mir/funcs/ClassDefine";
+import { ReachDefArg } from "../../pass/mir/funcs/ReachDef";
+import { MirFuncPassCtx, MirFuncPassMgr } from "../../pass/mir/FuncPass";
 import { Abc2Mir, BuildBlock } from "./Abc2Mir";
 import { LexStack } from "./LexStack";
 import { ModuleBuilder } from "./ModuleBuilder";
-import { PhiElimination } from "../../pass/mir/funcs/PhiElimination";
-import { Mir2Text } from "../../pass/mir/funcs/Mir2Text";
-import { BlockNaming } from "../../pass/mir/funcs/BlockNaming";
-import { LocalNaming } from "../../pass/mir/funcs/LocalNaming";
 import { MirContextName } from "../../model/mir/MirOp";
 import { AbcModule } from "../../model/abc/AbcModule";
 
@@ -40,11 +36,13 @@ export class FuncBuilder {
     private classDefines_: ClassDefineArg = new ClassDefineArg();
     private funcDefines_: MirDefFunc[] = [];
     private mirContexts_: Map<MirContextName, MirContext> = new Map();
+    private mgr_: MirFuncPassMgr;
 
-    constructor(moduleBuilder: ModuleBuilder, func: AbcFunc, defIndex: number) {
+    constructor(moduleBuilder: ModuleBuilder, func: AbcFunc, defIndex: number, mgr: MirFuncPassMgr) {
         this.moduleBuilder_ = moduleBuilder;
         this.abcFunc_ = func;
         this.defIndex = defIndex;
+        this.mgr_ = mgr;
         this.mirFunc_ = new MirFunc(func.name);
         this.mirFunc_.args = [this.getOrInitCtx(MirContextName.FunctionObject), this.getOrInitCtx(MirContextName.NewTarget), this.getOrInitCtx(MirContextName.This)];
     }
@@ -110,22 +108,11 @@ export class FuncBuilder {
         for (let cls of this.classDefines_.classDefines) {
             this.mirFunc_.classes.push(cls.mirClass);
         }
-        let mgr = new MirFuncPassMgr([
-            // // run reg pass
-            // // reach def, mirreg -> phi -> copy
-            Mir2Text,
-            ReachDef,
-            Mir2Text,
-            PhiElimination,
-            ClassDefine,
-            BlockNaming,
-            LocalNaming,
-            // // general pass
-            // ClassDefine,
-        ]);
-        mgr.args.set(ReachDefArg, blockReg);
-        mgr.args.set(ClassDefineArg, this.classDefines_);
-        mgr.run(this.mirFunc_);
+
+        let passCtx = new MirFuncPassCtx(this.mgr_);
+        passCtx.args.set(ReachDefArg, blockReg);
+        passCtx.args.set(ClassDefineArg, this.classDefines_);
+        passCtx.run(this.mirFunc_);
 
         return this.mirFunc_;
     }
@@ -152,7 +139,7 @@ export class FuncBuilder {
 
     defFunc(id: string, index: number): MirFunc {
         let sub = this.abcProj().findFunc(id)!;
-        let builder = new FuncBuilder(this.moduleBuilder_, sub, index);
+        let builder = new FuncBuilder(this.moduleBuilder_, sub, index, this.mgr_);
         builder.build();
         return builder.mirFunc_;
     }
