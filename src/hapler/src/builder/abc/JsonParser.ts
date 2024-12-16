@@ -125,13 +125,17 @@ export class JsonParser {
     }
 
     parseLiteral(obj: any) {
-        if(obj["type"] = "module") {
+        if (obj["type"] === "module") {
             let index = obj["id"].replace(/.*\s+(0x[a-fA-F0-9]+)/, "$1");
             let module_ = this.arkProj.findModuleByModuleRecordIdx(index);
-            if(module_) {
+            if (module_) {
                 let imports_: AbcImport[] = [];
                 let exports_: AbcExport[] = [];
+    
                 for (let moduleTag of obj["modules"]) {
+                    if (moduleTag.trim().startsWith("MODULE_REQUEST_ARRAY")) {
+                        continue;
+                    }
                     const parts = this.parseModuleTag(moduleTag);
                     if (parts.tag === "REGULAR_IMPORT") {
                         imports_.push(new AbcImport(parts.localName, parts.importName!, parts.moduleRequest!));
@@ -139,12 +143,13 @@ export class JsonParser {
                         exports_.push(new AbcExport(parts.localName, parts.exportName!));
                     }
                 }
+    
                 module_.setImports(imports_);
                 module_.setExports(exports_);
             }
         }
     }
-
+    
     private parseModuleTag(moduleTag: string): { 
         tag: string; 
         localName: string; 
@@ -152,17 +157,42 @@ export class JsonParser {
         exportName?: string; 
         moduleRequest?: string; 
     } {
-        const match = /ModuleTag: (\w+), local_name: (\w+), (import_name|export_name): (\w+)(?:, module_request: ([^,]+))?/.exec(moduleTag);
+        moduleTag = moduleTag.trim();
+
+        const parts = moduleTag.slice("ModuleTag:".length).split(",");
     
-        if (match) {
-            const [, tag, localName, nameType, name, moduleRequest] = match;
-            if (tag === "REGULAR_IMPORT") {
-                return { tag, localName, importName: name, moduleRequest };
-            } else if (tag === "LOCAL_EXPORT") {
-                return { tag, localName, exportName: name, moduleRequest };
+        let tag = "";
+        let localName = "";
+        let nameType = "";
+        let name = "";
+        let moduleRequest = "";
+    
+        for (let part of parts) {
+            part = part.trim();
+            if (part.startsWith("local_name:")) {
+                localName = part.split(":")[1].trim();
+            } else if (part.startsWith("import_name:") || part.startsWith("export_name:")) {
+                const [key, value] = part.split(":").map(s => s.trim());
+                nameType = key;
+                name = value;
+            } else if (part.startsWith("module_request:")) {
+                moduleRequest = part.split(":")[1].trim();
+            } else if (!tag) {
+                tag = part.trim();
             }
         }
     
-        throw new Error(`Failed to parse moduleTag: ${moduleTag}`);
+        if (!tag || !localName || !nameType || !name) {
+            throw new Error(`Missing required fields in moduleTag: ${moduleTag}`);
+        }
+    
+        if (tag === "REGULAR_IMPORT") {
+            return { tag, localName, importName: name, moduleRequest };
+        } else if (tag === "LOCAL_EXPORT") {
+            return { tag, localName, exportName: name };
+        }
+    
+        throw new Error(`Unknown tag type: ${tag}`);
     }
+    
 }
