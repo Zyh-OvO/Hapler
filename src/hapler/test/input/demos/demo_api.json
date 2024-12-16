@@ -2,7 +2,7 @@
     "functions": [
         {
             "body_presence": false,
-            "id": 874,
+            "id": 838,
             "instructions": [
                 {
                     "flag": 0,
@@ -10,41 +10,13 @@
                     "imms": [],
                     "label": "",
                     "opcode": 68,
-                    "opstr": " v0, v7",
+                    "opstr": " v0, v9",
                     "regs": [
                         0,
-                        7
-                    ],
-                    "set_label": false,
-                    "toString": "mov v0, v7"
-                },
-                {
-                    "flag": 0,
-                    "ids": [],
-                    "imms": [],
-                    "label": "",
-                    "opcode": 68,
-                    "opstr": " v1, v8",
-                    "regs": [
-                        1,
-                        8
-                    ],
-                    "set_label": false,
-                    "toString": "mov v1, v8"
-                },
-                {
-                    "flag": 0,
-                    "ids": [],
-                    "imms": [],
-                    "label": "",
-                    "opcode": 68,
-                    "opstr": " v2, v9",
-                    "regs": [
-                        2,
                         9
                     ],
                     "set_label": false,
-                    "toString": "mov v2, v9"
+                    "toString": "mov v0, v9"
                 },
                 {
                     "flag": 0,
@@ -52,13 +24,13 @@
                     "imms": [],
                     "label": "",
                     "opcode": 68,
-                    "opstr": " v3, v10",
+                    "opstr": " v1, v10",
                     "regs": [
-                        3,
+                        1,
                         10
                     ],
                     "set_label": false,
-                    "toString": "mov v3, v10"
+                    "toString": "mov v1, v10"
                 },
                 {
                     "flag": 0,
@@ -66,134 +38,28 @@
                     "imms": [],
                     "label": "",
                     "opcode": 68,
-                    "opstr": " v4, v11",
+                    "opstr": " v2, v11",
                     "regs": [
-                        4,
+                        2,
                         11
                     ],
                     "set_label": false,
-                    "toString": "mov v4, v11"
+                    "toString": "mov v2, v11"
                 },
                 {
-                    "flag": 32,
-                    "ids": [],
-                    "imms": [],
-                    "label": "",
-                    "opcode": 93,
-                    "opstr": " v2",
-                    "regs": [
-                        2
-                    ],
-                    "set_label": false,
-                    "toString": "lda v2"
-                },
-                {
-                    "flag": 16,
-                    "ids": [],
-                    "imms": [],
-                    "label": "",
-                    "opcode": 94,
-                    "opstr": " v6",
-                    "regs": [
-                        6
-                    ],
-                    "set_label": false,
-                    "toString": "sta v6"
-                },
-                {
-                    "flag": 32,
-                    "ids": [],
-                    "imms": [],
-                    "label": "",
-                    "opcode": 93,
-                    "opstr": " v2",
-                    "regs": [
-                        2
-                    ],
-                    "set_label": false,
-                    "toString": "lda v2"
-                },
-                {
-                    "flag": 16,
-                    "ids": [],
-                    "imms": [
-                        0
-                    ],
-                    "label": "",
-                    "opcode": 192,
-                    "opstr": " 0x0",
-                    "regs": [],
-                    "set_label": false,
-                    "toString": "throw.ifsupernotcorrectcall 0x0"
-                },
-                {
-                    "flag": 16,
-                    "ids": [],
-                    "imms": [],
-                    "label": "",
-                    "opcode": 94,
-                    "opstr": " v6",
-                    "regs": [
-                        6
-                    ],
-                    "set_label": false,
-                    "toString": "sta v6"
-                },
-                {
-                    "flag": 32,
-                    "ids": [],
-                    "imms": [],
-                    "label": "",
-                    "opcode": 93,
-                    "opstr": " v3",
-                    "regs": [
-                        3
-                    ],
-                    "set_label": false,
-                    "toString": "lda v3"
-                },
-                {
-                    "flag": 2064,
+                    "flag": 4128,
                     "ids": [
-                        "\"name\""
+                        "{ 16 [ string:\"duration\", i32:1500, string:\"easing\", string:\"friction\", string:\"delay\", i32:0, string:\"fill\", string:\"forwards\", string:\"direction\", string:\"normal\", string:\"iterations\", i32:3, string:\"begin\", i32:200, string:\"end\", i32:400, ]}"
                     ],
                     "imms": [
                         0
                     ],
                     "label": "",
-                    "opcode": 67,
-                    "opstr": " v6, 0x0, \"name\"",
-                    "regs": [
-                        6
-                    ],
-                    "set_label": false,
-                    "toString": "stobjbyname 0x0, \"name\", v6"
-                },
-                {
-                    "flag": 32,
-                    "ids": [],
-                    "imms": [],
-                    "label": "",
-                    "opcode": 93,
-                    "opstr": " v2",
-                    "regs": [
-                        2
-                    ],
-                    "set_label": false,
-                    "toString": "lda v2"
-                },
-                {
-                    "flag": 16,
-                    "ids": [],
-                    "imms": [
-                        0
-                    ],
-                    "label": "",
-                    "opcode": 192,
-                    "opstr": " 0x0",
+                    "opcode": 7,
+                    "opstr": " 0x0, { 16 [ string:\"duration\", i32:1500, string:\"easing\", string:\"friction\", string:\"delay\", i32:0, string:\"fill\", string:\"forwards\", string:\"direction\", string:\"normal\", string:\"iterations\", i32:3, string:\"begin\", i32:200, string:\"end\", i32:400, ]}",
                     "regs": [],
                     "set_label": false,
-                    "toString": "throw.ifsupernotcorrectcall 0x0"
+                    "toString": "createobjectwithbuffer 0x0, { 16 [ string:\"duration\", i32:1500, string:\"easing\", string:\"friction\", string:\"delay\", i32:0, string:\"fill\", string:\"forwards\", string:\"direction\", string:\"normal\", string:\"iterations\", i32:3, string:\"begin\", i32:200, string:\"end\", i32:400, ]}"
                 },
                 {
                     "flag": 16,
@@ -214,163 +80,12 @@
                     "imms": [],
                     "label": "",
                     "opcode": 93,
-                    "opstr": " v4",
-                    "regs": [
-                        4
-                    ],
-                    "set_label": false,
-                    "toString": "lda v4"
-                },
-                {
-                    "flag": 2064,
-                    "ids": [
-                        "\"age\""
-                    ],
-                    "imms": [
-                        2
-                    ],
-                    "label": "",
-                    "opcode": 67,
-                    "opstr": " v6, 0x2, \"age\"",
-                    "regs": [
-                        6
-                    ],
-                    "set_label": false,
-                    "toString": "stobjbyname 0x2, \"age\", v6"
-                },
-                {
-                    "flag": 32,
-                    "ids": [],
-                    "imms": [],
-                    "label": "",
-                    "opcode": 93,
-                    "opstr": " v2",
-                    "regs": [
-                        2
-                    ],
-                    "set_label": false,
-                    "toString": "lda v2"
-                },
-                {
-                    "flag": 16,
-                    "ids": [],
-                    "imms": [
-                        0
-                    ],
-                    "label": "",
-                    "opcode": 192,
-                    "opstr": " 0x0",
-                    "regs": [],
-                    "set_label": false,
-                    "toString": "throw.ifsupernotcorrectcall 0x0"
-                },
-                {
-                    "flag": 24,
-                    "ids": [],
-                    "imms": [],
-                    "label": "",
-                    "opcode": 97,
-                    "opstr": "",
-                    "regs": [],
-                    "set_label": false,
-                    "toString": "return"
-                }
-            ],
-            "name": "com.example.myapplication.entry.ets.case.class_.Person",
-            "params_num": 5,
-            "regs_num": 7,
-            "sign": "com.example.myapplication.entry.ets.case.class_.Person:(any,any,any,any,any)",
-            "slots_num": 0,
-            "try_catch": []
-        },
-        {
-            "body_presence": false,
-            "id": 901,
-            "instructions": [
-                {
-                    "flag": 0,
-                    "ids": [],
-                    "imms": [],
-                    "label": "",
-                    "opcode": 68,
-                    "opstr": " v0, v8",
-                    "regs": [
-                        0,
-                        8
-                    ],
-                    "set_label": false,
-                    "toString": "mov v0, v8"
-                },
-                {
-                    "flag": 0,
-                    "ids": [],
-                    "imms": [],
-                    "label": "",
-                    "opcode": 68,
-                    "opstr": " v1, v9",
-                    "regs": [
-                        1,
-                        9
-                    ],
-                    "set_label": false,
-                    "toString": "mov v1, v9"
-                },
-                {
-                    "flag": 0,
-                    "ids": [],
-                    "imms": [],
-                    "label": "",
-                    "opcode": 68,
-                    "opstr": " v2, v10",
-                    "regs": [
-                        2,
-                        10
-                    ],
-                    "set_label": false,
-                    "toString": "mov v2, v10"
-                },
-                {
-                    "flag": 32,
-                    "ids": [],
-                    "imms": [],
-                    "label": "",
-                    "opcode": 109,
-                    "opstr": "",
-                    "regs": [],
-                    "set_label": false,
-                    "toString": "ldhole"
-                },
-                {
-                    "flag": 16,
-                    "ids": [],
-                    "imms": [],
-                    "label": "",
-                    "opcode": 94,
                     "opstr": " v6",
                     "regs": [
                         6
                     ],
                     "set_label": false,
-                    "toString": "sta v6"
-                },
-                {
-                    "flag": 4384,
-                    "ids": [
-                        "com.example.myapplication.entry.ets.case.class_.Person:(any,any,any,any,any)",
-                        "{ 4 [ string:\"greet\", method:greet, method_affiliate:0, i32:1, ]}"
-                    ],
-                    "imms": [
-                        0,
-                        2
-                    ],
-                    "label": "",
-                    "opcode": 53,
-                    "opstr": " v6, 0x0, 0x2, com.example.myapplication.entry.ets.case.class_.Person:(any,any,any,any,any), { 4 [ string:\"greet\", method:greet, method_affiliate:0, i32:1, ]}",
-                    "regs": [
-                        6
-                    ],
-                    "set_label": false,
-                    "toString": "defineclasswithbuffer 0x0, com.example.myapplication.entry.ets.case.class_.Person:(any,any,any,any,any), { 4 [ string:\"greet\", method:greet, method_affiliate:0, i32:1, ]}, 0x2, v6"
+                    "toString": "lda v6"
                 },
                 {
                     "flag": 16,
@@ -386,45 +101,30 @@
                     "toString": "sta v4"
                 },
                 {
-                    "flag": 16,
-                    "ids": [],
-                    "imms": [],
-                    "label": "",
-                    "opcode": 94,
-                    "opstr": " v5",
-                    "regs": [
-                        5
-                    ],
-                    "set_label": false,
-                    "toString": "sta v5"
-                },
-                {
                     "flag": 32,
                     "ids": [],
-                    "imms": [],
-                    "label": "",
-                    "opcode": 93,
-                    "opstr": " v4",
-                    "regs": [
-                        4
-                    ],
-                    "set_label": false,
-                    "toString": "lda v4"
-                },
-                {
-                    "flag": 2096,
-                    "ids": [
-                        "\"prototype\""
-                    ],
                     "imms": [
-                        1
+                        0
                     ],
                     "label": "",
-                    "opcode": 66,
-                    "opstr": " 0x1, \"prototype\"",
+                    "opcode": 120,
+                    "opstr": " 0x0",
                     "regs": [],
                     "set_label": false,
-                    "toString": "ldobjbyname 0x1, \"prototype\""
+                    "toString": "ldexternalmodulevar 0x0"
+                },
+                {
+                    "flag": 2064,
+                    "ids": [
+                        "\"Animator\""
+                    ],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 200,
+                    "opstr": " \"Animator\"",
+                    "regs": [],
+                    "set_label": false,
+                    "toString": "throw.undefinedifholewithname \"Animator\""
                 },
                 {
                     "flag": 16,
@@ -445,12 +145,200 @@
                     "imms": [],
                     "label": "",
                     "opcode": 93,
+                    "opstr": " v7",
+                    "regs": [
+                        7
+                    ],
+                    "set_label": false,
+                    "toString": "lda v7"
+                },
+                {
+                    "flag": 2096,
+                    "ids": [
+                        "\"create\""
+                    ],
+                    "imms": [
+                        1
+                    ],
+                    "label": "",
+                    "opcode": 66,
+                    "opstr": " 0x1, \"create\"",
+                    "regs": [],
+                    "set_label": false,
+                    "toString": "ldobjbyname 0x1, \"create\""
+                },
+                {
+                    "flag": 16,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 94,
+                    "opstr": " v6",
+                    "regs": [
+                        6
+                    ],
+                    "set_label": false,
+                    "toString": "sta v6"
+                },
+                {
+                    "flag": 32,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 93,
                     "opstr": " v4",
                     "regs": [
                         4
                     ],
                     "set_label": false,
                     "toString": "lda v4"
+                },
+                {
+                    "flag": 16,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 94,
+                    "opstr": " v8",
+                    "regs": [
+                        8
+                    ],
+                    "set_label": false,
+                    "toString": "sta v8"
+                },
+                {
+                    "flag": 32,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 93,
+                    "opstr": " v6",
+                    "regs": [
+                        6
+                    ],
+                    "set_label": false,
+                    "toString": "lda v6"
+                },
+                {
+                    "flag": 48,
+                    "ids": [],
+                    "imms": [
+                        3
+                    ],
+                    "label": "",
+                    "opcode": 46,
+                    "opstr": " v7, v8, 0x3",
+                    "regs": [
+                        7,
+                        8
+                    ],
+                    "set_label": false,
+                    "toString": "callthis1 0x3, v7, v8"
+                },
+                {
+                    "flag": 16,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 94,
+                    "opstr": " v3",
+                    "regs": [
+                        3
+                    ],
+                    "set_label": false,
+                    "toString": "sta v3"
+                },
+                {
+                    "flag": 32,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 0,
+                    "opstr": "",
+                    "regs": [],
+                    "set_label": false,
+                    "toString": "ldundefined"
+                },
+                {
+                    "flag": 0,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 98,
+                    "opstr": "",
+                    "regs": [],
+                    "set_label": false,
+                    "toString": "returnundefined"
+                }
+            ],
+            "name": "com.example.myapplication.entry.ets.case.api_test.AnimatorTest",
+            "params_num": 3,
+            "regs_num": 9,
+            "sign": "com.example.myapplication.entry.ets.case.api_test.AnimatorTest:(any,any,any)",
+            "slots_num": 0,
+            "try_catch": []
+        },
+        {
+            "body_presence": false,
+            "id": 810,
+            "instructions": [
+                {
+                    "flag": 0,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 68,
+                    "opstr": " v0, v4",
+                    "regs": [
+                        0,
+                        4
+                    ],
+                    "set_label": false,
+                    "toString": "mov v0, v4"
+                },
+                {
+                    "flag": 0,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 68,
+                    "opstr": " v1, v5",
+                    "regs": [
+                        1,
+                        5
+                    ],
+                    "set_label": false,
+                    "toString": "mov v1, v5"
+                },
+                {
+                    "flag": 0,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 68,
+                    "opstr": " v2, v6",
+                    "regs": [
+                        2,
+                        6
+                    ],
+                    "set_label": false,
+                    "toString": "mov v2, v6"
+                },
+                {
+                    "flag": 288,
+                    "ids": [
+                        "com.example.myapplication.entry.ets.case.api_test.AnimatorTest:(any,any,any)"
+                    ],
+                    "imms": [
+                        0,
+                        0
+                    ],
+                    "label": "",
+                    "opcode": 51,
+                    "opstr": " 0x0, 0x0, com.example.myapplication.entry.ets.case.api_test.AnimatorTest:(any,any,any)",
+                    "regs": [],
+                    "set_label": false,
+                    "toString": "definefunc 0x0, com.example.myapplication.entry.ets.case.api_test.AnimatorTest:(any,any,any), 0x0"
                 },
                 {
                     "flag": 16,
@@ -488,16 +376,16 @@
                     "toString": "returnundefined"
                 }
             ],
-            "name": "com.example.myapplication.entry.ets.case.class_.func_main_0",
+            "name": "com.example.myapplication.entry.ets.case.api_test.func_main_0",
             "params_num": 3,
-            "regs_num": 8,
-            "sign": "com.example.myapplication.entry.ets.case.class_.func_main_0:(any,any,any)",
+            "regs_num": 4,
+            "sign": "com.example.myapplication.entry.ets.case.api_test.func_main_0:(any,any,any)",
             "slots_num": 0,
             "try_catch": []
         },
         {
             "body_presence": false,
-            "id": 847,
+            "id": 1848,
             "instructions": [
                 {
                     "flag": 0,
@@ -505,13 +393,13 @@
                     "imms": [],
                     "label": "",
                     "opcode": 68,
-                    "opstr": " v0, v8",
+                    "opstr": " v0, v4",
                     "regs": [
                         0,
-                        8
+                        4
                     ],
                     "set_label": false,
-                    "toString": "mov v0, v8"
+                    "toString": "mov v0, v4"
                 },
                 {
                     "flag": 0,
@@ -519,13 +407,13 @@
                     "imms": [],
                     "label": "",
                     "opcode": 68,
-                    "opstr": " v1, v9",
+                    "opstr": " v1, v5",
                     "regs": [
                         1,
-                        9
+                        5
                     ],
                     "set_label": false,
-                    "toString": "mov v1, v9"
+                    "toString": "mov v1, v5"
                 },
                 {
                     "flag": 0,
@@ -533,383 +421,42 @@
                     "imms": [],
                     "label": "",
                     "opcode": 68,
-                    "opstr": " v2, v10",
+                    "opstr": " v2, v6",
                     "regs": [
                         2,
-                        10
+                        6
                     ],
                     "set_label": false,
-                    "toString": "mov v2, v10"
+                    "toString": "mov v2, v6"
                 },
                 {
-                    "flag": 2080,
+                    "flag": 288,
                     "ids": [
-                        "\"console\""
+                        "com.example.myapplication.entry.ets.case.if_for.sumPositiveNumbers:(any,any,any,any)"
                     ],
+                    "imms": [
+                        0,
+                        1
+                    ],
+                    "label": "",
+                    "opcode": 51,
+                    "opstr": " 0x0, 0x1, com.example.myapplication.entry.ets.case.if_for.sumPositiveNumbers:(any,any,any,any)",
+                    "regs": [],
+                    "set_label": false,
+                    "toString": "definefunc 0x0, com.example.myapplication.entry.ets.case.if_for.sumPositiveNumbers:(any,any,any,any), 0x1"
+                },
+                {
+                    "flag": 16,
+                    "ids": [],
                     "imms": [
                         0
                     ],
                     "label": "",
-                    "opcode": 63,
-                    "opstr": " 0x0, \"console\"",
+                    "opcode": 118,
+                    "opstr": " 0x0",
                     "regs": [],
                     "set_label": false,
-                    "toString": "tryldglobalbyname 0x0, \"console\""
-                },
-                {
-                    "flag": 16,
-                    "ids": [],
-                    "imms": [],
-                    "label": "",
-                    "opcode": 94,
-                    "opstr": " v5",
-                    "regs": [
-                        5
-                    ],
-                    "set_label": false,
-                    "toString": "sta v5"
-                },
-                {
-                    "flag": 32,
-                    "ids": [],
-                    "imms": [],
-                    "label": "",
-                    "opcode": 93,
-                    "opstr": " v5",
-                    "regs": [
-                        5
-                    ],
-                    "set_label": false,
-                    "toString": "lda v5"
-                },
-                {
-                    "flag": 2096,
-                    "ids": [
-                        "\"log\""
-                    ],
-                    "imms": [
-                        1
-                    ],
-                    "label": "",
-                    "opcode": 66,
-                    "opstr": " 0x1, \"log\"",
-                    "regs": [],
-                    "set_label": false,
-                    "toString": "ldobjbyname 0x1, \"log\""
-                },
-                {
-                    "flag": 16,
-                    "ids": [],
-                    "imms": [],
-                    "label": "",
-                    "opcode": 94,
-                    "opstr": " v4",
-                    "regs": [
-                        4
-                    ],
-                    "set_label": false,
-                    "toString": "sta v4"
-                },
-                {
-                    "flag": 2208,
-                    "ids": [
-                        "\"Hello, my name is \""
-                    ],
-                    "imms": [],
-                    "label": "",
-                    "opcode": 62,
-                    "opstr": " \"Hello, my name is \"",
-                    "regs": [],
-                    "set_label": false,
-                    "toString": "lda.str \"Hello, my name is \""
-                },
-                {
-                    "flag": 16,
-                    "ids": [],
-                    "imms": [],
-                    "label": "",
-                    "opcode": 94,
-                    "opstr": " v6",
-                    "regs": [
-                        6
-                    ],
-                    "set_label": false,
-                    "toString": "sta v6"
-                },
-                {
-                    "flag": 32,
-                    "ids": [],
-                    "imms": [],
-                    "label": "",
-                    "opcode": 93,
-                    "opstr": " v2",
-                    "regs": [
-                        2
-                    ],
-                    "set_label": false,
-                    "toString": "lda v2"
-                },
-                {
-                    "flag": 16,
-                    "ids": [],
-                    "imms": [],
-                    "label": "",
-                    "opcode": 94,
-                    "opstr": " v7",
-                    "regs": [
-                        7
-                    ],
-                    "set_label": false,
-                    "toString": "sta v7"
-                },
-                {
-                    "flag": 32,
-                    "ids": [],
-                    "imms": [],
-                    "label": "",
-                    "opcode": 93,
-                    "opstr": " v7",
-                    "regs": [
-                        7
-                    ],
-                    "set_label": false,
-                    "toString": "lda v7"
-                },
-                {
-                    "flag": 2096,
-                    "ids": [
-                        "\"name\""
-                    ],
-                    "imms": [
-                        3
-                    ],
-                    "label": "",
-                    "opcode": 66,
-                    "opstr": " 0x3, \"name\"",
-                    "regs": [],
-                    "set_label": false,
-                    "toString": "ldobjbyname 0x3, \"name\""
-                },
-                {
-                    "flag": 48,
-                    "ids": [],
-                    "imms": [
-                        5
-                    ],
-                    "label": "",
-                    "opcode": 10,
-                    "opstr": " v6, 0x5",
-                    "regs": [
-                        6
-                    ],
-                    "set_label": false,
-                    "toString": "add2 0x5, v6"
-                },
-                {
-                    "flag": 16,
-                    "ids": [],
-                    "imms": [],
-                    "label": "",
-                    "opcode": 94,
-                    "opstr": " v6",
-                    "regs": [
-                        6
-                    ],
-                    "set_label": false,
-                    "toString": "sta v6"
-                },
-                {
-                    "flag": 2208,
-                    "ids": [
-                        "\" and I am \""
-                    ],
-                    "imms": [],
-                    "label": "",
-                    "opcode": 62,
-                    "opstr": " \" and I am \"",
-                    "regs": [],
-                    "set_label": false,
-                    "toString": "lda.str \" and I am \""
-                },
-                {
-                    "flag": 48,
-                    "ids": [],
-                    "imms": [
-                        6
-                    ],
-                    "label": "",
-                    "opcode": 10,
-                    "opstr": " v6, 0x6",
-                    "regs": [
-                        6
-                    ],
-                    "set_label": false,
-                    "toString": "add2 0x6, v6"
-                },
-                {
-                    "flag": 16,
-                    "ids": [],
-                    "imms": [],
-                    "label": "",
-                    "opcode": 94,
-                    "opstr": " v6",
-                    "regs": [
-                        6
-                    ],
-                    "set_label": false,
-                    "toString": "sta v6"
-                },
-                {
-                    "flag": 32,
-                    "ids": [],
-                    "imms": [],
-                    "label": "",
-                    "opcode": 93,
-                    "opstr": " v2",
-                    "regs": [
-                        2
-                    ],
-                    "set_label": false,
-                    "toString": "lda v2"
-                },
-                {
-                    "flag": 16,
-                    "ids": [],
-                    "imms": [],
-                    "label": "",
-                    "opcode": 94,
-                    "opstr": " v7",
-                    "regs": [
-                        7
-                    ],
-                    "set_label": false,
-                    "toString": "sta v7"
-                },
-                {
-                    "flag": 32,
-                    "ids": [],
-                    "imms": [],
-                    "label": "",
-                    "opcode": 93,
-                    "opstr": " v7",
-                    "regs": [
-                        7
-                    ],
-                    "set_label": false,
-                    "toString": "lda v7"
-                },
-                {
-                    "flag": 2096,
-                    "ids": [
-                        "\"age\""
-                    ],
-                    "imms": [
-                        7
-                    ],
-                    "label": "",
-                    "opcode": 66,
-                    "opstr": " 0x7, \"age\"",
-                    "regs": [],
-                    "set_label": false,
-                    "toString": "ldobjbyname 0x7, \"age\""
-                },
-                {
-                    "flag": 48,
-                    "ids": [],
-                    "imms": [
-                        9
-                    ],
-                    "label": "",
-                    "opcode": 10,
-                    "opstr": " v6, 0x9",
-                    "regs": [
-                        6
-                    ],
-                    "set_label": false,
-                    "toString": "add2 0x9, v6"
-                },
-                {
-                    "flag": 16,
-                    "ids": [],
-                    "imms": [],
-                    "label": "",
-                    "opcode": 94,
-                    "opstr": " v6",
-                    "regs": [
-                        6
-                    ],
-                    "set_label": false,
-                    "toString": "sta v6"
-                },
-                {
-                    "flag": 2208,
-                    "ids": [
-                        "\" years old.\""
-                    ],
-                    "imms": [],
-                    "label": "",
-                    "opcode": 62,
-                    "opstr": " \" years old.\"",
-                    "regs": [],
-                    "set_label": false,
-                    "toString": "lda.str \" years old.\""
-                },
-                {
-                    "flag": 48,
-                    "ids": [],
-                    "imms": [
-                        10
-                    ],
-                    "label": "",
-                    "opcode": 10,
-                    "opstr": " v6, 0xa",
-                    "regs": [
-                        6
-                    ],
-                    "set_label": false,
-                    "toString": "add2 0xa, v6"
-                },
-                {
-                    "flag": 16,
-                    "ids": [],
-                    "imms": [],
-                    "label": "",
-                    "opcode": 94,
-                    "opstr": " v6",
-                    "regs": [
-                        6
-                    ],
-                    "set_label": false,
-                    "toString": "sta v6"
-                },
-                {
-                    "flag": 32,
-                    "ids": [],
-                    "imms": [],
-                    "label": "",
-                    "opcode": 93,
-                    "opstr": " v4",
-                    "regs": [
-                        4
-                    ],
-                    "set_label": false,
-                    "toString": "lda v4"
-                },
-                {
-                    "flag": 48,
-                    "ids": [],
-                    "imms": [
-                        11
-                    ],
-                    "label": "",
-                    "opcode": 46,
-                    "opstr": " v5, v6, 0xb",
-                    "regs": [
-                        5,
-                        6
-                    ],
-                    "set_label": false,
-                    "toString": "callthis1 0xb, v5, v6"
+                    "toString": "stmodulevar 0x0"
                 },
                 {
                     "flag": 32,
@@ -934,16 +481,1875 @@
                     "toString": "returnundefined"
                 }
             ],
-            "name": "com.example.myapplication.entry.ets.case.class_.greet",
+            "name": "com.example.myapplication.entry.ets.case.if_for.func_main_0",
             "params_num": 3,
-            "regs_num": 8,
-            "sign": "com.example.myapplication.entry.ets.case.class_.greet:(any,any,any)",
+            "regs_num": 4,
+            "sign": "com.example.myapplication.entry.ets.case.if_for.func_main_0:(any,any,any)",
             "slots_num": 0,
             "try_catch": []
         },
         {
             "body_presence": false,
-            "id": 1975,
+            "id": 1876,
+            "instructions": [
+                {
+                    "flag": 0,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 68,
+                    "opstr": " v0, v10",
+                    "regs": [
+                        0,
+                        10
+                    ],
+                    "set_label": false,
+                    "toString": "mov v0, v10"
+                },
+                {
+                    "flag": 0,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 68,
+                    "opstr": " v1, v11",
+                    "regs": [
+                        1,
+                        11
+                    ],
+                    "set_label": false,
+                    "toString": "mov v1, v11"
+                },
+                {
+                    "flag": 0,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 68,
+                    "opstr": " v2, v12",
+                    "regs": [
+                        2,
+                        12
+                    ],
+                    "set_label": false,
+                    "toString": "mov v2, v12"
+                },
+                {
+                    "flag": 0,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 68,
+                    "opstr": " v3, v13",
+                    "regs": [
+                        3,
+                        13
+                    ],
+                    "set_label": false,
+                    "toString": "mov v3, v13"
+                },
+                {
+                    "flag": 32,
+                    "ids": [],
+                    "imms": [
+                        0
+                    ],
+                    "label": "",
+                    "opcode": 95,
+                    "opstr": " 0x0",
+                    "regs": [],
+                    "set_label": false,
+                    "toString": "ldai 0x0"
+                },
+                {
+                    "flag": 16,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 94,
+                    "opstr": " v4",
+                    "regs": [
+                        4
+                    ],
+                    "set_label": false,
+                    "toString": "sta v4"
+                },
+                {
+                    "flag": 32,
+                    "ids": [],
+                    "imms": [
+                        0
+                    ],
+                    "label": "",
+                    "opcode": 95,
+                    "opstr": " 0x0",
+                    "regs": [],
+                    "set_label": false,
+                    "toString": "ldai 0x0"
+                },
+                {
+                    "flag": 16,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 94,
+                    "opstr": " v6",
+                    "regs": [
+                        6
+                    ],
+                    "set_label": false,
+                    "toString": "sta v6"
+                },
+                {
+                    "flag": 32,
+                    "ids": [],
+                    "imms": [],
+                    "label": "jump_label_2",
+                    "opcode": 93,
+                    "opstr": " v6",
+                    "regs": [
+                        6
+                    ],
+                    "set_label": true,
+                    "toString": "jump_label_2: lda v6"
+                },
+                {
+                    "flag": 16,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 94,
+                    "opstr": " v7",
+                    "regs": [
+                        7
+                    ],
+                    "set_label": false,
+                    "toString": "sta v7"
+                },
+                {
+                    "flag": 32,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 93,
+                    "opstr": " v3",
+                    "regs": [
+                        3
+                    ],
+                    "set_label": false,
+                    "toString": "lda v3"
+                },
+                {
+                    "flag": 16,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 94,
+                    "opstr": " v8",
+                    "regs": [
+                        8
+                    ],
+                    "set_label": false,
+                    "toString": "sta v8"
+                },
+                {
+                    "flag": 32,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 93,
+                    "opstr": " v8",
+                    "regs": [
+                        8
+                    ],
+                    "set_label": false,
+                    "toString": "lda v8"
+                },
+                {
+                    "flag": 2096,
+                    "ids": [
+                        "\"length\""
+                    ],
+                    "imms": [
+                        0
+                    ],
+                    "label": "",
+                    "opcode": 66,
+                    "opstr": " 0x0, \"length\"",
+                    "regs": [],
+                    "set_label": false,
+                    "toString": "ldobjbyname 0x0, \"length\""
+                },
+                {
+                    "flag": 48,
+                    "ids": [],
+                    "imms": [
+                        2
+                    ],
+                    "label": "",
+                    "opcode": 17,
+                    "opstr": " v7, 0x2",
+                    "regs": [
+                        7
+                    ],
+                    "set_label": false,
+                    "toString": "less 0x2, v7"
+                },
+                {
+                    "flag": 48,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 36,
+                    "opstr": "",
+                    "regs": [],
+                    "set_label": false,
+                    "toString": "isfalse"
+                },
+                {
+                    "flag": 19,
+                    "ids": [
+                        "jump_label_0"
+                    ],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 78,
+                    "opstr": " jump_label_0",
+                    "regs": [],
+                    "set_label": false,
+                    "toString": "jnez jump_label_0"
+                },
+                {
+                    "flag": 32,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 93,
+                    "opstr": " v3",
+                    "regs": [
+                        3
+                    ],
+                    "set_label": false,
+                    "toString": "lda v3"
+                },
+                {
+                    "flag": 16,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 94,
+                    "opstr": " v8",
+                    "regs": [
+                        8
+                    ],
+                    "set_label": false,
+                    "toString": "sta v8"
+                },
+                {
+                    "flag": 32,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 93,
+                    "opstr": " v6",
+                    "regs": [
+                        6
+                    ],
+                    "set_label": false,
+                    "toString": "lda v6"
+                },
+                {
+                    "flag": 16,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 94,
+                    "opstr": " v9",
+                    "regs": [
+                        9
+                    ],
+                    "set_label": false,
+                    "toString": "sta v9"
+                },
+                {
+                    "flag": 32,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 93,
+                    "opstr": " v9",
+                    "regs": [
+                        9
+                    ],
+                    "set_label": false,
+                    "toString": "lda v9"
+                },
+                {
+                    "flag": 48,
+                    "ids": [],
+                    "imms": [
+                        3
+                    ],
+                    "label": "",
+                    "opcode": 55,
+                    "opstr": " v8, 0x3",
+                    "regs": [
+                        8
+                    ],
+                    "set_label": false,
+                    "toString": "ldobjbyvalue 0x3, v8"
+                },
+                {
+                    "flag": 16,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 94,
+                    "opstr": " v7",
+                    "regs": [
+                        7
+                    ],
+                    "set_label": false,
+                    "toString": "sta v7"
+                },
+                {
+                    "flag": 32,
+                    "ids": [],
+                    "imms": [
+                        0
+                    ],
+                    "label": "",
+                    "opcode": 95,
+                    "opstr": " 0x0",
+                    "regs": [],
+                    "set_label": false,
+                    "toString": "ldai 0x0"
+                },
+                {
+                    "flag": 48,
+                    "ids": [],
+                    "imms": [
+                        5
+                    ],
+                    "label": "",
+                    "opcode": 19,
+                    "opstr": " v7, 0x5",
+                    "regs": [
+                        7
+                    ],
+                    "set_label": false,
+                    "toString": "greater 0x5, v7"
+                },
+                {
+                    "flag": 48,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 36,
+                    "opstr": "",
+                    "regs": [],
+                    "set_label": false,
+                    "toString": "isfalse"
+                },
+                {
+                    "flag": 19,
+                    "ids": [
+                        "jump_label_1"
+                    ],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 78,
+                    "opstr": " jump_label_1",
+                    "regs": [],
+                    "set_label": false,
+                    "toString": "jnez jump_label_1"
+                },
+                {
+                    "flag": 32,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 93,
+                    "opstr": " v4",
+                    "regs": [
+                        4
+                    ],
+                    "set_label": false,
+                    "toString": "lda v4"
+                },
+                {
+                    "flag": 16,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 94,
+                    "opstr": " v7",
+                    "regs": [
+                        7
+                    ],
+                    "set_label": false,
+                    "toString": "sta v7"
+                },
+                {
+                    "flag": 32,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 93,
+                    "opstr": " v3",
+                    "regs": [
+                        3
+                    ],
+                    "set_label": false,
+                    "toString": "lda v3"
+                },
+                {
+                    "flag": 16,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 94,
+                    "opstr": " v8",
+                    "regs": [
+                        8
+                    ],
+                    "set_label": false,
+                    "toString": "sta v8"
+                },
+                {
+                    "flag": 32,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 93,
+                    "opstr": " v6",
+                    "regs": [
+                        6
+                    ],
+                    "set_label": false,
+                    "toString": "lda v6"
+                },
+                {
+                    "flag": 16,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 94,
+                    "opstr": " v9",
+                    "regs": [
+                        9
+                    ],
+                    "set_label": false,
+                    "toString": "sta v9"
+                },
+                {
+                    "flag": 32,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 93,
+                    "opstr": " v9",
+                    "regs": [
+                        9
+                    ],
+                    "set_label": false,
+                    "toString": "lda v9"
+                },
+                {
+                    "flag": 48,
+                    "ids": [],
+                    "imms": [
+                        6
+                    ],
+                    "label": "",
+                    "opcode": 55,
+                    "opstr": " v8, 0x6",
+                    "regs": [
+                        8
+                    ],
+                    "set_label": false,
+                    "toString": "ldobjbyvalue 0x6, v8"
+                },
+                {
+                    "flag": 48,
+                    "ids": [],
+                    "imms": [
+                        8
+                    ],
+                    "label": "",
+                    "opcode": 10,
+                    "opstr": " v7, 0x8",
+                    "regs": [
+                        7
+                    ],
+                    "set_label": false,
+                    "toString": "add2 0x8, v7"
+                },
+                {
+                    "flag": 16,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 94,
+                    "opstr": " v4",
+                    "regs": [
+                        4
+                    ],
+                    "set_label": false,
+                    "toString": "sta v4"
+                },
+                {
+                    "flag": 32,
+                    "ids": [],
+                    "imms": [],
+                    "label": "jump_label_1",
+                    "opcode": 93,
+                    "opstr": " v6",
+                    "regs": [
+                        6
+                    ],
+                    "set_label": true,
+                    "toString": "jump_label_1: lda v6"
+                },
+                {
+                    "flag": 16,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 94,
+                    "opstr": " v7",
+                    "regs": [
+                        7
+                    ],
+                    "set_label": false,
+                    "toString": "sta v7"
+                },
+                {
+                    "flag": 32,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 93,
+                    "opstr": " v7",
+                    "regs": [
+                        7
+                    ],
+                    "set_label": false,
+                    "toString": "lda v7"
+                },
+                {
+                    "flag": 48,
+                    "ids": [],
+                    "imms": [
+                        9
+                    ],
+                    "label": "",
+                    "opcode": 33,
+                    "opstr": " 0x9",
+                    "regs": [],
+                    "set_label": false,
+                    "toString": "inc 0x9"
+                },
+                {
+                    "flag": 16,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 94,
+                    "opstr": " v6",
+                    "regs": [
+                        6
+                    ],
+                    "set_label": false,
+                    "toString": "sta v6"
+                },
+                {
+                    "flag": 32,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 93,
+                    "opstr": " v7",
+                    "regs": [
+                        7
+                    ],
+                    "set_label": false,
+                    "toString": "lda v7"
+                },
+                {
+                    "flag": 48,
+                    "ids": [],
+                    "imms": [
+                        10
+                    ],
+                    "label": "",
+                    "opcode": 30,
+                    "opstr": " 0xa",
+                    "regs": [],
+                    "set_label": false,
+                    "toString": "tonumeric 0xa"
+                },
+                {
+                    "flag": 1,
+                    "ids": [
+                        "jump_label_2"
+                    ],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 76,
+                    "opstr": " jump_label_2",
+                    "regs": [],
+                    "set_label": false,
+                    "toString": "jmp jump_label_2"
+                },
+                {
+                    "flag": 32,
+                    "ids": [],
+                    "imms": [],
+                    "label": "jump_label_0",
+                    "opcode": 93,
+                    "opstr": " v4",
+                    "regs": [
+                        4
+                    ],
+                    "set_label": true,
+                    "toString": "jump_label_0: lda v4"
+                },
+                {
+                    "flag": 24,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 97,
+                    "opstr": "",
+                    "regs": [],
+                    "set_label": false,
+                    "toString": "return"
+                }
+            ],
+            "name": "com.example.myapplication.entry.ets.case.if_for.sumPositiveNumbers",
+            "params_num": 4,
+            "regs_num": 10,
+            "sign": "com.example.myapplication.entry.ets.case.if_for.sumPositiveNumbers:(any,any,any,any)",
+            "slots_num": 0,
+            "try_catch": []
+        },
+        {
+            "body_presence": false,
+            "id": 2448,
+            "instructions": [
+                {
+                    "flag": 0,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 68,
+                    "opstr": " v0, v4",
+                    "regs": [
+                        0,
+                        4
+                    ],
+                    "set_label": false,
+                    "toString": "mov v0, v4"
+                },
+                {
+                    "flag": 0,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 68,
+                    "opstr": " v1, v5",
+                    "regs": [
+                        1,
+                        5
+                    ],
+                    "set_label": false,
+                    "toString": "mov v1, v5"
+                },
+                {
+                    "flag": 0,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 68,
+                    "opstr": " v2, v6",
+                    "regs": [
+                        2,
+                        6
+                    ],
+                    "set_label": false,
+                    "toString": "mov v2, v6"
+                },
+                {
+                    "flag": 288,
+                    "ids": [
+                        "com.example.myapplication.entry.ets.case.lex.mainCase:(any,any,any)"
+                    ],
+                    "imms": [
+                        0,
+                        0
+                    ],
+                    "label": "",
+                    "opcode": 51,
+                    "opstr": " 0x0, 0x0, com.example.myapplication.entry.ets.case.lex.mainCase:(any,any,any)",
+                    "regs": [],
+                    "set_label": false,
+                    "toString": "definefunc 0x0, com.example.myapplication.entry.ets.case.lex.mainCase:(any,any,any), 0x0"
+                },
+                {
+                    "flag": 16,
+                    "ids": [],
+                    "imms": [
+                        0
+                    ],
+                    "label": "",
+                    "opcode": 118,
+                    "opstr": " 0x0",
+                    "regs": [],
+                    "set_label": false,
+                    "toString": "stmodulevar 0x0"
+                },
+                {
+                    "flag": 32,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 0,
+                    "opstr": "",
+                    "regs": [],
+                    "set_label": false,
+                    "toString": "ldundefined"
+                },
+                {
+                    "flag": 0,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 98,
+                    "opstr": "",
+                    "regs": [],
+                    "set_label": false,
+                    "toString": "returnundefined"
+                }
+            ],
+            "name": "com.example.myapplication.entry.ets.case.lex.func_main_0",
+            "params_num": 3,
+            "regs_num": 4,
+            "sign": "com.example.myapplication.entry.ets.case.lex.func_main_0:(any,any,any)",
+            "slots_num": 0,
+            "try_catch": []
+        },
+        {
+            "body_presence": false,
+            "id": 2420,
+            "instructions": [
+                {
+                    "flag": 0,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 68,
+                    "opstr": " v0, v11",
+                    "regs": [
+                        0,
+                        11
+                    ],
+                    "set_label": false,
+                    "toString": "mov v0, v11"
+                },
+                {
+                    "flag": 0,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 68,
+                    "opstr": " v1, v12",
+                    "regs": [
+                        1,
+                        12
+                    ],
+                    "set_label": false,
+                    "toString": "mov v1, v12"
+                },
+                {
+                    "flag": 0,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 68,
+                    "opstr": " v2, v13",
+                    "regs": [
+                        2,
+                        13
+                    ],
+                    "set_label": false,
+                    "toString": "mov v2, v13"
+                },
+                {
+                    "flag": 32,
+                    "ids": [],
+                    "imms": [
+                        5
+                    ],
+                    "label": "",
+                    "opcode": 95,
+                    "opstr": " 0x5",
+                    "regs": [],
+                    "set_label": false,
+                    "toString": "ldai 0x5"
+                },
+                {
+                    "flag": 16,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 94,
+                    "opstr": " v5",
+                    "regs": [
+                        5
+                    ],
+                    "set_label": false,
+                    "toString": "sta v5"
+                },
+                {
+                    "flag": 32,
+                    "ids": [],
+                    "imms": [
+                        10
+                    ],
+                    "label": "",
+                    "opcode": 95,
+                    "opstr": " 0xa",
+                    "regs": [],
+                    "set_label": false,
+                    "toString": "ldai 0xa"
+                },
+                {
+                    "flag": 16,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 94,
+                    "opstr": " v3",
+                    "regs": [
+                        3
+                    ],
+                    "set_label": false,
+                    "toString": "sta v3"
+                },
+                {
+                    "flag": 32,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 0,
+                    "opstr": "",
+                    "regs": [],
+                    "set_label": false,
+                    "toString": "ldundefined"
+                },
+                {
+                    "flag": 16,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 94,
+                    "opstr": " v4",
+                    "regs": [
+                        4
+                    ],
+                    "set_label": false,
+                    "toString": "sta v4"
+                },
+                {
+                    "flag": 32,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 93,
+                    "opstr": " v5",
+                    "regs": [
+                        5
+                    ],
+                    "set_label": false,
+                    "toString": "lda v5"
+                },
+                {
+                    "flag": 16,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 94,
+                    "opstr": " v7",
+                    "regs": [
+                        7
+                    ],
+                    "set_label": false,
+                    "toString": "sta v7"
+                },
+                {
+                    "flag": 32,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 93,
+                    "opstr": " v3",
+                    "regs": [
+                        3
+                    ],
+                    "set_label": false,
+                    "toString": "lda v3"
+                },
+                {
+                    "flag": 48,
+                    "ids": [],
+                    "imms": [
+                        0
+                    ],
+                    "label": "",
+                    "opcode": 19,
+                    "opstr": " v7, 0x0",
+                    "regs": [
+                        7
+                    ],
+                    "set_label": false,
+                    "toString": "greater 0x0, v7"
+                },
+                {
+                    "flag": 48,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 36,
+                    "opstr": "",
+                    "regs": [],
+                    "set_label": false,
+                    "toString": "isfalse"
+                },
+                {
+                    "flag": 19,
+                    "ids": [
+                        "jump_label_0"
+                    ],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 78,
+                    "opstr": " jump_label_0",
+                    "regs": [],
+                    "set_label": false,
+                    "toString": "jnez jump_label_0"
+                },
+                {
+                    "flag": 32,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 93,
+                    "opstr": " v5",
+                    "regs": [
+                        5
+                    ],
+                    "set_label": false,
+                    "toString": "lda v5"
+                },
+                {
+                    "flag": 16,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 94,
+                    "opstr": " v8",
+                    "regs": [
+                        8
+                    ],
+                    "set_label": false,
+                    "toString": "sta v8"
+                },
+                {
+                    "flag": 32,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 93,
+                    "opstr": " v3",
+                    "regs": [
+                        3
+                    ],
+                    "set_label": false,
+                    "toString": "lda v3"
+                },
+                {
+                    "flag": 48,
+                    "ids": [],
+                    "imms": [
+                        1
+                    ],
+                    "label": "",
+                    "opcode": 11,
+                    "opstr": " v8, 0x1",
+                    "regs": [
+                        8
+                    ],
+                    "set_label": false,
+                    "toString": "sub2 0x1, v8"
+                },
+                {
+                    "flag": 16,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 94,
+                    "opstr": " v7",
+                    "regs": [
+                        7
+                    ],
+                    "set_label": false,
+                    "toString": "sta v7"
+                },
+                {
+                    "flag": 32,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 93,
+                    "opstr": " v5",
+                    "regs": [
+                        5
+                    ],
+                    "set_label": false,
+                    "toString": "lda v5"
+                },
+                {
+                    "flag": 16,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 94,
+                    "opstr": " v9",
+                    "regs": [
+                        9
+                    ],
+                    "set_label": false,
+                    "toString": "sta v9"
+                },
+                {
+                    "flag": 32,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 93,
+                    "opstr": " v3",
+                    "regs": [
+                        3
+                    ],
+                    "set_label": false,
+                    "toString": "lda v3"
+                },
+                {
+                    "flag": 48,
+                    "ids": [],
+                    "imms": [
+                        2
+                    ],
+                    "label": "",
+                    "opcode": 10,
+                    "opstr": " v9, 0x2",
+                    "regs": [
+                        9
+                    ],
+                    "set_label": false,
+                    "toString": "add2 0x2, v9"
+                },
+                {
+                    "flag": 16,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 94,
+                    "opstr": " v8",
+                    "regs": [
+                        8
+                    ],
+                    "set_label": false,
+                    "toString": "sta v8"
+                },
+                {
+                    "flag": 32,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 93,
+                    "opstr": " v7",
+                    "regs": [
+                        7
+                    ],
+                    "set_label": false,
+                    "toString": "lda v7"
+                },
+                {
+                    "flag": 48,
+                    "ids": [],
+                    "imms": [
+                        3
+                    ],
+                    "label": "",
+                    "opcode": 10,
+                    "opstr": " v8, 0x3",
+                    "regs": [
+                        8
+                    ],
+                    "set_label": false,
+                    "toString": "add2 0x3, v8"
+                },
+                {
+                    "flag": 16,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 94,
+                    "opstr": " v4",
+                    "regs": [
+                        4
+                    ],
+                    "set_label": false,
+                    "toString": "sta v4"
+                },
+                {
+                    "flag": 1,
+                    "ids": [
+                        "jump_label_1"
+                    ],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 76,
+                    "opstr": " jump_label_1",
+                    "regs": [],
+                    "set_label": false,
+                    "toString": "jmp jump_label_1"
+                },
+                {
+                    "flag": 32,
+                    "ids": [],
+                    "imms": [
+                        2
+                    ],
+                    "label": "jump_label_0",
+                    "opcode": 95,
+                    "opstr": " 0x2",
+                    "regs": [],
+                    "set_label": true,
+                    "toString": "jump_label_0: ldai 0x2"
+                },
+                {
+                    "flag": 16,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 94,
+                    "opstr": " v7",
+                    "regs": [
+                        7
+                    ],
+                    "set_label": false,
+                    "toString": "sta v7"
+                },
+                {
+                    "flag": 32,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 93,
+                    "opstr": " v5",
+                    "regs": [
+                        5
+                    ],
+                    "set_label": false,
+                    "toString": "lda v5"
+                },
+                {
+                    "flag": 16,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 94,
+                    "opstr": " v8",
+                    "regs": [
+                        8
+                    ],
+                    "set_label": false,
+                    "toString": "sta v8"
+                },
+                {
+                    "flag": 32,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 93,
+                    "opstr": " v3",
+                    "regs": [
+                        3
+                    ],
+                    "set_label": false,
+                    "toString": "lda v3"
+                },
+                {
+                    "flag": 48,
+                    "ids": [],
+                    "imms": [
+                        4
+                    ],
+                    "label": "",
+                    "opcode": 12,
+                    "opstr": " v8, 0x4",
+                    "regs": [
+                        8
+                    ],
+                    "set_label": false,
+                    "toString": "mul2 0x4, v8"
+                },
+                {
+                    "flag": 16,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 94,
+                    "opstr": " v4",
+                    "regs": [
+                        4
+                    ],
+                    "set_label": false,
+                    "toString": "sta v4"
+                },
+                {
+                    "flag": 32,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 93,
+                    "opstr": " v4",
+                    "regs": [
+                        4
+                    ],
+                    "set_label": false,
+                    "toString": "lda v4"
+                },
+                {
+                    "flag": 16,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 94,
+                    "opstr": " v8",
+                    "regs": [
+                        8
+                    ],
+                    "set_label": false,
+                    "toString": "sta v8"
+                },
+                {
+                    "flag": 32,
+                    "ids": [],
+                    "imms": [
+                        50
+                    ],
+                    "label": "",
+                    "opcode": 95,
+                    "opstr": " 0x32",
+                    "regs": [],
+                    "set_label": false,
+                    "toString": "ldai 0x32"
+                },
+                {
+                    "flag": 48,
+                    "ids": [],
+                    "imms": [
+                        5
+                    ],
+                    "label": "",
+                    "opcode": 19,
+                    "opstr": " v8, 0x5",
+                    "regs": [
+                        8
+                    ],
+                    "set_label": false,
+                    "toString": "greater 0x5, v8"
+                },
+                {
+                    "flag": 48,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 36,
+                    "opstr": "",
+                    "regs": [],
+                    "set_label": false,
+                    "toString": "isfalse"
+                },
+                {
+                    "flag": 19,
+                    "ids": [
+                        "jump_label_2"
+                    ],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 78,
+                    "opstr": " jump_label_2",
+                    "regs": [],
+                    "set_label": false,
+                    "toString": "jnez jump_label_2"
+                },
+                {
+                    "flag": 32,
+                    "ids": [],
+                    "imms": [
+                        20
+                    ],
+                    "label": "",
+                    "opcode": 95,
+                    "opstr": " 0x14",
+                    "regs": [],
+                    "set_label": false,
+                    "toString": "ldai 0x14"
+                },
+                {
+                    "flag": 16,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 94,
+                    "opstr": " v8",
+                    "regs": [
+                        8
+                    ],
+                    "set_label": false,
+                    "toString": "sta v8"
+                },
+                {
+                    "flag": 32,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 93,
+                    "opstr": " v4",
+                    "regs": [
+                        4
+                    ],
+                    "set_label": false,
+                    "toString": "lda v4"
+                },
+                {
+                    "flag": 16,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 94,
+                    "opstr": " v9",
+                    "regs": [
+                        9
+                    ],
+                    "set_label": false,
+                    "toString": "sta v9"
+                },
+                {
+                    "flag": 32,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 93,
+                    "opstr": " v8",
+                    "regs": [
+                        8
+                    ],
+                    "set_label": false,
+                    "toString": "lda v8"
+                },
+                {
+                    "flag": 48,
+                    "ids": [],
+                    "imms": [
+                        6
+                    ],
+                    "label": "",
+                    "opcode": 11,
+                    "opstr": " v9, 0x6",
+                    "regs": [
+                        9
+                    ],
+                    "set_label": false,
+                    "toString": "sub2 0x6, v9"
+                },
+                {
+                    "flag": 16,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 94,
+                    "opstr": " v4",
+                    "regs": [
+                        4
+                    ],
+                    "set_label": false,
+                    "toString": "sta v4"
+                },
+                {
+                    "flag": 32,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 93,
+                    "opstr": " v4",
+                    "regs": [
+                        4
+                    ],
+                    "set_label": false,
+                    "toString": "lda v4"
+                },
+                {
+                    "flag": 16,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 94,
+                    "opstr": " v10",
+                    "regs": [
+                        10
+                    ],
+                    "set_label": false,
+                    "toString": "sta v10"
+                },
+                {
+                    "flag": 32,
+                    "ids": [],
+                    "imms": [
+                        2
+                    ],
+                    "label": "",
+                    "opcode": 95,
+                    "opstr": " 0x2",
+                    "regs": [],
+                    "set_label": false,
+                    "toString": "ldai 0x2"
+                },
+                {
+                    "flag": 48,
+                    "ids": [],
+                    "imms": [
+                        7
+                    ],
+                    "label": "",
+                    "opcode": 14,
+                    "opstr": " v10, 0x7",
+                    "regs": [
+                        10
+                    ],
+                    "set_label": false,
+                    "toString": "mod2 0x7, v10"
+                },
+                {
+                    "flag": 16,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 94,
+                    "opstr": " v9",
+                    "regs": [
+                        9
+                    ],
+                    "set_label": false,
+                    "toString": "sta v9"
+                },
+                {
+                    "flag": 32,
+                    "ids": [],
+                    "imms": [
+                        0
+                    ],
+                    "label": "",
+                    "opcode": 95,
+                    "opstr": " 0x0",
+                    "regs": [],
+                    "set_label": false,
+                    "toString": "ldai 0x0"
+                },
+                {
+                    "flag": 48,
+                    "ids": [],
+                    "imms": [
+                        8
+                    ],
+                    "label": "",
+                    "opcode": 40,
+                    "opstr": " v9, 0x8",
+                    "regs": [
+                        9
+                    ],
+                    "set_label": false,
+                    "toString": "stricteq 0x8, v9"
+                },
+                {
+                    "flag": 48,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 36,
+                    "opstr": "",
+                    "regs": [],
+                    "set_label": false,
+                    "toString": "isfalse"
+                },
+                {
+                    "flag": 19,
+                    "ids": [
+                        "jump_label_3"
+                    ],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 78,
+                    "opstr": " jump_label_3",
+                    "regs": [],
+                    "set_label": false,
+                    "toString": "jnez jump_label_3"
+                },
+                {
+                    "flag": 32,
+                    "ids": [],
+                    "imms": [
+                        2
+                    ],
+                    "label": "",
+                    "opcode": 95,
+                    "opstr": " 0x2",
+                    "regs": [],
+                    "set_label": false,
+                    "toString": "ldai 0x2"
+                },
+                {
+                    "flag": 16,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 94,
+                    "opstr": " v9",
+                    "regs": [
+                        9
+                    ],
+                    "set_label": false,
+                    "toString": "sta v9"
+                },
+                {
+                    "flag": 32,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 93,
+                    "opstr": " v4",
+                    "regs": [
+                        4
+                    ],
+                    "set_label": false,
+                    "toString": "lda v4"
+                },
+                {
+                    "flag": 16,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 94,
+                    "opstr": " v10",
+                    "regs": [
+                        10
+                    ],
+                    "set_label": false,
+                    "toString": "sta v10"
+                },
+                {
+                    "flag": 32,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 93,
+                    "opstr": " v9",
+                    "regs": [
+                        9
+                    ],
+                    "set_label": false,
+                    "toString": "lda v9"
+                },
+                {
+                    "flag": 48,
+                    "ids": [],
+                    "imms": [
+                        9
+                    ],
+                    "label": "",
+                    "opcode": 13,
+                    "opstr": " v10, 0x9",
+                    "regs": [
+                        10
+                    ],
+                    "set_label": false,
+                    "toString": "div2 0x9, v10"
+                },
+                {
+                    "flag": 16,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 94,
+                    "opstr": " v4",
+                    "regs": [
+                        4
+                    ],
+                    "set_label": false,
+                    "toString": "sta v4"
+                },
+                {
+                    "flag": 1,
+                    "ids": [
+                        "jump_label_4"
+                    ],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 76,
+                    "opstr": " jump_label_4",
+                    "regs": [],
+                    "set_label": false,
+                    "toString": "jmp jump_label_4"
+                },
+                {
+                    "flag": 32,
+                    "ids": [],
+                    "imms": [
+                        10
+                    ],
+                    "label": "jump_label_3",
+                    "opcode": 95,
+                    "opstr": " 0xa",
+                    "regs": [],
+                    "set_label": true,
+                    "toString": "jump_label_3: ldai 0xa"
+                },
+                {
+                    "flag": 16,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 94,
+                    "opstr": " v9",
+                    "regs": [
+                        9
+                    ],
+                    "set_label": false,
+                    "toString": "sta v9"
+                },
+                {
+                    "flag": 32,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 93,
+                    "opstr": " v4",
+                    "regs": [
+                        4
+                    ],
+                    "set_label": false,
+                    "toString": "lda v4"
+                },
+                {
+                    "flag": 16,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 94,
+                    "opstr": " v10",
+                    "regs": [
+                        10
+                    ],
+                    "set_label": false,
+                    "toString": "sta v10"
+                },
+                {
+                    "flag": 32,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 93,
+                    "opstr": " v9",
+                    "regs": [
+                        9
+                    ],
+                    "set_label": false,
+                    "toString": "lda v9"
+                },
+                {
+                    "flag": 48,
+                    "ids": [],
+                    "imms": [
+                        10
+                    ],
+                    "label": "",
+                    "opcode": 10,
+                    "opstr": " v10, 0xa",
+                    "regs": [
+                        10
+                    ],
+                    "set_label": false,
+                    "toString": "add2 0xa, v10"
+                },
+                {
+                    "flag": 16,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 94,
+                    "opstr": " v4",
+                    "regs": [
+                        4
+                    ],
+                    "set_label": false,
+                    "toString": "sta v4"
+                },
+                {
+                    "flag": 1,
+                    "ids": [
+                        "jump_label_1"
+                    ],
+                    "imms": [],
+                    "label": "jump_label_4",
+                    "opcode": 76,
+                    "opstr": " jump_label_1",
+                    "regs": [],
+                    "set_label": true,
+                    "toString": "jump_label_4: jmp jump_label_1"
+                },
+                {
+                    "flag": 32,
+                    "ids": [],
+                    "imms": [
+                        15
+                    ],
+                    "label": "jump_label_2",
+                    "opcode": 95,
+                    "opstr": " 0xf",
+                    "regs": [],
+                    "set_label": true,
+                    "toString": "jump_label_2: ldai 0xf"
+                },
+                {
+                    "flag": 16,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 94,
+                    "opstr": " v8",
+                    "regs": [
+                        8
+                    ],
+                    "set_label": false,
+                    "toString": "sta v8"
+                },
+                {
+                    "flag": 32,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 93,
+                    "opstr": " v4",
+                    "regs": [
+                        4
+                    ],
+                    "set_label": false,
+                    "toString": "lda v4"
+                },
+                {
+                    "flag": 16,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 94,
+                    "opstr": " v9",
+                    "regs": [
+                        9
+                    ],
+                    "set_label": false,
+                    "toString": "sta v9"
+                },
+                {
+                    "flag": 32,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 93,
+                    "opstr": " v8",
+                    "regs": [
+                        8
+                    ],
+                    "set_label": false,
+                    "toString": "lda v8"
+                },
+                {
+                    "flag": 48,
+                    "ids": [],
+                    "imms": [
+                        11
+                    ],
+                    "label": "",
+                    "opcode": 10,
+                    "opstr": " v9, 0xb",
+                    "regs": [
+                        9
+                    ],
+                    "set_label": false,
+                    "toString": "add2 0xb, v9"
+                },
+                {
+                    "flag": 16,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 94,
+                    "opstr": " v4",
+                    "regs": [
+                        4
+                    ],
+                    "set_label": false,
+                    "toString": "sta v4"
+                },
+                {
+                    "flag": 32,
+                    "ids": [],
+                    "imms": [],
+                    "label": "jump_label_1",
+                    "opcode": 93,
+                    "opstr": " v4",
+                    "regs": [
+                        4
+                    ],
+                    "set_label": true,
+                    "toString": "jump_label_1: lda v4"
+                },
+                {
+                    "flag": 24,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 97,
+                    "opstr": "",
+                    "regs": [],
+                    "set_label": false,
+                    "toString": "return"
+                }
+            ],
+            "name": "com.example.myapplication.entry.ets.case.lex.mainCase",
+            "params_num": 3,
+            "regs_num": 11,
+            "sign": "com.example.myapplication.entry.ets.case.lex.mainCase:(any,any,any)",
+            "slots_num": 0,
+            "try_catch": []
+        },
+        {
+            "body_presence": false,
+            "id": 3877,
             "instructions": [
                 {
                     "flag": 0,
@@ -1123,7 +2529,7 @@
                     ],
                     "imms": [],
                     "label": "",
-                    "opcode": 198,
+                    "opcode": 200,
                     "opstr": " \"hilog\"",
                     "regs": [],
                     "set_label": false,
@@ -1684,7 +3090,7 @@
                     ],
                     "imms": [],
                     "label": "",
-                    "opcode": 198,
+                    "opcode": 200,
                     "opstr": " \"hilog\"",
                     "regs": [],
                     "set_label": false,
@@ -1885,7 +3291,7 @@
         },
         {
             "body_presence": false,
-            "id": 2058,
+            "id": 3960,
             "instructions": [
                 {
                     "flag": 0,
@@ -2189,7 +3595,7 @@
                         1
                     ],
                     "label": "",
-                    "opcode": 192,
+                    "opcode": 193,
                     "opstr": " 0x1",
                     "regs": [],
                     "set_label": false,
@@ -2241,7 +3647,7 @@
                         0
                     ],
                     "label": "",
-                    "opcode": 192,
+                    "opcode": 193,
                     "opstr": " 0x0",
                     "regs": [],
                     "set_label": false,
@@ -2268,7 +3674,7 @@
         },
         {
             "body_presence": false,
-            "id": 2030,
+            "id": 3932,
             "instructions": [
                 {
                     "flag": 0,
@@ -2332,7 +3738,7 @@
                     ],
                     "imms": [],
                     "label": "",
-                    "opcode": 198,
+                    "opcode": 200,
                     "opstr": " \"UIAbility\"",
                     "regs": [],
                     "set_label": false,
@@ -2495,7 +3901,7 @@
         },
         {
             "body_presence": false,
-            "id": 2003,
+            "id": 3905,
             "instructions": [
                 {
                     "flag": 0,
@@ -2571,175 +3977,27 @@
                     "flag": 32,
                     "ids": [],
                     "imms": [
-                        0
+                        3
                     ],
                     "label": "",
                     "opcode": 120,
-                    "opstr": " 0x0",
+                    "opstr": " 0x3",
                     "regs": [],
                     "set_label": false,
-                    "toString": "ldexternalmodulevar 0x0"
+                    "toString": "ldexternalmodulevar 0x3"
                 },
                 {
                     "flag": 2064,
                     "ids": [
-                        "\"Person\""
+                        "\"mainCase\""
                     ],
                     "imms": [],
                     "label": "",
-                    "opcode": 198,
-                    "opstr": " \"Person\"",
+                    "opcode": 200,
+                    "opstr": " \"mainCase\"",
                     "regs": [],
                     "set_label": false,
-                    "toString": "throw.undefinedifholewithname \"Person\""
-                },
-                {
-                    "flag": 16,
-                    "ids": [],
-                    "imms": [],
-                    "label": "",
-                    "opcode": 94,
-                    "opstr": " v7",
-                    "regs": [
-                        7
-                    ],
-                    "set_label": false,
-                    "toString": "sta v7"
-                },
-                {
-                    "flag": 2208,
-                    "ids": [
-                        "\"Alice\""
-                    ],
-                    "imms": [],
-                    "label": "",
-                    "opcode": 62,
-                    "opstr": " \"Alice\"",
-                    "regs": [],
-                    "set_label": false,
-                    "toString": "lda.str \"Alice\""
-                },
-                {
-                    "flag": 16,
-                    "ids": [],
-                    "imms": [],
-                    "label": "",
-                    "opcode": 94,
-                    "opstr": " v8",
-                    "regs": [
-                        8
-                    ],
-                    "set_label": false,
-                    "toString": "sta v8"
-                },
-                {
-                    "flag": 32,
-                    "ids": [],
-                    "imms": [
-                        30
-                    ],
-                    "label": "",
-                    "opcode": 95,
-                    "opstr": " 0x1e",
-                    "regs": [],
-                    "set_label": false,
-                    "toString": "ldai 0x1e"
-                },
-                {
-                    "flag": 16,
-                    "ids": [],
-                    "imms": [],
-                    "label": "",
-                    "opcode": 94,
-                    "opstr": " v9",
-                    "regs": [
-                        9
-                    ],
-                    "set_label": false,
-                    "toString": "sta v9"
-                },
-                {
-                    "flag": 32,
-                    "ids": [],
-                    "imms": [
-                        0,
-                        3
-                    ],
-                    "label": "",
-                    "opcode": 8,
-                    "opstr": " v7, 0x0, 0x3",
-                    "regs": [
-                        7
-                    ],
-                    "set_label": false,
-                    "toString": "newobjrange 0x0, 0x3, v7"
-                },
-                {
-                    "flag": 16,
-                    "ids": [],
-                    "imms": [],
-                    "label": "",
-                    "opcode": 94,
-                    "opstr": " v5",
-                    "regs": [
-                        5
-                    ],
-                    "set_label": false,
-                    "toString": "sta v5"
-                },
-                {
-                    "flag": 32,
-                    "ids": [],
-                    "imms": [],
-                    "label": "",
-                    "opcode": 93,
-                    "opstr": " v5",
-                    "regs": [
-                        5
-                    ],
-                    "set_label": false,
-                    "toString": "lda v5"
-                },
-                {
-                    "flag": 16,
-                    "ids": [],
-                    "imms": [],
-                    "label": "",
-                    "opcode": 94,
-                    "opstr": " v8",
-                    "regs": [
-                        8
-                    ],
-                    "set_label": false,
-                    "toString": "sta v8"
-                },
-                {
-                    "flag": 32,
-                    "ids": [],
-                    "imms": [],
-                    "label": "",
-                    "opcode": 93,
-                    "opstr": " v8",
-                    "regs": [
-                        8
-                    ],
-                    "set_label": false,
-                    "toString": "lda v8"
-                },
-                {
-                    "flag": 2096,
-                    "ids": [
-                        "\"greet\""
-                    ],
-                    "imms": [
-                        2
-                    ],
-                    "label": "",
-                    "opcode": 66,
-                    "opstr": " 0x2, \"greet\"",
-                    "regs": [],
-                    "set_label": false,
-                    "toString": "ldobjbyname 0x2, \"greet\""
+                    "toString": "throw.undefinedifholewithname \"mainCase\""
                 },
                 {
                     "flag": 16,
@@ -2771,16 +4029,420 @@
                     "flag": 48,
                     "ids": [],
                     "imms": [
+                        0
+                    ],
+                    "label": "",
+                    "opcode": 41,
+                    "opstr": " 0x0",
+                    "regs": [],
+                    "set_label": false,
+                    "toString": "callarg0 0x0"
+                },
+                {
+                    "flag": 16,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 94,
+                    "opstr": " v5",
+                    "regs": [
+                        5
+                    ],
+                    "set_label": false,
+                    "toString": "sta v5"
+                },
+                {
+                    "flag": 32,
+                    "ids": [],
+                    "imms": [
                         4
                     ],
                     "label": "",
-                    "opcode": 45,
-                    "opstr": " v8, 0x4",
+                    "opcode": 120,
+                    "opstr": " 0x4",
+                    "regs": [],
+                    "set_label": false,
+                    "toString": "ldexternalmodulevar 0x4"
+                },
+                {
+                    "flag": 2064,
+                    "ids": [
+                        "\"sumPositiveNumbers\""
+                    ],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 200,
+                    "opstr": " \"sumPositiveNumbers\"",
+                    "regs": [],
+                    "set_label": false,
+                    "toString": "throw.undefinedifholewithname \"sumPositiveNumbers\""
+                },
+                {
+                    "flag": 16,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 94,
+                    "opstr": " v7",
+                    "regs": [
+                        7
+                    ],
+                    "set_label": false,
+                    "toString": "sta v7"
+                },
+                {
+                    "flag": 4128,
+                    "ids": [
+                        "{ 1 [ i32:1, ]}"
+                    ],
+                    "imms": [
+                        2
+                    ],
+                    "label": "",
+                    "opcode": 6,
+                    "opstr": " 0x2, { 1 [ i32:1, ]}",
+                    "regs": [],
+                    "set_label": false,
+                    "toString": "createarraywithbuffer 0x2, { 1 [ i32:1, ]}"
+                },
+                {
+                    "flag": 16,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 94,
+                    "opstr": " v8",
                     "regs": [
                         8
                     ],
                     "set_label": false,
-                    "toString": "callthis0 0x4, v8"
+                    "toString": "sta v8"
+                },
+                {
+                    "flag": 32,
+                    "ids": [],
+                    "imms": [
+                        2
+                    ],
+                    "label": "",
+                    "opcode": 95,
+                    "opstr": " 0x2",
+                    "regs": [],
+                    "set_label": false,
+                    "toString": "ldai 0x2"
+                },
+                {
+                    "flag": 16,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 94,
+                    "opstr": " v9",
+                    "regs": [
+                        9
+                    ],
+                    "set_label": false,
+                    "toString": "sta v9"
+                },
+                {
+                    "flag": 32,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 93,
+                    "opstr": " v9",
+                    "regs": [
+                        9
+                    ],
+                    "set_label": false,
+                    "toString": "lda v9"
+                },
+                {
+                    "flag": 48,
+                    "ids": [],
+                    "imms": [
+                        3
+                    ],
+                    "label": "",
+                    "opcode": 31,
+                    "opstr": " 0x3",
+                    "regs": [],
+                    "set_label": false,
+                    "toString": "neg 0x3"
+                },
+                {
+                    "flag": 16,
+                    "ids": [],
+                    "imms": [
+                        4,
+                        1
+                    ],
+                    "label": "",
+                    "opcode": 115,
+                    "opstr": " v8, 0x4, 0x1",
+                    "regs": [
+                        8
+                    ],
+                    "set_label": false,
+                    "toString": "stownbyindex 0x4, v8, 0x1"
+                },
+                {
+                    "flag": 32,
+                    "ids": [],
+                    "imms": [
+                        3
+                    ],
+                    "label": "",
+                    "opcode": 95,
+                    "opstr": " 0x3",
+                    "regs": [],
+                    "set_label": false,
+                    "toString": "ldai 0x3"
+                },
+                {
+                    "flag": 16,
+                    "ids": [],
+                    "imms": [
+                        6,
+                        2
+                    ],
+                    "label": "",
+                    "opcode": 115,
+                    "opstr": " v8, 0x6, 0x2",
+                    "regs": [
+                        8
+                    ],
+                    "set_label": false,
+                    "toString": "stownbyindex 0x6, v8, 0x2"
+                },
+                {
+                    "flag": 32,
+                    "ids": [],
+                    "imms": [
+                        4
+                    ],
+                    "label": "",
+                    "opcode": 95,
+                    "opstr": " 0x4",
+                    "regs": [],
+                    "set_label": false,
+                    "toString": "ldai 0x4"
+                },
+                {
+                    "flag": 16,
+                    "ids": [],
+                    "imms": [
+                        8,
+                        3
+                    ],
+                    "label": "",
+                    "opcode": 115,
+                    "opstr": " v8, 0x8, 0x3",
+                    "regs": [
+                        8
+                    ],
+                    "set_label": false,
+                    "toString": "stownbyindex 0x8, v8, 0x3"
+                },
+                {
+                    "flag": 32,
+                    "ids": [],
+                    "imms": [
+                        5
+                    ],
+                    "label": "",
+                    "opcode": 95,
+                    "opstr": " 0x5",
+                    "regs": [],
+                    "set_label": false,
+                    "toString": "ldai 0x5"
+                },
+                {
+                    "flag": 16,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 94,
+                    "opstr": " v9",
+                    "regs": [
+                        9
+                    ],
+                    "set_label": false,
+                    "toString": "sta v9"
+                },
+                {
+                    "flag": 32,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 93,
+                    "opstr": " v9",
+                    "regs": [
+                        9
+                    ],
+                    "set_label": false,
+                    "toString": "lda v9"
+                },
+                {
+                    "flag": 48,
+                    "ids": [],
+                    "imms": [
+                        10
+                    ],
+                    "label": "",
+                    "opcode": 31,
+                    "opstr": " 0xa",
+                    "regs": [],
+                    "set_label": false,
+                    "toString": "neg 0xa"
+                },
+                {
+                    "flag": 16,
+                    "ids": [],
+                    "imms": [
+                        11,
+                        4
+                    ],
+                    "label": "",
+                    "opcode": 115,
+                    "opstr": " v8, 0xb, 0x4",
+                    "regs": [
+                        8
+                    ],
+                    "set_label": false,
+                    "toString": "stownbyindex 0xb, v8, 0x4"
+                },
+                {
+                    "flag": 32,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 93,
+                    "opstr": " v8",
+                    "regs": [
+                        8
+                    ],
+                    "set_label": false,
+                    "toString": "lda v8"
+                },
+                {
+                    "flag": 16,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 94,
+                    "opstr": " v8",
+                    "regs": [
+                        8
+                    ],
+                    "set_label": false,
+                    "toString": "sta v8"
+                },
+                {
+                    "flag": 32,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 93,
+                    "opstr": " v7",
+                    "regs": [
+                        7
+                    ],
+                    "set_label": false,
+                    "toString": "lda v7"
+                },
+                {
+                    "flag": 48,
+                    "ids": [],
+                    "imms": [
+                        13
+                    ],
+                    "label": "",
+                    "opcode": 42,
+                    "opstr": " v8, 0xd",
+                    "regs": [
+                        8
+                    ],
+                    "set_label": false,
+                    "toString": "callarg1 0xd, v8"
+                },
+                {
+                    "flag": 16,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 94,
+                    "opstr": " v5",
+                    "regs": [
+                        5
+                    ],
+                    "set_label": false,
+                    "toString": "sta v5"
+                },
+                {
+                    "flag": 32,
+                    "ids": [],
+                    "imms": [
+                        0
+                    ],
+                    "label": "",
+                    "opcode": 120,
+                    "opstr": " 0x0",
+                    "regs": [],
+                    "set_label": false,
+                    "toString": "ldexternalmodulevar 0x0"
+                },
+                {
+                    "flag": 2064,
+                    "ids": [
+                        "\"AnimatorTest\""
+                    ],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 200,
+                    "opstr": " \"AnimatorTest\"",
+                    "regs": [],
+                    "set_label": false,
+                    "toString": "throw.undefinedifholewithname \"AnimatorTest\""
+                },
+                {
+                    "flag": 16,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 94,
+                    "opstr": " v7",
+                    "regs": [
+                        7
+                    ],
+                    "set_label": false,
+                    "toString": "sta v7"
+                },
+                {
+                    "flag": 32,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 93,
+                    "opstr": " v7",
+                    "regs": [
+                        7
+                    ],
+                    "set_label": false,
+                    "toString": "lda v7"
+                },
+                {
+                    "flag": 48,
+                    "ids": [],
+                    "imms": [
+                        15
+                    ],
+                    "label": "",
+                    "opcode": 41,
+                    "opstr": " 0xf",
+                    "regs": [],
+                    "set_label": false,
+                    "toString": "callarg0 0xf"
                 },
                 {
                     "flag": 32,
@@ -2802,7 +4464,7 @@
                     ],
                     "imms": [],
                     "label": "",
-                    "opcode": 198,
+                    "opcode": 200,
                     "opstr": " \"hilog\"",
                     "regs": [],
                     "set_label": false,
@@ -2840,14 +4502,14 @@
                         "\"info\""
                     ],
                     "imms": [
-                        6
+                        17
                     ],
                     "label": "",
                     "opcode": 66,
-                    "opstr": " 0x6, \"info\"",
+                    "opstr": " 0x11, \"info\"",
                     "regs": [],
                     "set_label": false,
-                    "toString": "ldobjbyname 0x6, \"info\""
+                    "toString": "ldobjbyname 0x11, \"info\""
                 },
                 {
                     "flag": 16,
@@ -2983,17 +4645,17 @@
                     "flag": 48,
                     "ids": [],
                     "imms": [
-                        8,
+                        19,
                         4
                     ],
                     "label": "",
                     "opcode": 49,
-                    "opstr": " v8, 0x8, 0x4",
+                    "opstr": " v8, 0x13, 0x4",
                     "regs": [
                         8
                     ],
                     "set_label": false,
-                    "toString": "callthisrange 0x8, 0x4, v8"
+                    "toString": "callthisrange 0x13, 0x4, v8"
                 },
                 {
                     "flag": 32,
@@ -3027,7 +4689,7 @@
         },
         {
             "body_presence": false,
-            "id": 2086,
+            "id": 3988,
             "instructions": [
                 {
                     "flag": 4128,
@@ -3146,7 +4808,7 @@
                     ],
                     "imms": [],
                     "label": "",
-                    "opcode": 198,
+                    "opcode": 200,
                     "opstr": " \"hilog\"",
                     "regs": [],
                     "set_label": false,
@@ -3523,7 +5185,7 @@
         },
         {
             "body_presence": false,
-            "id": 5017,
+            "id": 7086,
             "instructions": [
                 {
                     "flag": 0,
@@ -3776,7 +5438,7 @@
         },
         {
             "body_presence": false,
-            "id": 4852,
+            "id": 6921,
             "instructions": [
                 {
                     "flag": 0,
@@ -4515,7 +6177,7 @@
         },
         {
             "body_presence": false,
-            "id": 4880,
+            "id": 6949,
             "instructions": [
                 {
                     "flag": 0,
@@ -5254,7 +6916,7 @@
         },
         {
             "body_presence": false,
-            "id": 4908,
+            "id": 6977,
             "instructions": [
                 {
                     "flag": 0,
@@ -6229,7 +7891,7 @@
         },
         {
             "body_presence": false,
-            "id": 4936,
+            "id": 7005,
             "instructions": [
                 {
                     "flag": 0,
@@ -6612,7 +8274,7 @@
                         1
                     ],
                     "label": "",
-                    "opcode": 192,
+                    "opcode": 193,
                     "opstr": " 0x1",
                     "regs": [],
                     "set_label": false,
@@ -6664,7 +8326,7 @@
                         0
                     ],
                     "label": "",
-                    "opcode": 192,
+                    "opcode": 193,
                     "opstr": " 0x0",
                     "regs": [],
                     "set_label": false,
@@ -6757,7 +8419,7 @@
                         0
                     ],
                     "label": "",
-                    "opcode": 192,
+                    "opcode": 193,
                     "opstr": " 0x0",
                     "regs": [],
                     "set_label": false,
@@ -6855,7 +8517,7 @@
                         0
                     ],
                     "label": "",
-                    "opcode": 192,
+                    "opcode": 193,
                     "opstr": " 0x0",
                     "regs": [],
                     "set_label": false,
@@ -6990,7 +8652,7 @@
                         0
                     ],
                     "label": "",
-                    "opcode": 192,
+                    "opcode": 193,
                     "opstr": " 0x0",
                     "regs": [],
                     "set_label": false,
@@ -7017,7 +8679,7 @@
         },
         {
             "body_presence": false,
-            "id": 5126,
+            "id": 7195,
             "instructions": [
                 {
                     "flag": 0,
@@ -7612,7 +9274,7 @@
         },
         {
             "body_presence": false,
-            "id": 5044,
+            "id": 7113,
             "instructions": [
                 {
                     "flag": 0,
@@ -8635,7 +10297,7 @@
         },
         {
             "body_presence": false,
-            "id": 5072,
+            "id": 7141,
             "instructions": [
                 {
                     "flag": 4128,
@@ -9421,7 +11083,7 @@
         },
         {
             "body_presence": false,
-            "id": 4963,
+            "id": 7032,
             "instructions": [
                 {
                     "flag": 0,
@@ -9622,7 +11284,7 @@
         },
         {
             "body_presence": false,
-            "id": 5180,
+            "id": 7249,
             "instructions": [
                 {
                     "flag": 0,
@@ -9875,7 +11537,7 @@
         },
         {
             "body_presence": false,
-            "id": 4990,
+            "id": 7059,
             "instructions": [
                 {
                     "flag": 0,
@@ -10046,7 +11708,7 @@
         },
         {
             "body_presence": false,
-            "id": 5153,
+            "id": 7222,
             "instructions": [
                 {
                     "flag": 0,
@@ -10350,7 +12012,7 @@
         },
         {
             "body_presence": false,
-            "id": 5099,
+            "id": 7168,
             "instructions": [
                 {
                     "flag": 0,
@@ -10441,56 +12103,89 @@
     ],
     "literals": [
         {
-            "id": "0 0x1eb4",
-            "type": "literal",
-            "value": "{ 5 [ i32:2, string:\"4newTarget\", i32:0, string:\"this\", i32:1, ]}"
-        },
-        {
-            "id": "2 0xe3f",
-            "type": "literal",
-            "value": "{ 7 [ string:\"onCreate\", method:onCreate, method_affiliate:2, string:\"onWindowStageCreate\", method:onWindowStageCreate, method_affiliate:1, i32:2, ]}"
-        },
-        {
-            "id": "3 0xe22",
-            "type": "literal",
-            "value": "{ 5 [ i32:2, string:\"4newTarget\", i32:0, string:\"this\", i32:1, ]}"
-        },
-        {
-            "id": "5 0x5a7",
-            "type": "literal",
-            "value": "{ 4 [ string:\"greet\", method:greet, method_affiliate:0, i32:1, ]}"
-        },
-        {
-            "id": "6 0x1ed1",
+            "id": "0 0x26e7",
             "type": "literal",
             "value": "{ 13 [ string:\"setInitiallyProvidedValue\", method:setInitiallyProvidedValue, method_affiliate:1, string:\"updateStateVars\", method:updateStateVars, method_affiliate:1, string:\"purgeVariableDependenciesOnElmtId\", method:purgeVariableDependenciesOnElmtId, method_affiliate:1, string:\"aboutToBeDeleted\", method:aboutToBeDeleted, method_affiliate:0, i32:4, ]}"
         },
         {
-            "id": "1 0x1e98",
-            "modules": [],
-            "type": "module",
-            "value": ""
+            "id": "2 0x15eb",
+            "type": "literal",
+            "value": "{ 1 [ i32:1, ]}"
         },
         {
-            "id": "4 0xdd4",
-            "modules": [
-                "ModuleTag: REGULAR_IMPORT, local_name: Person, import_name: Person, module_request: @bundle:com.example.myapplication/entry/ets/case/class_",
-                "ModuleTag: REGULAR_IMPORT, local_name: UIAbility, import_name: default, module_request: @ohos:app.ability.UIAbility",
-                "ModuleTag: REGULAR_IMPORT, local_name: hilog, import_name: default, module_request: @ohos:hilog",
-                "ModuleTag: LOCAL_EXPORT, local_name: EntryAbility, export_name: default, module_request: @ohos:hilog"
-            ],
-            "size": 4,
-            "type": "module",
-            "value": "{ 4 [ ModuleTag: REGULAR_IMPORT, local_name: Person, import_name: Person, module_request: @bundle:com.example.myapplication/entry/ets/case/class_; ModuleTag: REGULAR_IMPORT, local_name: UIAbility, import_name: default, module_request: @ohos:app.ability.UIAbility; ModuleTag: REGULAR_IMPORT, local_name: hilog, import_name: default, module_request: @ohos:hilog; ModuleTag: LOCAL_EXPORT, local_name: EntryAbility, export_name: default, module_request: @ohos:hilog; ]}"
+            "id": "3 0x15ce",
+            "type": "literal",
+            "value": "{ 5 [ i32:2, string:\"4newTarget\", i32:0, string:\"this\", i32:1, ]}"
         },
         {
-            "id": "7 0x583",
+            "id": "4 0x5bc",
+            "type": "literal",
+            "value": "{ 16 [ string:\"duration\", i32:1500, string:\"easing\", string:\"friction\", string:\"delay\", i32:0, string:\"fill\", string:\"forwards\", string:\"direction\", string:\"normal\", string:\"iterations\", i32:3, string:\"begin\", i32:200, string:\"end\", i32:400, ]}"
+        },
+        {
+            "id": "8 0x26ca",
+            "type": "literal",
+            "value": "{ 5 [ i32:2, string:\"4newTarget\", i32:0, string:\"this\", i32:1, ]}"
+        },
+        {
+            "id": "9 0x15f4",
+            "type": "literal",
+            "value": "{ 7 [ string:\"onCreate\", method:onCreate, method_affiliate:2, string:\"onWindowStageCreate\", method:onWindowStageCreate, method_affiliate:1, i32:2, ]}"
+        },
+        {
+            "id": "1 0x26ae",
             "modules": [
-                "ModuleTag: LOCAL_EXPORT, local_name: Person, export_name: Person"
+                "\tMODULE_REQUEST_ARRAY: {\n\t}"
             ],
             "size": 1,
             "type": "module",
-            "value": "{ 1 [ ModuleTag: LOCAL_EXPORT, local_name: Person, export_name: Person; ]}"
+            "value": "{ 0 [\n\tMODULE_REQUEST_ARRAY: {\n\t};\n]}"
+        },
+        {
+            "id": "10 0x58a",
+            "modules": [
+                "\tMODULE_REQUEST_ARRAY: {\n\t\t0 : @ohos:animator,\n\t}",
+                "\tModuleTag: REGULAR_IMPORT, local_name: Animator, import_name: default, module_request: @ohos:animator",
+                "\tModuleTag: LOCAL_EXPORT, local_name: AnimatorTest, export_name: AnimatorTest"
+            ],
+            "size": 3,
+            "type": "module",
+            "value": "{ 2 [\n\tMODULE_REQUEST_ARRAY: {\n\t\t0 : @ohos:animator,\n\t};\n\tModuleTag: REGULAR_IMPORT, local_name: Animator, import_name: default, module_request: @ohos:animator;\n\tModuleTag: LOCAL_EXPORT, local_name: AnimatorTest, export_name: AnimatorTest;\n]}"
+        },
+        {
+            "id": "5 0x8b8",
+            "modules": [
+                "\tMODULE_REQUEST_ARRAY: {\n\t}",
+                "\tModuleTag: LOCAL_EXPORT, local_name: sumPositiveNumbers, export_name: sumPositiveNumbers"
+            ],
+            "size": 2,
+            "type": "module",
+            "value": "{ 1 [\n\tMODULE_REQUEST_ARRAY: {\n\t};\n\tModuleTag: LOCAL_EXPORT, local_name: sumPositiveNumbers, export_name: sumPositiveNumbers;\n]}"
+        },
+        {
+            "id": "6 0xd0b",
+            "modules": [
+                "\tMODULE_REQUEST_ARRAY: {\n\t}",
+                "\tModuleTag: LOCAL_EXPORT, local_name: mainCase, export_name: mainCase"
+            ],
+            "size": 2,
+            "type": "module",
+            "value": "{ 1 [\n\tMODULE_REQUEST_ARRAY: {\n\t};\n\tModuleTag: LOCAL_EXPORT, local_name: mainCase, export_name: mainCase;\n]}"
+        },
+        {
+            "id": "7 0x1564",
+            "modules": [
+                "\tMODULE_REQUEST_ARRAY: {\n\t\t0 : @ohos:hilog,\n\t\t1 : @ohos:app.ability.UIAbility,\n\t\t2 : @bundle:com.example.myapplication/entry/ets/case/lex,\n\t\t3 : @bundle:com.example.myapplication/entry/ets/case/if_for,\n\t\t4 : @bundle:com.example.myapplication/entry/ets/case/api_test,\n\t}",
+                "\tModuleTag: REGULAR_IMPORT, local_name: AnimatorTest, import_name: AnimatorTest, module_request: @bundle:com.example.myapplication/entry/ets/case/api_test",
+                "\tModuleTag: REGULAR_IMPORT, local_name: UIAbility, import_name: default, module_request: @ohos:app.ability.UIAbility",
+                "\tModuleTag: REGULAR_IMPORT, local_name: hilog, import_name: default, module_request: @ohos:hilog",
+                "\tModuleTag: REGULAR_IMPORT, local_name: mainCase, import_name: mainCase, module_request: @bundle:com.example.myapplication/entry/ets/case/lex",
+                "\tModuleTag: REGULAR_IMPORT, local_name: sumPositiveNumbers, import_name: sumPositiveNumbers, module_request: @bundle:com.example.myapplication/entry/ets/case/if_for",
+                "\tModuleTag: LOCAL_EXPORT, local_name: EntryAbility, export_name: default"
+            ],
+            "size": 7,
+            "type": "module",
+            "value": "{ 6 [\n\tMODULE_REQUEST_ARRAY: {\n\t\t0 : @ohos:hilog,\n\t\t1 : @ohos:app.ability.UIAbility,\n\t\t2 : @bundle:com.example.myapplication/entry/ets/case/lex,\n\t\t3 : @bundle:com.example.myapplication/entry/ets/case/if_for,\n\t\t4 : @bundle:com.example.myapplication/entry/ets/case/api_test,\n\t};\n\tModuleTag: REGULAR_IMPORT, local_name: AnimatorTest, import_name: AnimatorTest, module_request: @bundle:com.example.myapplication/entry/ets/case/api_test;\n\tModuleTag: REGULAR_IMPORT, local_name: UIAbility, import_name: default, module_request: @ohos:app.ability.UIAbility;\n\tModuleTag: REGULAR_IMPORT, local_name: hilog, import_name: default, module_request: @ohos:hilog;\n\tModuleTag: REGULAR_IMPORT, local_name: mainCase, import_name: mainCase, module_request: @bundle:com.example.myapplication/entry/ets/case/lex;\n\tModuleTag: REGULAR_IMPORT, local_name: sumPositiveNumbers, import_name: sumPositiveNumbers, module_request: @bundle:com.example.myapplication/entry/ets/case/if_for;\n\tModuleTag: LOCAL_EXPORT, local_name: EntryAbility, export_name: default;\n]}"
         }
     ],
     "opcodes": [
@@ -10655,6 +12350,7 @@
         "STPRIVATEPROPERTY",
         "TESTIN",
         "DEFINEFIELDBYNAME",
+        "DEFINEPROPERTYBYNAME",
         "CALLRUNTIME_NOTIFYCONCURRENTRESULT",
         "DEPRECATED_LDLEXENV",
         "WIDE_CREATEOBJECTWITHEXCLUDEDKEYS",
@@ -10690,33 +12386,47 @@
         "CALLRUNTIME_LDSENDABLECLASS",
         "DEPRECATED_NOT",
         "WIDE_LDOBJBYINDEX",
+        "CALLRUNTIME_LDSENDABLEEXTERNALMODULEVAR",
         "DEPRECATED_INC",
         "WIDE_STOBJBYINDEX",
         "THROW_UNDEFINEDIFHOLEWITHNAME",
+        "CALLRUNTIME_WIDELDSENDABLEEXTERNALMODULEVAR",
         "DEPRECATED_DEC",
         "WIDE_STOWNBYINDEX",
+        "CALLRUNTIME_NEWSENDABLEENV",
         "DEPRECATED_CALLARG0",
         "WIDE_COPYRESTARGS",
+        "CALLRUNTIME_WIDENEWSENDABLEENV",
         "DEPRECATED_CALLARG1",
         "WIDE_LDLEXVAR",
+        "CALLRUNTIME_STSENDABLEVAR",
         "DEPRECATED_CALLARGS2",
         "WIDE_STLEXVAR",
         "DEPRECATED_CALLARGS3",
         "WIDE_GETMODULENAMESPACE",
+        "CALLRUNTIME_WIDESTSENDABLEVAR",
         "DEPRECATED_CALLRANGE",
         "WIDE_STMODULEVAR",
+        "CALLRUNTIME_LDSENDABLEVAR",
         "DEPRECATED_CALLSPREAD",
         "WIDE_LDLOCALMODULEVAR",
         "DEPRECATED_CALLTHISRANGE",
         "WIDE_LDEXTERNALMODULEVAR",
+        "CALLRUNTIME_WIDELDSENDABLEVAR",
         "DEPRECATED_DEFINECLASSWITHBUFFER",
         "WIDE_LDPATCHVAR",
+        "CALLRUNTIME_ISTRUE",
         "DEPRECATED_RESUMEGENERATOR",
         "WIDE_STPATCHVAR",
+        "CALLRUNTIME_ISFALSE",
         "DEPRECATED_GETRESUMEMODE",
+        "CALLRUNTIME_LDLAZYMODULEVAR",
         "DEPRECATED_GETTEMPLATEOBJECT",
+        "CALLRUNTIME_WIDELDLAZYMODULEVAR",
         "DEPRECATED_DELOBJPROP",
+        "CALLRUNTIME_LDLAZYSENDABLEMODULEVAR",
         "DEPRECATED_SUSPENDGENERATOR",
+        "CALLRUNTIME_WIDELDLAZYSENDABLEMODULEVAR",
         "DEPRECATED_ASYNCFUNCTIONAWAITUNCAUGHT",
         "DEPRECATED_COPYDATAPROPERTIES",
         "DEPRECATED_SETOBJECTWITHPROTO",
@@ -10753,7 +12463,7 @@
             "body_presence": false,
             "conflict": false,
             "field_list": {},
-            "id": 678,
+            "id": 639,
             "name": "_ESSlotNumberAnnotation",
             "params_num": 0,
             "source_file": ""
@@ -10762,7 +12472,7 @@
             "body_presence": false,
             "conflict": false,
             "field_list": {},
-            "id": 520,
+            "id": 536,
             "name": "_ESTypeAnnotation",
             "params_num": 0,
             "source_file": ""
@@ -10771,7 +12481,7 @@
             "body_presence": false,
             "conflict": false,
             "field_list": {},
-            "id": 716,
+            "id": 677,
             "name": "_ESTypeInfoRecord",
             "params_num": 0,
             "source_file": ""
@@ -10781,11 +12491,11 @@
             "conflict": false,
             "field_list": {
                 "isCommonjs": "0x0",
-                "moduleRecordIdx": "0x583",
+                "moduleRecordIdx": "0x58a",
                 "pkgName@entry": "0x0"
             },
-            "id": 747,
-            "name": "com.example.myapplication.entry.ets.case.class_",
+            "id": 708,
+            "name": "com.example.myapplication.entry.ets.case.api_test",
             "params_num": 0,
             "source_file": ""
         },
@@ -10794,10 +12504,36 @@
             "conflict": false,
             "field_list": {
                 "isCommonjs": "0x0",
-                "moduleRecordIdx": "0xdd4",
+                "moduleRecordIdx": "0x8b8",
                 "pkgName@entry": "0x0"
             },
-            "id": 1861,
+            "id": 1748,
+            "name": "com.example.myapplication.entry.ets.case.if_for",
+            "params_num": 0,
+            "source_file": ""
+        },
+        {
+            "body_presence": false,
+            "conflict": false,
+            "field_list": {
+                "isCommonjs": "0x0",
+                "moduleRecordIdx": "0xd0b",
+                "pkgName@entry": "0x0"
+            },
+            "id": 2323,
+            "name": "com.example.myapplication.entry.ets.case.lex",
+            "params_num": 0,
+            "source_file": ""
+        },
+        {
+            "body_presence": false,
+            "conflict": false,
+            "field_list": {
+                "isCommonjs": "0x0",
+                "moduleRecordIdx": "0x1564",
+                "pkgName@entry": "0x0"
+            },
+            "id": 3763,
             "name": "com.example.myapplication.entry.ets.entryability.EntryAbility",
             "params_num": 0,
             "source_file": ""
@@ -10807,10 +12543,10 @@
             "conflict": false,
             "field_list": {
                 "isCommonjs": "0x0",
-                "moduleRecordIdx": "0x1e98",
+                "moduleRecordIdx": "0x26ae",
                 "pkgName@entry": "0x0"
             },
-            "id": 4752,
+            "id": 6821,
             "name": "com.example.myapplication.entry.ets.pages.Index",
             "params_num": 0,
             "source_file": ""

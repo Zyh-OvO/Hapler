@@ -120,7 +120,7 @@
                     ],
                     "imms": [],
                     "label": "",
-                    "opcode": 198,
+                    "opcode": 200,
                     "opstr": " \"Animator\"",
                     "regs": [],
                     "set_label": false,
@@ -2574,7 +2574,7 @@
                     "ids": [],
                     "imms": [],
                     "label": "",
-                    "opcode": 164,
+                    "opcode": 165,
                     "opstr": "",
                     "regs": [],
                     "set_label": false,
@@ -4330,7 +4330,7 @@
                     ],
                     "imms": [],
                     "label": "",
-                    "opcode": 198,
+                    "opcode": 200,
                     "opstr": " \"hilog\"",
                     "regs": [],
                     "set_label": false,
@@ -4891,7 +4891,7 @@
                     ],
                     "imms": [],
                     "label": "",
-                    "opcode": 198,
+                    "opcode": 200,
                     "opstr": " \"hilog\"",
                     "regs": [],
                     "set_label": false,
@@ -5396,7 +5396,7 @@
                         1
                     ],
                     "label": "",
-                    "opcode": 192,
+                    "opcode": 193,
                     "opstr": " 0x1",
                     "regs": [],
                     "set_label": false,
@@ -5448,7 +5448,7 @@
                         0
                     ],
                     "label": "",
-                    "opcode": 192,
+                    "opcode": 193,
                     "opstr": " 0x0",
                     "regs": [],
                     "set_label": false,
@@ -5539,7 +5539,7 @@
                     ],
                     "imms": [],
                     "label": "",
-                    "opcode": 198,
+                    "opcode": 200,
                     "opstr": " \"UIAbility\"",
                     "regs": [],
                     "set_label": false,
@@ -5794,7 +5794,7 @@
                     ],
                     "imms": [],
                     "label": "",
-                    "opcode": 198,
+                    "opcode": 200,
                     "opstr": " \"mainCase\"",
                     "regs": [],
                     "set_label": false,
@@ -5872,7 +5872,7 @@
                     ],
                     "imms": [],
                     "label": "",
-                    "opcode": 198,
+                    "opcode": 200,
                     "opstr": " \"sumPositiveNumbers\"",
                     "regs": [],
                     "set_label": false,
@@ -6200,7 +6200,7 @@
                     ],
                     "imms": [],
                     "label": "",
-                    "opcode": 198,
+                    "opcode": 200,
                     "opstr": " \"AnimatorTest\"",
                     "regs": [],
                     "set_label": false,
@@ -6265,7 +6265,7 @@
                     ],
                     "imms": [],
                     "label": "",
-                    "opcode": 198,
+                    "opcode": 200,
                     "opstr": " \"safeDivide\"",
                     "regs": [],
                     "set_label": false,
@@ -6385,7 +6385,7 @@
                     ],
                     "imms": [],
                     "label": "",
-                    "opcode": 198,
+                    "opcode": 200,
                     "opstr": " \"hilog\"",
                     "regs": [],
                     "set_label": false,
@@ -6729,7 +6729,7 @@
                     ],
                     "imms": [],
                     "label": "",
-                    "opcode": 198,
+                    "opcode": 200,
                     "opstr": " \"hilog\"",
                     "regs": [],
                     "set_label": false,
@@ -10195,7 +10195,7 @@
                         1
                     ],
                     "label": "",
-                    "opcode": 192,
+                    "opcode": 193,
                     "opstr": " 0x1",
                     "regs": [],
                     "set_label": false,
@@ -10247,7 +10247,7 @@
                         0
                     ],
                     "label": "",
-                    "opcode": 192,
+                    "opcode": 193,
                     "opstr": " 0x0",
                     "regs": [],
                     "set_label": false,
@@ -10340,7 +10340,7 @@
                         0
                     ],
                     "label": "",
-                    "opcode": 192,
+                    "opcode": 193,
                     "opstr": " 0x0",
                     "regs": [],
                     "set_label": false,
@@ -10438,7 +10438,7 @@
                         0
                     ],
                     "label": "",
-                    "opcode": 192,
+                    "opcode": 193,
                     "opstr": " 0x0",
                     "regs": [],
                     "set_label": false,
@@ -10573,7 +10573,7 @@
                         0
                     ],
                     "label": "",
-                    "opcode": 192,
+                    "opcode": 193,
                     "opstr": " 0x0",
                     "regs": [],
                     "set_label": false,
@@ -14061,60 +14061,68 @@
         {
             "id": "10 0x117c",
             "modules": [
-                "ModuleTag: LOCAL_EXPORT, local_name: safeDivide, export_name: safeDivide"
+                "\tMODULE_REQUEST_ARRAY: {\n\t}",
+                "\tModuleTag: LOCAL_EXPORT, local_name: safeDivide, export_name: safeDivide"
             ],
-            "size": 1,
+            "size": 2,
             "type": "module",
-            "value": "{ 1 [ ModuleTag: LOCAL_EXPORT, local_name: safeDivide, export_name: safeDivide; ]}"
+            "value": "{ 1 [\n\tMODULE_REQUEST_ARRAY: {\n\t};\n\tModuleTag: LOCAL_EXPORT, local_name: safeDivide, export_name: safeDivide;\n]}"
         },
         {
             "id": "12 0x5c2",
             "modules": [
-                "ModuleTag: REGULAR_IMPORT, local_name: Animator, import_name: default, module_request: @ohos:animator",
-                "ModuleTag: LOCAL_EXPORT, local_name: AnimatorTest, export_name: AnimatorTest, module_request: @ohos:animator"
+                "\tMODULE_REQUEST_ARRAY: {\n\t\t0 : @ohos:animator,\n\t}",
+                "\tModuleTag: REGULAR_IMPORT, local_name: Animator, import_name: default, module_request: @ohos:animator",
+                "\tModuleTag: LOCAL_EXPORT, local_name: AnimatorTest, export_name: AnimatorTest"
             ],
-            "size": 2,
+            "size": 3,
             "type": "module",
-            "value": "{ 2 [ ModuleTag: REGULAR_IMPORT, local_name: Animator, import_name: default, module_request: @ohos:animator; ModuleTag: LOCAL_EXPORT, local_name: AnimatorTest, export_name: AnimatorTest, module_request: @ohos:animator; ]}"
+            "value": "{ 2 [\n\tMODULE_REQUEST_ARRAY: {\n\t\t0 : @ohos:animator,\n\t};\n\tModuleTag: REGULAR_IMPORT, local_name: Animator, import_name: default, module_request: @ohos:animator;\n\tModuleTag: LOCAL_EXPORT, local_name: AnimatorTest, export_name: AnimatorTest;\n]}"
         },
         {
             "id": "2 0x2bd2",
-            "modules": [],
+            "modules": [
+                "\tMODULE_REQUEST_ARRAY: {\n\t}"
+            ],
+            "size": 1,
             "type": "module",
-            "value": ""
+            "value": "{ 0 [\n\tMODULE_REQUEST_ARRAY: {\n\t};\n]}"
         },
         {
             "id": "6 0xd43",
             "modules": [
-                "ModuleTag: LOCAL_EXPORT, local_name: mainCase, export_name: mainCase"
+                "\tMODULE_REQUEST_ARRAY: {\n\t}",
+                "\tModuleTag: LOCAL_EXPORT, local_name: mainCase, export_name: mainCase"
             ],
-            "size": 1,
+            "size": 2,
             "type": "module",
-            "value": "{ 1 [ ModuleTag: LOCAL_EXPORT, local_name: mainCase, export_name: mainCase; ]}"
+            "value": "{ 1 [\n\tMODULE_REQUEST_ARRAY: {\n\t};\n\tModuleTag: LOCAL_EXPORT, local_name: mainCase, export_name: mainCase;\n]}"
         },
         {
             "id": "7 0x8f0",
             "modules": [
-                "ModuleTag: LOCAL_EXPORT, local_name: sumPositiveNumbers, export_name: sumPositiveNumbers"
+                "\tMODULE_REQUEST_ARRAY: {\n\t}",
+                "\tModuleTag: LOCAL_EXPORT, local_name: sumPositiveNumbers, export_name: sumPositiveNumbers"
             ],
-            "size": 1,
+            "size": 2,
             "type": "module",
-            "value": "{ 1 [ ModuleTag: LOCAL_EXPORT, local_name: sumPositiveNumbers, export_name: sumPositiveNumbers; ]}"
+            "value": "{ 1 [\n\tMODULE_REQUEST_ARRAY: {\n\t};\n\tModuleTag: LOCAL_EXPORT, local_name: sumPositiveNumbers, export_name: sumPositiveNumbers;\n]}"
         },
         {
             "id": "8 0x1a4c",
             "modules": [
-                "ModuleTag: REGULAR_IMPORT, local_name: AnimatorTest, import_name: AnimatorTest, module_request: @bundle:com.example.myapplication/entry/ets/case/api_test",
-                "ModuleTag: REGULAR_IMPORT, local_name: UIAbility, import_name: default, module_request: @ohos:app.ability.UIAbility",
-                "ModuleTag: REGULAR_IMPORT, local_name: hilog, import_name: default, module_request: @ohos:hilog",
-                "ModuleTag: REGULAR_IMPORT, local_name: mainCase, import_name: mainCase, module_request: @bundle:com.example.myapplication/entry/ets/case/lex",
-                "ModuleTag: REGULAR_IMPORT, local_name: safeDivide, import_name: safeDivide, module_request: @bundle:com.example.myapplication/entry/ets/case/trap",
-                "ModuleTag: REGULAR_IMPORT, local_name: sumPositiveNumbers, import_name: sumPositiveNumbers, module_request: @bundle:com.example.myapplication/entry/ets/case/if_for",
-                "ModuleTag: LOCAL_EXPORT, local_name: EntryAbility, export_name: default, module_request: @ohos:hilog"
+                "\tMODULE_REQUEST_ARRAY: {\n\t\t0 : @ohos:hilog,\n\t\t1 : @ohos:app.ability.UIAbility,\n\t\t2 : @bundle:com.example.myapplication/entry/ets/case/lex,\n\t\t3 : @bundle:com.example.myapplication/entry/ets/case/if_for,\n\t\t4 : @bundle:com.example.myapplication/entry/ets/case/api_test,\n\t\t5 : @bundle:com.example.myapplication/entry/ets/case/trap,\n\t}",
+                "\tModuleTag: REGULAR_IMPORT, local_name: AnimatorTest, import_name: AnimatorTest, module_request: @bundle:com.example.myapplication/entry/ets/case/api_test",
+                "\tModuleTag: REGULAR_IMPORT, local_name: UIAbility, import_name: default, module_request: @ohos:app.ability.UIAbility",
+                "\tModuleTag: REGULAR_IMPORT, local_name: hilog, import_name: default, module_request: @ohos:hilog",
+                "\tModuleTag: REGULAR_IMPORT, local_name: mainCase, import_name: mainCase, module_request: @bundle:com.example.myapplication/entry/ets/case/lex",
+                "\tModuleTag: REGULAR_IMPORT, local_name: safeDivide, import_name: safeDivide, module_request: @bundle:com.example.myapplication/entry/ets/case/trap",
+                "\tModuleTag: REGULAR_IMPORT, local_name: sumPositiveNumbers, import_name: sumPositiveNumbers, module_request: @bundle:com.example.myapplication/entry/ets/case/if_for",
+                "\tModuleTag: LOCAL_EXPORT, local_name: EntryAbility, export_name: default"
             ],
-            "size": 7,
+            "size": 8,
             "type": "module",
-            "value": "{ 7 [ ModuleTag: REGULAR_IMPORT, local_name: AnimatorTest, import_name: AnimatorTest, module_request: @bundle:com.example.myapplication/entry/ets/case/api_test; ModuleTag: REGULAR_IMPORT, local_name: UIAbility, import_name: default, module_request: @ohos:app.ability.UIAbility; ModuleTag: REGULAR_IMPORT, local_name: hilog, import_name: default, module_request: @ohos:hilog; ModuleTag: REGULAR_IMPORT, local_name: mainCase, import_name: mainCase, module_request: @bundle:com.example.myapplication/entry/ets/case/lex; ModuleTag: REGULAR_IMPORT, local_name: safeDivide, import_name: safeDivide, module_request: @bundle:com.example.myapplication/entry/ets/case/trap; ModuleTag: REGULAR_IMPORT, local_name: sumPositiveNumbers, import_name: sumPositiveNumbers, module_request: @bundle:com.example.myapplication/entry/ets/case/if_for; ModuleTag: LOCAL_EXPORT, local_name: EntryAbility, export_name: default, module_request: @ohos:hilog; ]}"
+            "value": "{ 7 [\n\tMODULE_REQUEST_ARRAY: {\n\t\t0 : @ohos:hilog,\n\t\t1 : @ohos:app.ability.UIAbility,\n\t\t2 : @bundle:com.example.myapplication/entry/ets/case/lex,\n\t\t3 : @bundle:com.example.myapplication/entry/ets/case/if_for,\n\t\t4 : @bundle:com.example.myapplication/entry/ets/case/api_test,\n\t\t5 : @bundle:com.example.myapplication/entry/ets/case/trap,\n\t};\n\tModuleTag: REGULAR_IMPORT, local_name: AnimatorTest, import_name: AnimatorTest, module_request: @bundle:com.example.myapplication/entry/ets/case/api_test;\n\tModuleTag: REGULAR_IMPORT, local_name: UIAbility, import_name: default, module_request: @ohos:app.ability.UIAbility;\n\tModuleTag: REGULAR_IMPORT, local_name: hilog, import_name: default, module_request: @ohos:hilog;\n\tModuleTag: REGULAR_IMPORT, local_name: mainCase, import_name: mainCase, module_request: @bundle:com.example.myapplication/entry/ets/case/lex;\n\tModuleTag: REGULAR_IMPORT, local_name: safeDivide, import_name: safeDivide, module_request: @bundle:com.example.myapplication/entry/ets/case/trap;\n\tModuleTag: REGULAR_IMPORT, local_name: sumPositiveNumbers, import_name: sumPositiveNumbers, module_request: @bundle:com.example.myapplication/entry/ets/case/if_for;\n\tModuleTag: LOCAL_EXPORT, local_name: EntryAbility, export_name: default;\n]}"
         }
     ],
     "opcodes": [
@@ -14279,6 +14287,7 @@
         "STPRIVATEPROPERTY",
         "TESTIN",
         "DEFINEFIELDBYNAME",
+        "DEFINEPROPERTYBYNAME",
         "CALLRUNTIME_NOTIFYCONCURRENTRESULT",
         "DEPRECATED_LDLEXENV",
         "WIDE_CREATEOBJECTWITHEXCLUDEDKEYS",
@@ -14314,33 +14323,47 @@
         "CALLRUNTIME_LDSENDABLECLASS",
         "DEPRECATED_NOT",
         "WIDE_LDOBJBYINDEX",
+        "CALLRUNTIME_LDSENDABLEEXTERNALMODULEVAR",
         "DEPRECATED_INC",
         "WIDE_STOBJBYINDEX",
         "THROW_UNDEFINEDIFHOLEWITHNAME",
+        "CALLRUNTIME_WIDELDSENDABLEEXTERNALMODULEVAR",
         "DEPRECATED_DEC",
         "WIDE_STOWNBYINDEX",
+        "CALLRUNTIME_NEWSENDABLEENV",
         "DEPRECATED_CALLARG0",
         "WIDE_COPYRESTARGS",
+        "CALLRUNTIME_WIDENEWSENDABLEENV",
         "DEPRECATED_CALLARG1",
         "WIDE_LDLEXVAR",
+        "CALLRUNTIME_STSENDABLEVAR",
         "DEPRECATED_CALLARGS2",
         "WIDE_STLEXVAR",
         "DEPRECATED_CALLARGS3",
         "WIDE_GETMODULENAMESPACE",
+        "CALLRUNTIME_WIDESTSENDABLEVAR",
         "DEPRECATED_CALLRANGE",
         "WIDE_STMODULEVAR",
+        "CALLRUNTIME_LDSENDABLEVAR",
         "DEPRECATED_CALLSPREAD",
         "WIDE_LDLOCALMODULEVAR",
         "DEPRECATED_CALLTHISRANGE",
         "WIDE_LDEXTERNALMODULEVAR",
+        "CALLRUNTIME_WIDELDSENDABLEVAR",
         "DEPRECATED_DEFINECLASSWITHBUFFER",
         "WIDE_LDPATCHVAR",
+        "CALLRUNTIME_ISTRUE",
         "DEPRECATED_RESUMEGENERATOR",
         "WIDE_STPATCHVAR",
+        "CALLRUNTIME_ISFALSE",
         "DEPRECATED_GETRESUMEMODE",
+        "CALLRUNTIME_LDLAZYMODULEVAR",
         "DEPRECATED_GETTEMPLATEOBJECT",
+        "CALLRUNTIME_WIDELDLAZYMODULEVAR",
         "DEPRECATED_DELOBJPROP",
+        "CALLRUNTIME_LDLAZYSENDABLEMODULEVAR",
         "DEPRECATED_SUSPENDGENERATOR",
+        "CALLRUNTIME_WIDELDLAZYSENDABLEMODULEVAR",
         "DEPRECATED_ASYNCFUNCTIONAWAITUNCAUGHT",
         "DEPRECATED_COPYDATAPROPERTIES",
         "DEPRECATED_SETOBJECTWITHPROTO",
