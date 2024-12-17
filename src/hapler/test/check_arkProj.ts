@@ -5,6 +5,7 @@ import Logger, { LOG_LEVEL, LOG_MODULE_TYPE } from '../src/utils/logger';
 import { Mir2Text } from '../src/pass/mir/funcs/Mir2Text';
 import { ArkBuilder } from '../src/builder/arkir/ArkBuilder';
 import { Scene } from '../src/model/arkir/Scene';
+import { MirProj } from '../src/model/mir/MirProj';
 
 const logPath = 'targets/log/Abc2ArkIR.log';
 const logger = Logger.getLogger(LOG_MODULE_TYPE.ABC2ARKIR, 'Abc2ArkIRTest');
@@ -12,17 +13,17 @@ Logger.configure(logPath, LOG_LEVEL.DEBUG, LOG_LEVEL.DEBUG);
 
 
 let abcBuilder: AbcBuilder = new AbcBuilder();
-let arkProj: AbcProj = abcBuilder.build("./test/input/demos/demo_class_complex.json");
+let abcProj: AbcProj = abcBuilder.build("./test/input/demos/demo_class_complex.json");
 // let arkProj : AbcProj = abcBuilder.build("./test/demo_class_complex.json");
 
-let mirBuilder: MirBuilder = new MirBuilder(arkProj);
-// mirBuilder.build();s
-let arkModules = mirBuilder.build();
+let mirBuilder: MirBuilder = new MirBuilder(abcProj);
+// mirBuilder.build();
+let mirProj: MirProj = mirBuilder.build();
 // let arkModules = mirBuilder.buildTest("com.example.myapplication.entry.ets.case.branch_loop.test:(any,any,any,any)");
 // let arkModules = mirBuilder.buildTest("com.example.myapplication.entry.ets.case.class_complex.func_main_0:(any,any,any)");
 
 let pass = new Mir2Text();
-let insts = pass.run(arkModules.mirModules[0].entry);
+let insts = pass.run(mirProj.mirModules[0].entry);
 for (let inst of insts) {
     console.log(inst);
 }
@@ -30,7 +31,7 @@ for (let inst of insts) {
 // let mirModuleBuilder : MirModuleBuilder = new MirModuleBuilder(arkProj);
 // let arkModules : ArkModule[] = mirModuleBuilder.build();
 
-let arkBuilder: ArkBuilder = new ArkBuilder(arkModules);
+let arkBuilder: ArkBuilder = new ArkBuilder(mirProj);
 let scene: Scene = arkBuilder.build();
 
 for (let arkfile of scene.getFiles()) {

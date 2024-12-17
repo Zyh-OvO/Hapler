@@ -49,21 +49,21 @@ export class ModuleBuilder {
         return this.exportVars_[index];
     }
 
-    static fromModule(abcProj: AbcProj, name: string, mgr: MirFuncPassMgr): MirModule {
-        let module_ = abcProj.findModule(name);
-        if(!module_){
-            return Asserts.todo(`module ${name} not found`);
+    static fromModule(abcProj: AbcProj, moduleName: string, mgr: MirFuncPassMgr): MirModule {
+        let module_ = abcProj.findModule(moduleName);
+        if (!module_) {
+            return Asserts.todo(`module ${moduleName} not found`);
         }
         let builder = new ModuleBuilder(abcProj, module_);
-        let entryName = name + ".func_main_0:(any,any,any)";
+        let entryName = moduleName + ".func_main_0:(any,any,any)";
         //todo name2entryname
         return builder.fromEntry(entryName, mgr);
     }
 
-    fromEntry(name: string, mgr: MirFuncPassMgr): MirModule {
-        let entry = this.abcProj_.findFunc(name)!;
-        let builder = new FuncBuilder(this, entry, 0, mgr);
-        let mirModule = new MirModule(name, builder.build());
+    fromEntry(sign: string, mgr: MirFuncPassMgr): MirModule {
+        let entryFunc = this.abcProj_.findFunc(sign)!;
+        let builder = new FuncBuilder(this, entryFunc, 0, mgr);
+        let mirModule = new MirModule(sign, builder.build());
         return mirModule;
     }
 }

@@ -256,7 +256,7 @@ export class Abc2Mir {
                     regs.acc = arkBlock.push(new MirInstinct(MirInstinctOp.CopyDataProperties, [to, from]));
                     break;
                 }
-                // case AbcOp.DEFINEPROPERTYBYNAME:
+                case AbcOp.DEFINEPROPERTYBYNAME:
                 case AbcOp.DEFINEFIELDBYNAME: {
                     let obj = regs.getReg(inst.regs[0]);
                     let key = new MirStr(inst.getStr(0));
@@ -896,48 +896,48 @@ export class Abc2Mir {
                 case AbcOp.CALLRUNTIME_LDSENDABLECLASS: {
                     Asserts.todo("ld sendable class");
                 }
-                // case AbcOp.CALLRUNTIME_LDSENDABLEEXTERNALMODULEVAR: {
-                //     Asserts.todo("ld sendable external module var");
-                // }
-                // case AbcOp.CALLRUNTIME_WIDELDSENDABLEEXTERNALMODULEVAR: {
-                //     Asserts.todo("wide ld sendable external module var");
-                // }
-                // case AbcOp.CALLRUNTIME_NEWSENDABLEENV: {
-                //     Asserts.todo("new sendable env");
-                // }
-                // case AbcOp.CALLRUNTIME_WIDENEWSENDABLEENV: {
-                //     Asserts.todo("wide new sendable env");
-                // }
-                // case AbcOp.CALLRUNTIME_LDSENDABLEVAR: {
-                //     Asserts.todo("ld sendable var");
-                // }
-                // case AbcOp.CALLRUNTIME_STSENDABLEVAR: {
-                //     Asserts.todo("st sendable var");
-                // }
-                // case AbcOp.CALLRUNTIME_WIDELDSENDABLEVAR: {
-                //     Asserts.todo("wide ld sendable var");
-                // }
-                // case AbcOp.CALLRUNTIME_WIDESTSENDABLEVAR: {
-                //     Asserts.todo("wide st sendable var");
-                // }
-                // case AbcOp.CALLRUNTIME_ISFALSE: {
-                //     let acc = regs.acc;
-                //     regs.acc = arkBlock.push(new MirInstinct(MirInstinctOp.IsFalse, [acc]));
-                //     break;
-                // }
-                // case AbcOp.CALLRUNTIME_ISTRUE: {
-                //     let acc = regs.acc;
-                //     regs.acc = arkBlock.push(new MirInstinct(MirInstinctOp.isTrue, [acc]));
-                //     break;
-                // }
-                // case AbcOp.CALLRUNTIME_LDLAZYMODULEVAR:
-                // case AbcOp.CALLRUNTIME_WIDELDLAZYMODULEVAR:
-                // case AbcOp.CALLRUNTIME_LDLAZYSENDABLEMODULEVAR:
-                // case AbcOp.CALLRUNTIME_WIDELDLAZYSENDABLEMODULEVAR: {
-                //     let index = inst.imms[0];
-                //     regs.acc = this.funcBulder.moduleBuilder().getOrInitImportVar(index);
-                //     break;
-                // }
+                case AbcOp.CALLRUNTIME_LDSENDABLEEXTERNALMODULEVAR: {
+                    Asserts.todo("ld sendable external module var");
+                }
+                case AbcOp.CALLRUNTIME_WIDELDSENDABLEEXTERNALMODULEVAR: {
+                    Asserts.todo("wide ld sendable external module var");
+                }
+                case AbcOp.CALLRUNTIME_NEWSENDABLEENV: {
+                    Asserts.todo("new sendable env");
+                }
+                case AbcOp.CALLRUNTIME_WIDENEWSENDABLEENV: {
+                    Asserts.todo("wide new sendable env");
+                }
+                case AbcOp.CALLRUNTIME_LDSENDABLEVAR: {
+                    Asserts.todo("ld sendable var");
+                }
+                case AbcOp.CALLRUNTIME_STSENDABLEVAR: {
+                    Asserts.todo("st sendable var");
+                }
+                case AbcOp.CALLRUNTIME_WIDELDSENDABLEVAR: {
+                    Asserts.todo("wide ld sendable var");
+                }
+                case AbcOp.CALLRUNTIME_WIDESTSENDABLEVAR: {
+                    Asserts.todo("wide st sendable var");
+                }
+                case AbcOp.CALLRUNTIME_ISFALSE: {
+                    let acc = regs.acc;
+                    regs.acc = arkBlock.push(new MirInstinct(MirInstinctOp.IsFalse, [acc]));
+                    break;
+                }
+                case AbcOp.CALLRUNTIME_ISTRUE: {
+                    let acc = regs.acc;
+                    regs.acc = arkBlock.push(new MirInstinct(MirInstinctOp.isTrue, [acc]));
+                    break;
+                }
+                case AbcOp.CALLRUNTIME_LDLAZYMODULEVAR:
+                case AbcOp.CALLRUNTIME_WIDELDLAZYMODULEVAR:
+                case AbcOp.CALLRUNTIME_LDLAZYSENDABLEMODULEVAR:
+                case AbcOp.CALLRUNTIME_WIDELDLAZYSENDABLEMODULEVAR: {
+                    let index = inst.imms[0];
+                    regs.acc = this.funcBulder.moduleBuilder().getOrInitImportVar(index);
+                    break;
+                }
                 // ----------------call runtime end----------------
                 // ----------------to number begin----------------
                 case AbcOp.TONUMBER:

@@ -12,8 +12,9 @@ import { ModuleBuilder } from "./ModuleBuilder";
 
 export class MirBuilder {
     abcProj: AbcProj;
-    constructor(arkProj: AbcProj) {
-        this.abcProj = arkProj;
+
+    constructor(abcProj: AbcProj) {
+        this.abcProj = abcProj;
     }
 
     build(): MirProj {
@@ -38,11 +39,11 @@ export class MirBuilder {
         return proj;
     }
 
-    buildTest(name: string, mgr: MirFuncPassMgr): MirProj {
+    buildTest(moduleName: string, mgr: MirFuncPassMgr): MirProj {
         let proj = new MirProj();
 
         for (let [key, module] of this.abcProj.modules) {
-            if (key === name) {
+            if (key === moduleName) {
                 proj.addModule(this.buildModule(key, mgr));
             }
         }
@@ -50,8 +51,8 @@ export class MirBuilder {
         return proj;
     }
 
-    buildModule(entry: string, mgr: MirFuncPassMgr): MirModule {
-        let builder = ModuleBuilder.fromModule(this.abcProj, entry, mgr);
-        return builder;
+    buildModule(moduleName: string, mgr: MirFuncPassMgr): MirModule {
+        let mirModule: MirModule = ModuleBuilder.fromModule(this.abcProj, moduleName, mgr);
+        return mirModule;
     }
 }

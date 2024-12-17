@@ -41,6 +41,7 @@ export class Mir2Text implements MirFuncPass<string[]> {
     run(t: MirFunc): string[] {
         let fmt = new CacheFmt();
         let insts = [];
+        logger.info(`Function: ${t.name}`);
         for (let block of t.blocks) {
             insts.push(`:${block.label}`)
             for (let inst of block.stmts()) {

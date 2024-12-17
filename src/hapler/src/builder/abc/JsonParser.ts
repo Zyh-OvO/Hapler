@@ -12,10 +12,10 @@ const logger = Logger.getLogger(LOG_MODULE_TYPE.ABC2ARKIR, 'JsonParser');
 
 export class JsonParser {
     jsdata: any;
-    arkProj: AbcProj;
+    abcProj: AbcProj;
     constructor(jsdata: any) {
         this.jsdata = jsdata;
-        this.arkProj = new AbcProj();
+        this.abcProj = new AbcProj();
     }
 
     static fromPath(path: string): AbcProj {
@@ -23,7 +23,7 @@ export class JsonParser {
         let panda = JSON.parse(data);
         let parse = new JsonParser(panda);
         parse.parse();
-        return parse.arkProj;
+        return parse.abcProj;
     }
 
     parse() {
@@ -53,8 +53,8 @@ export class JsonParser {
             }
             let abcInst = this.parseInst(inst);
             block.append(abcInst);
-            if (index < obj["instructions"].length - 1 && 
-                !obj["instructions"][index + 1]["label"] && 
+            if (index < obj["instructions"].length - 1 &&
+                !obj["instructions"][index + 1]["label"] &&
                 (abcInst.hasFlag(AbcFlags.JUMP) || abcInst.hasFlag(AbcFlags.COND) || abcInst.hasFlag(AbcFlags.RETURN) || abcInst.hasFlag(AbcFlags.THROWING))) {
                 const newBlockLabel = `label_${index}`;
                 logger.info(`label_${index}`);
@@ -71,10 +71,10 @@ export class JsonParser {
             func.body.addTrap(trap_["exception_record"], tries, catches);
         }
         let exit = func.block("exit");
-        this.arkProj.funcs.set(func.sign,func);
+        this.abcProj.funcs.set(func.sign, func);
     }
 
-    getBlockSection(blocks:AbcBlock[], startLabel:string, endLabel:string): AbcBlock[]{
+    getBlockSection(blocks: AbcBlock[], startLabel: string, endLabel: string): AbcBlock[] {
         let ret: AbcBlock[] = [];
         let adding = false;
         for (let i = 0; i < blocks.length; i++) {
@@ -111,10 +111,10 @@ export class JsonParser {
 
     parseRecord(obj: any) {
         logger.info(obj["name"]);
-        if(!obj["name"].startsWith("_")) {
+        if (!obj["name"].startsWith("_")) {
             let module_ = new AbcModule(obj["id"], obj["name"], obj["params_num"], obj["conflict"], obj["body_presence"]);
             module_.setModuleRecordIdx(obj["field_list"]["moduleRecordIdx"]);
-            this.arkProj.modules.set(module_.name, module_);
+            this.abcProj.modules.set(module_.name, module_);
         }
     }
 
@@ -127,11 +127,11 @@ export class JsonParser {
     parseLiteral(obj: any) {
         if (obj["type"] === "module") {
             let index = obj["id"].replace(/.*\s+(0x[a-fA-F0-9]+)/, "$1");
-            let module_ = this.arkProj.findModuleByModuleRecordIdx(index);
+            let module_ = this.abcProj.findModuleByModuleRecordIdx(index);
             if (module_) {
                 let imports_: AbcImport[] = [];
                 let exports_: AbcExport[] = [];
-    
+
                 for (let moduleTag of obj["modules"]) {
                     if (moduleTag.trim().startsWith("MODULE_REQUEST_ARRAY")) {
                         continue;
@@ -143,30 +143,30 @@ export class JsonParser {
                         exports_.push(new AbcExport(parts.localName, parts.exportName!));
                     }
                 }
-    
+
                 module_.setImports(imports_);
                 module_.setExports(exports_);
             }
         }
     }
-    
-    private parseModuleTag(moduleTag: string): { 
-        tag: string; 
-        localName: string; 
-        importName?: string; 
-        exportName?: string; 
-        moduleRequest?: string; 
+
+    private parseModuleTag(moduleTag: string): {
+        tag: string;
+        localName: string;
+        importName?: string;
+        exportName?: string;
+        moduleRequest?: string;
     } {
         moduleTag = moduleTag.trim();
 
         const parts = moduleTag.slice("ModuleTag:".length).split(",");
-    
+
         let tag = "";
         let localName = "";
         let nameType = "";
         let name = "";
         let moduleRequest = "";
-    
+
         for (let part of parts) {
             part = part.trim();
             if (part.startsWith("local_name:")) {
@@ -181,18 +181,18 @@ export class JsonParser {
                 tag = part.trim();
             }
         }
-    
+
         if (!tag || !localName || !nameType || !name) {
             throw new Error(`Missing required fields in moduleTag: ${moduleTag}`);
         }
-    
+
         if (tag === "REGULAR_IMPORT") {
             return { tag, localName, importName: name, moduleRequest };
         } else if (tag === "LOCAL_EXPORT") {
             return { tag, localName, exportName: name };
         }
-    
+
         throw new Error(`Unknown tag type: ${tag}`);
     }
-    
+
 }

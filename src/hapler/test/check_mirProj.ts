@@ -1,36 +1,37 @@
 import { AbcBuilder } from "../src/builder/abc/AbcBuilder";
 import { MirBuilder } from "../src/builder/mir/MirBuilder";
 import { AbcProj } from "../src/model/abc/AbcProj";
+import { MirProj } from "../src/model/mir/MirProj";
 import { MirFuncPassMgr } from "../src/pass/mir/FuncPass";
 import { BlockNaming } from "../src/pass/mir/funcs/BlockNaming";
+import { CheckRegExist } from "../src/pass/mir/funcs/CheckRegExist";
 import { ClassDefine } from "../src/pass/mir/funcs/ClassDefine";
 import { LocalNaming } from "../src/pass/mir/funcs/LocalNaming";
 import { Mir2Text } from "../src/pass/mir/funcs/Mir2Text";
 import { PhiElimination } from "../src/pass/mir/funcs/PhiElimination";
 import { ReachDef } from "../src/pass/mir/funcs/ReachDef";
+import Logger, { LOG_LEVEL, LOG_MODULE_TYPE } from '../src/utils/logger';
+
+const logPath = 'targets/log/Abc2MirTest.log';
+Logger.configure(logPath, LOG_LEVEL.DEBUG, LOG_LEVEL.DEBUG);
 
 let abcBuilder: AbcBuilder = new AbcBuilder();
-let arkProj: AbcProj = abcBuilder.build("./test/demo_class_complex.json");
-
-let mirModuleBuilder: MirBuilder = new MirBuilder(arkProj);
+let abcProj: AbcProj = abcBuilder.build("./test/input/demos/demo_api.json");
+let mirBuilder: MirBuilder = new MirBuilder(abcProj);
 let mgr = new MirFuncPassMgr([
     // // run reg pass
     // // reach def, mirreg -> phi -> copy
     Mir2Text,
     ReachDef,
     Mir2Text,
-    // PhiElimination,
-    // CheckRegs,
+    PhiElimination,
+    CheckRegExist,
     // ClassDefine,
     // BlockNaming,
     // LocalNaming,
     // // general pass
     // ClassDefine,
 ]);
-let arkModule = mirModuleBuilder.buildTest("com.example.myapplication.entry.ets.case.class_complex", mgr);
-let entry = arkModule.mirModules[0].entry;
-let pass = new Mir2Text();
-let insts = pass.run(entry);
-for (let inst of insts) {
-    console.log(inst);
-}
+
+// let mirProj: MirProj = mirBuilder.buildTest("com.example.myapplication.entry.ets.case.class_complex", mgr);
+let mirProj: MirProj = mirBuilder.build();
