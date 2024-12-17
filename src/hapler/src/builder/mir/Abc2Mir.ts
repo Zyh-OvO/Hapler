@@ -172,7 +172,7 @@ export class Abc2Mir {
                     let items: MirStmt[] = [];
                     for (let item of buffer) {
                         switch (item.litType) {
-                            case AbcLitType.I32: {
+                            case AbcLitType.INT: {
                                 items.push(new MirNum(item.value as number));
                                 break;
                             }
@@ -193,7 +193,8 @@ export class Abc2Mir {
                     let properties: MirStmt[] = [];
                     for (let lit of buffer) {
                         switch (lit.litType) {
-                            case AbcLitType.I32: {
+                            case AbcLitType.NULL_VALUE:
+                            case AbcLitType.INT: {
                                 properties.push(new MirNum(lit.value as number));
                                 break;
                             }
@@ -202,7 +203,7 @@ export class Abc2Mir {
                                 break;
                             }
                             default: {
-                                Asserts.unreachable("create object with buffer");
+                                Asserts.unreachable(`${inst.toString()}: create object with buffer`);
                             }
                         }
                     }
