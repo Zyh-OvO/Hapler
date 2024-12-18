@@ -1,6 +1,7 @@
 import { VisitMirFunc } from "../../../common/mir/VisitMirFunc";
 import { MirReg, MirStmt } from "../../../model/mir/Mir";
 import { MirFunc } from "../../../model/mir/MirFunc";
+import { Asserts } from "../../../utils/Asserts";
 import { MirFuncPass } from "../FuncPass";
 
 export class CheckRegExist implements MirFuncPass {
@@ -15,12 +16,8 @@ export class CheckRegExist implements MirFuncPass {
         visitor.visit((stmt: MirStmt) => {
             if (stmt instanceof MirReg) { // Replace usesReg() with the actual method/property to check for MirReg
                 hasReg = true;
-                console.log(`MirFunc contains MirReg after PhiElimination:`, stmt);
+                Asserts.todo(`MirReg exist after reachDef: ${stmt}`)
             }
         });
-
-        // if (!hasReg) {
-        //     console.log(`No statement uses MirReg in function: ${t.name}`);
-        // }
     }
 }
