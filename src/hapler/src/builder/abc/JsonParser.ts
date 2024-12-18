@@ -111,7 +111,7 @@ export class JsonParser {
 
     parseRecord(obj: any) {
         logger.info(obj["name"]);
-        if (!obj["name"].startsWith("_")) {
+        if (!obj["name"].startsWith("_") && !obj["name"].startsWith("@")) {
             let module_ = new AbcModule(obj["id"], obj["name"], obj["params_num"], obj["conflict"], obj["body_presence"]);
             module_.setModuleRecordIdx(obj["field_list"]["moduleRecordIdx"]);
             this.abcProj.modules.set(module_.name, module_);
