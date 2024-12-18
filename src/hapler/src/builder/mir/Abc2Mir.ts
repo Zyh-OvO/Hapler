@@ -788,7 +788,7 @@ export class Abc2Mir {
                 }
                 case AbcOp.ISTRUE: {
                     let acc = regs.acc;
-                    regs.acc = arkBlock.push(new MirInstinct(MirInstinctOp.isTrue, [acc]));
+                    regs.acc = arkBlock.push(new MirInstinct(MirInstinctOp.IsTrue, [acc]));
                     break;
                 }
                 // ----------------uni end----------------
@@ -928,7 +928,7 @@ export class Abc2Mir {
                 }
                 case AbcOp.CALLRUNTIME_ISTRUE: {
                     let acc = regs.acc;
-                    regs.acc = arkBlock.push(new MirInstinct(MirInstinctOp.isTrue, [acc]));
+                    regs.acc = arkBlock.push(new MirInstinct(MirInstinctOp.IsTrue, [acc]));
                     break;
                 }
                 case AbcOp.CALLRUNTIME_LDLAZYMODULEVAR:

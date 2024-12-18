@@ -32,7 +32,7 @@ export enum MirUniOp {
 
 export enum MirInstinctOp {
     IsFalse,
-    isTrue,
+    IsTrue,
     ForInNext,
     ForInIter,
     ForOfIter,

@@ -36,14 +36,21 @@ export class PhiElimination implements MirFuncPass {
             DebugAsserts.assert(false, `must have phi set ctx parameter`);
             return;
         }
+
+        let uniPhis: MirPhi[] = [];
+
         for (let phi of pset.phis) {
+            if (phi.useNum() === 1) {
+                uniPhis.push(phi);
+                continue;
+            }
             let phiBlock = phi.block!;
             let tmp1 = new MirVar(`phi_${this.counter++}`);
             for (let use of phi.uses()) {
                 let stmt = use;
                 let stmtBlock = stmt.block!;
                 // DebugAsserts.assert(stmtBlock !== undefined, "stmt block is undefined");
-                if(stmtBlock === undefined) {
+                if (stmtBlock === undefined) {
                     logger.error("stmt block is undefined");
                     continue;
                 }
@@ -65,6 +72,11 @@ export class PhiElimination implements MirFuncPass {
             let copyStmt = new MirCopy(tmp2, tmp1);
             phi.replaceUsers(tmp2);
             phiBlock.replace(phi, copyStmt);
+        }
+
+        for (let phi of uniPhis) {
+            phi.replaceUsers(phi.useAt(0));
+            phi.block!.remove(phi);
         }
     }
 }

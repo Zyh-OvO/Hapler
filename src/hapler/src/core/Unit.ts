@@ -147,6 +147,10 @@ export abstract class Unit<T extends Unit<T>> {
         return this.uses_.map((v) => v.use)
     }
 
+    useNum(): number {
+        return this.uses_.length;
+    }
+
     replaceUse(index: number, use: Unit<T>): Unit<T> {
         let old = this.uses_[index];
         this.removeUser(old);
@@ -170,7 +174,7 @@ export abstract class Unit<T extends Unit<T>> {
 
     private removeUser(use: UseBox<Unit<T>>) {
         DebugAsserts.assertEq(use.use, this, "use must in this");
-        if(!use.use.withDefs){
+        if (!use.use.withDefs) {
             // has no user chain, no need to remove
             return;
         }
@@ -199,7 +203,7 @@ export abstract class Unit<T extends Unit<T>> {
         return this.first_user_
     }
 
-    hasNoUser():boolean{
+    hasNoUser(): boolean {
         return this.cmpUserNum(0).eq();
     }
     // return: Order
@@ -275,15 +279,15 @@ export abstract class Unit<T extends Unit<T>> {
         return useNum;
     }
 
-    remove(rec:boolean=false){
-        DebugAsserts.assert(this.cmpUserNum(0).eq(),"must has no user");
-        for (let use of this.uses_){
+    remove(rec: boolean = false) {
+        DebugAsserts.assert(this.cmpUserNum(0).eq(), "must has no user");
+        for (let use of this.uses_) {
             use.use.removeUser(use);
         }
-        if(rec){
+        if (rec) {
             // todo: check recursive use
-            for (let use of this.uses_){
-                if(use.use.hasNoUser()){
+            for (let use of this.uses_) {
+                if (use.use.hasNoUser()) {
                     use.use.remove(rec);
                 }
             }
