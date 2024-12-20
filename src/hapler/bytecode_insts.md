@@ -7,7 +7,8 @@
 * *+CCCC*：16位立即数
 * *vDD*：8位寄存器索引
 
-完成情况：255/276
+完成情况：257/276
+转为instinct数：46/257
 
 |    操作码   |   格式    |  助记符/语法   |     参数       |      说明     | 完成情况 |
 |   :------   |  -------  |  ----------  |   ----------   |   --------   |   -------   |
@@ -46,8 +47,8 @@
 |  0x20	|  IMM8	|  not RR	|  默认入参：acc：操作数<br>R：方舟运行时内部使用的8位保留数字	|  计算`~acc`，并将计算结果存放到acc中。   | 已完成 |
 |  0x21	|  IMM8	|  inc RR	|  默认入参：acc：操作数<br>R：方舟运行时内部使用的8位保留数字	|  计算`acc + 1`，并将计算结果存放到acc中。   | 已完成 |
 |  0x22	|  IMM8	|  dec RR	|  默认入参：acc：操作数<br>R：方舟运行时内部使用的8位保留数字	|  计算`acc - 1`，并将计算结果存放到acc中。   | 已完成 |
-|  0x23	|  NONE	|  istrue	|  默认入参：acc：对象	|  计算`acc == true`，并将计算结果存放到acc中。   | 已完成 |
-|  0x24	|  NONE	|  isfalse	|  默认入参：acc：对象	|  计算`acc == false`，并将计算结果存放到acc中。   | 已完成 |
+|  0x23	|  NONE	|  istrue	|  默认入参：acc：对象	|  计算`acc == true`，并将计算结果存放到acc中。   | 已完成instinct |
+|  0x24	|  NONE	|  isfalse	|  默认入参：acc：对象	|  计算`acc == false`，并将计算结果存放到acc中。   | 已完成instinct |
 |  0x25	|  IMM8_V8	|  isin RR, vAA	|  默认入参：acc：对象<br>R：方舟运行时内部使用的8位保留数字<br>A：对象	|  计算`A in acc`，并将计算结果存放到acc中。   | 已完成 |
 |  0x26	|  IMM8_V8	|  instanceof RR, vAA	|  默认入参：acc：对象<br>R：方舟运行时内部使用的8位保留数字<br>A：对象	|  计算`A instanceof acc`，并将计算结果存放到acc中。   | 已完成 |
 |  0x27	|  IMM8_V8	|  strictnoteq RR, vAA	|  默认入参：acc：对象<br>R：方舟运行时内部使用的8位保留数字<br>A：对象	|  计算`acc !== A`，并将计算结果存放到acc中。   | 已完成 |
@@ -61,11 +62,11 @@
 |  0x2f	|  IMM8_V8_V8_V8	|  callthis2 RR, vAA, vBB, vCC	|  默认入参：acc：函数对象<br>R：方舟运行时内部使用的8位保留数字<br>A：对象<br>B, C：参数  |  将`this`的值设置为A，以B，C作为参数，调用acc中存放的函数对象，并将计算结果存放到acc中。   | 已完成 |
 |  0x30	|  IMM8_V8_V8_V8_V8	|  callthis3 RR, vAA, vBB, vCC, vDD	|  默认入参：acc：函数对象<br>R：方舟运行时内部使用的8位保留数字<br>A：对象<br>B, C, D：参数  |  将`this`的值设置为A，以B, C, D作为参数，调用acc中存放的函数对象，并将计算结果存放到acc中。   | 已完成 |
 |  0x31	|  IMM8_IMM8_V8	|  callthisrange RR, +AA, vBB	|  默认入参：acc：函数对象<br>R：方舟运行时内部使用的8位保留数字<br>A：参数数量<br>B：对象<br>B + 1, ..., B + A：参数	|  将`this`的值设置为B，以B + 1，...，B + A作为参数，调用acc中存放的函数对象，并将计算结果存放到acc中。   | 已完成 |
-|  0x32	|  IMM8_IMM8_V8	|  supercallthisrange RR, +AA, vBB	|  R：方舟运行时内部使用的8位保留数字<br>A：参数数量<br>B, ..., B + A - 1：参数	|  以B, ..., B + A - 1作为参数, 调用`super`函数，并将结果存放到acc中。<br>当A的值是0时，B是**undefined**。<br>此指令仅出现在非箭头函数中。   | 已完成 |
+|  0x32	|  IMM8_IMM8_V8	|  supercallthisrange RR, +AA, vBB	|  R：方舟运行时内部使用的8位保留数字<br>A：参数数量<br>B, ..., B + A - 1：参数	|  以B, ..., B + A - 1作为参数, 调用`super`函数，并将结果存放到acc中。<br>当A的值是0时，B是**undefined**。<br>此指令仅出现在非箭头函数中。   | 已完成instinct |
 |  0x33	|  IMM8_ID16_IMM8	|  definefunc RR, @AAAA, +BB	|  R：方舟运行时内部使用的8位保留数字<br>A：method id<br>B：方法A的形参数量 | 创建方法A的函数对象，并将其存放到acc中。   | 已完成 |
 |  0x34	|  IMM8_ID16_IMM8	|  definemethod RR, @AAAA, +BB	|  默认入参：acc：类对象或类对象的对象原型，方法为静态方法时，acc中是类对象<br>R：方舟运行时内部使用的8位保留数字<br>A：method id<br>B：方法A的形参数量 	|  创建方法A的函数对象，将acc中的对象设置为该函数对象的[HomeObject](https://262.ecma-international.org/12.0/#sec-ecmascript-function-objects)属性，并将该函数对象存放到acc中。   | 已完成 |
 |  0x35	|  IMM8_ID16_ID16_IMM16_V8	|  defineclasswithbuffer RR, @AAAA, @BBBB, +CCCC, vDD	|  R：方舟运行时内部使用的8位保留数字<br>A：类的构造函数的method id<br>B：literal id<br>C：方法A的形参数量<br>D：父类	|  使用索引B对应的字面量数组和父类D，创建A的类对象，并将其存放到acc中。   | 已完成 |
-|  0x36	|  V8	|  getnextpropname vAA	| A：迭代器	|  执行[for-in迭代器](https://262.ecma-international.org/12.0/#sec-createiterresultobject)A的[next](https://262.ecma-international.org/12.0/#sec-%25foriniteratorprototype%25.next)方法，并将结果存放到acc中。   | 已完成 |
+|  0x36	|  V8	|  getnextpropname vAA	| A：迭代器	|  执行[for-in迭代器](https://262.ecma-international.org/12.0/#sec-createiterresultobject)A的[next](https://262.ecma-international.org/12.0/#sec-%25foriniteratorprototype%25.next)方法，并将结果存放到acc中。   | 已完成instinct |
 |  0x37	|  IMM8_V8	|  ldobjbyvalue RR, vAA	|  默认入参：acc：属性键值<br>R：方舟运行时内部使用的8位保留数字<br>A：对象	|  加载A对象的键值为acc的属性，并将结果存放到acc中。| 已完成 |
 |  0x38	|  IMM8_V8_V8	|  stobjbyvalue RR, vAA, vBB	|  默认入参：acc：值<br>R：方舟运行时内部使用的8位保留数字<br>A：对象<br>B：属性键值	|  将acc中的值存放到对象A的键值为B的属性上。   | 已完成 |
 |  0x39	|  IMM8_V8	|  ldsuperbyvalue RR, vAA	|  默认入参：acc：属性键值<br>R：方舟运行时内部使用的8位保留数字<br>A：对象	|  在当前函数中，获取`super`的键值为acc的属性，并将其存放到acc中。若该属性为访问器属性，则将A中的对象作为调用该属性getter函数时的`this`参数。   | 已完成 |
@@ -113,9 +114,9 @@
 |  0x63	|  IMM64	|  fldai +AAAAAAAAAAAAAAAA	|  A：常量字面量	|  将双精度浮点型字面量A存放到acc中。   | 已完成 |
 |  0x64	|  NONE	|  return	|  默认入参：acc：值	|  返回acc中的值。   | 已完成 |
 |  0x65	|  NONE	|  returnundefined	 | 	|  返回**undefined**。   | 已完成 |
-|  0x66	|  NONE	|  getpropiterator	|  默认入参：acc：对象	|  将acc中所存的对象的[for-in迭代器](https://262.ecma-international.org/12.0/#sec-createiterresultobject)存放到acc中。   | 已完成 |
-|  0x67	|  IMM8	|  getiterator RR	|  默认入参：acc：对象<br>R：方舟运行时内部使用的8位保留数字	|  执行[GetIterator](https://262.ecma-international.org/12.0/#sec-getiterator)(acc, sync)方法，并将结果存放到acc中。   | 已完成 |
-|  0x68	|  IMM8_V8	|  closeiterator RR, vAA	|  R：方舟运行时内部使用的8位保留数字<br>A：对象	|  以类型为 *[iteratorRecord](https://262.ecma-international.org/12.0/#sec-iterator-records)* 的A作为参数，执行[IteratorClose](https://262.ecma-international.org/12.0/#sec-iteratorclose)，并将结果存放到acc中。   | 已完成 |
+|  0x66	|  NONE	|  getpropiterator	|  默认入参：acc：对象	|  将acc中所存的对象的[for-in迭代器](https://262.ecma-international.org/12.0/#sec-createiterresultobject)存放到acc中。   | 已完成instinct |
+|  0x67	|  IMM8	|  getiterator RR	|  默认入参：acc：对象<br>R：方舟运行时内部使用的8位保留数字	|  执行[GetIterator](https://262.ecma-international.org/12.0/#sec-getiterator)(acc, sync)方法，并将结果存放到acc中。   | 已完成instinct |
+|  0x68	|  IMM8_V8	|  closeiterator RR, vAA	|  R：方舟运行时内部使用的8位保留数字<br>A：对象	|  以类型为 *[iteratorRecord](https://262.ecma-international.org/12.0/#sec-iterator-records)* 的A作为参数，执行[IteratorClose](https://262.ecma-international.org/12.0/#sec-iteratorclose)，并将结果存放到acc中。   | 已完成instinct |
 |  0x69	|  NONE	|  poplexenv	|   	|  跳出当前的词法环境，进入外面一层词法环境。   | 已完成 |
 |  0x6a	|  NONE	|  ldnan	|   	|  将**nan**存放到acc中。   | 已完成 |
 |  0x6b	|  NONE	|  ldinfinity	|   	|  将**infinity**存放到acc中。   | 已完成 |
@@ -129,12 +130,12 @@
 |  0x73	|  IMM8_IMM8_V8	|  callrange RR, +AA, vBB	|  默认入参：acc：函数对象<br>R：方舟运行时内部使用的8位保留数字<br>A：参数数量<br>B,..., B + A - 1：参数	|  以B, ..., B + A - 1作为参数，调用acc中存放的函数对象，并将结果存放到acc中。   | 已完成 |
 |  0x74	|  IMM16_ID16_IMM8	|  definefunc RRRR, @AAAA, +BB	|  R：方舟运行时内部使用的16位保留数字<br>A：method id<br>B：方法A的形参数量	|  创建方法A的函数对象，并将其存放到acc中。   | 已完成 |
 |  0x75	|  IMM16_ID16_ID16_IMM16_V8	|  defineclasswithbuffer RRRR, @AAAA, @BBBB, +CCCC, vDD	|  R：方舟运行时内部使用的16位保留数字<br>A：类的构造函数的method id<br>B：literal id<br>C：方法A的形参数量<br>D：父类	|  使用索引B对应的字面量数组和父类D，创建A的类对象，并将其存放到acc中。   | 已完成 |
-|  0x76	|  IMM8	|  gettemplateobject RR	|  默认入参：acc：对象<br>R：方舟运行时内部使用的8位保留数字	|  执行[GetTemplateObject](https://262.ecma-international.org/12.0/#sec-gettemplateobject)(acc)，并将结果存放到acc中。   | 已完成 |
+|  0x76	|  IMM8	|  gettemplateobject RR	|  默认入参：acc：对象<br>R：方舟运行时内部使用的8位保留数字	|  执行[GetTemplateObject](https://262.ecma-international.org/12.0/#sec-gettemplateobject)(acc)，并将结果存放到acc中。   | 已完成instinct |
 |  0x77	| IMM8_V8	| setobjectwithproto RR, vAA	|  默认入参：acc：对象<br>R：方舟运行时内部使用的8位保留数字<br>A：值	|  将acc中存放对象的 **\_\_proto\_\_** 属性设置为A。   | 已完成 |
 |  0x78	|  IMM8_V8_V8	|  stownbyvalue RR, vAA, vBB	|  默认入参：acc：值<br>R：方舟运行时内部使用的8位保留数字<br>A：对象<br>B：属性键值	|  将acc中的值存放到对象A的键值为B的属性上。   | 已完成 |
 |  0x79	|  IMM8_V8_IMM16	|  stownbyindex RR, vAA, +BBBB	|  默认入参：acc：值<br>R：方舟运行时内部使用的8位保留数字<br>A：对象<br>B：属性键值	|  将acc中的值存放到对象A的键值为B的属性上。   | 已完成 |
 |  0x7a	|  IMM8_ID16_V8	|  stownbyname RR, @AAAA, vBB	|  默认入参：acc：值<br>R：方舟运行时内部使用的8位保留数字<br>A：string id<br>B：对象	|  将acc中的值存放到对象B的键值为索引A对应的字符串的属性上。   | 已完成 |
-|  0x7b	|  IMM8	|  getmodulenamespace +AA	|  A：模块索引	|  对第A个模块，执行[GetModuleNamespace](https://262.ecma-international.org/12.0/#sec-getmodulenamespace)，并将结果存放到acc中。   | 已完成 |
+|  0x7b	|  IMM8	|  getmodulenamespace +AA	|  A：模块索引	|  对第A个模块，执行[GetModuleNamespace](https://262.ecma-international.org/12.0/#sec-getmodulenamespace)，并将结果存放到acc中。   | 已完成instinct |
 |  0x7c	|  IMM8	|  stmodulevar +AA	|  默认入参：acc：值<br>A：槽位号	|  将acc中的值存放到槽位号为A的模块变量中。   | 已完成 |
 |  0x7d	|  IMM8	|  ldlocalmodulevar +AA	|  A：槽位号	|  将槽位号为A的局部模块变量存放到acc中。   | 已完成 |
 |  0x7e	|  IMM8	|  ldexternalmodulevar +AA	|  A：槽位号	|  将槽位号为A的外部模块变量存放到acc中。   | 已完成 |
@@ -153,7 +154,7 @@
 |  0x8b	|  IMM8_IMM8	|  stlexvar +AA, +BB	|  默认入参：acc：值<br>A：词法环境层级<br>B：槽位号	|  将acc中的值存放到A个层次外的词法环境的B号槽位上。   | 已完成 |
 |  0x8c	|  IMM16_ID16	|  tryldglobalbyname RRRR, @AAAA	|  R：方舟运行时内部使用的16位保留数字<br>A：string id	|  将名称为索引A对应的字符串的全局变量存放进acc中，不存在名称为A的全局变量时，抛出异常。   | 已完成 |
 |  0x8d	|  IMM16_ID16	|  trystglobalbyname RRRR, @AAAA	|  默认入参：acc：值<br>R：方舟运行时内部使用的16位保留数字<br>A：string id	|  将acc中的值存放到名称为索引A对应的字符串的全局变量上，不存在名称为A的全局变量时，抛出异常。   | 已完成 |
-|  0x8e	|  IMM8_ID16_V8	|  stownbynamewithnameset RR, @AAAA, vBB	|  默认入参：acc：函数对象<br>R：方舟运行时内部使用的8位保留数字<br>A：string id<br>B：对象	|  将acc中的函数对象存放到对象B的键值为索引A对应的字符串的属性上，并将函数的名称设置为索引A对应的字符串。   | 已完成 |
+|  0x8e	|  IMM8_ID16_V8	|  stownbynamewithnameset RR, @AAAA, vBB	|  默认入参：acc：函数对象<br>R：方舟运行时内部使用的8位保留数字<br>A：string id<br>B：对象	|  将acc中的函数对象存放到对象B的键值为索引A对应的字符串的属性上，并将函数的名称设置为索引A对应的字符串。   | 已完成instinct |
 |  0x8f	|  V16_V16	|  mov vAAAA, vBBBB	|  A, B：寄存器索引	|  将寄存器B中的内容复制到寄存器A中。   | 已完成 |
 |  0x90	|  IMM16_ID16	|  ldobjbyname RRRR, @AAAA	|  默认入参：acc：对象<br>R：方舟运行时内部使用的16位保留数字<br>A：string id	|  加载acc中所存对象的键值为索引A对应的字符串的属性，并将其存放到acc中。   | 已完成 |
 |  0x91	|  IMM16_ID16_V8	|  stobjbyname RRRR, @AAAA, vBB	|  默认入参：acc：值<br>R：方舟运行时内部使用的16位保留数字<br>A：string id<br>B：对象	|  将acc中的值存放到对象B的键值为索引A对应的字符串的属性上。   | 已完成 |
@@ -162,9 +163,9 @@
 |  0x94	|  IMM16_ID16	|  stthisbyname RRRR, @AAAA	|  默认入参：acc：值<br>R：方舟运行时内部使用的16位保留数字<br>A：string id	|  将acc中的值存放到`this`的键值为索引A对应的字符串的属性上。   | 已完成 |
 |  0x95	|  IMM16	|  ldthisbyvalue RRRR	|  默认入参：acc：属性键值<br>R：方舟运行时内部使用的16位保留数字	|  加载`this`的键值为acc的属性，并将结果存放到acc中。   | 已完成 |
 |  0x96	|  IMM16_V8	|  stthisbyvalue RRRR, vAA	|  默认入参：acc：值<br>R：方舟运行时内部使用的16位保留数字<br>A：属性键值	|  将acc中的值存放到`this`的键值为A的属性上。   | 已完成 |
-|  0x97	|  V8	|  asyncgeneratorreject vAA	 |  默认入参：acc：异常<br>A：生成器	|  使用 *[generator](https://262.ecma-international.org/12.0/#sec-generator-objects)* A和acc中存放的异常，执行[AsyncGeneratorReject](https://262.ecma-international.org/12.0/#sec-asyncgeneratorreject)，并将结果存放到acc中。   | 已完成 |
+|  0x97	|  V8	|  asyncgeneratorreject vAA	 |  默认入参：acc：异常<br>A：生成器	|  使用 *[generator](https://262.ecma-international.org/12.0/#sec-generator-objects)* A和acc中存放的异常，执行[AsyncGeneratorReject](https://262.ecma-international.org/12.0/#sec-asyncgeneratorreject)，并将结果存放到acc中。   | 已完成instinct |
 |  0x98	|  IMM32	|  jmp +AAAAAAAA	|  A：有符号的分支偏移量	|  无条件跳转到分支A。   | 已完成 |
-|  0x99	|  IMM8_V8_V8	|  stownbyvaluewithnameset RR, vAA, vBB	|  默认入参：acc：函数对象<br>R：方舟运行时内部使用的8位保留数字<br>A：对象<br>B：属性键值	|  将acc中的值存放到对象A的键值为B的属性上，并将函数的名称设置为B。   | 已完成 |
+|  0x99	|  IMM8_V8_V8	|  stownbyvaluewithnameset RR, vAA, vBB	|  默认入参：acc：函数对象<br>R：方舟运行时内部使用的8位保留数字<br>A：对象<br>B：属性键值	|  将acc中的值存放到对象A的键值为B的属性上，并将函数的名称设置为B。   | 已完成instinct |
 |  0x9a	|  IMM32	|  jeqz +AAAAAAAA	|  默认入参：acc：值<br>A：有符号的分支偏移量	|  计算`acc == 0`，如果为真，则跳转到分支A。   | 已完成 |
 |  0x9b	|  IMM16	|  jnez +AAAA	|  默认入参：acc：值<br>A：有符号的分支偏移量	|  计算`acc != 0`，如果为真，则跳转到分支A。   | 已完成 |
 |  0x9c	|  IMM32	|  jnez +AAAAAAAA	|  默认入参：acc：值<br>A：有符号的分支偏移量	|  计算`acc != 0`，如果为真，则跳转到分支A。   | 已完成 |
@@ -182,59 +183,59 @@
 |  0xa8	|  V8_IMM16	|  jne vAA, +BBBB	|  默认入参：acc：值<br>A：值<br>B：有符号的分支偏移量	|  计算`acc != A`，如果为真，则跳转到分支B。<br>指令功能未使能，暂不可用。   | 已完成 |
 |  0xa9	|  V8_IMM16	|  jstricteq vAA, +BBBB	|  默认入参：acc：值<br>A：值<br>B：有符号的分支偏移量	|  计算`acc === A`，如果为真，则跳转到分支B。<br>指令功能未使能，暂不可用。   | 已完成 |
 |  0xaa	|  V8_IMM16	|  jnstricteq vAA, +BBBB	|  默认入参：acc：值<br>A：值<br>B：有符号的分支偏移量	|  计算`acc !== A`，如果为真，则跳转到分支B。<br>指令功能未使能，暂不可用。   | 已完成 |
-|  0xab	|  IMM16	|  getiterator RRRR	|  默认入参：acc：对象<br>R：方舟运行时内部使用的16位保留数字	|  执行[GetIterator](https://262.ecma-international.org/12.0/#sec-getiterator)(acc, sync)方法，并将结果存放到acc中。   | 已完成 |
-|  0xac	|  IMM16_V8	|  closeiterator RRRR, vAA	|  R：方舟运行时内部使用的16位保留数字<br>A：对象	|  以类型为 *[iteratorRecord](https://262.ecma-international.org/12.0/#sec-iterator-records)* 的A作为参数，执行[IteratorClose](https://262.ecma-international.org/12.0/#sec-iteratorclose)，并将结果存放到acc中。   | 已完成 |
+|  0xab	|  IMM16	|  getiterator RRRR	|  默认入参：acc：对象<br>R：方舟运行时内部使用的16位保留数字	|  执行[GetIterator](https://262.ecma-international.org/12.0/#sec-getiterator)(acc, sync)方法，并将结果存放到acc中。   | 已完成instinct |
+|  0xac	|  IMM16_V8	|  closeiterator RRRR, vAA	|  R：方舟运行时内部使用的16位保留数字<br>A：对象	|  以类型为 *[iteratorRecord](https://262.ecma-international.org/12.0/#sec-iterator-records)* 的A作为参数，执行[IteratorClose](https://262.ecma-international.org/12.0/#sec-iteratorclose)，并将结果存放到acc中。   | 已完成instinct |
 |  0xad	|  NONE	|  ldsymbol	 |  	|  加载**Symbol**对象到acc中。   | 已完成 |
-|  0xae	|  NONE	|  asyncfunctionenter	|   	|  创建一个异步函数对象，并将这个对象存放到acc中。   | 已完成 |
+|  0xae	|  NONE	|  asyncfunctionenter	|   	|  创建一个异步函数对象，并将这个对象存放到acc中。   | 已完成instinct |
 |  0xaf	|  NONE	|  ldfunction	|   	|  将当前的函数对象加载到acc中。   | 已完成 |
 |  0xb0	|  NONE	|  debugger	|   	|  调试时用于暂停执行。   | 已完成 |
-|  0xb1	|  V8	|  creategeneratorobj vAA	|  A：函数对象	|  使用函数对象A，创建一个*generator*，并将其存放到acc中。   | 已完成 |
-|  0xb2	|  V8_V8	|  createiterresultobj vAA, vBB	|  A：对象<br>B：布尔值	|  以 *value* A和 *done* B作为参数，执行[CreateIterResultObject](https://262.ecma-international.org/12.0/#sec-createiterresultobject)，并将结果存放到acc中。   | 已完成 |
-|  0xb3	|  IMM8_V8_V8	|  createobjectwithexcludedkeys +AA, vBB, vCC	|  A：范围寄存器数量<br>B：对象<br>C, ..., C + A：属性键值	|  基于对象B，创建一个排除了键值C, ..., C + A的对象，并将其存放到acc中。<br>这个指令用于支持使用析构和扩展语法创建对象。   | 已完成 |
+|  0xb1	|  V8	|  creategeneratorobj vAA	|  A：函数对象	|  使用函数对象A，创建一个*generator*，并将其存放到acc中。   | 已完成instinct |
+|  0xb2	|  V8_V8	|  createiterresultobj vAA, vBB	|  A：对象<br>B：布尔值	|  以 *value* A和 *done* B作为参数，执行[CreateIterResultObject](https://262.ecma-international.org/12.0/#sec-createiterresultobject)，并将结果存放到acc中。   | 已完成instinct |
+|  0xb3	|  IMM8_V8_V8	|  createobjectwithexcludedkeys +AA, vBB, vCC	|  A：范围寄存器数量<br>B：对象<br>C, ..., C + A：属性键值	|  基于对象B，创建一个排除了键值C, ..., C + A的对象，并将其存放到acc中。<br>这个指令用于支持使用析构和扩展语法创建对象。   | 已完成instinct |
 |  0xb4	|  IMM8_V8	|  newobjapply RR, vAA	|  默认入参：acc：参数列表<br>R：方舟运行时内部使用的8位保留数字<br>A：类对象	|  使用acc中存放的参数列表，创建一个A类的实例，并将其存放到acc中。   | 已完成 |
 |  0xb5	|  IMM16_V8	|  newobjapply RRRR, vAA	|  默认入参：acc：参数列表<br>R：方舟运行时内部使用的16位保留数字<br>A：类对象	|  使用acc中存放的参数列表，创建一个A类的实例，并将其存放到acc中。   | 已完成 |
 |  0xb6	|  IMM8_ID16	|  newlexenvwithname +AA, @BBBB	|  A：词法环境中的槽位数量<br>B：literal id	|  使用索引B对应的字面量数组中所存放的词法变量名称，创建一个具有A个槽位的词法环境，将这个词法环境存放到acc中，并进入该词法环境。   | 已完成 |
-|  0xb7	|  V8	|  createasyncgeneratorobj vAA	|  A：函数对象	|  基于函数对象A，创建一个异步的*generator*，并将其存放到acc中。   | 已完成 |
-|  0xb8	|  V8_V8_V8	|  asyncgeneratorresolve vAA, vBB, vCC	|  A：生成器<br>B：对象<br>C：布尔值	|  以 *generator* A, *value* B和 *done* C作为参数，执行[AsyncGeneratorResolve](https://262.ecma-international.org/12.0/#sec-asyncgeneratorresolve)，并将结果存放到acc中。   | 已完成 |
-|  0xb9	|  IMM8_V8	|  supercallspread RR, vAA	|  默认入参：acc：类对象<br>R：方舟运行时内部使用的8位保留数字<br>A：参数列表	|  以参数列表A作为参数，调用acc中所存类的父类构造函数，并将结果存放到acc中。   | 已完成 |
+|  0xb7	|  V8	|  createasyncgeneratorobj vAA	|  A：函数对象	|  基于函数对象A，创建一个异步的*generator*，并将其存放到acc中。   | 已完成instinct |
+|  0xb8	|  V8_V8_V8	|  asyncgeneratorresolve vAA, vBB, vCC	|  A：生成器<br>B：对象<br>C：布尔值	|  以 *generator* A, *value* B和 *done* C作为参数，执行[AsyncGeneratorResolve](https://262.ecma-international.org/12.0/#sec-asyncgeneratorresolve)，并将结果存放到acc中。   | 已完成instinct |
+|  0xb9	|  IMM8_V8	|  supercallspread RR, vAA	|  默认入参：acc：类对象<br>R：方舟运行时内部使用的8位保留数字<br>A：参数列表	|  以参数列表A作为参数，调用acc中所存类的父类构造函数，并将结果存放到acc中。   | 已完成instinct |
 |  0xba	|  IMM8_V8_V8	|  apply RR, vAA, vBB	|  默认入参：acc：函数对象<br>R：方舟运行时内部使用的8位保留数字<br>A：对象<br>B：参数列表	|  将`this`设置为A，以参数列表B作为参数，调用acc中存放的函数对象，并将返回值存放到acc中。   | 已完成 |
-|  0xbb	|  IMM8_IMM8_V8	|  supercallarrowrange RR, +AA, vBB	|  默认入参：acc：类对象<br>R：方舟运行时内部使用的8位保留数字<br>A：参数数量<br>B, ..., B + A - 1：参数	|  以B, ..., B + A - 1作为参数，调用acc中所存类的父类的构造函数，并将结果存放到acc中。<br>如果A的值为0，则B为**undefined**。<br>此指令仅出现在箭头函数中。   | 已完成 |
+|  0xbb	|  IMM8_IMM8_V8	|  supercallarrowrange RR, +AA, vBB	|  默认入参：acc：类对象<br>R：方舟运行时内部使用的8位保留数字<br>A：参数数量<br>B, ..., B + A - 1：参数	|  以B, ..., B + A - 1作为参数，调用acc中所存类的父类的构造函数，并将结果存放到acc中。<br>如果A的值为0，则B为**undefined**。<br>此指令仅出现在箭头函数中。   | 已完成instinct |
 |  0xbc	|  V8_V8_V8_V8	|  definegettersetterbyvalue vAA, vBB, vCC, vDD	|  默认入参：acc：是否需要为访问器设置名称，是一个布尔值<br>A：对象<br>B：属性键值<br>C：getter函数对象<br>D：setter函数对象	|  以getter方法 C和setter方法 D作为参数，定义对象A的键值为B的属性的访问器，并将结果对象存放到acc中。<br>如果C是**undefined**，则不会设置getter，如果D是**undefined**，则不会设置setter。   | 已完成 |
-|  0xbd	|  NONE	|  dynamicimport	|  默认入参：acc：值	|  使用acc中的值作为参数，执行[ImportCalls](https://262.ecma-international.org/12.0/#sec-import-calls)，并把结果存放到acc中。   | 已完成 |
+|  0xbd	|  NONE	|  dynamicimport	|  默认入参：acc：值	|  使用acc中的值作为参数，执行[ImportCalls](https://262.ecma-international.org/12.0/#sec-import-calls)，并把结果存放到acc中。   | 已完成instinct |
 |  0xbe	|  IMM16_ID16_IMM8	|  definemethod RRRR, @AAAA, +BB	|  默认入参：acc：类对象或类对象的对象原型，方法为静态方法时，acc中是类对象<br>R：方舟运行时内部使用的16位保留数字<br>A：method id<br>B：方法A的形参数量	|  创建方法A的函数对象，将acc中的对象设置为该函数对象的[[[HomeObject]]](https://262.ecma-international.org/12.0/#sec-ecmascript-function-objects)属性，并将该函数对象存放到acc中。   | 已完成 |
-|  0xbf	|  NONE	|  resumegenerator	|  默认入参：acc：生成器	|  基于acc中存放的generator，执行[GeneratorResume](https://262.ecma-international.org/12.0/#sec-generatorresume)，并将结果存放到acc中。   | 已完成 |
-|  0xc0	|  NONE	|  getresumemode	|  默认入参：acc：生成器	|  获取acc中所存放的generator的执行完成后恢复值的类型，并将其存放到acc中。   | 已完成 |
-|  0xc1	|  IMM16	|  gettemplateobject RRRR	|  默认入参：acc：对象<br>R：方舟运行时内部使用的16位保留数字	|  执行[GetTemplateObject](https://262.ecma-international.org/12.0/#sec-gettemplateobject)(acc)，并将结果存放到acc中。   | 已完成 |
+|  0xbf	|  NONE	|  resumegenerator	|  默认入参：acc：生成器	|  基于acc中存放的generator，执行[GeneratorResume](https://262.ecma-international.org/12.0/#sec-generatorresume)，并将结果存放到acc中。   | 已完成instinct |
+|  0xc0	|  NONE	|  getresumemode	|  默认入参：acc：生成器	|  获取acc中所存放的generator的执行完成后恢复值的类型，并将其存放到acc中。   | 已完成instinct |
+|  0xc1	|  IMM16	|  gettemplateobject RRRR	|  默认入参：acc：对象<br>R：方舟运行时内部使用的16位保留数字	|  执行[GetTemplateObject](https://262.ecma-international.org/12.0/#sec-gettemplateobject)(acc)，并将结果存放到acc中。   | 已完成instinct |
 |  0xc2	|  V8	|  delobjprop vAA	|  默认入参：acc：属性键值<br>A：对象	|  删除对象A的键值为acc的属性。   | 已完成 |
-|  0xc3	|  V8	|  suspendgenerator vAA	|  默认入参：acc：值<br>A：生成器	|  使用acc中所存放的值，挂起*generator* A，并将结果存放到acc中。   | 已完成 |
-|  0xc4	|  V8	|  asyncfunctionawaituncaught vAA	|  默认入参：acc：值<br>A：函数对象	|  使用函数对象A和acc的值，执行[AwaitExpression](https://262.ecma-international.org/12.0/#prod-AwaitExpression)，并将结果存放到acc中。   | 已完成 |
-|  0xc5	|  V8	|  copydataproperties vAA	|  默认入参：acc：对象<br>A：目标对象	|  将acc中所存放的对象的所有属性拷贝到A中，并将A存放到acc中。   | 已完成 |
-|  0xc6	|  V8_V8	|  starrayspread vAA, vBB	|  默认入参：acc：值<br>A：数组<br>B：数组索引	|  将acc中的值按照[SpreadElement](https://262.ecma-international.org/12.0/#prod-SpreadElement)的形式存放到数组A的以索引B起始的位置上，并将结果数组的长度存放到acc中。   | 已完成 |
+|  0xc3	|  V8	|  suspendgenerator vAA	|  默认入参：acc：值<br>A：生成器	|  使用acc中所存放的值，挂起*generator* A，并将结果存放到acc中。   | 已完成instinct |
+|  0xc4	|  V8	|  asyncfunctionawaituncaught vAA	|  默认入参：acc：值<br>A：函数对象	|  使用函数对象A和acc的值，执行[AwaitExpression](https://262.ecma-international.org/12.0/#prod-AwaitExpression)，并将结果存放到acc中。   | 已完成instinct |
+|  0xc5	|  V8	|  copydataproperties vAA	|  默认入参：acc：对象<br>A：目标对象	|  将acc中所存放的对象的所有属性拷贝到A中，并将A存放到acc中。   | 已完成instinct |
+|  0xc6	|  V8_V8	|  starrayspread vAA, vBB	|  默认入参：acc：值<br>A：数组<br>B：数组索引	|  将acc中的值按照[SpreadElement](https://262.ecma-international.org/12.0/#prod-SpreadElement)的形式存放到数组A的以索引B起始的位置上，并将结果数组的长度存放到acc中。   | 已完成instinct |
 |  0xc7	|  IMM16_V8	|  setobjectwithproto RRRR, vAA	|  默认入参：acc：对象<br>R：方舟运行时内部使用的16位保留数字<br>A：值	|  将acc中存放对象的 **\_\_proto\_\_** 属性设置为A。   | 已完成 |
 |  0xc8	|  IMM16_V8_V8	|  stownbyvalue RRRR, vAA, vBB	|  默认入参：acc：值<br>R：方舟运行时内部使用的16位保留数字<br>A：对象<br>B：属性键值	|  将acc中的值存放到对象A的键值为B的属性上。   | 已完成 |
 |  0xc9	|  IMM8_V8_V8	|  stsuperbyvalue RR, vAA, vBB	|  默认入参：acc：值<br>R：方舟运行时内部使用的8位保留数字<br>A：对象<br>B：属性键值	|  在当前函数中，将acc中的值存放到`super`的键值为B的属性上。若该属性为访问器属性，则将A中的对象作为调用该属性setter函数时的`this`参数。   | 已完成 |
 |  0xca	|  IMM16_V8_V8	|  stsuperbyvalue RRRR, vAA, vBB | 默认入参：acc：值<br>R：方舟运行时内部使用的16位保留数字<br>A：对象<br>B：属性键值	|  在当前函数中，将acc中的值存放到`super`的键值为B的属性上。若该属性为访问器属性，则将A中的对象作为调用该属性setter函数时的`this`参数。   | 已完成 |
 |  0xcb	|  IMM16_V8_IMM16	|  stownbyindex RRRR, vAA, +BBBB	|  默认入参：acc：值<br>R：方舟运行时内部使用的16位保留数字<br>A：对象<br>B：属性键值	|  将acc中的值存放到对象A的键值为B的属性上。   | 已完成 |
 |  0xcc	|  IMM16_ID16_V8	|  stownbyname RRRR, @AAAA, vBB	|  默认入参：acc：值<br>R：方舟运行时内部使用的16位保留数字<br>A：string id<br>B：对象	|  将acc中的值存放到对象B的键值为索引A对应的字符串的属性上。   | 已完成 |
-|  0xcd	|  V8	|  asyncfunctionresolve vAA	|  默认入参：acc：值<br>A：异步的函数对象	|  使用acc中的值，解析对象A的Promise对象，并将结果存放到acc中。   | 已完成 |
-|  0xce	|  V8	|  asyncfunctionreject vAA	|  默认入参：acc：值<br>A：异步的函数对象	|  使用acc中的值，驳回对象A的Promise对象，并将结果存放到acc中。   | 已完成 |
+|  0xcd	|  V8	|  asyncfunctionresolve vAA	|  默认入参：acc：值<br>A：异步的函数对象	|  使用acc中的值，解析对象A的Promise对象，并将结果存放到acc中。   | 已完成instinct |
+|  0xce	|  V8	|  asyncfunctionreject vAA	|  默认入参：acc：值<br>A：异步的函数对象	|  使用acc中的值，驳回对象A的Promise对象，并将结果存放到acc中。   | 已完成instinct |
 |  0xcf	|  IMM8	|  copyrestargs +AA	|  A：形参列表中[剩余参数](https://262.ecma-international.org/12.0/#prod-FunctionRestParameter)所在的位次	|  复制剩余参数，并将复制出的参数数组副本存放到acc中。   | 已完成 |
 |  0xd0	|  IMM8_ID16_V8	|  stsuperbyname RR, @AAAA, vBB	|  默认入参：acc：值<br>R：方舟运行时内部使用的8位保留数字<br>A：string id<br>B：对象	|  在当前函数中，将acc中的值存放到`super`的键值为索引A对应的字符串的属性上。<br>若该属性为访问器属性，则将B中的对象作为调用该属性setter函数时的`this`参数。   | 已完成 |
 |  0xd1	|  IMM16_ID16_V8	|  stsuperbyname RRRR, @AAAA, vBB	|  默认入参：acc：值<br>R：方舟运行时内部使用的16位保留数字<br>A：string id<br>B：对象	|  在当前函数中，将acc中的值存放到`super`的键值为索引A对应的字符串的属性上。<br>若该属性为访问器属性，则将B中的对象作为调用该属性setter函数时的`this`参数。   | 已完成 |
-|  0xd2	|  IMM16_V8_V8	|  stownbyvaluewithnameset RRRR, vAA, vBB	|  默认入参：acc：函数对象<br>R：方舟运行时内部使用的8位保留数字<br>A：对象<br>B：属性键值	|  将acc中的值存放到对象A的键值为B的属性上，并将函数的名称设置为B。   | 已完成 |
+|  0xd2	|  IMM16_V8_V8	|  stownbyvaluewithnameset RRRR, vAA, vBB	|  默认入参：acc：函数对象<br>R：方舟运行时内部使用的8位保留数字<br>A：对象<br>B：属性键值	|  将acc中的值存放到对象A的键值为B的属性上，并将函数的名称设置为B。   | 已完成instinct |
 |  0xd3	|  ID16	|  ldbigint @AAAA	|  A：string id	|  基于索引A对应的字符串，创建**BigInt**类型的值，并将其存放到acc中。   | 已完成 |
-|  0xd4	|  IMM16_ID16_V8	|  stownbynamewithnameset RRRR, @AAAA, vBB	|  默认入参：acc：函数对象<br>R：方舟运行时内部使用的16位保留数字<br>A：string id<br>B：对象	|  将acc中的函数对象存放到对象B的键值为索引A对应的字符串的属性上，并将函数的名称设置为索引A对应的字符串。   | 已完成 |
+|  0xd4	|  IMM16_ID16_V8	|  stownbynamewithnameset RRRR, @AAAA, vBB	|  默认入参：acc：函数对象<br>R：方舟运行时内部使用的16位保留数字<br>A：string id<br>B：对象	|  将acc中的函数对象存放到对象B的键值为索引A对应的字符串的属性上，并将函数的名称设置为索引A对应的字符串。   | 已完成instinct |
 |  0xd5	|  NONE	|  nop	 |  	|  无操作。   | 已完成 |
-|  0xd6	|  IMM8	|  setgeneratorstate +AA	|  默认入参：acc：生成器对象<br>A：生成器状态	|  将acc中存放的generator的状态设置为A (参考：[GeneratorState](https://262.ecma-international.org/12.0/#sec-properties-of-generator-instances)和[AsyncGeneratorState](https://262.ecma-international.org/12.0/#sec-properties-of-asyncgenerator-intances))<br>A可能的值有以下几项：undefined(0x0)、suspendedStart(0x1)、suspendedYield(0x2)、executing(0x3)、completed(0x4)和awaitingReturn(0x5)。   | 已完成 |
-|  0xd7	|  IMM8	|  getasynciterator RR	|  默认入参：acc：对象<br>R：方舟运行时内部使用的8位保留数字	|  执行[GetIterator](https://262.ecma-international.org/12.0/#sec-getiterator)(acc, async)，并将结果存放到acc上。   | 已完成 |
+|  0xd6	|  IMM8	|  setgeneratorstate +AA	|  默认入参：acc：生成器对象<br>A：生成器状态	|  将acc中存放的generator的状态设置为A (参考：[GeneratorState](https://262.ecma-international.org/12.0/#sec-properties-of-generator-instances)和[AsyncGeneratorState](https://262.ecma-international.org/12.0/#sec-properties-of-asyncgenerator-intances))<br>A可能的值有以下几项：undefined(0x0)、suspendedStart(0x1)、suspendedYield(0x2)、executing(0x3)、completed(0x4)和awaitingReturn(0x5)。   | 已完成instinct |
+|  0xd7	|  IMM8	|  getasynciterator RR	|  默认入参：acc：对象<br>R：方舟运行时内部使用的8位保留数字	|  执行[GetIterator](https://262.ecma-international.org/12.0/#sec-getiterator)(acc, async)，并将结果存放到acc上。   | 已完成instinct |
 |  0xd8	|  IMM8_IMM16_IMM16	|  ldprivateproperty RR, +AAAA, +BBBB	|  默认入参：acc：对象<br>A：词法环境层级<br>B：槽位号	|  加载A个层次外的词法环境的B号槽位上的值，作为属性键值，将acc中所存放对象的该键值对应的值存放到acc中。   | 已完成 |
 |  0xd9	|  IMM8_IMM16_IMM16_V8	|  stprivateproperty RR, +AAAA, +BBBB, vCC	|  A：词法环境层级<br>B：槽位号<br>C：对象	|  加载A个层次外的词法环境的B号槽位上的值，作为属性键值，将acc中的值存放到C中所存放对象的该键值上。   | 已完成 |
 |  0xda	|  IMM8_IMM16_IMM16	|  testin RR, +AAAA, +BBBB	|  默认入参：acc：对象<br>A：词法环境层级<br>B：槽位号	|  加载A个层次外的词法环境的B号槽位上的值，计算是否`in acc`，将结果存放到acc中。   | 已完成 |
 |  0xdb	|  IMM8_ID16_V8	|  definefieldbyname RR, @AAAA, vBB	|  默认入参：acc：值<br>A：string id<br>B：对象	|  为对象B定义一个键值为A的属性，并将acc中的值存放到其中。   | 已完成 |
 |  0xdc	|  IMM8_ID16_V8	|  definepropertybyname RR, @AAAA, vBB	|  默认入参：acc：值<br>A：string id<br>B：对象	|  为对象B定义一个键值为A的属性，并将acc中的值存放到其中。   | 未完成 |
-|  0xfb	|  PREF_NONE	|  callruntime.notifyconcurrentresult	|  默认入参：acc：并发函数的返回值	|  将并发函数的返回值通知运行时。<br>此指令仅出现在并发函数中。   | 已完成 |
+|  0xfb	|  PREF_NONE	|  callruntime.notifyconcurrentresult	|  默认入参：acc：并发函数的返回值	|  将并发函数的返回值通知运行时。<br>此指令仅出现在并发函数中。   | 已完成instinct |
 |  0xfc	|  (deprecated)	 |  |  | （弃用的操作码） |  |
-|  0xfd	|  PREF_IMM16_V8_V8	|  wide.createobjectwithexcludedkeys +AAAA, vBB, vCC	|  A：范围寄存器数量<br>B：对象<br>C, ..., C + A：属性键值	|  基于对象B，创建一个排除了键值C, ..., C + A的对象，并将其存放到acc中。<br>这个指令用例支持使用析构和扩展语法创建对象。   | 已完成 |
+|  0xfd	|  PREF_IMM16_V8_V8	|  wide.createobjectwithexcludedkeys +AAAA, vBB, vCC	|  A：范围寄存器数量<br>B：对象<br>C, ..., C + A：属性键值	|  基于对象B，创建一个排除了键值C, ..., C + A的对象，并将其存放到acc中。<br>这个指令用例支持使用析构和扩展语法创建对象。   | 已完成instinct |
 |  0xfe	|  PREF_NONE	|  throw	|  默认入参：acc：异常	|  抛出acc中存放的异常。   | 已完成 |
 |  0x01fb	|  PREF_IMM8_V8_V8	|  callruntime.definefieldbyvalue RR, vAA, vBB	|  默认入参：acc：值<br>A：属性键值<br>B：对象	|  为对象B定义一个键值为A的属性，并将acc中的值存放到其中。   | 已完成 |
 |  0x01fc	|  (deprecated)	 |  |  | （弃用的操作码） |  |
@@ -244,25 +245,25 @@
 |  0x02fc	|  (deprecated)	 |  |  | （弃用的操作码） |  |
 |  0x02fd	|  PREF_IMM16	|  wide.newlexenv +AAAA	|  A：词法环境中的槽位数目	|  创建一个槽位数为A的词法环境，将其存放到acc中，并进入该词法环境。   | 已完成 |
 |  0x02fe	|  PREF_NONE	|  throw.patternnoncoercible |   	|  抛出异常：此对象不可以强制执行。   | 已完成 |
-|  0x03fb	|  PREF_NONE	|  callruntime.topropertykey 	|  默认入参：acc：值	|  将acc中的值转换为属性值，如果转换失败，则抛出错误。   | 已完成 |
+|  0x03fb	|  PREF_NONE	|  callruntime.topropertykey 	|  默认入参：acc：值	|  将acc中的值转换为属性值，如果转换失败，则抛出错误。   | 已完成instinct |
 |  0x03fc	|  (deprecated)	 |  |  | （弃用的操作码） |  |
 |  0x03fd	|  PREF_IMM16_ID16	|  wide.newlexenvwithname +AAAA, @BBBB	|  A：词法环境中的槽位数量<br>B：literal id	|  使用索引B对应的字面量数组中所存放的词法变量名称，创建一个具有A个槽位的词法环境，将这个词法环境存放到acc中，并进入该词法环境。   | 已完成 |
 |  0x03fe	|  PREF_NONE	|  throw.deletesuperproperty	|   |  	抛出异常：删除父类的属性。   | 已完成 |
-|  0x04fb	|  PREF_IMM_16_ID16	|  callruntime.createprivateproperty +AAAA, @BBBB	|  A：要创建的符号数量<br>B：literal id	|  创建A个符号；从索引B对应的字面量数组中获取存放的私有方法，如果其中存在私有实例方法，则额外创建一个符号（"method"），将所有创建出的符号按照创建顺序，依次放到当前类所在的词法环境的末尾。<br>此指令仅出现在定义类的时候。   | 已完成 |
+|  0x04fb	|  PREF_IMM_16_ID16	|  callruntime.createprivateproperty +AAAA, @BBBB	|  A：要创建的符号数量<br>B：literal id	|  创建A个符号；从索引B对应的字面量数组中获取存放的私有方法，如果其中存在私有实例方法，则额外创建一个符号（"method"），将所有创建出的符号按照创建顺序，依次放到当前类所在的词法环境的末尾。<br>此指令仅出现在定义类的时候。   | 已完成instinct |
 |  0x04fc	|  (deprecated)	 |  |  | （弃用的操作码） |  |
 |  0x04fd	|  PREF_IMM16_V8	|  wide.callrange +AAAA, vBB	|  默认入参：acc：函数对象<br>A：参数数量<br>B, ..., B + A - 1：参数	|  以B, ..., B + A - 1作为参数，调用acc中存放的函数对象，并将结果存放到acc中。   | 已完成 |
 |  0x04fe	|  PREF_V8	|  throw.constassignment vAA	|  A：常量变量的名称	|  抛出异常：对常量变量进行赋值。   | 已完成 |
-|  0x05fb	|  PREF_IMM8_IMM_16_IMM_16_V8	|  callruntime.defineprivateproperty RR, +AAAA, +BBBB, vCC	|  默认入参：acc：值<br>A：词法环境层数<br>B：槽位号<br>C：对象	|  加载A个层次外的词法环境的B号槽位上的符号，赋值为acc，将其作为私有属性添加到对象C上。   | 已完成 |
+|  0x05fb	|  PREF_IMM8_IMM_16_IMM_16_V8	|  callruntime.defineprivateproperty RR, +AAAA, +BBBB, vCC	|  默认入参：acc：值<br>A：词法环境层数<br>B：槽位号<br>C：对象	|  加载A个层次外的词法环境的B号槽位上的符号，赋值为acc，将其作为私有属性添加到对象C上。   | 已完成instinct |
 |  0x05fc	|  (deprecated)	 |  |  | （弃用的操作码） |  |
 |  0x05fd	|  PREF_IMM16_V8	|  wide.callthisrange +AAAA, vBB	|  默认入参：acc：函数对象<br>A：参数数量<br>B：对象<br>B + 1, ..., B + A：参数	|  将`this`的值设置为B，以B + 1，...，B + A作为参数，调用acc中存放的函数对象，并将计算结果存放到acc中。   | 已完成 |
 |  0x05fe	|  PREF_V8	|  throw.ifnotobject vAA	|  A：对象	|  如果A不是一个对象，抛出异常。   | 已完成 |
 |  0x06fb	|  PREF_IMM8_V8	|  callruntime.callinit +RR, vAA	|  acc：函数对象<br>R：方舟运行时内部使用的8位保留数字<br>A：对象	|  将`this`的值设置为A，不传递参数，调用acc中存放的函数对象，并将结果存放到acc中。   | 已完成 |
 |  0x06fc	|  (deprecated)	 |  |  | （弃用的操作码） |  |
-|  0x06fd	|  PREF_IMM16_V8	|  wide.supercallthisrange +AAAA, vBB	|  A：参数数量<br>B, ..., B + A - 1：参数	|  以B, ..., B + A - 1作为参数, 调用`super`函数，并将结果存放到acc中。<br>当A的值是0时，B是**undefined**。<br>此指令仅出现在非箭头函数中。   | 已完成 |
+|  0x06fd	|  PREF_IMM16_V8	|  wide.supercallthisrange +AAAA, vBB	|  A：参数数量<br>B, ..., B + A - 1：参数	|  以B, ..., B + A - 1作为参数, 调用`super`函数，并将结果存放到acc中。<br>当A的值是0时，B是**undefined**。<br>此指令仅出现在非箭头函数中。   | 已完成instinct |
 |  0x06fe	|  PREF_V8_V8	|  throw.undefinedifhole vAA, vBB	|  A：对象<br>B：对象名称	|  如果A的值是**hole**，则抛出异常：B的值是**undefined**。   | 已完成 |
 |  0x07fb	|  PREF_IMM16_ID16_ID16_IMM16_V8	|  callruntime.definesendableclass RRRR, @AAAA, @BBBB, +CCCC, vDD	|  R：方舟运行时内部使用的16位保留数字<br>A：[sendable class](arkts-sendable.md#sendable-class)的构造函数的method id<br>B：literal id<br>C：方法A的形参数量<br>D：父类	|  使用索引B对应的字面量数组和父类D，创建一个A类的对象，并将其存放到acc中。   | 未完成 |
 |  0x07fc	|  (deprecated)	 |  |  | （弃用的操作码） |  |
-|  0x07fd	|  PREF_IMM16_V8	|  wide.supercallarrowrange +AAAA, vBB	|  默认入参：acc：类对象<br>A：参数数量<br>B, ..., B + A - 1:参数	|  以B, ..., B + A - 1作为参数，调用acc中所存类的父类的构造函数，并将结果存放到acc中。<br>如果A的值为0，则B为**undefined**。<br>此指令仅出现在箭头函数中。   | 已完成 |
+|  0x07fd	|  PREF_IMM16_V8	|  wide.supercallarrowrange +AAAA, vBB	|  默认入参：acc：类对象<br>A：参数数量<br>B, ..., B + A - 1:参数	|  以B, ..., B + A - 1作为参数，调用acc中所存类的父类的构造函数，并将结果存放到acc中。<br>如果A的值为0，则B为**undefined**。<br>此指令仅出现在箭头函数中。   | 已完成instinct |
 |  0x07fe	|  PREF_IMM8	|  throw.ifsupernotcorrectcall +AA	|  默认入参：acc：对象<br>A：错误种类	|  如果`super`没有被正确调用，抛出错误。   | 已完成 |
 |  0x08fb	|  PREF_IMM16	|  callruntime.ldsendableclass +AAAA	|  A：词法环境层级	|  将A个层次外的词法环境的[sendable class](arkts-sendable.md#sendable-class)存放到acc中。   | 未完成 |
 |  0x08fc	|  (deprecated)	 |  |  | （弃用的操作码） |  |
@@ -286,7 +287,7 @@
 |  0x0dfd	|  PREF_IMM16_IMM16	|  wide.stlexvar +AAAA, +BBBB	|  默认入参：acc：值<br>A：词法环境层级<br>B：槽位号	|  将acc中的值存放到A个层次外的词法环境的B号槽位上。   | 已完成 |
 |  0x0efb	|  PREF_IMM8_IMM8	|  callruntime.stsendablevar +AA +BB	| 默认入参：acc：值<br>A：共享词法环境层级<br>B：槽位号   | 将acc中的值存放到A个层次外的共享词法环境的B号槽位上 。   | 未完成 |
 |  0x0efc	|  (deprecated)	 |  |  | （弃用的操作码） |  |
-|  0x0efd	|  PREF_IMM16	|  wide.getmodulenamespace +AAAA	|  A：模块索引	|  对第A个模块，执行[GetModuleNamespace](https://262.ecma-international.org/12.0/#sec-getmodulenamespace)，并将结果存放到acc中。   | 已完成 |
+|  0x0efd	|  PREF_IMM16	|  wide.getmodulenamespace +AAAA	|  A：模块索引	|  对第A个模块，执行[GetModuleNamespace](https://262.ecma-international.org/12.0/#sec-getmodulenamespace)，并将结果存放到acc中。   | 已完成instinct |
 |  0x0ffb	|  PREF_IMM16_IMM16	|  callruntime.widestsendablevar +AAAA +BBBB	|  默认入参：acc：值<br>A：共享词法环境层级<br>B：槽位号 |  将acc中的值存放到A个层次外的共享词法环境的B号槽位上。   | 未完成 |
 |  0x0ffc	|  (deprecated)	 |  |  | （弃用的操作码） |  |
 |  0x0ffd	|  PREF_IMM16	|  wide.stmodulevar +AAAA	|  默认入参：acc：值<br>A：槽位号	|  将acc中的值存放到槽位号为A的模块变量中。   | 已完成 |
@@ -299,10 +300,10 @@
 |  0x12fb	|  PREF_IMM16_IMM16	|  callruntime.wideldsendablevar +AAAA +BBBB	|  A：共享词法环境层级<br>B：槽位号	|  将A个层次外的共享词法环境的B号槽位上的值存放到acc中。   | 未完成 |
 |  0x12fc	|  (deprecated)	 |  |  | （弃用的操作码） |  |
 |  0x12fd	|  PREF_IMM16	|  wide.ldpatchvar +AAAA	|  A：补丁变量槽位号	|  将槽位号为A的补丁变量加载到acc中。<br>此指令仅出现在补丁模式编译场景下。| 未完成 |
-|  0x13fb	|  PREF_IMM8	|  callruntime.istrue +RR	|  	默认入参：acc：操作数<br>R：方舟运行时内部使用的8位保留数字	|  计算acc == true，并将计算结果存放到acc中。   | 未完成 |
+|  0x13fb	|  PREF_IMM8	|  callruntime.istrue +RR	|  	默认入参：acc：操作数<br>R：方舟运行时内部使用的8位保留数字	|  计算acc == true，并将计算结果存放到acc中。   | 已完成instinct |
 |  0x13fc	|  (deprecated)	 |  |  | （弃用的操作码） |  |
 |  0x13fd	|  PREF_IMM16	|  wide.stpatchvar +AAAA	|  默认入参：acc：值<br>A：补丁变量槽位号	|  将acc中的值存放进槽位号为A的补丁变量中。<br>此指令仅出现在补丁模式编译场景下。 | 未完成 |
-|  0x14fb	|  PREF_IMM8	|  callruntime.isfalse +RR	|  	默认入参：acc：操作数<br>R：方舟运行时内部使用的8位保留数字	|  计算acc == false，并将计算结果存放到acc中。   | 未完成 |
+|  0x14fb	|  PREF_IMM8	|  callruntime.isfalse +RR	|  	默认入参：acc：操作数<br>R：方舟运行时内部使用的8位保留数字	|  计算acc == false，并将计算结果存放到acc中。   | 已完成instinct |
 |  0x15fb	|  PREF_IMM8	|  callruntime.ldlazymodulevar +AA	|  A：槽位号	|   将槽位号为A的外部模块变量存放到acc中。此指令仅适用于通过[lazy import](arkts-lazy-import.md)导入的模块变量。   | 未完成 |
 |  0x16fb	|  PREF_IMM16	|  callruntime.wideldlazymodulevar +AAAA	|  A：槽位号	|   将槽位号为A的外部模块变量存放到acc中。此指令仅适用于通过lazy import导入的模块变量。   | 未完成 |
 |  0x17fb	|  PREF_IMM8	|  callruntime.ldlazysendablemodulevar +AA	|  A：槽位号	|   将槽位号为A的外部模块变量存放到acc中。此指令仅适用于通过lazy import导入的模块变量且仅出现在sendable class和sendable function中。   | 未完成 |
