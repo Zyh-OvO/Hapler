@@ -5,6 +5,7 @@ import { MirFuncPassMgr } from "../../pass/mir/FuncPass";
 import { BlockNaming } from "../../pass/mir/funcs/BlockNaming";
 import { ClassDefine } from "../../pass/mir/funcs/ClassDefine";
 import { LocalNaming } from "../../pass/mir/funcs/LocalNaming";
+import { MergeMirBlocks } from "../../pass/mir/funcs/MergeMirBlocks";
 import { Mir2Text } from "../../pass/mir/funcs/Mir2Text";
 import { PhiElimination } from "../../pass/mir/funcs/PhiElimination";
 import { ReachDef } from "../../pass/mir/funcs/ReachDef";
@@ -26,6 +27,8 @@ export class MirBuilder {
             ReachDef,
             Mir2Text,
             PhiElimination,
+            MergeMirBlocks,
+            Mir2Text,
             ClassDefine,
             BlockNaming,
             LocalNaming,

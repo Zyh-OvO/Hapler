@@ -13,7 +13,7 @@ Logger.configure(logPath, LOG_LEVEL.DEBUG, LOG_LEVEL.DEBUG);
 
 
 let abcBuilder: AbcBuilder = new AbcBuilder();
-let abcProj: AbcProj = abcBuilder.build("./test/input/apps/app_AudioPicker.json");
+let abcProj: AbcProj = abcBuilder.build("./test/input/demos/demo_class_complex.json");
 // let arkProj : AbcProj = abcBuilder.build("./test/demo_class_complex.json");
 
 let mirBuilder: MirBuilder = new MirBuilder(abcProj);
