@@ -5,13 +5,20 @@ import { DebugAsserts } from "../../../utils/DebugAsserts";
 import { MirFuncPass, MirFuncPassCtx } from "../FuncPass";
 import { InstinctSet } from "./FindAllInstincts";
 
+/*
+* This pass eliminates the istrue and isfalse instincts.
+*
+* for example:
+* IsTrue(a) => bin(Eq) a, true
+* IsFalse(a) => bin(NotEq) a, true
+*/
 export class BoolElimination implements MirFuncPass {
     get name(): string {
         return "eliminate istrue and isfalse";
     }
     run(t: MirFunc, ctx: MirFuncPassCtx): void {
         let instincts = ctx.args.get(InstinctSet);
-        if(!instincts) {
+        if (!instincts) {
             DebugAsserts.assert(false, `must have instincts ctx parameter`);
             return;
         }
@@ -27,7 +34,7 @@ export class BoolElimination implements MirFuncPass {
             isTrue.replaceUsers(cond);
         }
 
-        for(let isFalse of isFalses) {
+        for (let isFalse of isFalses) {
             let acc = isFalse.useAt(0);
             let cond = new MirBin(MirBinOp.NotEq, acc, MirMeta.TRUE);
             if (isFalse.block !== undefined) {

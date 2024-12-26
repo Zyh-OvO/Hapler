@@ -1,9 +1,19 @@
 import { MirBin, MirInstinct, MirMeta, MirObject, MirStmt, MirStr } from "../../../model/mir/Mir";
 import { MirFunc } from "../../../model/mir/MirFunc";
 import { MirBinOp, MirInstinctOp } from "../../../model/mir/MirOp";
+import { Asserts } from "../../../utils/Asserts";
 import { DebugAsserts } from "../../../utils/DebugAsserts";
 import { MirFuncPass, MirFuncPassCtx } from "../FuncPass";
 import { InstinctSet } from "./FindAllInstincts";
+
+/*
+* This pass finishes object operation instincts.
+*
+* for example:
+* CreateObjectWithExcludedKeys(obj, key1, key2, ...) => newObj
+* CopyDataProperties(tarObj, srcObj) => newObj
+* ToPropertyKey(origin) => key
+*/
 
 export class ObjectOperation implements MirFuncPass {
     get name(): string {
@@ -29,6 +39,7 @@ export class ObjectOperation implements MirFuncPass {
                 if (counter++ === 0) {
                     continue;
                 }
+                DebugAsserts.assert(use instanceof MirStr, `must be MirStr`);
                 excludes.push(use as MirStr);
             }
             let properties = originObj.properties();
@@ -44,7 +55,7 @@ export class ObjectOperation implements MirFuncPass {
             create.block!.replace(create, newObj);
         }
 
-        for(let copy of copys) {
+        for (let copy of copys) {
             let tarObj: MirObject = copy.useAt(0) as MirObject;
             let srcObj: MirObject = copy.useAt(1) as MirObject;
             let tarProperties = tarObj.properties();
@@ -63,9 +74,12 @@ export class ObjectOperation implements MirFuncPass {
 
         for (let toKey of toKeys) {
             let origin: MirStmt = toKey.useAt(0);
+            toKey.replaceUsers(origin);
+            toKey.block!.remove(toKey);
             //todo: finish to property key
+            Asserts.pass("finish to property key");
         }
 
-        
+
     }
 }

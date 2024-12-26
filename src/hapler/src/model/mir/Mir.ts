@@ -306,7 +306,7 @@ export class MirUni extends MirStmt {
     }
 
     format(fmt: MirFmt): string {
-        return `uni(${MirBinOp[this.op_]}) ${fmt.format(this.useAt(0))}`;
+        return `uni(${MirUniOp[this.op_]}) ${fmt.format(this.useAt(0))}`;
     }
 
     op(): MirUniOp {
