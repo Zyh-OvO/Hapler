@@ -31,40 +31,42 @@ export enum MirUniOp {
 }
 
 export enum MirInstinctOp {
+    // bool
     IsFalse,
     IsTrue,
+    // object operation
+    CreateObjectWithExcludedKeys,
+    CopyDataProperties,
+    ToPropertyKey,
+    GetTemplateObject,
+    CreatePrivateProperty,
+    DefinePrivateProperty,
+    // array operation
+    StArraySpread,
     ForInNext,
     ForInIter,
     ForOfIter,
     ForOfClose,
     SuperCallThis,
     SuperCall,
-    GetTemplateObject,
     GetModuleNamespace,
     CreateIterResultObject,
     CreateGeneratorObj,
     CreateAsyncGeneratorObj,
-    CreateObjectWithExcludedKeys,
     AsyncGeneratorResolve,
     ImportCall,
     GeneratorResume,
     GetResumeMode,
     GeneratorSuspend,
     AwaitExpression,
-    CopyDataProperties,
-    StArraySpread,
     AsyncFunctionResolve,
     AsyncFunctionReject,
     SetGeneratorState,
     GetAsyncIter,
     NotifyConcurrentResult,
-    ToPropertyKey,
     SetFuncName,
     AsyncGeneratorReject,
     AsyncFunctionEnter,
-    CopyRestArgs,
-    CreatePrivateProperty,
-    DefinePrivateProperty,
 }
 
 export enum MirContextName {
