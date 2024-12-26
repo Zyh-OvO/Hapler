@@ -6,6 +6,7 @@ import { MirFuncArg, MirFuncPass, MirFuncPassCtx } from "../FuncPass";
 import { DebugAsserts } from "../../../utils/DebugAsserts";
 import { PhiSet } from "./PhiElimination";
 import Logger, { LOG_MODULE_TYPE } from '../../../utils/logger';
+import { MirBlock } from "../../../model/mir/MirBlock";
 
 const logger = Logger.getLogger(LOG_MODULE_TYPE.ABC2ARKIR, 'ReachDef');
 
@@ -128,12 +129,13 @@ export class ReachDef implements MirFuncPass {
                         block.detach(reg);
                     }
                     else {
-                        let singlePhiSet = new Set<MirPhi>();
+                        let singlePhiSet = new Set<[MirPhi, Block]>();
                         let newArr = arr.map(([stmt, blk]) => {
                             stmt = stmt as MirStmt;
+                            blk = blk as Block;
                             if (!stmt.block) {
                                 let phi = new MirPhi([stmt]);
-                                singlePhiSet.add(phi);
+                                singlePhiSet.add([phi, blk]);
                                 phiSet.addPhi(phi);
                                 reg2phi.set(stmt, phi);
                                 return [phi, block];
@@ -147,8 +149,23 @@ export class ReachDef implements MirFuncPass {
                         DebugAsserts.assert(!reg.cmpUserNum(0).eq(),"must has user");
                         logger.info(`reg ${reg.id()} replace to phi ${phiNode.id()}`);
                         block.replace(reg, phiNode);
-                        for (let phi of singlePhiSet) {
-                            block.insertBefore(phiNode, phi);
+                        for (let [phi, blk] of singlePhiSet) {
+                            if(blk == block) {
+                                block.insertBefore(phiNode, phi);
+                            }
+                            else {
+                                let mirBlock = blk as MirBlock;
+                                let last = mirBlock.last();
+                                if(!last) {
+                                    mirBlock.push(phi);
+                                }
+                                else{
+                                    while(last.isJmp && last.prev!=last) {
+                                        last = last.prev as MirStmt;
+                                    }
+                                    mirBlock.insertAfter(last, phi);
+                                }
+                            }
                         }
                         reg.replaceUsers(phiNode);
                         DebugAsserts.assert(!phiNode.cmpUserNum(0).eq(),"must has user");
