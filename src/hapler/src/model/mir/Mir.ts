@@ -641,6 +641,10 @@ export class MirArray extends MirStmt {
         }
         return str + "]";
     }
+
+    items(): MirStmt[] {
+        return Array.from(this.uses());
+    }
 }
 
 export class MirThrow extends MirStmt {
