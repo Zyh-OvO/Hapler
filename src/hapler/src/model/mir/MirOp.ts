@@ -43,30 +43,35 @@ export enum MirInstinctOp {
     DefinePrivateProperty,
     // array operation
     StArraySpread,
+    // iter operation
     ForInNext,
     ForInIter,
     ForOfIter,
     ForOfClose,
-    SuperCallThis,
-    SuperCall,
-    GetModuleNamespace,
     CreateIterResultObject,
-    CreateGeneratorObj,
+    // async await
     CreateAsyncGeneratorObj,
     AsyncGeneratorResolve,
-    ImportCall,
-    GeneratorResume,
-    GetResumeMode,
-    GeneratorSuspend,
+    AsyncGeneratorReject,
     AwaitExpression,
     AsyncFunctionResolve,
     AsyncFunctionReject,
-    SetGeneratorState,
+    AsyncFunctionEnter,
     GetAsyncIter,
     NotifyConcurrentResult,
+    // generator
+    CreateGeneratorObj,
+    GeneratorResume,
+    GetResumeMode,
+    SetGeneratorState,
+    GeneratorSuspend,
+    // call
+    SuperCallThis,
+    SuperCall,
+    ImportCall,
+    // others
+    GetModuleNamespace,
     SetFuncName,
-    AsyncGeneratorReject,
-    AsyncFunctionEnter,
 }
 
 export enum MirContextName {

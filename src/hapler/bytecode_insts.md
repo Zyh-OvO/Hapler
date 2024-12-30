@@ -47,8 +47,8 @@
 |  0x20	|  IMM8	|  not RR	|  默认入参：acc：操作数<br>R：方舟运行时内部使用的8位保留数字	|  计算`~acc`，并将计算结果存放到acc中。   | 已完成 |
 |  0x21	|  IMM8	|  inc RR	|  默认入参：acc：操作数<br>R：方舟运行时内部使用的8位保留数字	|  计算`acc + 1`，并将计算结果存放到acc中。   | 已完成 |
 |  0x22	|  IMM8	|  dec RR	|  默认入参：acc：操作数<br>R：方舟运行时内部使用的8位保留数字	|  计算`acc - 1`，并将计算结果存放到acc中。   | 已完成 |
-|  0x23	|  NONE	|  istrue	|  默认入参：acc：对象	|  计算`acc == true`，并将计算结果存放到acc中。   | 已完成instinct |
-|  0x24	|  NONE	|  isfalse	|  默认入参：acc：对象	|  计算`acc == false`，并将计算结果存放到acc中。   | 已完成instinct |
+|  0x23	|  NONE	|  istrue	|  默认入参：acc：对象	|  计算`acc == true`，并将计算结果存放到acc中。   | 已完成instinct完成 |
+|  0x24	|  NONE	|  isfalse	|  默认入参：acc：对象	|  计算`acc == false`，并将计算结果存放到acc中。   | 已完成instinct完成 |
 |  0x25	|  IMM8_V8	|  isin RR, vAA	|  默认入参：acc：对象<br>R：方舟运行时内部使用的8位保留数字<br>A：对象	|  计算`A in acc`，并将计算结果存放到acc中。   | 已完成 |
 |  0x26	|  IMM8_V8	|  instanceof RR, vAA	|  默认入参：acc：对象<br>R：方舟运行时内部使用的8位保留数字<br>A：对象	|  计算`A instanceof acc`，并将计算结果存放到acc中。   | 已完成 |
 |  0x27	|  IMM8_V8	|  strictnoteq RR, vAA	|  默认入参：acc：对象<br>R：方舟运行时内部使用的8位保留数字<br>A：对象	|  计算`acc !== A`，并将计算结果存放到acc中。   | 已完成 |
@@ -210,7 +210,7 @@
 |  0xc3	|  V8	|  suspendgenerator vAA	|  默认入参：acc：值<br>A：生成器	|  使用acc中所存放的值，挂起*generator* A，并将结果存放到acc中。   | 已完成instinct |
 |  0xc4	|  V8	|  asyncfunctionawaituncaught vAA	|  默认入参：acc：值<br>A：函数对象	|  使用函数对象A和acc的值，执行[AwaitExpression](https://262.ecma-international.org/12.0/#prod-AwaitExpression)，并将结果存放到acc中。   | 已完成instinct |
 |  0xc5	|  V8	|  copydataproperties vAA	|  默认入参：acc：对象<br>A：目标对象	|  将acc中所存放的对象的所有属性拷贝到A中，并将A存放到acc中。   | 已完成instinct |
-|  0xc6	|  V8_V8	|  starrayspread vAA, vBB	|  默认入参：acc：值<br>A：数组<br>B：数组索引	|  将acc中的值按照[SpreadElement](https://262.ecma-international.org/12.0/#prod-SpreadElement)的形式存放到数组A的以索引B起始的位置上，并将结果数组的长度存放到acc中。   | 已完成instinct |
+|  0xc6	|  V8_V8	|  starrayspread vAA, vBB	|  默认入参：acc：值<br>A：数组<br>B：数组索引	|  将acc中的值按照[SpreadElement](https://262.ecma-international.org/12.0/#prod-SpreadElement)的形式存放到数组A的以索引B起始的位置上，并将结果数组的长度存放到acc中。   | 已完成instinct完成 |
 |  0xc7	|  IMM16_V8	|  setobjectwithproto RRRR, vAA	|  默认入参：acc：对象<br>R：方舟运行时内部使用的16位保留数字<br>A：值	|  将acc中存放对象的 **\_\_proto\_\_** 属性设置为A。   | 已完成 |
 |  0xc8	|  IMM16_V8_V8	|  stownbyvalue RRRR, vAA, vBB	|  默认入参：acc：值<br>R：方舟运行时内部使用的16位保留数字<br>A：对象<br>B：属性键值	|  将acc中的值存放到对象A的键值为B的属性上。   | 已完成 |
 |  0xc9	|  IMM8_V8_V8	|  stsuperbyvalue RR, vAA, vBB	|  默认入参：acc：值<br>R：方舟运行时内部使用的8位保留数字<br>A：对象<br>B：属性键值	|  在当前函数中，将acc中的值存放到`super`的键值为B的属性上。若该属性为访问器属性，则将A中的对象作为调用该属性setter函数时的`this`参数。   | 已完成 |
@@ -300,10 +300,10 @@
 |  0x12fb	|  PREF_IMM16_IMM16	|  callruntime.wideldsendablevar +AAAA +BBBB	|  A：共享词法环境层级<br>B：槽位号	|  将A个层次外的共享词法环境的B号槽位上的值存放到acc中。   | 未完成 |
 |  0x12fc	|  (deprecated)	 |  |  | （弃用的操作码） |  |
 |  0x12fd	|  PREF_IMM16	|  wide.ldpatchvar +AAAA	|  A：补丁变量槽位号	|  将槽位号为A的补丁变量加载到acc中。<br>此指令仅出现在补丁模式编译场景下。| 未完成 |
-|  0x13fb	|  PREF_IMM8	|  callruntime.istrue +RR	|  	默认入参：acc：操作数<br>R：方舟运行时内部使用的8位保留数字	|  计算acc == true，并将计算结果存放到acc中。   | 已完成instinct |
+|  0x13fb	|  PREF_IMM8	|  callruntime.istrue +RR	|  	默认入参：acc：操作数<br>R：方舟运行时内部使用的8位保留数字	|  计算acc == true，并将计算结果存放到acc中。   | 已完成instinct完成 |
 |  0x13fc	|  (deprecated)	 |  |  | （弃用的操作码） |  |
 |  0x13fd	|  PREF_IMM16	|  wide.stpatchvar +AAAA	|  默认入参：acc：值<br>A：补丁变量槽位号	|  将acc中的值存放进槽位号为A的补丁变量中。<br>此指令仅出现在补丁模式编译场景下。 | 未完成 |
-|  0x14fb	|  PREF_IMM8	|  callruntime.isfalse +RR	|  	默认入参：acc：操作数<br>R：方舟运行时内部使用的8位保留数字	|  计算acc == false，并将计算结果存放到acc中。   | 已完成instinct |
+|  0x14fb	|  PREF_IMM8	|  callruntime.isfalse +RR	|  	默认入参：acc：操作数<br>R：方舟运行时内部使用的8位保留数字	|  计算acc == false，并将计算结果存放到acc中。   | 已完成instinct完成 |
 |  0x15fb	|  PREF_IMM8	|  callruntime.ldlazymodulevar +AA	|  A：槽位号	|   将槽位号为A的外部模块变量存放到acc中。此指令仅适用于通过[lazy import](arkts-lazy-import.md)导入的模块变量。   | 未完成 |
 |  0x16fb	|  PREF_IMM16	|  callruntime.wideldlazymodulevar +AAAA	|  A：槽位号	|   将槽位号为A的外部模块变量存放到acc中。此指令仅适用于通过lazy import导入的模块变量。   | 未完成 |
 |  0x17fb	|  PREF_IMM8	|  callruntime.ldlazysendablemodulevar +AA	|  A：槽位号	|   将槽位号为A的外部模块变量存放到acc中。此指令仅适用于通过lazy import导入的模块变量且仅出现在sendable class和sendable function中。   | 未完成 |
