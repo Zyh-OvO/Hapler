@@ -1,6 +1,6 @@
-import { MirArray, MirInstinct, MirNum, MirStmt } from "../../../model/mir/Mir";
+import { MirArray, MirCallThis, MirGet, MirInstinct, MirNum, MirStmt, MirStr, MirUni, MirVar } from "../../../model/mir/Mir";
 import { MirFunc } from "../../../model/mir/MirFunc";
-import { MirInstinctOp } from "../../../model/mir/MirOp";
+import { MirInstinctOp, MirUniOp } from "../../../model/mir/MirOp";
 import { DebugAsserts } from "../../../utils/DebugAsserts";
 import { MirFuncPass, MirFuncPassCtx } from "../FuncPass";
 import { InstinctSet } from "./FindAllInstincts";
@@ -27,23 +27,31 @@ export class ArraySpread implements MirFuncPass {
         let arraySpreads: MirInstinct[] = instincts.get(MirInstinctOp.StArraySpread);
 
         for (let arraySpread of arraySpreads) {
-            let targetArray: MirArray = arraySpread.useAt(0) as MirArray;
-            DebugAsserts.assert(targetArray instanceof MirArray, `targetArray must be MirArray`);
-            let index: MirNum = arraySpread.useAt(1) as MirNum;
-            DebugAsserts.assert(index instanceof MirNum, `index must be MirNum`);
-            let spreadArray: MirArray = arraySpread.useAt(2) as MirArray;
-            DebugAsserts.assert(spreadArray instanceof MirArray, `spreadArray must be MirArray`);
-            
-            let oldItems = targetArray.items();
-            let newItems = [...oldItems.slice(0, index.value), ...spreadArray.items(), ...oldItems.slice(index.value)];
-            let newArray = new MirArray(newItems);
+            let targetArray: MirStmt = arraySpread.useAt(0);
+            let index: MirStmt = arraySpread.useAt(1);
+            let spreadArray: MirStmt = arraySpread.useAt(2);
 
+            let tmpArray = new MirVar("tmpArray");
+
+            let slice1 = new MirGet(tmpArray, new MirStr("slice"));
+            let call1 = new MirCallThis(slice1, tmpArray, [new MirNum(0), index]);
+            let slice2 = new MirGet(spreadArray, new MirStr("slice"));
+            let call2 = new MirCallThis(slice2, tmpArray, [index]);
+
+            let part1 = new MirUni(MirUniOp.Spread, call1);
+            let part2 = new MirUni(MirUniOp.Spread, spreadArray);
+            let part3 = new MirUni(MirUniOp.Spread, call2);
+
+            let newArray = new MirArray([part1, part2, part3]);
+            let newLength = new MirGet(newArray, new MirStr("length"));
+
+            targetArray.block!.replaceStmt(targetArray, newArray);
             targetArray.replaceUsers(newArray);
-            targetArray.remove();
-            targetArray.block!.replace(targetArray, newArray);
+            tmpArray.replaceUsers(targetArray);
+            tmpArray.remove();
 
-            let newLength = new MirNum(newItems.length);
             arraySpread.replaceUsers(newLength);
+            arraySpread.remove();
             arraySpread.block!.remove(arraySpread);
         }
     }

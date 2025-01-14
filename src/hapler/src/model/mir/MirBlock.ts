@@ -55,7 +55,7 @@ export class MirBlock implements Block {
         return this.stmts_.contains(stmt);
     }
 
-    replace(from: MirStmt, to: MirStmt) {
+    replaceStmt(from: MirStmt, to: MirStmt) {
         DebugAsserts.assert(this.stmts_.contains(from), "The statement to be replaced must exist in the block.");
         from.block = undefined;
         to.block = this;

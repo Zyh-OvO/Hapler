@@ -155,7 +155,7 @@ export class ReachDef implements MirFuncPass {
                         // DebugAsserts.assert(!reg.cmpUserNum(0).eq(),"must has user");
                         
                         logger.info(`reg ${reg.id()} replace to phi ${phiNode.id()}`);
-                        block.replace(reg, phiNode);
+                        block.replaceStmt(reg, phiNode);
                         for (let [phi, blk] of singlePhiSet) {
                             if(blk == block) {
                                 block.insertBefore(phiNode, phi);

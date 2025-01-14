@@ -19,7 +19,7 @@ export class LocalNaming implements MirFuncPass {
                     ins.replaceUsers(tmpVar);
                     this.tmpNum++;
                     let copyStmt = new MirCopy(tmpVar, ins);
-                    block.replace(ins, copyStmt);
+                    block.replaceStmt(ins, copyStmt);
                 }
             }
         });

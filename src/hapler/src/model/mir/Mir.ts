@@ -431,7 +431,7 @@ export class MirGet extends MirStmt {
     }
 
     format(fmt: MirFmt): string {
-        return `get ${fmt.format(this.useAt(0))} ${fmt.format(this.useAt(1))}`;
+        return `get ${fmt.format(this.useAt(0))}.${fmt.format(this.useAt(1))}`;
     }
 
     obj(): MirStmt {

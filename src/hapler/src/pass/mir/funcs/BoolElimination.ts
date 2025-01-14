@@ -29,7 +29,7 @@ export class BoolElimination implements MirFuncPass {
             let acc = isTrue.useAt(0);
             let cond = new MirBin(MirBinOp.Eq, acc, MirMeta.TRUE);
             if (isTrue.block !== undefined) {
-                isTrue.block.replace(isTrue, cond);
+                isTrue.block.replaceStmt(isTrue, cond);
             }
             isTrue.replaceUsers(cond);
         }
@@ -38,7 +38,7 @@ export class BoolElimination implements MirFuncPass {
             let acc = isFalse.useAt(0);
             let cond = new MirBin(MirBinOp.NotEq, acc, MirMeta.TRUE);
             if (isFalse.block !== undefined) {
-                isFalse.block.replace(isFalse, cond);
+                isFalse.block.replaceStmt(isFalse, cond);
             }
             isFalse.replaceUsers(cond);
         }

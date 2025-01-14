@@ -52,7 +52,7 @@ export class ObjectOperation implements MirFuncPass {
             }
             let newObj = new MirObject(kvArray);
             create.replaceUsers(newObj);
-            create.block!.replace(create, newObj);
+            create.block!.replaceStmt(create, newObj);
         }
 
         for (let copy of copys) {
@@ -69,7 +69,7 @@ export class ObjectOperation implements MirFuncPass {
             }
             let newObj = new MirObject(kvArray);
             copy.replaceUsers(newObj);
-            copy.block!.replace(copy, newObj);
+            copy.block!.replaceStmt(copy, newObj);
         }
 
         for (let toKey of toKeys) {

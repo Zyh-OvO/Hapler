@@ -1,3 +1,5 @@
+import { Asserts } from "../../utils/Asserts";
+
 export enum MirBinOp {
     Add,
     Sub,
@@ -24,10 +26,31 @@ export enum MirBinOp {
     Delete,
 }
 
+export function binOpString(op: MirBinOp): string {
+    // todo
+    return "";
+}
+
 export enum MirUniOp {
-    Not,
-    TypeOf,
-    Neg,
+    Not, // !
+    TypeOf, // typeof
+    Neg, // -
+    Spread, // ...
+}
+
+export function uniOpString(op: MirUniOp): string {
+    switch (op) {
+        case MirUniOp.Not:
+            return "!";
+        case MirUniOp.TypeOf:
+            return "typeof";
+        case MirUniOp.Neg:
+            return "-";
+        case MirUniOp.Spread:
+            return "...";
+        default:
+            return Asserts.todo("unknown unary operator");
+    }
 }
 
 export enum MirInstinctOp {
@@ -43,23 +66,23 @@ export enum MirInstinctOp {
     DefinePrivateProperty,
     // array operation
     StArraySpread,
+    // async await
+    AsyncFunctionEnter,
+    AsyncFunctionResolve,
+    AsyncFunctionReject,
+    AwaitExpression,
+    GetAsyncIter,
+    NotifyConcurrentResult,
     // iter operation
     ForInNext,
     ForInIter,
     ForOfIter,
     ForOfClose,
     CreateIterResultObject,
-    // async await
+    // generator
     CreateAsyncGeneratorObj,
     AsyncGeneratorResolve,
     AsyncGeneratorReject,
-    AwaitExpression,
-    AsyncFunctionResolve,
-    AsyncFunctionReject,
-    AsyncFunctionEnter,
-    GetAsyncIter,
-    NotifyConcurrentResult,
-    // generator
     CreateGeneratorObj,
     GeneratorResume,
     GetResumeMode,

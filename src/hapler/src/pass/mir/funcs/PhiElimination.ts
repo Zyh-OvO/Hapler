@@ -71,7 +71,7 @@ export class PhiElimination implements MirFuncPass {
             let tmp2 = new MirVar(`phi_${this.counter++}`);
             let copyStmt = new MirCopy(tmp2, tmp1);
             phi.replaceUsers(tmp2);
-            phiBlock.replace(phi, copyStmt);
+            phiBlock.replaceStmt(phi, copyStmt);
         }
 
         for (let phi of uniPhis) {
