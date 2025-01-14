@@ -35,7 +35,7 @@ export class ArraySpread implements MirFuncPass {
 
             let slice1 = new MirGet(tmpArray, new MirStr("slice"));
             let call1 = new MirCallThis(slice1, tmpArray, [new MirNum(0), index]);
-            let slice2 = new MirGet(spreadArray, new MirStr("slice"));
+            let slice2 = new MirGet(tmpArray, new MirStr("slice"));
             let call2 = new MirCallThis(slice2, tmpArray, [index]);
 
             let part1 = new MirUni(MirUniOp.Spread, call1);
@@ -51,7 +51,6 @@ export class ArraySpread implements MirFuncPass {
             tmpArray.remove();
 
             arraySpread.replaceUsers(newLength);
-            arraySpread.remove();
             arraySpread.block!.remove(arraySpread);
         }
     }
