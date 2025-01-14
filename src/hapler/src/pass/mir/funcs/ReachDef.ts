@@ -129,6 +129,12 @@ export class ReachDef implements MirFuncPass {
                         block.detach(reg);
                     }
                     else {
+                        if (reg.cmpUserNum(0).eq()) {
+                            logger.info(`reg ${reg.id()} no use, skipping phi creation`);
+                            block.remove(reg);
+                            continue;
+                        }
+
                         let singlePhiSet = new Set<[MirPhi, Block]>();
                         let newArr = arr.map(([stmt, blk]) => {
                             stmt = stmt as MirStmt;
@@ -146,7 +152,8 @@ export class ReachDef implements MirFuncPass {
                         let phiNode = new MirPhi(newArr.map(([stmt, _]) => stmt as MirStmt));
                         
                         DebugAsserts.assert(phiNode.cmpUserNum(0).eq(),"must has no user");
-                        DebugAsserts.assert(!reg.cmpUserNum(0).eq(),"must has user");
+                        // DebugAsserts.assert(!reg.cmpUserNum(0).eq(),"must has user");
+                        
                         logger.info(`reg ${reg.id()} replace to phi ${phiNode.id()}`);
                         block.replace(reg, phiNode);
                         for (let [phi, blk] of singlePhiSet) {

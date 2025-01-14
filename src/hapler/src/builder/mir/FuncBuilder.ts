@@ -139,8 +139,10 @@ export class FuncBuilder {
 
     defFunc(id: string, index: number): MirFunc {
         let sub = this.abcProj().findFunc(id)!;
+        let top = this.lexStack().currentTop();
         let builder = new FuncBuilder(this.moduleBuilder_, sub, index, this.mgr_);
         builder.build();
+        this.lexStack().resetTop(top);
         return builder.mirFunc_;
     }
 

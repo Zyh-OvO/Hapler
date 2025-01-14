@@ -13,7 +13,21 @@ Logger.configure(logPath, LOG_LEVEL.DEBUG, LOG_LEVEL.DEBUG);
 
 
 let abcBuilder: AbcBuilder = new AbcBuilder();
-let abcProj: AbcProj = abcBuilder.build("./test/input/demos/demo_class_complex.json");
+
+// slot
+ let abcProj: AbcProj = abcBuilder.build("./test/input/apps/app_AudioPicker.json");
+// let abcProj: AbcProj = abcBuilder.build("./test/input/apps/app_Calc_Demo.json");
+// let abcProj: AbcProj = abcBuilder.build("./test/input/apps/app_kikaInput.json");
+// let abcProj: AbcProj = abcBuilder.build("./test/input/apps/app_MobileDataSettings.json");
+// let abcProj: AbcProj = abcBuilder.build("./test/input/apps/app_SettingsData.json");
+// func id
+// let abcProj: AbcProj = abcBuilder.build("./test/input/apps/app_Clock_Demo.json");
+
+
+// let abcProj: AbcProj = abcBuilder.build("./test/input/apps/app_Music_Demo.json");
+// let abcProj: AbcProj = abcBuilder.build("./test/input/apps/app_ScreenShot.json");
+// let abcProj: AbcProj = abcBuilder.build("./test/input/apps/app_SecurityPrivacyCenter.json");
+
 // let arkProj : AbcProj = abcBuilder.build("./test/demo_class_complex.json");
 
 let mirBuilder: MirBuilder = new MirBuilder(abcProj);

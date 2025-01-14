@@ -127,6 +127,7 @@ export class Abc2Mir {
                 }
                 case AbcOp.POPLEXENV: {
                     currentIndex -= 1;
+                    // this.lexStack().popEnv();
                     break;
                 }
                 // ----------------lexenv end----------------

@@ -1,5 +1,6 @@
 import { MirLexVar, MirStmt } from "../../model/mir/Mir";
 import { DebugAsserts } from "../../utils/DebugAsserts";
+import { getCallStack } from "../../utils/utils";
 
 export class LexEnv {
     func: number;// define func
@@ -34,13 +35,29 @@ export class UnderflowLexEnv extends LexEnv {
 export class LexStack {
     private varCounter: number = 0;
     private stack: LexEnv[];
+    private top: number;
+
     constructor() {
         this.stack = [];
+        this.top = -1;
     }
     addEnv(func: number, num: number) {
-        let upper = this.stack.length - 1;
+        let upper = this.top;
         this.stack.push(new LexEnv(func, upper, num, this.varCounter));
         this.varCounter += num;
+        this.top = this.stack.length - 1;
+    }
+
+    popEnv() {
+        this.top = this.stack[this.top].upper;
+    }
+
+    currentTop(): number{
+        return this.top;
+    }
+
+    resetTop(top: number){
+        this.top = top;
     }
 
     getTop(level: number): LexEnv {
