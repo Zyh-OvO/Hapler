@@ -11,6 +11,7 @@ import { LexStack } from "./LexStack";
 import { ModuleBuilder } from "./ModuleBuilder";
 import { MirContextName } from "../../model/mir/MirOp";
 import { AbcModule } from "../../model/abc/AbcModule";
+import { DebugAsserts } from "../../utils/DebugAsserts";
 
 class FuncLabels {
     private Block2Label: Map<AbcBlock, MirLabel>;
@@ -139,6 +140,7 @@ export class FuncBuilder {
 
     defFunc(id: string, index: number): MirFunc {
         let sub = this.abcProj().findFunc(id)!;
+        DebugAsserts.assert(sub !== undefined, `sub func ${id} not found`);
         let top = this.lexStack().currentTop();
         let builder = new FuncBuilder(this.moduleBuilder_, sub, index, this.mgr_);
         builder.build();

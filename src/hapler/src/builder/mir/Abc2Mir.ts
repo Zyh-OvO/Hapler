@@ -197,7 +197,10 @@ export class Abc2Mir {
                     for (let lit of buffer) {
                         switch (lit.litType) {
                             case AbcLitType.NULL_VALUE:
-                            case AbcLitType.INT: {
+                            case AbcLitType.INT: 
+                            case AbcLitType.UINT:
+                            case AbcLitType.FLOAT:
+                            {
                                 properties.push(new MirNum(lit.value as number));
                                 break;
                             }
@@ -1211,12 +1214,12 @@ export class Abc2Mir {
                 // ----------------define class begin----------------
                 case AbcOp.DEFINECLASSWITHBUFFER: {
                     let clsBuilder = new ClassBuilder(this.funcBulder, inst.imms[1], currentIndex);
-                    let arkClass: MirClass = clsBuilder.parseLits(inst.getMethod(0), inst.getLitArray(1));
+                    let mirClass: MirClass = clsBuilder.parseLits(inst.getMethod(0), inst.getLitArray(1));
                     let parentClass: MirDefClass = regs.getReg(inst.regs[0]) as MirDefClass;
-                    let mirClass: MirDefClass = new MirDefClass(arkClass, parentClass.mirClass);
-                    regs.acc = mirClass;
-                    this.funcBulder.classDefines().add(mirClass);
-                    arkBlock.push(mirClass);
+                    let mirDefClass: MirDefClass = new MirDefClass(mirClass, parentClass.mirClass);
+                    regs.acc = mirDefClass;
+                    this.funcBulder.classDefines().add(mirDefClass);
+                    arkBlock.push(mirDefClass);
                     break;
                 }
                 // ----------------define class end----------------

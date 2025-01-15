@@ -1,4 +1,5 @@
 import { CFG, Trap } from "../../core/CFG";
+import { DebugAsserts } from "../../utils/DebugAsserts";
 import { AbcBlock } from "./AbcBlock";
 import { AbcInst } from "./AbcInst";
 import { AbcTrap } from "./AbcTrap";
@@ -75,7 +76,9 @@ export class AbcFunc {
     }
 
     blockOf(label: string): AbcBlock {
-        return this.body.blockOf(label)
+        let block = this.body.blockOf(label);
+        DebugAsserts.assert(block !== undefined, `Block ${label} not found in Function ${this.id}`);
+        return block;
     }
 
     block(label: string): AbcBlock {
