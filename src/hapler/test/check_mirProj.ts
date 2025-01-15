@@ -16,8 +16,17 @@ const logPath = 'targets/log/Abc2MirTest.log';
 Logger.configure(logPath, LOG_LEVEL.DEBUG, LOG_LEVEL.DEBUG);
 
 let abcBuilder: AbcBuilder = new AbcBuilder();
-let abcProj: AbcProj = abcBuilder.build("./test/input/demos/demo_branch_loop.json");
+
+let abcProj: AbcProj = abcBuilder.build("./test/input/apps/app_AudioPicker.json");
 // let abcProj: AbcProj = abcBuilder.build("./test/input/apps/app_Calc_Demo.json");
+// let abcProj: AbcProj = abcBuilder.build("./test/input/apps/app_Clock_Demo.json");
+// let abcProj: AbcProj = abcBuilder.build("./test/input/apps/app_kikaInput.json");
+// let abcProj: AbcProj = abcBuilder.build("./test/input/apps/app_MobileDataSettings.json");
+// let abcProj: AbcProj = abcBuilder.build("./test/input/apps/app_Music_Demo.json");
+// let abcProj: AbcProj = abcBuilder.build("./test/input/apps/app_ScreenShot.json");
+// let abcProj: AbcProj = abcBuilder.build("./test/input/apps/app_SecurityPrivacyCenter.json");
+// let abcProj: AbcProj = abcBuilder.build("./test/input/apps/app_SettingsData.json");
+
 let mirBuilder: MirBuilder = new MirBuilder(abcProj);
 let mgr = new MirFuncPassMgr([
     // // run reg pass

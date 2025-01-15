@@ -41,6 +41,7 @@ export class LexStack {
         this.stack = [];
         this.top = -1;
     }
+    
     addEnv(func: number, num: number) {
         let upper = this.top;
         this.stack.push(new LexEnv(func, upper, num, this.varCounter));
@@ -61,22 +62,24 @@ export class LexStack {
     }
 
     getTop(level: number): LexEnv {
-        let top = this.stack[this.stack.length - 1];
-        // top.index in stack
-        let index = this.stack.length - 1;
-        if (index < 0) {
+        // let topEnv = this.stack[this.stack.length - 1];
+        if (this.top < 0) {
             // todo: logger
             return new UnderflowLexEnv(level);
         }
+
+        let topEnv = this.stack[this.top];
+        let index = this.top;
+
         while (level > 0) {
             if (index == 0) {
                 // todo: logger
                 return new UnderflowLexEnv(level);
             }
             level--;
-            top = this.stack[top.upper];
-            index = top.upper;
+            index = topEnv.upper;
+            topEnv = this.stack[index];
         }
-        return top;
+        return topEnv;
     }
 }

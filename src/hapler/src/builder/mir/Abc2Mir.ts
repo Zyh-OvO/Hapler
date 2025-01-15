@@ -108,7 +108,9 @@ export class Abc2Mir {
     }
 
     abc2Mir(blockIndex: number, abcBlock: AbcBlock): BuildBlock {
-        let currentIndex = this.defIndex + abcBlock.index;
+        // let currentIndex = this.defIndex + abcBlock.index;
+        // currentIndex表示的是当前词法环境的层级，最小为0，且每一层级可能有多个词法环境
+        let currentIndex = this.defIndex;
         let arkBlock = new MirBlock(abcBlock.label);
         let regs = new BlockRegs(this.funcBulder.regNum(), this.funcBulder.paraNum(), arkBlock);
         for (let [instIndex, inst] of abcBlock.insts.entries()) {
@@ -127,7 +129,7 @@ export class Abc2Mir {
                 }
                 case AbcOp.POPLEXENV: {
                     currentIndex -= 1;
-                    // this.lexStack().popEnv();
+                    this.lexStack().popEnv();
                     break;
                 }
                 // ----------------lexenv end----------------

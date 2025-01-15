@@ -2,7 +2,7 @@ import { AbcBlock } from "../../model/abc/AbcBlock";
 import { AbcFunc } from "../../model/abc/AbcFunc";
 import { AbcProj } from "../../model/abc/AbcProj";
 import { MirFunc } from "../../model/mir/MirFunc";
-import { MirArg, MirCond, MirContext, MirDefFunc, MirGoto, MirLabel, MirRet, MirValue } from "../../model/mir/Mir";
+import { MirArg, MirCond, MirContext, MirDefFunc, MirGoto, MirLabel, MirRet, MirThrow, MirValue } from "../../model/mir/Mir";
 import { ClassDefineArg } from "../../pass/mir/funcs/ClassDefine";
 import { ReachDefArg } from "../../pass/mir/funcs/ReachDef";
 import { MirFuncPassCtx, MirFuncPassMgr } from "../../pass/mir/FuncPass";
@@ -170,6 +170,11 @@ export class FuncBuilder {
                         break;
                     }
                     case stmt instanceof MirRet: {
+                        block.link(exitBlock);
+                        break;
+                    }
+                    case stmt instanceof MirThrow: {
+                        // todo: check
                         block.link(exitBlock);
                         break;
                     }
