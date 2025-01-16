@@ -7,6 +7,7 @@ import { AbcBlock } from '../../model/abc/AbcBlock';
 import { AbcFlags } from '../../model/abc/AbcFlags';
 import Logger, { LOG_MODULE_TYPE } from '../../utils/logger';
 import { AbcExport, AbcImport, AbcModule } from '../../model/abc/AbcModule';
+import { DebugAsserts } from '../../utils/DebugAsserts';
 
 const logger = Logger.getLogger(LOG_MODULE_TYPE.ABC2ARKIR, 'JsonParser');
 
@@ -72,6 +73,10 @@ export class JsonParser {
         }
         let exit = func.block("exit");
         this.abcProj.funcs.set(func.sign, func);
+        if (this.abcProj.nameToSign.has(func.name)) {
+            DebugAsserts.assert(false, `Function ${func.name} already exists`);
+        }
+        this.abcProj.nameToSign.set(func.name, func.sign);
     }
 
     getBlockSection(blocks: AbcBlock[], startLabel: string, endLabel: string): AbcBlock[] {

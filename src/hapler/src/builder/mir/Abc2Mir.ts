@@ -111,6 +111,7 @@ export class Abc2Mir {
         // let currentIndex = this.defIndex + abcBlock.index;
         // currentIndex表示的是当前词法环境的层级，最小为0，且每一层级可能有多个词法环境
         let currentIndex = this.defIndex;
+        // this.lexStack().resetTop(currentIndex);
         let arkBlock = new MirBlock(abcBlock.label);
         let regs = new BlockRegs(this.funcBulder.regNum(), this.funcBulder.paraNum(), arkBlock);
         for (let [instIndex, inst] of abcBlock.insts.entries()) {
@@ -197,10 +198,9 @@ export class Abc2Mir {
                     for (let lit of buffer) {
                         switch (lit.litType) {
                             case AbcLitType.NULL_VALUE:
-                            case AbcLitType.INT: 
+                            case AbcLitType.INT:
                             case AbcLitType.UINT:
-                            case AbcLitType.FLOAT:
-                            {
+                            case AbcLitType.FLOAT: {
                                 properties.push(new MirNum(lit.value as number));
                                 break;
                             }
@@ -1186,7 +1186,7 @@ export class Abc2Mir {
                 // ----------------define func begin----------------
                 case AbcOp.DEFINEMETHOD: {
                     let methodId = inst.getMethod(0);
-                    let method = this.funcBulder.defFunc(methodId, currentIndex);
+                    let method = this.funcBulder.defFuncBySign(methodId, currentIndex);
                     let mirFunc = arkBlock.push(new MirDefFunc(method));
                     // todo: set mirfunc.HomeObject
                     // arkBlock.push(new MirSet(mirFunc, new MirStr("HomeObject"), regs.acc));
@@ -1195,7 +1195,7 @@ export class Abc2Mir {
                 }
                 case AbcOp.DEFINEFUNC: {
                     let methodId = inst.ids[0];
-                    let func = this.funcBulder.defFunc(methodId, currentIndex);
+                    let func = this.funcBulder.defFuncBySign(methodId, currentIndex);
                     let mirFunc = arkBlock.push(new MirDefFunc(func));
                     regs.acc = mirFunc;
                     this.funcBulder.defineFunc(mirFunc as MirDefFunc);

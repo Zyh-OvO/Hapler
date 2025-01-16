@@ -27,7 +27,7 @@ export class MirBuilder {
             ReachDef,
             Mir2Text,
             PhiElimination,
-            MergeMirBlocks,
+            // MergeMirBlocks,
             Mir2Text,
             ClassDefine,
             BlockNaming,

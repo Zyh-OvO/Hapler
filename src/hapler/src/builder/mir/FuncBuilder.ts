@@ -138,9 +138,19 @@ export class FuncBuilder {
         return blockReg;
     }
 
-    defFunc(id: string, index: number): MirFunc {
-        let sub = this.abcProj().findFunc(id)!;
-        DebugAsserts.assert(sub !== undefined, `sub func ${id} not found`);
+    defFuncBySign(sign: string, index: number): MirFunc {
+        let sub = this.abcProj().findFuncBySign(sign)!;
+        DebugAsserts.assert(sub !== undefined, `sub func ${sign} not found`);
+        return this.defFunc(sub, index);
+    }
+
+    defFuncByName(name: string, index: number): MirFunc {
+        let sub = this.abcProj().findFuncByName(name)!;
+        DebugAsserts.assert(sub !== undefined, `sub func ${name} not found`);
+        return this.defFunc(sub, index);
+    }
+
+    private defFunc(sub: AbcFunc, index: number): MirFunc {
         let top = this.lexStack().currentTop();
         let builder = new FuncBuilder(this.moduleBuilder_, sub, index, this.mgr_);
         builder.build();

@@ -12,7 +12,7 @@ export class ClassBuilder {
     }
 
     parseLits(ctor: string, lits: AbcLit[]): MirClass {
-        let ctFunc = this.funcBuilder.defFunc(ctor, this.defIndex);
+        let ctFunc = this.funcBuilder.defFuncBySign(ctor, this.defIndex);
         let props: MirProp[] = [];
         for (let [index, lit] of lits.entries()) {
             if (lit.litType == AbcLitType.METHOD) {
@@ -22,8 +22,7 @@ export class ClassBuilder {
                 let affiliate: number = lits[index + 1].value as number;
                 // 替换ctFunc的最后一个字符串
                 let name: string = ctFunc.name.replace(/([^\.]+)$/g, shortName);
-                let sign: string = `${name}:(${new Array(affiliate + 3).fill("any").join(",")})`;
-                let propFunc = this.funcBuilder.defFunc(sign, this.defIndex);
+                let propFunc = this.funcBuilder.defFuncByName(name, this.defIndex);
                 props.push(new MirProp(propFunc, MirPropType.Function, shortName));
             }
         }

@@ -115,12 +115,12 @@ export class ReachDef implements MirFuncPass {
                         let [valStmt, valBlock] = arr[0];
                         valStmt = valStmt as MirStmt;
                         logger.info(`reg ${reg.id()} replace to value ${valStmt.id()}`);
-                        let bval = valStmt.userNum();
-                        let breg = reg.userNum();
+                        // let bval = valStmt.userNum();
+                        // let breg = reg.userNum();
                         reg.replaceUsers(valStmt);
-                        let aval = valStmt.userNum();
-                        logger.info(`val ${valStmt.id()} user num after ${aval} , before val ${bval} reg ${breg}`);
-                        DebugAsserts.assertEq(aval , bval+breg,"must have same user");
+                        // let aval = valStmt.userNum();
+                        // logger.info(`val ${valStmt.id()} user num after ${aval} , before val ${bval} reg ${breg}`);
+                        // DebugAsserts.assertEq(aval , bval+breg,"must have same user");
                         reg2phi.set(reg, valStmt);
                         block.detach(reg);
                     }

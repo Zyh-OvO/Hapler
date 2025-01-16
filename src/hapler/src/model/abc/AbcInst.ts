@@ -65,6 +65,10 @@ export class AbcInst {
 
     getLitArray(index: number): AbcLit[] {
         // "{ 4 [ string:\"greet\", method:greet, method_affiliate:0, i32:1, ] }"
+        // string: prop name
+        // method: method name
+        // method_affiliate: prop kind(getter, setter, method)
+        // i32: number of prop
         const litStr = this.ids[index];
 
         // 提取数组长度
