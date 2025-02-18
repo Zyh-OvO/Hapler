@@ -26,6 +26,11 @@ let abcProj: AbcProj = abcBuilder.build("./test/input/apps/app_AudioPicker.json"
 // let abcProj: AbcProj = abcBuilder.build("./test/input/apps/app_ScreenShot.json");
 // let abcProj: AbcProj = abcBuilder.build("./test/input/apps/app_SecurityPrivacyCenter.json");
 // let abcProj: AbcProj = abcBuilder.build("./test/input/apps/app_SettingsData.json");
+// let abcProj: AbcProj = abcBuilder.build("./test/input/apps/app_SystemUI-NavigationBar.json");
+// let abcProj: AbcProj = abcBuilder.build("./test/input/apps/app_SystemUI-SystemDialog.json");
+// let abcProj: AbcProj = abcBuilder.build("./test/input/apps/app_SystemUI-VolumePanel.json");
+// let abcProj: AbcProj = abcBuilder.build("./test/input/apps/app_SystemUI.json");
+
 
 let mirBuilder: MirBuilder = new MirBuilder(abcProj);
 let mgr = new MirFuncPassMgr([

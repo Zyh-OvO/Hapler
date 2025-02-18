@@ -28,7 +28,7 @@ export class AbcBlock implements LexBlock {
         to.prevs.push(this);
     }
  
-    get prevs(): Block[] {
+    get prevs(): AbcBlock[] {
         return this.prevs_;
     }
     set prevs(prevs: Block[]) {
@@ -39,7 +39,7 @@ export class AbcBlock implements LexBlock {
             throw new Error("Not all elements in prevs are AbcBlock");
         }
     }
-    get nexts(): Block[] {
+    get nexts(): AbcBlock[] {
         return this.nexts_;
     }
     set nexts(nexts: Block[]) {

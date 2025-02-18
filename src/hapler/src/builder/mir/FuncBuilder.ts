@@ -120,7 +120,23 @@ export class FuncBuilder {
 
     buildBlocks(): ReachDefArg {
         let blockReg = new ReachDefArg();
-        for (let [blockIndex, abcBlock] of this.abcFunc_.blocks.entries()) {
+
+        let visited = new Set<AbcBlock>();
+        let vsStack = [this.abcFunc_.blockOf("entry")];
+        let preTop = new Map<AbcBlock, number>();
+
+        preTop.set(this.abcFunc_.blockOf("entry"), this.lexStack().currentTop());
+
+        while(vsStack.length > 0) {
+            let abcBlock = vsStack.pop()!;
+            let blockIndex = this.abcFunc_.blocks.indexOf(abcBlock);
+            if (visited.has(abcBlock)) {
+                continue;
+            }
+
+            visited.add(abcBlock);
+            this.lexStack().resetTop(preTop.get(abcBlock)!);
+
             let ret;
             let lexIndex = this.defIndex + abcBlock.index;
             if (blockIndex === 0) {
@@ -132,8 +148,15 @@ export class FuncBuilder {
             }
             blockReg.addBlockReg(new BuildBlock(ret.regs, ret.block));
             this.mirFunc_.push(ret.block);
+
+            for(let next of abcBlock.nexts) {
+                if(!visited.has(next)) {
+                    vsStack.push(next);
+                    preTop.set(next, this.lexStack().currentTop());
+                }
+            }
         }
-        // link blocks
+
         this.buildCfg();
         return blockReg;
     }
