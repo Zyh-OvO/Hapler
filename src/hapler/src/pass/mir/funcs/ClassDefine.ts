@@ -56,8 +56,8 @@ export class ClassDefine implements MirFuncPass {
                     let key: MirStr = user.key as MirStr;
                     let getter = (user.getter === MirMeta.UNDEFINED ? undefined : user.getter as MirDefFunc);
                     let setter = (user.setter === MirMeta.UNDEFINED ? undefined : user.setter as MirDefFunc);
-                    if (getter) c.mirClass.addPropFunc(getter.arkFunc, MirPropType.Getter, key.value);
-                    if (setter) c.mirClass.addPropFunc(setter.arkFunc, MirPropType.Setter, key.value);
+                    if (getter) c.mirClass.addPropFunc(getter.mirFunc, MirPropType.Getter, key.value);
+                    if (setter) c.mirClass.addPropFunc(setter.mirFunc, MirPropType.Setter, key.value);
                     if (user.block) {
                         user.block.remove(user);
                     };
@@ -72,7 +72,7 @@ export class ClassDefine implements MirFuncPass {
                     DebugAsserts.assert(target === p, "mirSet target must be prototype");
                     let key: MirStr = user.key() as MirStr;
                     let obj: MirDefFunc = user.value() as MirDefFunc;
-                    c.mirClass.addPropFunc(obj.arkFunc, MirPropType.Function, key.value);
+                    c.mirClass.addPropFunc(obj.mirFunc, MirPropType.Function, key.value);
                     if (user.block) {
                         user.block.remove(user);
                     };

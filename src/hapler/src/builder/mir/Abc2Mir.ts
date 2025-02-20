@@ -87,20 +87,20 @@ export class BuildBlock {
 }
 
 export class Abc2Mir {
-    funcBulder: FuncBuilder;
+    funcBuilder: FuncBuilder;
     defIndex: number;
-    constructor(funcBulder: FuncBuilder, defIndex: number) {
-        this.funcBulder = funcBulder;
+    constructor(funcBuilder: FuncBuilder, defIndex: number) {
+        this.funcBuilder = funcBuilder;
         this.defIndex = defIndex;
     }
 
     lexStack(): LexStack {
-        return this.funcBulder.lexStack();
+        return this.funcBuilder.lexStack();
     }
 
     setArg(abcBlock: AbcBlock, value: MirStmt[]): BuildBlock {
         let arkBlock = new MirBlock(abcBlock.label);
-        let regs = new BlockRegs(this.funcBulder.regNum(), this.funcBulder.paraNum(), arkBlock);
+        let regs = new BlockRegs(this.funcBuilder.regNum(), this.funcBuilder.paraNum(), arkBlock);
         for (let i = 0; i < value.length; i++) {
             regs.setArg(i, value[i]);
         }
@@ -113,7 +113,7 @@ export class Abc2Mir {
         let currentIndex = this.defIndex;
         // this.lexStack().resetTop(currentIndex);
         let arkBlock = new MirBlock(abcBlock.label);
-        let regs = new BlockRegs(this.funcBulder.regNum(), this.funcBulder.paraNum(), arkBlock);
+        let regs = new BlockRegs(this.funcBuilder.regNum(), this.funcBuilder.paraNum(), arkBlock);
         for (let [instIndex, inst] of abcBlock.insts.entries()) {
             switch (inst.op) {
                 // ----------------lexenv begin----------------
@@ -123,7 +123,7 @@ export class Abc2Mir {
                 case AbcOp.WIDE_NEWLEXENVWITHNAME: {
                     // num of slots in lexenv
                     let num = inst.imms[0];
-                    this.lexStack().addEnv(this.funcBulder.id(), num);
+                    this.lexStack().addEnv(this.funcBuilder.id(), num);
                     currentIndex += 1;
                     regs.acc = MirMeta.LEXENV;
                     break;
@@ -195,7 +195,7 @@ export class Abc2Mir {
                 case AbcOp.CREATEOBJECTWITHBUFFER: {
                     let buffer = inst.getLitArray(0);
                     let properties: MirStmt[] = [];
-                    for (let lit of buffer) {
+                    for (let [index, lit] of buffer.entries()) {
                         switch (lit.litType) {
                             case AbcLitType.NULL_VALUE:
                             case AbcLitType.INT:
@@ -206,6 +206,20 @@ export class Abc2Mir {
                             }
                             case AbcLitType.STRING: {
                                 properties.push(new MirStr(lit.value as string));
+                                break;
+                            }
+                            case AbcLitType.METHOD: {
+                                let shortName: string = lit.value as string;
+                                DebugAsserts.assert(index + 1 < buffer.length, "index + 1 < lits.length");
+                                DebugAsserts.assert(buffer[index + 1].litType == AbcLitType.METHOD_AFFILIATE, "lits[index + 1].litType == AbcLitType.METHOD_AFFILIATE");
+                                let affiliate: number = buffer[index + 1].value as number;
+                                // 替换ctFunc的最后一个字符串
+                                let name: string = this.funcBuilder.abcFunc().name.replace(/([^\.]+)$/g, shortName);
+                                let method = new MirDefFunc(this.funcBuilder.defFuncByName(name, currentIndex), affiliate);
+                                properties.push(method);
+                                break;
+                            }
+                            case AbcLitType.METHOD_AFFILIATE: {
                                 break;
                             }
                             default: {
@@ -283,8 +297,8 @@ export class Abc2Mir {
                 case AbcOp.COPYRESTARGS:
                 case AbcOp.WIDE_COPYRESTARGS: {
                     let start = inst.imms[0];
-                    DebugAsserts.assert(start == this.funcBulder.abcFunc().paraNum - 4, "copyrestargs: restargs start is not equal with args length");
-                    regs.acc = this.funcBulder.getOrInitCtx(MirContextName.RestArgs);
+                    DebugAsserts.assert(start == this.funcBuilder.abcFunc().paraNum - 4, "copyrestargs: restargs start is not equal with args length");
+                    regs.acc = this.funcBuilder.getOrInitCtx(MirContextName.RestArgs);
                     break;
                 }
                 // ----------------copy end----------------
@@ -338,19 +352,19 @@ export class Abc2Mir {
                     break;
                 }
                 case AbcOp.LDNEWTARGET: {
-                    regs.acc = this.funcBulder.getOrInitCtx(MirContextName.NewTarget);
+                    regs.acc = this.funcBuilder.getOrInitCtx(MirContextName.NewTarget);
                     break;
                 }
                 case AbcOp.LDTHIS: {
-                    regs.acc = this.funcBulder.getOrInitCtx(MirContextName.This);
+                    regs.acc = this.funcBuilder.getOrInitCtx(MirContextName.This);
                     break;
                 }
                 case AbcOp.LDFUNCTION: {
-                    regs.acc = this.funcBulder.getOrInitCtx(MirContextName.FunctionObject);
+                    regs.acc = this.funcBuilder.getOrInitCtx(MirContextName.FunctionObject);
                     break;
                 }
                 case AbcOp.GETUNMAPPEDARGS: {
-                    regs.acc = this.funcBulder.getOrInitCtx(MirContextName.Arguments);
+                    regs.acc = this.funcBuilder.getOrInitCtx(MirContextName.Arguments);
                     break;
                 }
                 case AbcOp.LDA_STR: {
@@ -388,24 +402,24 @@ export class Abc2Mir {
                 }
                 case AbcOp.LDTHISBYNAME: {
                     let key = new MirStr(inst.getStr(0));
-                    let this_ = this.funcBulder.getOrInitCtx(MirContextName.This);
+                    let this_ = this.funcBuilder.getOrInitCtx(MirContextName.This);
                     let getObj = arkBlock.push(new MirGet(this_, key));
                     regs.acc = getObj;
                     break;
                 }
                 case AbcOp.LDTHISBYVALUE: {
-                    let this_ = this.funcBulder.getOrInitCtx(MirContextName.This);
+                    let this_ = this.funcBuilder.getOrInitCtx(MirContextName.This);
                     regs.acc = arkBlock.push(new MirGet(this_, regs.acc));
                     break;
                 }
                 case AbcOp.LDSUPERBYNAME: {
-                    let super_ = this.funcBulder.getOrInitCtx(MirContextName.Super);
+                    let super_ = this.funcBuilder.getOrInitCtx(MirContextName.Super);
                     let key = new MirStr(inst.getStr(0));
                     regs.acc = arkBlock.push(new MirGetSuper(super_, key, regs.acc));
                     break;
                 }
                 case AbcOp.LDSUPERBYVALUE: {
-                    let super_ = this.funcBulder.getOrInitCtx(MirContextName.Super);
+                    let super_ = this.funcBuilder.getOrInitCtx(MirContextName.Super);
                     let accessorThis = regs.getReg(inst.regs[0]);
                     regs.acc = arkBlock.push(new MirGetSuper(super_, regs.acc, accessorThis));
                     break;
@@ -437,13 +451,13 @@ export class Abc2Mir {
                 case AbcOp.LDEXTERNALMODULEVAR:
                 case AbcOp.WIDE_LDEXTERNALMODULEVAR: {
                     let index = inst.imms[0];
-                    regs.acc = this.funcBulder.moduleBuilder().getOrInitImportVar(index);
+                    regs.acc = this.funcBuilder.moduleBuilder().getOrInitImportVar(index);
                     break;
                 }
                 case AbcOp.LDLOCALMODULEVAR:
                 case AbcOp.WIDE_LDLOCALMODULEVAR: {
                     let index = inst.imms[0];
-                    regs.acc = this.funcBulder.moduleBuilder().getOrInitExportVar(index);
+                    regs.acc = this.funcBuilder.moduleBuilder().getOrInitExportVar(index);
                     break;
                 }
                 case AbcOp.LDBIGINT: {
@@ -485,7 +499,7 @@ export class Abc2Mir {
                 case AbcOp.STMODULEVAR:
                 case AbcOp.WIDE_STMODULEVAR: {
                     let index = inst.imms[0];
-                    arkBlock.push(new MirCopy(this.funcBulder.moduleBuilder().getOrInitExportVar(index), regs.acc));
+                    arkBlock.push(new MirCopy(this.funcBuilder.moduleBuilder().getOrInitExportVar(index), regs.acc));
                     break;
                 }
                 case AbcOp.STOWNBYNAME: {
@@ -551,26 +565,26 @@ export class Abc2Mir {
                     break;
                 }
                 case AbcOp.STTHISBYNAME: {
-                    let this_ = this.funcBulder.getOrInitCtx(MirContextName.This);
+                    let this_ = this.funcBuilder.getOrInitCtx(MirContextName.This);
                     let key = new MirStr(inst.getStr(0));
                     arkBlock.push(new MirSet(this_, key, regs.acc));
                     break;
                 }
                 case AbcOp.STTHISBYVALUE: {
-                    let this_ = this.funcBulder.getOrInitCtx(MirContextName.This);
+                    let this_ = this.funcBuilder.getOrInitCtx(MirContextName.This);
                     let key = regs.getReg(inst.regs[0]);
                     arkBlock.push(new MirSet(this_, key, regs.acc));
                     break;
                 }
                 case AbcOp.STSUPERBYVALUE: {
-                    let super_ = this.funcBulder.getOrInitCtx(MirContextName.Super);
+                    let super_ = this.funcBuilder.getOrInitCtx(MirContextName.Super);
                     let accessorThis = regs.getReg(inst.regs[0]);
                     let key = regs.getReg(inst.regs[1]);
                     arkBlock.push(new MirSetSuper(super_, key, regs.acc, accessorThis));
                     break;
                 }
                 case AbcOp.STSUPERBYNAME: {
-                    let super_ = this.funcBulder.getOrInitCtx(MirContextName.Super);
+                    let super_ = this.funcBuilder.getOrInitCtx(MirContextName.Super);
                     let key = new MirStr(inst.getStr(0));
                     let accessorThis = regs.getReg(inst.regs[0]);
                     arkBlock.push(new MirSetSuper(super_, key, regs.acc, accessorThis));
@@ -942,7 +956,7 @@ export class Abc2Mir {
                 case AbcOp.CALLRUNTIME_LDLAZYSENDABLEMODULEVAR:
                 case AbcOp.CALLRUNTIME_WIDELDLAZYSENDABLEMODULEVAR: {
                     let index = inst.imms[0];
-                    regs.acc = this.funcBulder.moduleBuilder().getOrInitImportVar(index);
+                    regs.acc = this.funcBuilder.moduleBuilder().getOrInitImportVar(index);
                     break;
                 }
                 // ----------------call runtime end----------------
@@ -964,220 +978,220 @@ export class Abc2Mir {
                 // ----------------jump begin----------------
                 case AbcOp.JMP: {
                     let target = inst.ids[0];
-                    let to: AbcBlock = this.funcBulder.abcFunc().blockOf(target);
-                    let toLabel: MirLabel = this.funcBulder.labels().getOrInit(to);
+                    let to: AbcBlock = this.funcBuilder.abcFunc().blockOf(target);
+                    let toLabel: MirLabel = this.funcBuilder.labels().getOrInit(to);
                     arkBlock.push(new MirGoto(toLabel));
                     DebugAsserts.assert(instIndex == abcBlock.insts.length - 1, "jump/branch must be last inst");
                     break;
                 }
                 case AbcOp.JEQ: {
                     let target = inst.ids[0];
-                    let trueBlock = this.funcBulder.abcFunc().blockOf(target);
-                    DebugAsserts.assert(blockIndex + 1 < this.funcBulder.abcFunc().blocks.length, "jeq must have false block");
-                    let falseBlock = this.funcBulder.abcFunc().blocks[blockIndex + 1];
+                    let trueBlock = this.funcBuilder.abcFunc().blockOf(target);
+                    DebugAsserts.assert(blockIndex + 1 < this.funcBuilder.abcFunc().blocks.length, "jeq must have false block");
+                    let falseBlock = this.funcBuilder.abcFunc().blocks[blockIndex + 1];
                     let acc = regs.acc;
                     let val = regs.getReg(inst.regs[0]);
                     let cond = arkBlock.push(new MirBin(MirBinOp.Eq, acc, val));
-                    let trueLabel = this.funcBulder.labels().getOrInit(trueBlock);
-                    let falseLabel = this.funcBulder.labels().getOrInit(falseBlock);
+                    let trueLabel = this.funcBuilder.labels().getOrInit(trueBlock);
+                    let falseLabel = this.funcBuilder.labels().getOrInit(falseBlock);
                     arkBlock.push(new MirCond(cond, trueLabel, falseLabel));
                     DebugAsserts.assert(instIndex == abcBlock.insts.length - 1, "jump/branch must be last inst");
                     break;
                 }
                 case AbcOp.JNE: {
                     let target = inst.ids[0];
-                    let trueBlock = this.funcBulder.abcFunc().blockOf(target);
-                    DebugAsserts.assert(blockIndex + 1 < this.funcBulder.abcFunc().blocks.length, "jne must have false block");
-                    let falseBlock = this.funcBulder.abcFunc().blocks[blockIndex + 1];
+                    let trueBlock = this.funcBuilder.abcFunc().blockOf(target);
+                    DebugAsserts.assert(blockIndex + 1 < this.funcBuilder.abcFunc().blocks.length, "jne must have false block");
+                    let falseBlock = this.funcBuilder.abcFunc().blocks[blockIndex + 1];
                     let acc = regs.acc;
                     let val = regs.getReg(inst.regs[0]);
                     let cond = arkBlock.push(new MirBin(MirBinOp.NotEq, acc, val));
-                    let trueLabel = this.funcBulder.labels().getOrInit(trueBlock);
-                    let falseLabel = this.funcBulder.labels().getOrInit(falseBlock);
+                    let trueLabel = this.funcBuilder.labels().getOrInit(trueBlock);
+                    let falseLabel = this.funcBuilder.labels().getOrInit(falseBlock);
                     arkBlock.push(new MirCond(cond, trueLabel, falseLabel));
                     DebugAsserts.assert(instIndex == abcBlock.insts.length - 1, "jump/branch must be last inst");
                     break;
                 }
                 case AbcOp.JSTRICTEQ: {
                     let target = inst.ids[0];
-                    let trueBlock = this.funcBulder.abcFunc().blockOf(target);
-                    DebugAsserts.assert(blockIndex + 1 < this.funcBulder.abcFunc().blocks.length, "jstricteq must have false block");
-                    let falseBlock = this.funcBulder.abcFunc().blocks[blockIndex + 1];
+                    let trueBlock = this.funcBuilder.abcFunc().blockOf(target);
+                    DebugAsserts.assert(blockIndex + 1 < this.funcBuilder.abcFunc().blocks.length, "jstricteq must have false block");
+                    let falseBlock = this.funcBuilder.abcFunc().blocks[blockIndex + 1];
                     let acc = regs.acc;
                     let val = regs.getReg(inst.regs[0]);
                     let cond = arkBlock.push(new MirBin(MirBinOp.StrictEq, acc, val));
-                    let trueLabel = this.funcBulder.labels().getOrInit(trueBlock);
-                    let falseLabel = this.funcBulder.labels().getOrInit(falseBlock);
+                    let trueLabel = this.funcBuilder.labels().getOrInit(trueBlock);
+                    let falseLabel = this.funcBuilder.labels().getOrInit(falseBlock);
                     arkBlock.push(new MirCond(cond, trueLabel, falseLabel));
                     DebugAsserts.assert(instIndex == abcBlock.insts.length - 1, "jump/branch must be last inst");
                     break;
                 }
                 case AbcOp.JNSTRICTEQ: {
                     let target = inst.ids[0];
-                    let trueBlock = this.funcBulder.abcFunc().blockOf(target);
-                    DebugAsserts.assert(blockIndex + 1 < this.funcBulder.abcFunc().blocks.length, "jstricteq must have false block");
-                    let falseBlock = this.funcBulder.abcFunc().blocks[blockIndex + 1];
+                    let trueBlock = this.funcBuilder.abcFunc().blockOf(target);
+                    DebugAsserts.assert(blockIndex + 1 < this.funcBuilder.abcFunc().blocks.length, "jstricteq must have false block");
+                    let falseBlock = this.funcBuilder.abcFunc().blocks[blockIndex + 1];
                     let acc = regs.acc;
                     let val = regs.getReg(inst.regs[0]);
                     let cond = arkBlock.push(new MirBin(MirBinOp.StrictNotEq, acc, val));
-                    let trueLabel = this.funcBulder.labels().getOrInit(trueBlock);
-                    let falseLabel = this.funcBulder.labels().getOrInit(falseBlock);
+                    let trueLabel = this.funcBuilder.labels().getOrInit(trueBlock);
+                    let falseLabel = this.funcBuilder.labels().getOrInit(falseBlock);
                     arkBlock.push(new MirCond(cond, trueLabel, falseLabel));
                     DebugAsserts.assert(instIndex == abcBlock.insts.length - 1, "jump/branch must be last inst");
                     break;
                 }
                 case AbcOp.JNEZ: {
                     let target = inst.ids[0];
-                    let trueBlock = this.funcBulder.abcFunc().blockOf(target);
-                    DebugAsserts.assert(blockIndex + 1 < this.funcBulder.abcFunc().blocks.length, "jnez must have false block");
-                    let falseBlock = this.funcBulder.abcFunc().blocks[blockIndex + 1];
+                    let trueBlock = this.funcBuilder.abcFunc().blockOf(target);
+                    DebugAsserts.assert(blockIndex + 1 < this.funcBuilder.abcFunc().blocks.length, "jnez must have false block");
+                    let falseBlock = this.funcBuilder.abcFunc().blocks[blockIndex + 1];
                     let acc = regs.acc;
                     let cond = arkBlock.push(new MirBin(MirBinOp.NotEq, acc, new MirNum(0)));
-                    let trueLabel = this.funcBulder.labels().getOrInit(trueBlock);
-                    let falseLabel = this.funcBulder.labels().getOrInit(falseBlock);
+                    let trueLabel = this.funcBuilder.labels().getOrInit(trueBlock);
+                    let falseLabel = this.funcBuilder.labels().getOrInit(falseBlock);
                     arkBlock.push(new MirCond(cond, trueLabel, falseLabel));
                     DebugAsserts.assert(instIndex == abcBlock.insts.length - 1, "jump/branch must be last inst");
                     break;
                 }
                 case AbcOp.JEQZ: {
                     let target = inst.ids[0];
-                    let trueBlock = this.funcBulder.abcFunc().blockOf(target);
-                    DebugAsserts.assert(blockIndex + 1 < this.funcBulder.abcFunc().blocks.length, "jeqz must have false block");
-                    let falseBlock = this.funcBulder.abcFunc().blocks[blockIndex + 1];
+                    let trueBlock = this.funcBuilder.abcFunc().blockOf(target);
+                    DebugAsserts.assert(blockIndex + 1 < this.funcBuilder.abcFunc().blocks.length, "jeqz must have false block");
+                    let falseBlock = this.funcBuilder.abcFunc().blocks[blockIndex + 1];
                     let acc = regs.acc;
                     let cond = arkBlock.push(new MirBin(MirBinOp.Eq, acc, new MirNum(0)));
-                    let trueLabel = this.funcBulder.labels().getOrInit(trueBlock);
-                    let falseLabel = this.funcBulder.labels().getOrInit(falseBlock);
+                    let trueLabel = this.funcBuilder.labels().getOrInit(trueBlock);
+                    let falseLabel = this.funcBuilder.labels().getOrInit(falseBlock);
                     arkBlock.push(new MirCond(cond, trueLabel, falseLabel));
                     DebugAsserts.assert(instIndex == abcBlock.insts.length - 1, "jump/branch must be last inst");
                     break;
                 }
                 case AbcOp.JSTRICTEQZ: {
                     let target = inst.ids[0];
-                    let trueBlock = this.funcBulder.abcFunc().blockOf(target);
-                    DebugAsserts.assert(blockIndex + 1 < this.funcBulder.abcFunc().blocks.length, "jstricteqz must have false block");
-                    let falseBlock = this.funcBulder.abcFunc().blocks[blockIndex + 1];
+                    let trueBlock = this.funcBuilder.abcFunc().blockOf(target);
+                    DebugAsserts.assert(blockIndex + 1 < this.funcBuilder.abcFunc().blocks.length, "jstricteqz must have false block");
+                    let falseBlock = this.funcBuilder.abcFunc().blocks[blockIndex + 1];
                     let acc = regs.acc;
                     let cond = arkBlock.push(new MirBin(MirBinOp.StrictEq, acc, new MirNum(0)));
-                    let trueLabel = this.funcBulder.labels().getOrInit(trueBlock);
-                    let falseLabel = this.funcBulder.labels().getOrInit(falseBlock);
+                    let trueLabel = this.funcBuilder.labels().getOrInit(trueBlock);
+                    let falseLabel = this.funcBuilder.labels().getOrInit(falseBlock);
                     arkBlock.push(new MirCond(cond, trueLabel, falseLabel));
                     DebugAsserts.assert(instIndex == abcBlock.insts.length - 1, "jump/branch must be last inst");
                     break;
                 }
                 case AbcOp.JNSTRICTEQZ: {
                     let target = inst.ids[0];
-                    let trueBlock = this.funcBulder.abcFunc().blockOf(target);
-                    DebugAsserts.assert(blockIndex + 1 < this.funcBulder.abcFunc().blocks.length, "jnstricteqz must have false block");
-                    let falseBlock = this.funcBulder.abcFunc().blocks[blockIndex + 1];
+                    let trueBlock = this.funcBuilder.abcFunc().blockOf(target);
+                    DebugAsserts.assert(blockIndex + 1 < this.funcBuilder.abcFunc().blocks.length, "jnstricteqz must have false block");
+                    let falseBlock = this.funcBuilder.abcFunc().blocks[blockIndex + 1];
                     let acc = regs.acc;
                     let cond = arkBlock.push(new MirBin(MirBinOp.StrictNotEq, acc, new MirNum(0)));
-                    let trueLabel = this.funcBulder.labels().getOrInit(trueBlock);
-                    let falseLabel = this.funcBulder.labels().getOrInit(falseBlock);
+                    let trueLabel = this.funcBuilder.labels().getOrInit(trueBlock);
+                    let falseLabel = this.funcBuilder.labels().getOrInit(falseBlock);
                     arkBlock.push(new MirCond(cond, trueLabel, falseLabel));
                     DebugAsserts.assert(instIndex == abcBlock.insts.length - 1, "jump/branch must be last inst");
                     break;
                 }
                 case AbcOp.JEQNULL: {
                     let target = inst.ids[0];
-                    let trueBlock = this.funcBulder.abcFunc().blockOf(target);
-                    DebugAsserts.assert(blockIndex + 1 < this.funcBulder.abcFunc().blocks.length, "jeqnull must have false block");
-                    let falseBlock = this.funcBulder.abcFunc().blocks[blockIndex + 1];
+                    let trueBlock = this.funcBuilder.abcFunc().blockOf(target);
+                    DebugAsserts.assert(blockIndex + 1 < this.funcBuilder.abcFunc().blocks.length, "jeqnull must have false block");
+                    let falseBlock = this.funcBuilder.abcFunc().blocks[blockIndex + 1];
                     let acc = regs.acc;
                     let cond = arkBlock.push(new MirBin(MirBinOp.Eq, acc, MirMeta.NULL));
-                    let trueLabel = this.funcBulder.labels().getOrInit(trueBlock);
-                    let falseLabel = this.funcBulder.labels().getOrInit(falseBlock);
+                    let trueLabel = this.funcBuilder.labels().getOrInit(trueBlock);
+                    let falseLabel = this.funcBuilder.labels().getOrInit(falseBlock);
                     arkBlock.push(new MirCond(cond, trueLabel, falseLabel));
                     DebugAsserts.assert(instIndex == abcBlock.insts.length - 1, "jump/branch must be last inst");
                     break;
                 }
                 case AbcOp.JNENULL: {
                     let target = inst.ids[0];
-                    let trueBlock = this.funcBulder.abcFunc().blockOf(target);
-                    DebugAsserts.assert(blockIndex + 1 < this.funcBulder.abcFunc().blocks.length, "jnenull must have false block");
-                    let falseBlock = this.funcBulder.abcFunc().blocks[blockIndex + 1];
+                    let trueBlock = this.funcBuilder.abcFunc().blockOf(target);
+                    DebugAsserts.assert(blockIndex + 1 < this.funcBuilder.abcFunc().blocks.length, "jnenull must have false block");
+                    let falseBlock = this.funcBuilder.abcFunc().blocks[blockIndex + 1];
                     let acc = regs.acc;
                     let cond = arkBlock.push(new MirBin(MirBinOp.NotEq, acc, MirMeta.NULL));
-                    let trueLabel = this.funcBulder.labels().getOrInit(trueBlock);
-                    let falseLabel = this.funcBulder.labels().getOrInit(falseBlock);
+                    let trueLabel = this.funcBuilder.labels().getOrInit(trueBlock);
+                    let falseLabel = this.funcBuilder.labels().getOrInit(falseBlock);
                     arkBlock.push(new MirCond(cond, trueLabel, falseLabel));
                     DebugAsserts.assert(instIndex == abcBlock.insts.length - 1, "jump/branch must be last inst");
                     break;
                 }
                 case AbcOp.JSTRICTEQNULL: {
                     let target = inst.ids[0];
-                    let trueBlock = this.funcBulder.abcFunc().blockOf(target);
-                    DebugAsserts.assert(blockIndex + 1 < this.funcBulder.abcFunc().blocks.length, "jstricteqnull must have false block");
-                    let falseBlock = this.funcBulder.abcFunc().blocks[blockIndex + 1];
+                    let trueBlock = this.funcBuilder.abcFunc().blockOf(target);
+                    DebugAsserts.assert(blockIndex + 1 < this.funcBuilder.abcFunc().blocks.length, "jstricteqnull must have false block");
+                    let falseBlock = this.funcBuilder.abcFunc().blocks[blockIndex + 1];
                     let acc = regs.acc;
                     let cond = arkBlock.push(new MirBin(MirBinOp.StrictEq, acc, MirMeta.NULL));
-                    let trueLabel = this.funcBulder.labels().getOrInit(trueBlock);
-                    let falseLabel = this.funcBulder.labels().getOrInit(falseBlock);
+                    let trueLabel = this.funcBuilder.labels().getOrInit(trueBlock);
+                    let falseLabel = this.funcBuilder.labels().getOrInit(falseBlock);
                     arkBlock.push(new MirCond(cond, trueLabel, falseLabel));
                     DebugAsserts.assert(instIndex == abcBlock.insts.length - 1, "jump/branch must be last inst");
                     break;
                 }
                 case AbcOp.JNSTRICTEQNULL: {
                     let target = inst.ids[0];
-                    let trueBlock = this.funcBulder.abcFunc().blockOf(target);
-                    DebugAsserts.assert(blockIndex + 1 < this.funcBulder.abcFunc().blocks.length, "jnstricteqnull must have false block");
-                    let falseBlock = this.funcBulder.abcFunc().blocks[blockIndex + 1];
+                    let trueBlock = this.funcBuilder.abcFunc().blockOf(target);
+                    DebugAsserts.assert(blockIndex + 1 < this.funcBuilder.abcFunc().blocks.length, "jnstricteqnull must have false block");
+                    let falseBlock = this.funcBuilder.abcFunc().blocks[blockIndex + 1];
                     let acc = regs.acc;
                     let cond = arkBlock.push(new MirBin(MirBinOp.StrictNotEq, acc, MirMeta.NULL));
-                    let trueLabel = this.funcBulder.labels().getOrInit(trueBlock);
-                    let falseLabel = this.funcBulder.labels().getOrInit(falseBlock);
+                    let trueLabel = this.funcBuilder.labels().getOrInit(trueBlock);
+                    let falseLabel = this.funcBuilder.labels().getOrInit(falseBlock);
                     arkBlock.push(new MirCond(cond, trueLabel, falseLabel));
                     DebugAsserts.assert(instIndex == abcBlock.insts.length - 1, "jump/branch must be last inst");
                     break;
                 }
                 case AbcOp.JEQUNDEFINED: {
                     let target = inst.ids[0];
-                    let trueBlock = this.funcBulder.abcFunc().blockOf(target);
-                    DebugAsserts.assert(blockIndex + 1 < this.funcBulder.abcFunc().blocks.length, "jequndefined must have false block");
-                    let falseBlock = this.funcBulder.abcFunc().blocks[blockIndex + 1];
+                    let trueBlock = this.funcBuilder.abcFunc().blockOf(target);
+                    DebugAsserts.assert(blockIndex + 1 < this.funcBuilder.abcFunc().blocks.length, "jequndefined must have false block");
+                    let falseBlock = this.funcBuilder.abcFunc().blocks[blockIndex + 1];
                     let acc = regs.acc;
                     let cond = arkBlock.push(new MirBin(MirBinOp.Eq, acc, MirMeta.UNDEFINED));
-                    let trueLabel = this.funcBulder.labels().getOrInit(trueBlock);
-                    let falseLabel = this.funcBulder.labels().getOrInit(falseBlock);
+                    let trueLabel = this.funcBuilder.labels().getOrInit(trueBlock);
+                    let falseLabel = this.funcBuilder.labels().getOrInit(falseBlock);
                     arkBlock.push(new MirCond(cond, trueLabel, falseLabel));
                     DebugAsserts.assert(instIndex == abcBlock.insts.length - 1, "jump/branch must be last inst");
                     break;
                 }
                 case AbcOp.JNEUNDEFINED: {
                     let target = inst.ids[0];
-                    let trueBlock = this.funcBulder.abcFunc().blockOf(target);
-                    DebugAsserts.assert(blockIndex + 1 < this.funcBulder.abcFunc().blocks.length, "jneundefined must have false block");
-                    let falseBlock = this.funcBulder.abcFunc().blocks[blockIndex + 1];
+                    let trueBlock = this.funcBuilder.abcFunc().blockOf(target);
+                    DebugAsserts.assert(blockIndex + 1 < this.funcBuilder.abcFunc().blocks.length, "jneundefined must have false block");
+                    let falseBlock = this.funcBuilder.abcFunc().blocks[blockIndex + 1];
                     let acc = regs.acc;
                     let cond = arkBlock.push(new MirBin(MirBinOp.NotEq, acc, MirMeta.UNDEFINED));
-                    let trueLabel = this.funcBulder.labels().getOrInit(trueBlock);
-                    let falseLabel = this.funcBulder.labels().getOrInit(falseBlock);
+                    let trueLabel = this.funcBuilder.labels().getOrInit(trueBlock);
+                    let falseLabel = this.funcBuilder.labels().getOrInit(falseBlock);
                     arkBlock.push(new MirCond(cond, trueLabel, falseLabel));
                     DebugAsserts.assert(instIndex == abcBlock.insts.length - 1, "jump/branch must be last inst");
                     break;
                 }
                 case AbcOp.JSTRICTEQUNDEFINED: {
                     let target = inst.ids[0];
-                    let trueBlock = this.funcBulder.abcFunc().blockOf(target);
-                    DebugAsserts.assert(blockIndex + 1 < this.funcBulder.abcFunc().blocks.length, "jstrictequndefined must have false block");
-                    let falseBlock = this.funcBulder.abcFunc().blocks[blockIndex + 1];
+                    let trueBlock = this.funcBuilder.abcFunc().blockOf(target);
+                    DebugAsserts.assert(blockIndex + 1 < this.funcBuilder.abcFunc().blocks.length, "jstrictequndefined must have false block");
+                    let falseBlock = this.funcBuilder.abcFunc().blocks[blockIndex + 1];
                     let acc = regs.acc;
                     let cond = arkBlock.push(new MirBin(MirBinOp.StrictEq, acc, MirMeta.UNDEFINED));
-                    let trueLabel = this.funcBulder.labels().getOrInit(trueBlock);
-                    let falseLabel = this.funcBulder.labels().getOrInit(falseBlock);
+                    let trueLabel = this.funcBuilder.labels().getOrInit(trueBlock);
+                    let falseLabel = this.funcBuilder.labels().getOrInit(falseBlock);
                     arkBlock.push(new MirCond(cond, trueLabel, falseLabel));
                     DebugAsserts.assert(instIndex == abcBlock.insts.length - 1, "jump/branch must be last inst");
                     break;
                 }
                 case AbcOp.JNSTRICTEQUNDEFINED: {
                     let target = inst.ids[0];
-                    let trueBlock = this.funcBulder.abcFunc().blockOf(target);
-                    DebugAsserts.assert(blockIndex + 1 < this.funcBulder.abcFunc().blocks.length, "jnstrictequndefined must have false block");
-                    let falseBlock = this.funcBulder.abcFunc().blocks[blockIndex + 1];
+                    let trueBlock = this.funcBuilder.abcFunc().blockOf(target);
+                    DebugAsserts.assert(blockIndex + 1 < this.funcBuilder.abcFunc().blocks.length, "jnstrictequndefined must have false block");
+                    let falseBlock = this.funcBuilder.abcFunc().blocks[blockIndex + 1];
                     let acc = regs.acc;
                     let cond = arkBlock.push(new MirBin(MirBinOp.StrictNotEq, acc, MirMeta.UNDEFINED));
-                    let trueLabel = this.funcBulder.labels().getOrInit(trueBlock);
-                    let falseLabel = this.funcBulder.labels().getOrInit(falseBlock);
+                    let trueLabel = this.funcBuilder.labels().getOrInit(trueBlock);
+                    let falseLabel = this.funcBuilder.labels().getOrInit(falseBlock);
                     arkBlock.push(new MirCond(cond, trueLabel, falseLabel));
                     DebugAsserts.assert(instIndex == abcBlock.insts.length - 1, "jump/branch must be last inst");
                     break;
@@ -1186,8 +1200,8 @@ export class Abc2Mir {
                 // ----------------define func begin----------------
                 case AbcOp.DEFINEMETHOD: {
                     let methodId = inst.getMethod(0);
-                    let method = this.funcBulder.defFuncBySign(methodId, currentIndex);
-                    let mirFunc = arkBlock.push(new MirDefFunc(method));
+                    let method = this.funcBuilder.defFuncBySign(methodId, currentIndex);
+                    let mirFunc = arkBlock.push(new MirDefFunc(method, 0));
                     // todo: set mirfunc.HomeObject
                     // arkBlock.push(new MirSet(mirFunc, new MirStr("HomeObject"), regs.acc));
                     regs.acc = mirFunc;
@@ -1195,10 +1209,10 @@ export class Abc2Mir {
                 }
                 case AbcOp.DEFINEFUNC: {
                     let methodId = inst.ids[0];
-                    let func = this.funcBulder.defFuncBySign(methodId, currentIndex);
-                    let mirFunc = arkBlock.push(new MirDefFunc(func));
+                    let func = this.funcBuilder.defFuncBySign(methodId, currentIndex);
+                    let mirFunc = arkBlock.push(new MirDefFunc(func, 0));
                     regs.acc = mirFunc;
-                    this.funcBulder.defineFunc(mirFunc as MirDefFunc);
+                    this.funcBuilder.defineFunc(mirFunc as MirDefFunc);
                     break;
                 }
                 case AbcOp.DEFINEGETTERSETTERBYVALUE: {
@@ -1213,12 +1227,12 @@ export class Abc2Mir {
                 // ----------------define func end----------------
                 // ----------------define class begin----------------
                 case AbcOp.DEFINECLASSWITHBUFFER: {
-                    let clsBuilder = new ClassBuilder(this.funcBulder, inst.imms[1], currentIndex);
+                    let clsBuilder = new ClassBuilder(this.funcBuilder, inst.imms[1], currentIndex);
                     let mirClass: MirClass = clsBuilder.parseLits(inst.getMethod(0), inst.getLitArray(1));
                     let parentClass: MirDefClass = regs.getReg(inst.regs[0]) as MirDefClass;
                     let mirDefClass: MirDefClass = new MirDefClass(mirClass, parentClass.mirClass);
                     regs.acc = mirDefClass;
-                    this.funcBulder.classDefines().add(mirDefClass);
+                    this.funcBuilder.classDefines().add(mirDefClass);
                     arkBlock.push(mirDefClass);
                     break;
                 }

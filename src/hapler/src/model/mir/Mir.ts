@@ -492,17 +492,21 @@ export class MirSetSuper extends MirSet {
     }
 }
 
+
 export class MirDefFunc extends MirStmt {
-    private arkFunc_: MirFunc;
-    constructor(arkFunc: MirFunc) {
+    private mirFunc_: MirFunc;
+    private affiliate: number;
+
+    constructor(mirFunc: MirFunc, affiliate: number) {
         super([]);
-        this.arkFunc_ = arkFunc;
+        this.mirFunc_ = mirFunc;
+        this.affiliate = affiliate;
     }
-    get arkFunc(): MirFunc {
-        return this.arkFunc_;
+    get mirFunc(): MirFunc {
+        return this.mirFunc_;
     }
     format(fmt: MirFmt): string {
-        return `func$${this.arkFunc.name}`;
+        return `func$${this.mirFunc.name}`;
     }
 }
 

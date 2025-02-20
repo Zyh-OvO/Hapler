@@ -173,7 +173,7 @@ export class ArkStmtBuilder {
         }
         else if (mirStmt instanceof MirDefFunc) {
             let fileBuilder = this.getFileBuilder();
-            let builder = new ArkMethodBuilder(fileBuilder, (mirStmt as MirDefFunc).arkFunc);
+            let builder = new ArkMethodBuilder(fileBuilder, (mirStmt as MirDefFunc).mirFunc);
             fileBuilder.arkFile.getDefaultClass().addMethod(builder.build());
         }
         else if (mirStmt instanceof MirMeta) {
