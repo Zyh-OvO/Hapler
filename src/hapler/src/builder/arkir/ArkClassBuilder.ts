@@ -16,6 +16,7 @@ export class ArkClassBuilder {
         this.arkClass = new ArkClass();
         this.arkClass.setSignature(new ClassSignature(mirClass.name, arkFileBuilder.arkFile.getFileSignature()));
     }
+
     build(): ArkClass {
         for (let prop of this.mirClass.props) {
             let builder = new ArkMethodBuilder(this.arkFileBuilder, prop.func)

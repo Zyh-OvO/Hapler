@@ -1,11 +1,20 @@
 import { Asserts } from "../../utils/Asserts";
 
 export enum MirBinOp {
+    // normal
     Add,
     Sub,
     Mul,
     Div,
     Mod,
+    And,
+    Or,
+    Xor,
+    Shl,
+    Shr,
+    Ashr,
+    Exp,
+    // relational
     Less,
     LessEq,
     Greater,
@@ -14,13 +23,7 @@ export enum MirBinOp {
     StrictEq,
     NotEq,
     StrictNotEq,
-    And,
-    Or,
-    Xor,
-    Shl,
-    Shr,
-    Ashr,
-    Exp,
+    // other
     IsIn,
     InstanceOf,
     Delete,

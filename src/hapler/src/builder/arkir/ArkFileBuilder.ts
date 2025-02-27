@@ -13,20 +13,28 @@ export class ArkFileBuilder {
     mirModule: MirModule;
     defaultClass?: ArkClass;
     arkFile: ArkFile;
+
     constructor(arkBuilder: ArkBuilder, mirModule: MirModule) {
         this.arkBuilder = arkBuilder;
         this.mirModule = mirModule;
         this.arkFile = new ArkFile();
         this.arkFile.setFileSignature(new FileSignature(arkBuilder.getProjectName(), this.mirModule.name));
     }
+
     getDefaultClass(): ArkClass {
         if (!this.defaultClass) {
             this.defaultClass = new ArkClass();
             this.defaultClass.setSignature(new ClassSignature(DEFAULT_ARK_CLASS_NAME, this.arkFile.getFileSignature()));
             this.arkFile.setDefaultClass(this.defaultClass);
+            this.arkFile.addArkClass(this.defaultClass);
         }
         return this.defaultClass;
     }
+
+    addArkClass(arkClass: ArkClass) {
+        this.arkFile.addArkClass(arkClass);
+    }
+
     build(): ArkFile {
         let entry = this.mirModule.entry;
         let methodBuilder = new ArkMethodBuilder(this, entry);

@@ -111,6 +111,28 @@ export class MirRegex extends MirValue {
         return this.modifier_;
     }
 
+    getRegExpString(): string {
+        const modifierMap: { [key: number]: string } = {
+            1: 'g',
+            2: 'i',
+            4: 'm',
+            8: 's',
+            16: 'u',
+            32: 'y'
+        };
+
+        let modifierString = '';
+
+        // 遍历修饰符，检查每一位是否启用
+        for (const [value, modifierChar] of Object.entries(modifierMap)) {
+            if (this.modifier_ & Number(value)) {
+                modifierString += modifierChar;
+            }
+        }
+
+        return `/${this.regex_}/${modifierString}`;  // 返回字符串格式的正则表达式
+    }
+
     format(fmt: MirFmt): string {
         return `regex ${this.regex_} ${this.modifier_}`;
     }
@@ -396,6 +418,7 @@ export class MirCall extends MirStmt {
     constructor(target: MirStmt, args: MirStmt[]) {
         super([target, ...args]);
     }
+
     format(fmt: MirFmt): string {
         let args = "";
         for (let use of this.uses()) {
@@ -404,7 +427,7 @@ export class MirCall extends MirStmt {
         return `call ${args}`;
     }
 
-    caller() {
+    callee() {
         return this.useAt(0);
     }
 
@@ -516,7 +539,7 @@ export class MirAccessor extends MirStmt {
     }
 
     format(fmt: MirFmt): string {
-        return `accessor ${fmt.format(this.useAt(0))} ${fmt.format(this.useAt(1))} ${fmt.format(this.useAt(2))} ${fmt.format(this.useAt(3))}`;
+        return `accessor ${fmt.format(this.useAt(0))}.${fmt.format(this.useAt(1))} = (getter)${fmt.format(this.useAt(2))} (setter)${fmt.format(this.useAt(3))}`;
     }
 
     get target(): MirStmt {

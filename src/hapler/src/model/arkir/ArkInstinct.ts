@@ -5,7 +5,6 @@ import { ArkFile } from "./ArkFile";
 import { ArkMethod } from "./ArkMethod";
 import { ClassSignature, FileSignature } from "./ArkSignature";
 import { Constant } from "./base/Constant";
-import { Value } from "./base/Value";
 import { UNKNOWN_PROJECT_NAME } from "./Const";
 import { Scene } from "./Scene";
 import Logger, { LOG_MODULE_TYPE } from '../../utils/logger';
@@ -18,7 +17,7 @@ export class ArkInstinct {
     private static intance?: ArkInstinct;
     private arkFile_: ArkFile;
     private arkCls_: ArkClass;
-    private constVarMap: Map<MirMeta,Constant> = new Map();
+    private constVarMap: Map<MirMeta, Constant> = new Map();
     private constructor(arkFile_: ArkFile, arkCls_: ArkClass) {
         this.arkFile_ = arkFile_;
         this.arkCls_ = arkCls_;
@@ -31,9 +30,9 @@ export class ArkInstinct {
     static getInstance(): ArkInstinct {
         if (!ArkInstinct.intance) {
             let file = new ArkFile();
-            file.setFileSignature(new FileSignature(UNKNOWN_PROJECT_NAME,ArkInstinct.fileName));
+            file.setFileSignature(new FileSignature(UNKNOWN_PROJECT_NAME, ArkInstinct.fileName));
             let cls = new ArkClass();
-            cls.setSignature(new ClassSignature(ArkInstinct.clsName,file.getFileSignature()));
+            cls.setSignature(new ClassSignature(ArkInstinct.clsName, file.getFileSignature()));
             file.addArkClass(cls);
             ArkInstinct.intance = new ArkInstinct(file, cls);
         }
@@ -48,15 +47,15 @@ export class ArkInstinct {
         return ArkInstinct.getInstance().arkCls_
     }
 
-    static getMethod(name:string): ArkMethod{
-        let cls = ArkInstinct.getClass(); 
+    static getMethod(name: string): ArkMethod {
+        let cls = ArkInstinct.getClass();
         // if(cls.getMethods().includes(name))
         return Asserts.todo("finish get method");
     }
 
-    static getValue(mirMeta:MirMeta): Constant|undefined{
+    static getValue(mirMeta: MirMeta): Constant | undefined {
         let instance = ArkInstinct.getInstance();
-        switch(mirMeta){
+        switch (mirMeta) {
             case MirMeta.HOLE:
             case MirMeta.GLOBAL:
                 return instance.getOrInitConstVar(mirMeta);
@@ -66,9 +65,9 @@ export class ArkInstinct {
         return undefined;
     }
 
-    getOrInitConstVar(mirMeta: MirMeta): Constant{
-        if(!this.constVarMap.has(mirMeta))
-            this.constVarMap.set(mirMeta,new Constant(mirMeta.name))
+    getOrInitConstVar(mirMeta: MirMeta): Constant {
+        if (!this.constVarMap.has(mirMeta))
+            this.constVarMap.set(mirMeta, new Constant(mirMeta.name))
         return this.constVarMap.get(mirMeta)!;
     }
 }
