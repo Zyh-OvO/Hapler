@@ -51,7 +51,7 @@ export class ClassDefine implements MirFuncPass {
                 logger.info(`prototype user ${user.id()}`);
                 DebugAsserts.assert(user !== undefined, "user must not be undefined");
                 if (user instanceof MirAccessor) {
-                    let target: MirGet = user.target as MirGet;
+                    let target: MirGet = user.obj as MirGet;
                     DebugAsserts.assert(target === p, "mirAccessor target must be prototype");
                     let key: MirStr = user.key as MirStr;
                     let getter = (user.getter === MirMeta.UNDEFINED ? undefined : user.getter as MirDefFunc);

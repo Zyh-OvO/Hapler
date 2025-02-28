@@ -439,7 +439,7 @@ export class MirCall extends MirStmt {
 export class MirCallThis extends MirCall {
     constructor(target: MirStmt, this_: MirStmt, args: MirStmt[]) {
         super(target, [this_, ...args]);
-    }
+    }  
 }
 
 export class MirApply extends MirCall {
@@ -534,15 +534,15 @@ export class MirDefFunc extends MirStmt {
 }
 
 export class MirAccessor extends MirStmt {
-    constructor(target: MirStmt, key: MirStmt, getter: MirStmt, setter: MirStmt) {
-        super([target, key, getter, setter]);
+    constructor(obj: MirStmt, key: MirStmt, getter: MirStmt, setter: MirStmt) {
+        super([obj, key, getter, setter]);
     }
 
     format(fmt: MirFmt): string {
         return `accessor ${fmt.format(this.useAt(0))}.${fmt.format(this.useAt(1))} = (getter)${fmt.format(this.useAt(2))} (setter)${fmt.format(this.useAt(3))}`;
     }
 
-    get target(): MirStmt {
+    get obj(): MirStmt {
         return this.useAt(0);
     }
 

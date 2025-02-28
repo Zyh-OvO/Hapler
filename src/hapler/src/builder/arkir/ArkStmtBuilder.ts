@@ -1,9 +1,9 @@
 import { ClassSignature, FieldSignature, FileSignature, MethodSignature, MethodSubSignature } from "../../model/arkir/ArkSignature";
 import { Constant } from "../../model/arkir/base/Constant";
-import { AbstractInvokeExpr, ArkConditionExpr, ArkInstanceInvokeExpr, ArkInstanceOfExpr, ArkNewExpr, ArkNormalBinopExpr, ArkStaticInvokeExpr, ArkTypeOfExpr, ArkUnopExpr, NormalBinaryOperator, RelationalBinaryOperator, UnaryOperator } from "../../model/arkir/base/Expr";
+import { AbstractInvokeExpr, ArkConditionExpr, ArkInstanceInvokeExpr, ArkInstanceOfExpr, ArkNewArrayExpr, ArkNewExpr, ArkNormalBinopExpr, ArkStaticInvokeExpr, ArkTypeOfExpr, ArkUnopExpr, NormalBinaryOperator, RelationalBinaryOperator, UnaryOperator } from "../../model/arkir/base/Expr";
 import { Local } from "../../model/arkir/base/Local";
 import { ArkArrayRef, ArkInstanceFieldRef } from "../../model/arkir/base/Ref";
-import { ClassType, NumberType, StringType, UnknownType } from "../../model/arkir/base/Type";
+import { AnyType, ClassType, NumberType, StringType, Type, UnionType, UnknownType } from "../../model/arkir/base/Type";
 import { Value } from "../../model/arkir/base/Value";
 import { UNKNOWN_CLASS_NAME, UNKNOWN_FILE_NAME, UNKNOWN_METHOD_NAME, UNKNOWN_PROJECT_NAME } from "../../model/arkir/Const";
 import { ArkAssignStmt, ArkIfStmt, ArkInvokeStmt, ArkReturnStmt, ArkThrowStmt, Stmt } from "../../model/arkir/base/Stmt";
@@ -291,10 +291,10 @@ export class ArkStmtBuilder {
             }
         }
         else if (mirStmt instanceof MirCallThis) {
-            Asserts.todo("MirCallThis");
+            return this.caseCall(mirStmt);
         }
         else if (mirStmt instanceof MirApply) {
-            Asserts.todo("MirApply");
+            return this.caseCall(mirStmt);
         }
         else if (mirStmt instanceof MirCall) {
             return this.caseCall(mirStmt);
@@ -309,16 +309,51 @@ export class ArkStmtBuilder {
             return new ArkArrayRef(base, index);
         }
         else if (mirStmt instanceof MirAccessor) {
-            Asserts.todo("MirAccessor");
+            Asserts.unreachable("MirAccessor is removed in mir");
         }
         else if (mirStmt instanceof MirObject) {
+            /*
+            * 1. create a anonymous class(genAnonymousClassName)
+            * 2. create instInit method and constructor
+            * 3. arkNewExpr
+            * 4. arkInvokeStmt
+            * 5. arkAssignStmt
+            */
             Asserts.todo("MirObject");
         }
         else if (mirStmt instanceof MirInstance) {
+            /*
+            * 1. %0 = arkNewExpr(classType)
+            * 2. arkInvokeStmt(%0.constructor)
+            * 3. return %0
+            */
             Asserts.todo("MirInstance");
         }
         else if (mirStmt instanceof MirArray) {
-            Asserts.todo("MirArray");
+            let exprs: Value[] = [];
+            for (let item of mirStmt.items()) {
+                exprs.push(this.expr(item));
+            }
+            let exprTypes: Set<Type> = new Set();
+            for (let expr of exprs) {
+                exprTypes.add(expr.getType());
+            }
+            let arrBaseType = AnyType.getInstance();
+            if (exprTypes.size === 1) {
+                arrBaseType = exprTypes.keys().next().value!
+            } else if (exprTypes.size > 1) {
+                arrBaseType = new UnionType(Array.from(exprTypes));
+            }
+            let newArrExpr = new ArkNewArrayExpr(arrBaseType, new Constant(exprs.length.toString(), NumberType.getInstance()), true);
+            let arrLocal = this.makeLocal(newArrExpr);
+
+            for (let [index, expr] of exprs.entries()) {
+                let indexConst = new Constant(index.toString(), NumberType.getInstance());
+                let arrRef = new ArkArrayRef(arrLocal, indexConst);
+                this.arkBlockBuilder.push(new ArkAssignStmt(arrRef, expr));
+            }
+
+            return arrLocal;
         }
         return new Local(`$expr$${mirStmt.constructor.name}$${mirStmt.id()}`);
     }

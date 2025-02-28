@@ -52,6 +52,7 @@ export class ArkMethodBuilder {
             let arkBlockBuilder = new ArkBlockBuilder(this, block);
             this.arkMethod.getBody()?.getCfg().addBlock(arkBlockBuilder.build());
         }
+        // todo：添加block之间的边
         return this.arkMethod;
     }
 }
