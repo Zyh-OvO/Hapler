@@ -14,19 +14,23 @@ Logger.configure(logPath, LOG_LEVEL.DEBUG, LOG_LEVEL.DEBUG);
 
 let abcBuilder: AbcBuilder = new AbcBuilder();
 
-// slot
- let abcProj: AbcProj = abcBuilder.build("./test/input/apps/app_AudioPicker.json");
+// unreachable, msg: Value has been set local
+// let abcProj: AbcProj = abcBuilder.build("./test/input/apps/app_AudioPicker.json");
+// let abcProj: AbcProj = abcBuilder.build("./test/input/apps/app_SettingsData.json");
 // let abcProj: AbcProj = abcBuilder.build("./test/input/apps/app_Calc_Demo.json");
+// let abcProj: AbcProj = abcBuilder.build("./test/input/apps/app_Clock_Demo.json");
 // let abcProj: AbcProj = abcBuilder.build("./test/input/apps/app_kikaInput.json");
 // let abcProj: AbcProj = abcBuilder.build("./test/input/apps/app_MobileDataSettings.json");
-// let abcProj: AbcProj = abcBuilder.build("./test/input/apps/app_SettingsData.json");
-// func id
-// let abcProj: AbcProj = abcBuilder.build("./test/input/apps/app_Clock_Demo.json");
-
-
 // let abcProj: AbcProj = abcBuilder.build("./test/input/apps/app_Music_Demo.json");
 // let abcProj: AbcProj = abcBuilder.build("./test/input/apps/app_ScreenShot.json");
-// let abcProj: AbcProj = abcBuilder.build("./test/input/apps/app_SecurityPrivacyCenter.json");
+// let abcProj: AbcProj = abcBuilder.build("./test/input/apps/app_SystemUI.json");
+
+//todo, msg: 1 not instinct
+ let abcProj: AbcProj = abcBuilder.build("./test/input/apps/app_SecurityPrivacyCenter.json");
+// let abcProj: AbcProj = abcBuilder.build("./test/input/apps/app_SystemUI-VolumePanel.json");
+// let abcProj: AbcProj = abcBuilder.build("./test/input/apps/app_SystemUI-NavigationBar.json");
+// let abcProj: AbcProj = abcBuilder.build("./test/input/apps/app_SystemUI-SystemDialog.json");
+
 
 // let arkProj : AbcProj = abcBuilder.build("./test/demo_class_complex.json");
 
