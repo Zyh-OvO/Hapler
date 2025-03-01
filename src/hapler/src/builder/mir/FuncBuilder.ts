@@ -2,7 +2,7 @@ import { AbcBlock } from "../../model/abc/AbcBlock";
 import { AbcFunc } from "../../model/abc/AbcFunc";
 import { AbcProj } from "../../model/abc/AbcProj";
 import { MirFunc } from "../../model/mir/MirFunc";
-import { MirArg, MirCond, MirContext, MirDefFunc, MirGoto, MirLabel, MirRet, MirThrow, MirValue } from "../../model/mir/Mir";
+import { MirCond, MirContext, MirDefFunc, MirGoto, MirLabel, MirRet, MirThrow, MirValue, MirVar } from "../../model/mir/Mir";
 import { ClassDefineArg } from "../../pass/mir/funcs/ClassDefine";
 import { ReachDefArg } from "../../pass/mir/funcs/ReachDef";
 import { MirFuncPassCtx, MirFuncPassMgr } from "../../pass/mir/FuncPass";
@@ -102,7 +102,7 @@ export class FuncBuilder {
 
     build(): MirFunc {
         for (let i = 0; i < this.abcFunc_.paraNum; i++) {
-            let arg = new MirArg(i);
+            let arg = new MirVar(`a${i}`);
             this.mirFunc_.args.push(arg);
         }
         let blockReg = this.buildBlocks();
@@ -127,7 +127,7 @@ export class FuncBuilder {
 
         preTop.set(this.abcFunc_.blockOf("entry"), this.lexStack().currentTop());
 
-        while(vsStack.length > 0) {
+        while (vsStack.length > 0) {
             let abcBlock = vsStack.pop()!;
             let blockIndex = this.abcFunc_.blocks.indexOf(abcBlock);
             if (visited.has(abcBlock)) {
@@ -149,8 +149,8 @@ export class FuncBuilder {
             blockReg.addBlockReg(new BuildBlock(ret.regs, ret.block));
             this.mirFunc_.push(ret.block);
 
-            for(let next of abcBlock.nexts) {
-                if(!visited.has(next)) {
+            for (let next of abcBlock.nexts) {
+                if (!visited.has(next)) {
                     vsStack.push(next);
                     preTop.set(next, this.lexStack().currentTop());
                 }

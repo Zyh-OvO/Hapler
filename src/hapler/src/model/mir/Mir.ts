@@ -198,27 +198,31 @@ export class MirReg extends MirValue {
     }
 }
 
-export class MirArg extends MirValue {
-    private index: number;
-    constructor(index: number) {
-        super([]);
-        this.index = index;
-    }
+// export class MirArg extends MirValue {
+//     private index: number;
+//     constructor(index: number) {
+//         super([]);
+//         this.index = index;
+//     }
 
-    format(fmt: MirFmt): string {
-        return `$a${this.index}`;
-    }
-}
+//     format(fmt: MirFmt): string {
+//         return `$a${this.index}`;
+//     }
+// }
 
 export class MirLexVar extends MirValue {
-    private name: string;
+    private name_: string;
     constructor(name: string) {
         super([]);
-        this.name = name;
+        this.name_ = name;
     }
 
     format(fmt: MirFmt): string {
-        return `$e$${this.name}`;
+        return `$e$${this.name_}`;
+    }
+
+    get name(): string {
+        return this.name_;
     }
 }
 
@@ -439,7 +443,7 @@ export class MirCall extends MirStmt {
 export class MirCallThis extends MirCall {
     constructor(target: MirStmt, this_: MirStmt, args: MirStmt[]) {
         super(target, [this_, ...args]);
-    }  
+    }
 }
 
 export class MirApply extends MirCall {
@@ -466,6 +470,7 @@ export class MirGet extends MirStmt {
     }
 }
 
+// super.key
 export class MirGetSuper extends MirGet {
     constructor(obj: MirStmt, key: MirStmt, accessorThis: MirStmt) {
         super(obj, key, accessorThis);
@@ -630,9 +635,17 @@ export class MirObject extends MirStmt {
         }
         return props;
     }
+
+    keys(): string[] {
+        return Array.from(this.properties().keys());
+    }
+
+    values(): MirStmt[] {
+        return Array.from(this.properties().values());
+    }
 }
 
-export class MirInstance extends MirStmt {
+export class MirNew extends MirStmt {
     constructor(class_: MirStmt, args: MirStmt[]) {
         super([class_, ...args]);
     }
@@ -653,6 +666,10 @@ export class MirInstance extends MirStmt {
 
     defClass(): MirStmt {
         return this.useAt(0);
+    }
+
+    args(): MirStmt[] {
+        return Array.from(this.uses()).slice(1);
     }
 }
 

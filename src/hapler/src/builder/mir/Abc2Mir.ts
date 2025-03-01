@@ -1,7 +1,7 @@
 import { AbcOp } from "../../model/abc/AbcOp";
 import { MirBinOp, MirContextName, MirInstinctOp, MirUniOp } from "../../model/mir/MirOp";
 import { MirBlock } from "../../model/mir/MirBlock";
-import { MirAccessor, MirBin, MirCallThis, MirDefClass, MirCond, MirCopy, MirDefFunc, MirGet, MirGoto, MirInstinct, MirMeta, MirNum, MirReg, MirRet, MirSet, MirStmt, MirStr, MirObject, MirArray, MirUni, MirCall, MirGetSuper, MirInstance, MirRegex, MirSetSuper, MirBigInt, MirThrow, MirError, MirLabel, MirApply } from "../../model/mir/Mir";
+import { MirAccessor, MirBin, MirCallThis, MirDefClass, MirCond, MirCopy, MirDefFunc, MirGet, MirGoto, MirInstinct, MirMeta, MirNum, MirReg, MirRet, MirSet, MirStmt, MirStr, MirObject, MirArray, MirUni, MirCall, MirGetSuper, MirNew, MirRegex, MirSetSuper, MirBigInt, MirThrow, MirError, MirLabel, MirApply } from "../../model/mir/Mir";
 import { DebugAsserts } from "../../utils/DebugAsserts";
 import { LexStack } from "./LexStack";
 import { Asserts } from "../../utils/Asserts";
@@ -142,7 +142,7 @@ export class Abc2Mir {
                     for (let i = 1; i < paraNum; i++) {
                         args.push(new MirBin(MirBinOp.Add, classObj, new MirNum(i)));
                     }
-                    regs.acc = arkBlock.push(new MirInstance(classObj, args));
+                    regs.acc = arkBlock.push(new MirNew(classObj, args));
                     break;
                 }
                 case AbcOp.WIDE_NEWOBJRANGE: {
@@ -152,13 +152,13 @@ export class Abc2Mir {
                     for (let i = 1; i < paraNum; i++) {
                         args.push(new MirBin(MirBinOp.Add, classObj, new MirNum(i)));
                     }
-                    regs.acc = arkBlock.push(new MirInstance(classObj, args));
+                    regs.acc = arkBlock.push(new MirNew(classObj, args));
                     break;
                 }
                 case AbcOp.NEWOBJAPPLY: {
                     let classObj = regs.getReg(inst.regs[0]);
                     let args = [regs.acc];
-                    regs.acc = arkBlock.push(new MirInstance(classObj, args));
+                    regs.acc = arkBlock.push(new MirNew(classObj, args));
                     break;
                 }
                 // ----------------new end----------------

@@ -48,6 +48,8 @@ for (let inst of insts) {
 let arkBuilder: ArkBuilder = new ArkBuilder(mirProj);
 let scene: Scene = arkBuilder.build();
 
+debugger;
+
 for (let arkfile of scene.getFiles()) {
     console.log("ArkFile:" + arkfile.getFileSignature().toString());
     for (let arkclass of arkfile.getClasses()) {

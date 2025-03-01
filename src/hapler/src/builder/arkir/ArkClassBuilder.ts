@@ -1,4 +1,4 @@
-import { ArkClass } from "../../model/arkir/ArkClass";
+import { ArkClass, ClassCategory } from "../../model/arkir/ArkClass";
 import { ArkMethod } from "../../model/arkir/ArkMethod";
 import { ClassSignature } from "../../model/arkir/ArkSignature";
 import { MirClass } from "../../model/mir/MirClass";
@@ -14,6 +14,8 @@ export class ArkClassBuilder {
         this.mirClass = mirClass;
         this.arkFileBuilder = arkFileBuilder;
         this.arkClass = new ArkClass();
+        this.arkClass.setCategory(ClassCategory.CLASS);
+        this.arkClass.setDeclaringArkFile(arkFileBuilder.arkFile);
         this.arkClass.setSignature(new ClassSignature(mirClass.name, arkFileBuilder.arkFile.getFileSignature()));
     }
 
