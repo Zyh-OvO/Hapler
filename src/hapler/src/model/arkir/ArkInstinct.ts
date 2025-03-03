@@ -8,7 +8,7 @@ import { Constant } from "./base/Constant";
 import { UNKNOWN_PROJECT_NAME } from "./Const";
 import { Scene } from "./Scene";
 import Logger, { LOG_MODULE_TYPE } from '../../utils/logger';
-import { MirContextName } from "../mir/MirOp";
+import { MirContextSymbol } from "../mir/MirOp";
 import { UnknownType } from "./base/Type";
 
 const logger = Logger.getLogger(LOG_MODULE_TYPE.ABC2ARKIR, 'ArkInstinct');
@@ -17,6 +17,7 @@ export class ArkInstinct {
     public static readonly fileName: string = "Ark";
     public static readonly clsName: string = "ArkInstinct";
     public static readonly DYNAMIC_NEW: string = "dynamicNew";
+    public static readonly DYNAMIC_DELETE: string = "dynamicDelete";
     private static intance?: ArkInstinct;
     private arkFile_: ArkFile;
     private arkCls_: ArkClass;
@@ -68,18 +69,6 @@ export class ArkInstinct {
             case MirMeta.HOLE:
             case MirMeta.GLOBAL:
                 return instance.getOrInitConstVar(mirMeta);
-            default:
-                logger.warn("unfinished mirMeta-Const")
-        }
-        return undefined;
-    }
-
-    static getContext(mirCtxName: MirContextName): Constant | undefined {
-        let instance = ArkInstinct.getInstance();
-        switch (mirCtxName) {
-            // case MirMeta.HOLE:
-            // case MirMeta.GLOBAL:
-            //     return instance.getOrInitConstVar(mirMeta);
             default:
                 logger.warn("unfinished mirMeta-Const")
         }

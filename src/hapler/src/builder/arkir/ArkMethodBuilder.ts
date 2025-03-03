@@ -6,13 +6,17 @@ import { UnknownType } from "../../model/arkir/base/Type";
 import { Value } from "../../model/arkir/base/Value";
 import { BasicBlock } from "../../model/arkir/BasicBlock";
 import { Cfg } from "../../model/arkir/Cfg";
-import { MirLexVar, MirStmt, MirVar } from "../../model/mir/Mir";
+import { MirContext, MirLexVar, MirVar } from "../../model/mir/Mir";
 import { MirBlock } from "../../model/mir/MirBlock";
 import { MirFunc } from "../../model/mir/MirFunc";
+import { MirContextSymbol } from "../../model/mir/MirOp";
 import { Asserts } from "../../utils/Asserts";
+import { DebugAsserts } from "../../utils/DebugAsserts";
 import { ArkBlockBuilder } from "./ArkBlockBuilder";
 import { ArkClassBuilder } from "./ArkClassBuilder";
 import { ArkFileBuilder } from "./ArkFileBuilder";
+
+type MirLocalType = MirVar | MirLexVar | MirContext;
 
 export class ArkMethodBuilder {
     arkFileBuilder: ArkFileBuilder;
@@ -20,7 +24,7 @@ export class ArkMethodBuilder {
     mirFunc: MirFunc;
     arkMethod: ArkMethod;
     // 一个MirVar只会对应一个Local
-    mirVar2Local: Map<MirVar | MirLexVar, Local> = new Map();
+    mirVar2Local: Map<MirLocalType, Local> = new Map();
     value2Local: Map<Value, Local> = new Map();
     tmpVarSum: number = 0;
     private mirBlock2ArkBlock: Map<MirBlock, BasicBlock> = new Map();
@@ -41,15 +45,12 @@ export class ArkMethodBuilder {
         this.arkMethod.setSignature(new MethodSignature(classSig, new MethodSubSignature(this.mirFunc.name, [], UnknownType.getInstance())));
     }
 
-    getOrInit(mirVar: MirVar | MirLexVar): Local {
+    getOrInit(mirVar: MirLocalType): Local {
         if (!this.mirVar2Local.has(mirVar)) {
-            this.mirVar2Local.set(mirVar, new Local(mirVar.name));
+            let localName = mirVar.name;
+            this.mirVar2Local.set(mirVar, new Local(localName));
         }
         return this.mirVar2Local.get(mirVar)!;
-    }
-
-    setMirLocal(mirVar: MirVar | MirLexVar, local: Local) {
-        this.mirVar2Local.set(mirVar, local);
     }
 
     setValueLocal(value: Value, local: Local) {

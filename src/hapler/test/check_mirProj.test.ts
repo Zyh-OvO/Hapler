@@ -6,6 +6,8 @@ import { MirBuilder } from "../src/builder/mir/MirBuilder";
 import { AbcProj } from "../src/model/abc/AbcProj";
 import { MirProj } from "../src/model/mir/MirProj";
 import Logger, { LOG_LEVEL } from '../src/utils/logger';
+import { ArkBuilder } from "../src/builder/arkir/ArkBuilder";
+import { Scene } from "../src/model/arkir/Scene";
 
 // json目录
 const jsonDir = "./test/input/apps";
@@ -37,4 +39,7 @@ test.each(getJsonFiles(jsonDir))("Hapler: %s", (jsonFile) => {
     let mirBuilder: MirBuilder = new MirBuilder(abcProj);
 
     let mirProj: MirProj = mirBuilder.build();
+
+    let arkBuilder: ArkBuilder = new ArkBuilder(mirProj);
+    let scene: Scene = arkBuilder.build();
 });

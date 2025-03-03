@@ -1,5 +1,5 @@
 import { AbcOp } from "../../model/abc/AbcOp";
-import { MirBinOp, MirContextName, MirInstinctOp, MirUniOp } from "../../model/mir/MirOp";
+import { MirBinOp, MirContextSymbol, MirInstinctOp, MirUniOp } from "../../model/mir/MirOp";
 import { MirBlock } from "../../model/mir/MirBlock";
 import { MirAccessor, MirBin, MirCallThis, MirDefClass, MirCond, MirCopy, MirDefFunc, MirGet, MirGoto, MirInstinct, MirMeta, MirNum, MirReg, MirRet, MirSet, MirStmt, MirStr, MirObject, MirArray, MirUni, MirCall, MirGetSuper, MirNew, MirRegex, MirSetSuper, MirBigInt, MirThrow, MirError, MirLabel, MirApply } from "../../model/mir/Mir";
 import { DebugAsserts } from "../../utils/DebugAsserts";
@@ -298,7 +298,7 @@ export class Abc2Mir {
                 case AbcOp.WIDE_COPYRESTARGS: {
                     let start = inst.imms[0];
                     DebugAsserts.assert(start == this.funcBuilder.abcFunc().paraNum - 4, "copyrestargs: restargs start is not equal with args length");
-                    regs.acc = this.funcBuilder.getOrInitCtx(MirContextName.RestArgs);
+                    regs.acc = this.funcBuilder.getOrInitCtx(MirContextSymbol.RestArgs);
                     break;
                 }
                 // ----------------copy end----------------
@@ -352,19 +352,19 @@ export class Abc2Mir {
                     break;
                 }
                 case AbcOp.LDNEWTARGET: {
-                    regs.acc = this.funcBuilder.getOrInitCtx(MirContextName.NewTarget);
+                    regs.acc = this.funcBuilder.getOrInitCtx(MirContextSymbol.NewTarget);
                     break;
                 }
                 case AbcOp.LDTHIS: {
-                    regs.acc = this.funcBuilder.getOrInitCtx(MirContextName.This);
+                    regs.acc = this.funcBuilder.getOrInitCtx(MirContextSymbol.This);
                     break;
                 }
                 case AbcOp.LDFUNCTION: {
-                    regs.acc = this.funcBuilder.getOrInitCtx(MirContextName.FunctionObject);
+                    regs.acc = this.funcBuilder.getOrInitCtx(MirContextSymbol.FunctionObject);
                     break;
                 }
                 case AbcOp.GETUNMAPPEDARGS: {
-                    regs.acc = this.funcBuilder.getOrInitCtx(MirContextName.Arguments);
+                    regs.acc = this.funcBuilder.getOrInitCtx(MirContextSymbol.Arguments);
                     break;
                 }
                 case AbcOp.LDA_STR: {
@@ -402,24 +402,24 @@ export class Abc2Mir {
                 }
                 case AbcOp.LDTHISBYNAME: {
                     let key = new MirStr(inst.getStr(0));
-                    let this_ = this.funcBuilder.getOrInitCtx(MirContextName.This);
+                    let this_ = this.funcBuilder.getOrInitCtx(MirContextSymbol.This);
                     let getObj = arkBlock.push(new MirGet(this_, key));
                     regs.acc = getObj;
                     break;
                 }
                 case AbcOp.LDTHISBYVALUE: {
-                    let this_ = this.funcBuilder.getOrInitCtx(MirContextName.This);
+                    let this_ = this.funcBuilder.getOrInitCtx(MirContextSymbol.This);
                     regs.acc = arkBlock.push(new MirGet(this_, regs.acc));
                     break;
                 }
                 case AbcOp.LDSUPERBYNAME: {
-                    let super_ = this.funcBuilder.getOrInitCtx(MirContextName.Super);
+                    let super_ = this.funcBuilder.getOrInitCtx(MirContextSymbol.Super);
                     let key = new MirStr(inst.getStr(0));
                     regs.acc = arkBlock.push(new MirGetSuper(super_, key, regs.acc));
                     break;
                 }
                 case AbcOp.LDSUPERBYVALUE: {
-                    let super_ = this.funcBuilder.getOrInitCtx(MirContextName.Super);
+                    let super_ = this.funcBuilder.getOrInitCtx(MirContextSymbol.Super);
                     let accessorThis = regs.getReg(inst.regs[0]);
                     regs.acc = arkBlock.push(new MirGetSuper(super_, regs.acc, accessorThis));
                     break;
@@ -565,26 +565,26 @@ export class Abc2Mir {
                     break;
                 }
                 case AbcOp.STTHISBYNAME: {
-                    let this_ = this.funcBuilder.getOrInitCtx(MirContextName.This);
+                    let this_ = this.funcBuilder.getOrInitCtx(MirContextSymbol.This);
                     let key = new MirStr(inst.getStr(0));
                     arkBlock.push(new MirSet(this_, key, regs.acc));
                     break;
                 }
                 case AbcOp.STTHISBYVALUE: {
-                    let this_ = this.funcBuilder.getOrInitCtx(MirContextName.This);
+                    let this_ = this.funcBuilder.getOrInitCtx(MirContextSymbol.This);
                     let key = regs.getReg(inst.regs[0]);
                     arkBlock.push(new MirSet(this_, key, regs.acc));
                     break;
                 }
                 case AbcOp.STSUPERBYVALUE: {
-                    let super_ = this.funcBuilder.getOrInitCtx(MirContextName.Super);
+                    let super_ = this.funcBuilder.getOrInitCtx(MirContextSymbol.Super);
                     let accessorThis = regs.getReg(inst.regs[0]);
                     let key = regs.getReg(inst.regs[1]);
                     arkBlock.push(new MirSetSuper(super_, key, regs.acc, accessorThis));
                     break;
                 }
                 case AbcOp.STSUPERBYNAME: {
-                    let super_ = this.funcBuilder.getOrInitCtx(MirContextName.Super);
+                    let super_ = this.funcBuilder.getOrInitCtx(MirContextSymbol.Super);
                     let key = new MirStr(inst.getStr(0));
                     let accessorThis = regs.getReg(inst.regs[0]);
                     arkBlock.push(new MirSetSuper(super_, key, regs.acc, accessorThis));

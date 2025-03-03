@@ -475,6 +475,7 @@ export enum RelationalBinaryOperator {
     InEquality = '!=',
     StrictEquality = '===',
     StrictInequality = '!==',
+    isPropertyOf = 'in',
 }
 
 export type BinaryOperator = NormalBinaryOperator | RelationalBinaryOperator;

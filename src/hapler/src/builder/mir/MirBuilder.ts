@@ -32,6 +32,7 @@ export class MirBuilder {
             ClassDefine,
             BlockNaming,
             LocalNaming,
+            Mir2Text,
             // // general pass
             // ClassDefine,
         ]);

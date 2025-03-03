@@ -1,7 +1,8 @@
 import { CFG, Trap } from "../../core/CFG";
 import { MirBlock as MirBlock } from "./MirBlock";
-import { MirValue } from "./Mir";
+import { MirContext, MirValue } from "./Mir";
 import { MirClass } from "./MirClass";
+import { MirContextSymbol } from "./MirOp";
 
 export class MirBody implements CFG<MirBlock> {
     private blocks_: MirBlock[];
@@ -42,6 +43,7 @@ export class MirFunc {
     body: MirBody;
     //defined classes in func
     classes: MirClass[] = [];
+    mirContexts_: Map<MirContextSymbol, MirContext> = new Map();
 
     constructor(name: string) {
         this.name = name;
@@ -50,6 +52,13 @@ export class MirFunc {
 
     push(block: MirBlock) {
         this.body.push(block);
+    }
+
+    getOrInitCtx(ctxName: MirContextSymbol): MirContext {
+        if (!this.mirContexts_.has(ctxName)) {
+            this.mirContexts_.set(ctxName, new MirContext(ctxName));
+        }
+        return this.mirContexts_.get(ctxName)!;
     }
 
     get blocks(): MirBlock[] {

@@ -1,6 +1,6 @@
 import { ClassSignature, FieldSignature, FileSignature, MethodSignature, MethodSubSignature } from "../../model/arkir/ArkSignature";
 import { Constant } from "../../model/arkir/base/Constant";
-import { AbstractInvokeExpr, ArkConditionExpr, ArkInstanceInvokeExpr, ArkInstanceOfExpr, ArkNewArrayExpr, ArkNewExpr, ArkNormalBinopExpr, ArkStaticInvokeExpr, ArkTypeOfExpr, ArkUnopExpr, NormalBinaryOperator, RelationalBinaryOperator, UnaryOperator } from "../../model/arkir/base/Expr";
+import { AbstractInvokeExpr, ArkConditionExpr, ArkDeleteExpr, ArkInstanceInvokeExpr, ArkInstanceOfExpr, ArkNewArrayExpr, ArkNewExpr, ArkNormalBinopExpr, ArkStaticInvokeExpr, ArkTypeOfExpr, ArkUnopExpr, NormalBinaryOperator, RelationalBinaryOperator, UnaryOperator } from "../../model/arkir/base/Expr";
 import { Local } from "../../model/arkir/base/Local";
 import { AbstractRef, ArkArrayRef, ArkInstanceFieldRef, ArkThisRef } from "../../model/arkir/base/Ref";
 import { AnyType, ClassType, NumberType, StringType, Type, UnionType, UnknownType } from "../../model/arkir/base/Type";
@@ -16,7 +16,7 @@ import { ArkMethodBuilder } from "./ArkMethodBuilder";
 import Logger, { LOG_MODULE_TYPE } from '../../utils/logger';
 import { ValueUtil } from "../../model/arkir/ValueUtil";
 import { ArkInstinct } from "../../model/arkir/ArkInstinct";
-import { MirBinOp, MirContextName, MirInstinctOp, MirUniOp } from "../../model/mir/MirOp";
+import { MirBinOp, MirContextSymbol, MirInstinctOp, MirUniOp } from "../../model/mir/MirOp";
 import { Asserts } from "../../utils/Asserts";
 import { ArkField, FieldCategory } from "../../model/arkir/ArkField";
 import { ArkMethod } from "../../model/arkir/ArkMethod";
@@ -55,8 +55,8 @@ export class ArkStmtBuilder {
             return new ArkInvokeStmt(expr);
         }
         else if (mirStmt instanceof MirSetSuper) {
-            let super_: Constant = ArkInstinct.getContext(MirContextName.Super)!;
-            let superLocal = this.makeLocal(super_);
+            let super_ = this.getMethodBuilder().mirFunc.getOrInitCtx(MirContextSymbol.Super);
+            let superLocal = this.getMethodBuilder().getOrInit(super_);
 
             let fieldSig = new FieldSignature(this.caseField(mirStmt.key())!, new ClassSignature(UNKNOWN_CLASS_NAME, new FileSignature(UNKNOWN_PROJECT_NAME, UNKNOWN_FILE_NAME)), UnknownType.getInstance());
             let field = new ArkInstanceFieldRef(superLocal, fieldSig);
@@ -125,7 +125,7 @@ export class ArkStmtBuilder {
         return undefined;
     }
 
-    caseArg(mirStmt: MirStmt): Local {
+    makeArg(mirStmt: MirStmt): Local {
         let argExp = this.expr(mirStmt);
         if (argExp instanceof Local) {
             return argExp;
@@ -145,7 +145,7 @@ export class ArkStmtBuilder {
                 let localCaller = this.makeLocal(caller);
                 let args = [];
                 for (let arg of mirCall.args()) {
-                    args.push(this.caseArg(arg));
+                    args.push(this.makeArg(arg));
                 }
                 let subSig = new MethodSubSignature(key.value, [], UnknownType.getInstance());
                 let methodSig = new MethodSignature(new ClassSignature(UNKNOWN_CLASS_NAME, new FileSignature(UNKNOWN_PROJECT_NAME, UNKNOWN_FILE_NAME)), subSig);
@@ -156,7 +156,7 @@ export class ArkStmtBuilder {
         let localCaller = this.makeLocal(caller);
         let args = [];
         for (let arg of mirCall.args()) {
-            args.push(this.caseArg(arg));
+            args.push(this.makeArg(arg));
         }
         return new ArkInstanceInvokeExpr(localCaller, this.getMethodSignature(), args);
     }
@@ -177,7 +177,7 @@ export class ArkStmtBuilder {
         let newLocal = this.makeLocal(newExpr);
         let args = [];
         for (let arg of mirStmtArgs) {
-            args.push(this.caseArg(arg));
+            args.push(this.makeArg(arg));
         }
         let invokeExpr = new ArkInstanceInvokeExpr(newLocal, new MethodSignature(classType.getClassSignature(), new MethodSubSignature("constructor", [], classType)), args);
         this.arkBlockBuilder.push(new ArkInvokeStmt(invokeExpr));
@@ -265,7 +265,7 @@ export class ArkStmtBuilder {
         let methodSig = ArkInstinct.getMethodSignature(ArkInstinct.DYNAMIC_NEW);
         let args = [base];
         for (let arg of mirNew.args()) {
-            args.push(this.caseArg(arg));
+            args.push(this.makeArg(arg));
         }
         return new ArkStaticInvokeExpr(methodSig, args);
     }
@@ -276,18 +276,29 @@ export class ArkStmtBuilder {
                 let arg = this.expr(mir.useAt(0));
                 return new ArkUnopExpr(arg, UnaryOperator.LogicalNot);
             }
+            default: {
+                let methodSig = ArkInstinct.getMethodSignature(MirInstinctOp[mir.name]);
+                let args = [];
+                for (let arg of mir.args()) {
+                    args.push(this.makeArg(arg));
+                }
+                return new ArkStaticInvokeExpr(methodSig, args);
+            }
         }
-        return Asserts.todo(`${mir.name} not instinct`);
     }
 
-    creatLocal(): Local {
-        return new Local(this.getNextTmpVarName());;
+    creatLocal(name?: string): Local {
+        return new Local(name ?? this.getNextTmpVarName());;
     }
 
     makeLocal(caller: Value): Local {
         let localCaller;
         if (caller instanceof Local) {
             localCaller = caller;
+        }
+        else if (caller instanceof Constant) {
+            localCaller = this.creatLocal();
+            this.arkBlockBuilder.push(new ArkAssignStmt(localCaller, caller));
         }
         else {
             localCaller = this.creatLocal();
@@ -324,15 +335,15 @@ export class ArkStmtBuilder {
         }
         else if (mirStmt instanceof MirContext) {
             // todo: MirContextName
-            switch (mirStmt.name) {
-                case MirContextName.FunctionObject:
-                case MirContextName.NewTarget:
-                case MirContextName.This:
-                case MirContextName.Super:
-                case MirContextName.Arguments:
-                case MirContextName.RestArgs:
+            switch (mirStmt.symbol) {
+                case MirContextSymbol.FunctionObject:
+                case MirContextSymbol.NewTarget:
+                case MirContextSymbol.This:
+                case MirContextSymbol.Super:
+                case MirContextSymbol.Arguments:
+                case MirContextSymbol.RestArgs:
                 default:
-                    return ArkInstinct.getContext(mirStmt.name)!;
+                    return this.getMethodBuilder().getOrInit(mirStmt);
             }
         }
         else if (mirStmt instanceof MirRegex) {
@@ -406,13 +417,13 @@ export class ArkStmtBuilder {
                 return new ArkConditionExpr(op1, op2, condOp);
             }
             switch (mirStmt.op()) {
-                case MirBinOp.IsIn:
-                    Asserts.todo("MirBinOp.IsIn");
                 case MirBinOp.InstanceOf:
                     return new ArkInstanceOfExpr(op1, op2.getType());
                 case MirBinOp.Delete:
-                    // new ArkDeleteExpr()
-                    Asserts.todo("MirBinOp.Delete");
+                    // todo: if right is str
+                    let methodSig = ArkInstinct.getMethodSignature(ArkInstinct.DYNAMIC_DELETE);
+                    let args = [this.makeArg(mirStmt.left()), this.makeArg(mirStmt.right())];
+                    return new ArkStaticInvokeExpr(methodSig, args);
                 default:
                     logger.error(`unsupported opcode ${MirBinOp[mirStmt.op()]}`)
                     return new Local(`$expr$${mirStmt.constructor.name}$${mirStmt.id()}`);
@@ -428,8 +439,8 @@ export class ArkStmtBuilder {
             return this.caseCall(mirStmt);
         }
         else if (mirStmt instanceof MirGetSuper) {
-            let super_: Constant = ArkInstinct.getContext(MirContextName.Super)!;
-            let superLocal = this.makeLocal(super_);
+            let super_ = this.getMethodBuilder().mirFunc.getOrInitCtx(MirContextSymbol.Super);
+            let superLocal = this.getMethodBuilder().getOrInit(super_);
             let index = this.expr(mirStmt.key());
             return new ArkArrayRef(superLocal, index);
         }
@@ -552,6 +563,8 @@ export class ArkStmtBuilder {
                 return RelationalBinaryOperator.InEquality;
             case MirBinOp.StrictNotEq:
                 return RelationalBinaryOperator.StrictInequality;
+            case MirBinOp.IsIn:
+                return RelationalBinaryOperator.isPropertyOf;
             default:
                 logger.error(`unsupported opcode ${MirBinOp[mirBinOp]}`)
                 return undefined;

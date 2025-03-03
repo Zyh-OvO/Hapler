@@ -100,11 +100,30 @@ export enum MirInstinctOp {
     SetFuncName,
 }
 
-export enum MirContextName {
+export enum MirContextSymbol {
     FunctionObject,
     NewTarget,
     This,
     Super,
     Arguments,
     RestArgs,
+}
+
+export function contextSymbol2String(op: MirContextSymbol): string {
+    switch (op) {
+        case MirContextSymbol.FunctionObject:
+            return "FunctionObject";
+        case MirContextSymbol.NewTarget:
+            return "NewTarget";
+        case MirContextSymbol.This:
+            return "this";
+        case MirContextSymbol.Super:
+            return "super";
+        case MirContextSymbol.Arguments:
+            return "arguments";
+        case MirContextSymbol.RestArgs:
+            return "restArgs";
+        default:
+            return Asserts.todo(`${op} unknown context symbol`);
+    }
 }

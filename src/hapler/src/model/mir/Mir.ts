@@ -1,6 +1,6 @@
 import { Link } from "../../core/Link";
 import { Unit } from "../../core/Unit";
-import { MirBinOp, MirContextName, MirInstinctOp, MirUniOp } from "./MirOp";
+import { contextSymbol2String, MirBinOp, MirContextSymbol, MirInstinctOp, MirUniOp } from "./MirOp";
 import { MirBlock } from "./MirBlock";
 import { MirClass } from "./MirClass";
 import { MirFunc } from "./MirFunc";
@@ -77,19 +77,23 @@ export class MirMeta extends MirValue {
 }
 
 export class MirContext extends MirValue {
-    private name_: MirContextName;
+    private symbol_: MirContextSymbol;
 
-    constructor(name: MirContextName) {
+    constructor(symbol: MirContextSymbol) {
         super([]);
-        this.name_ = name;
+        this.symbol_ = symbol;
     }
 
     format(fmt: MirFmt): string {
-        return `${MirContextName[this.name_]}`;
+        return `${this.name}`;
     }
 
-    get name(): MirContextName {
-        return this.name_;
+    get symbol(): MirContextSymbol {
+        return this.symbol_;
+    }
+
+    get name(): string {
+        return contextSymbol2String(this.symbol_);
     }
 }
 
@@ -301,6 +305,10 @@ export class MirInstinct extends MirStmt {
 
     get name(): MirInstinctOp {
         return this.name_
+    }
+
+    args(): MirStmt[] {
+        return Array.from(this.uses());
     }
 }
 

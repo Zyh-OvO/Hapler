@@ -9,7 +9,7 @@ import { MirFuncPassCtx, MirFuncPassMgr } from "../../pass/mir/FuncPass";
 import { Abc2Mir, BuildBlock } from "./Abc2Mir";
 import { LexStack } from "./LexStack";
 import { ModuleBuilder } from "./ModuleBuilder";
-import { MirContextName } from "../../model/mir/MirOp";
+import { MirContextSymbol } from "../../model/mir/MirOp";
 import { AbcModule } from "../../model/abc/AbcModule";
 import { DebugAsserts } from "../../utils/DebugAsserts";
 
@@ -36,7 +36,6 @@ export class FuncBuilder {
     private labels_ = new FuncLabels();
     private classDefines_: ClassDefineArg = new ClassDefineArg();
     private funcDefines_: MirDefFunc[] = [];
-    private mirContexts_: Map<MirContextName, MirContext> = new Map();
     private mgr_: MirFuncPassMgr;
 
     constructor(moduleBuilder: ModuleBuilder, func: AbcFunc, defIndex: number, mgr: MirFuncPassMgr) {
@@ -45,7 +44,7 @@ export class FuncBuilder {
         this.defIndex = defIndex;
         this.mgr_ = mgr;
         this.mirFunc_ = new MirFunc(func.name);
-        this.mirFunc_.args = [this.getOrInitCtx(MirContextName.FunctionObject), this.getOrInitCtx(MirContextName.NewTarget), this.getOrInitCtx(MirContextName.This)];
+        this.mirFunc_.args = [this.getOrInitCtx(MirContextSymbol.FunctionObject), this.getOrInitCtx(MirContextSymbol.NewTarget), this.getOrInitCtx(MirContextSymbol.This)];
     }
     id(): number {
         return this.abcFunc_.id;
@@ -77,11 +76,8 @@ export class FuncBuilder {
         return this.moduleBuilder_.lexStack();
     }
 
-    getOrInitCtx(ctxName: MirContextName): MirContext {
-        if (!this.mirContexts_.has(ctxName)) {
-            this.mirContexts_.set(ctxName, new MirContext(ctxName));
-        }
-        return this.mirContexts_.get(ctxName)!;
+    getOrInitCtx(ctxName: MirContextSymbol): MirContext {
+        return this.mirFunc_.getOrInitCtx(ctxName);
     }
 
     abcProj(): AbcProj {

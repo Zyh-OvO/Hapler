@@ -1,19 +1,9 @@
-import { ArkBody } from "../../model/arkir/ArkBody";
 import { ArkClass, ClassCategory } from "../../model/arkir/ArkClass";
-import { ArkField, FieldCategory } from "../../model/arkir/ArkField";
 import { ArkFile } from "../../model/arkir/ArkFile";
-import { ArkMethod } from "../../model/arkir/ArkMethod";
-import { ClassSignature, FieldSignature, FileSignature, MethodSignature, MethodSubSignature } from "../../model/arkir/ArkSignature";
-import { Local } from "../../model/arkir/base/Local";
-import { ArkInstanceFieldRef, ArkThisRef } from "../../model/arkir/base/Ref";
-import { ArkAssignStmt } from "../../model/arkir/base/Stmt";
-import { ClassType, UnknownType } from "../../model/arkir/base/Type";
-import { BasicBlock } from "../../model/arkir/BasicBlock";
-import { Cfg } from "../../model/arkir/Cfg";
-import { DEFAULT_ARK_CLASS_NAME, UNKNOWN_PROJECT_NAME } from "../../model/arkir/Const";
+import { ClassSignature, FileSignature } from "../../model/arkir/ArkSignature";
+import { DEFAULT_ARK_CLASS_NAME } from "../../model/arkir/Const";
 import { MirModule } from "../../model/mir/MirModule";
 import { ArkBuilder } from "./ArkBuilder";
-import { ArkClassBuilder } from "./ArkClassBuilder";
 import { ArkMethodBuilder } from "./ArkMethodBuilder";
 
 export class ArkFileBuilder {

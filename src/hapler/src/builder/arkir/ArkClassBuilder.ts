@@ -1,5 +1,4 @@
 import { ArkClass, ClassCategory } from "../../model/arkir/ArkClass";
-import { ArkMethod } from "../../model/arkir/ArkMethod";
 import { ClassSignature } from "../../model/arkir/ArkSignature";
 import { MirClass } from "../../model/mir/MirClass";
 import { ArkFileBuilder } from "./ArkFileBuilder";

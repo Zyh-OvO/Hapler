@@ -1,4 +1,3 @@
-import { FileSignature } from "../../model/arkir/ArkSignature";
 import { UNKNOWN_PROJECT_NAME } from "../../model/arkir/Const";
 import { Scene } from "../../model/arkir/Scene";
 import { MirProj } from "../../model/mir/MirProj";
