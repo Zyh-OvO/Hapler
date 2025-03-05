@@ -39,10 +39,6 @@ export class ArkFileBuilder {
         arkClass.setDeclaringArkFile(this.arkFile);
         arkClass.setSignature(new ClassSignature(`%AC${this.arkFile.getAnonymousClassNumber()}`, this.arkFile.getFileSignature()));
         this.arkFile.addArkClass(arkClass);
-
-        
-
-        // todo: add methods
         return arkClass;
     }
 

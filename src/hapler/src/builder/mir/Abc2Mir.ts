@@ -140,7 +140,7 @@ export class Abc2Mir {
                     let classObj = regs.getReg(inst.regs[0]);
                     let args = [];
                     for (let i = 1; i < paraNum; i++) {
-                        args.push(new MirBin(MirBinOp.Add, classObj, new MirNum(i)));
+                        args.push(regs.getReg(inst.regs[0] + i));
                     }
                     regs.acc = arkBlock.push(new MirNew(classObj, args));
                     break;
@@ -150,7 +150,7 @@ export class Abc2Mir {
                     let classObj = regs.getReg(inst.regs[0]);
                     let args = [];
                     for (let i = 1; i < paraNum; i++) {
-                        args.push(new MirBin(MirBinOp.Add, classObj, new MirNum(i)));
+                        args.push(regs.getReg(inst.regs[0] + i));
                     }
                     regs.acc = arkBlock.push(new MirNew(classObj, args));
                     break;
