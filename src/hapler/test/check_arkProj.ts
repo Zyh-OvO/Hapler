@@ -15,11 +15,11 @@ Logger.configure(logPath, LOG_LEVEL.DEBUG, LOG_LEVEL.DEBUG);
 let abcBuilder: AbcBuilder = new AbcBuilder();
 
 // unreachable, msg: Value has been set local
-let abcProj: AbcProj = abcBuilder.build("./test/input/apps/app_AudioPicker.json");
+// let abcProj: AbcProj = abcBuilder.build("./test/input/apps/app_AudioPicker.json");
 // let abcProj: AbcProj = abcBuilder.build("./test/input/apps/app_SettingsData.json");
 // let abcProj: AbcProj = abcBuilder.build("./test/input/apps/app_Calc_Demo.json");
 // let abcProj: AbcProj = abcBuilder.build("./test/input/apps/app_Clock_Demo.json");
-// let abcProj: AbcProj = abcBuilder.build("./test/input/apps/app_kikaInput.json");
+let abcProj: AbcProj = abcBuilder.build("./test/input/apps/app_kikaInput.json");
 // let abcProj: AbcProj = abcBuilder.build("./test/input/apps/app_MobileDataSettings.json");
 // let abcProj: AbcProj = abcBuilder.build("./test/input/apps/app_Music_Demo.json");
 // let abcProj: AbcProj = abcBuilder.build("./test/input/apps/app_ScreenShot.json");
@@ -60,26 +60,26 @@ for (let arkfile of scene.getFiles()) {
         console.log("ArkClass:" + arkclass.getSignature().toString());
         for (let arkMethod of arkclass.getMethods()) {
             console.log("ArkMethod:" + arkMethod.getSignature().toString());
-            let body = arkMethod.getBody();
-            if (body) {
-                for (let block of body.getCfg().getBlocks()) {
-                    console.log("Block:");
-                    console.log(block.toString());
-                }
-            }
+            // let body = arkMethod.getBody();
+            // if (body) {
+            //     for (let block of body.getCfg().getBlocks()) {
+            //         console.log("Block:");
+            //         console.log(block.toString());
+            //     }
+            // }
         }
     }
     let defaultClass = arkfile.getDefaultClass();
     console.log("DefaultClass:" + defaultClass.getSignature().toString());
     for (let arkMethod of defaultClass.getMethods()) {
         console.log("ArkMethod:" + arkMethod.getSignature().toString());
-        let body = arkMethod.getBody();
-        if (body) {
-            for (let block of body.getCfg().getBlocks()) {
-                console.log("Block:");
-                console.log(block.toString());
-            }
-        }
+        // let body = arkMethod.getBody();
+        // if (body) {
+        //     for (let block of body.getCfg().getBlocks()) {
+        //         console.log("Block:");
+        //         console.log(block.toString());
+        //     }
+        // }
     }
 }
 

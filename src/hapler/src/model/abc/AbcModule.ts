@@ -44,6 +44,7 @@ export class AbcModule {
 }
 
 export class AbcImport {
+    //import deviceInfo from '@ohos.deviceInfo';
     localName: string;
     importName: string;
     moduleRequest: string;
@@ -52,6 +53,7 @@ export class AbcImport {
         this.localName = localName;
         this.moduleRequest = moduleRequest;
     }
+
 }
 
 export class AbcExport {
