@@ -19,6 +19,8 @@ export class ArkClassBuilder {
     }
 
     build(): ArkClass {
+        let builder = new ArkMethodBuilder(this.arkFileBuilder, this.mirClass.ctor);
+        this.arkClass.addMethod(builder.build());
         for (let prop of this.mirClass.props) {
             let builder = new ArkMethodBuilder(this.arkFileBuilder, prop.func)
             this.arkClass.addMethod(builder.build());

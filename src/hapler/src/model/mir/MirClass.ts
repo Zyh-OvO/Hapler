@@ -1,3 +1,4 @@
+import { ClassNames } from "./Consts";
 import { MirFunc } from "./MirFunc";
 
 export enum MirPropType {
@@ -15,6 +16,7 @@ export class MirClass {
     constructor(ctor: MirFunc, propFuncs: MirProp[]) {
         this.name = ctor.name;
         this.ctor = ctor;
+        this.ctor.name = ClassNames.CONSTRUCTOR;
         this.props = propFuncs;
     }
 
