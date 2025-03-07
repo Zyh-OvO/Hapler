@@ -30,8 +30,12 @@ export class ArkClassBuilder {
             let builder = new ArkMethodBuilder(this.arkFileBuilder, statMethod.func, true);
             this.arkClass.addMethod(builder.build());
         }
-        for (let field of this.mirClass.fields) {
-            let builder = new ArkFieldBuilder(this.arkFileBuilder, field, this);
+        for (let instField of this.mirClass.instFields) {
+            let builder = new ArkFieldBuilder(this.arkFileBuilder, instField, this, false);
+            this.arkClass.addField(builder.build());
+        }
+        for (let statField of this.mirClass.statFields) {
+            let builder = new ArkFieldBuilder(this.arkFileBuilder, statField, this, true);
             this.arkClass.addField(builder.build());
         }
         return this.arkClass;
