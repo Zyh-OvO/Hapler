@@ -42,7 +42,11 @@ export class ArkMethodBuilder {
         else {
             classSig = arkFileBuilder.getDefaultClass().getSignature();
         }
-        this.arkMethod.setSignature(new MethodSignature(classSig, new MethodSubSignature(this.mirFunc.name, [], UnknownType.getInstance())));
+        this.arkMethod.setSignature(new MethodSignature(classSig, new MethodSubSignature(
+            this.mirFunc.name.split('.').pop() || this.mirFunc.name, 
+            [], 
+            UnknownType.getInstance()
+        )));
     }
 
     getOrInit(mirVar: MirLocalType): Local {
