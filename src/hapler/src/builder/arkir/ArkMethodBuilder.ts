@@ -1,3 +1,4 @@
+import { ModifierType } from "../../model/arkir/ArkBaseModel";
 import { ArkBody } from "../../model/arkir/ArkBody";
 import { ArkMethod } from "../../model/arkir/ArkMethod";
 import { MethodSignature, MethodSubSignature } from "../../model/arkir/ArkSignature";
@@ -29,7 +30,7 @@ export class ArkMethodBuilder {
     tmpVarSum: number = 0;
     private mirBlock2ArkBlock: Map<MirBlock, BasicBlock> = new Map();
 
-    constructor(arkFileBuilder: ArkFileBuilder, mirFunc: MirFunc, arkClassBuilder?: ArkClassBuilder) {
+    constructor(arkFileBuilder: ArkFileBuilder, mirFunc: MirFunc, isStatic: boolean, arkClassBuilder?: ArkClassBuilder) {
         this.arkFileBuilder = arkFileBuilder;
         this.arkClassBuilder = arkClassBuilder;
         this.mirFunc = mirFunc;
@@ -43,10 +44,14 @@ export class ArkMethodBuilder {
             classSig = arkFileBuilder.getDefaultClass().getSignature();
         }
         this.arkMethod.setSignature(new MethodSignature(classSig, new MethodSubSignature(
-            this.mirFunc.name.split('.').pop() || this.mirFunc.name, 
-            [], 
-            UnknownType.getInstance()
+            this.mirFunc.name.split('.').pop() || this.mirFunc.name,
+            [],
+            UnknownType.getInstance(),
+            isStatic,
         )));
+        if (isStatic) {
+            this.arkMethod.setModifiers(ModifierType.STATIC);
+        }
     }
 
     getOrInit(mirVar: MirLocalType): Local {
