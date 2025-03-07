@@ -10,17 +10,20 @@ export enum MirPropType {
 export class MirClass {
     name: string;
     ctor: MirFunc;
-    props: MirProp[];
-    fields: MirField[] = [];
-    
-    staticProps: MirProp[] = [];
-    staticFields: MirField[] = [];
 
-    constructor(ctor: MirFunc, propFuncs: MirProp[]) {
+    props: MirProp[];
+    staticProps: MirProp[];
+    fields: MirField[];
+    staticFields: MirField[];
+
+    constructor(ctor: MirFunc, propFuncs: MirProp[], staticPropFuncs: MirProp[]) {
         this.name = ctor.name;
         this.ctor = ctor;
         this.ctor.name = ClassNames.CONSTRUCTOR;
         this.props = propFuncs;
+        this.staticProps = staticPropFuncs;
+        this.fields = [];
+        this.staticFields = [];
     }
 
     addPropFunc(func: MirFunc, propType: MirPropType, field: string) {

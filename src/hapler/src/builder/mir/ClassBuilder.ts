@@ -14,6 +14,12 @@ export class ClassBuilder {
     parseLits(ctor: string, lits: AbcLit[]): MirClass {
         let ctFunc = this.funcBuilder.defFuncBySign(ctor, this.defIndex);
         let props: MirProp[] = [];
+        let staticProps: MirProp[] = [];
+
+        DebugAsserts.assert(lits.length > 0, "lits.length > 0");
+        DebugAsserts.assert(lits[lits.length - 1].litType == AbcLitType.INT, "lits[lits.length - 1].litType == AbcLitType.INT");
+        let instanceMethodNum = lits[lits.length - 1].value as number;
+
         for (let [index, lit] of lits.entries()) {
             if (lit.litType == AbcLitType.METHOD) {
                 let shortName: string = lit.value as string;
@@ -23,9 +29,16 @@ export class ClassBuilder {
                 // 替换ctFunc的最后一个字符串
                 let name: string = ctFunc.name.replace(/([^\.]+)$/g, shortName);
                 let propFunc = this.funcBuilder.defFuncByName(name, this.defIndex);
-                props.push(new MirProp(propFunc, MirPropType.Function, shortName));
+                if (props.length < instanceMethodNum) {
+                    props.push(new MirProp(propFunc, MirPropType.Function, shortName));
+                } else {
+                    staticProps.push(new MirProp(propFunc, MirPropType.Function, shortName));
+                }
             }
         }
-        return new MirClass(ctFunc, props);
+
+        DebugAsserts.assert(props.length == instanceMethodNum, "props.length == instanceMethodNum");
+
+        return new MirClass(ctFunc, props, staticProps);
     }
 }
