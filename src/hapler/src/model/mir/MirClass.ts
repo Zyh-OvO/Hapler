@@ -11,17 +11,22 @@ export class MirClass {
     name: string;
     ctor: MirFunc;
     props: MirProp[];
-
+    staticProps: MirProp[];
 
     constructor(ctor: MirFunc, propFuncs: MirProp[]) {
         this.name = ctor.name;
         this.ctor = ctor;
         this.ctor.name = ClassNames.CONSTRUCTOR;
         this.props = propFuncs;
+        this.staticProps = [];
     }
 
     addPropFunc(func: MirFunc, propType: MirPropType, field: string) {
         this.props.push(new MirProp(func, propType, field));
+    }
+
+    addStaticPropFunc(func: MirFunc, propType: MirPropType, field: string) {
+        this.staticProps.push(new MirProp(func, propType, field));
     }
 }
 

@@ -29,10 +29,38 @@ export class ClassDefine implements MirFuncPass {
         return "detach local used stmts";
     }
 
-    private define(c: MirDefClass) {
+    private findStaticMethod(c: MirDefClass) {
+        for (let unit of c.users()) {
+            if (unit) {
+                let user = unit.user;
+                if (user instanceof MirSet) {
+                    let obj = user.obj() as MirDefClass;
+                    DebugAsserts.assert(obj === c, "mirset's obj must be c");
+                    let key = user.key() as MirStr;
+
+                    DebugAsserts.assert(key instanceof MirStr, "mirset's key must be a mirstr");
+                    let name: string = key.value;
+
+                    let func = user.value() as MirDefFunc;
+                    DebugAsserts.assert(func instanceof MirDefFunc, "mirset's value must be a mirdeffunc");
+
+                    c.mirClass.addStaticPropFunc(func.mirFunc, MirPropType.Function, name);
+                    if (user.block) {
+                        user.block.remove(user);
+                    };
+                    if (func && func.block && func.hasNoUser()) {
+                        func.block.remove(func);
+                    }
+                }
+            }
+
+        }
+    }
+
+    private findInstanceMethod(c: MirDefClass) {
         let prototypes: MirGet[] = [];
-        for (let use of c.users()) {
-            let user = use!.user;
+        for (let unit of c.users()) {
+            let user = unit!.user;
             DebugAsserts.assert(user !== undefined, "user must not be undefined");
             if (user instanceof MirGet) {
                 let obj = user.obj();
@@ -44,10 +72,11 @@ export class ClassDefine implements MirFuncPass {
             }
         }
 
+
         for (let p of prototypes) {
             logger.info(`prototype ${p.id()}`);
-            for (let use of p.users()) {
-                let user = use!.user as MirStmt;
+            for (let unit of p.users()) {
+                let user = unit!.user as MirStmt;
                 logger.info(`prototype user ${user.id()}`);
                 DebugAsserts.assert(user !== undefined, "user must not be undefined");
                 if (user instanceof MirAccessor) {
@@ -71,13 +100,13 @@ export class ClassDefine implements MirFuncPass {
                     let target: MirGet = user.obj() as MirGet;
                     DebugAsserts.assert(target === p, "mirSet target must be prototype");
                     let key: MirStr = user.key() as MirStr;
-                    let obj: MirDefFunc = user.value() as MirDefFunc;
-                    c.mirClass.addPropFunc(obj.mirFunc, MirPropType.Function, key.value);
+                    let func: MirDefFunc = user.value() as MirDefFunc;
+                    c.mirClass.addPropFunc(func.mirFunc, MirPropType.Function, key.value);
                     if (user.block) {
                         user.block.remove(user);
                     };
-                    if (obj && obj.block && obj.hasNoUser()) {
-                        obj.block.remove(obj);
+                    if (func && func.block && func.hasNoUser()) {
+                        func.block.remove(func);
                     }
                 }
             }
@@ -97,7 +126,8 @@ export class ClassDefine implements MirFuncPass {
             }
         }
         for (let c of classDefineArg.classDefines) {
-            this.define(c);
+            this.findInstanceMethod(c);
+            this.findStaticMethod(c);
         }
     }
 }
