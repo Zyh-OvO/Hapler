@@ -1,6 +1,7 @@
 import { ArkClass, ClassCategory } from "../../model/arkir/ArkClass";
 import { ClassSignature } from "../../model/arkir/ArkSignature";
 import { MirClass } from "../../model/mir/MirClass";
+import { ArkFieldBuilder } from "./ArkFieldBuilder";
 import { ArkFileBuilder } from "./ArkFileBuilder";
 import { ArkMethodBuilder } from "./ArkMethodBuilder";
 
@@ -24,6 +25,10 @@ export class ArkClassBuilder {
         for (let prop of this.mirClass.props) {
             let builder = new ArkMethodBuilder(this.arkFileBuilder, prop.func)
             this.arkClass.addMethod(builder.build());
+        }
+        for (let field of this.mirClass.fields) {
+            let builder = new ArkFieldBuilder(this.arkFileBuilder, field, this);
+            this.arkClass.addField(builder.build());
         }
         return this.arkClass;
     }
