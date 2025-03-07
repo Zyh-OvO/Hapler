@@ -13,12 +13,14 @@ export class MirClass {
     props: MirProp[];
     fields: MirField[] = [];
 
+    staticProps: MirProp[];
 
     constructor(ctor: MirFunc, propFuncs: MirProp[]) {
         this.name = ctor.name;
         this.ctor = ctor;
         this.ctor.name = ClassNames.CONSTRUCTOR;
         this.props = propFuncs;
+        this.staticProps = [];
     }
 
     addPropFunc(func: MirFunc, propType: MirPropType, field: string) {
@@ -27,6 +29,10 @@ export class MirClass {
 
     addField(name: string) {
         this.fields.push(new MirField(name));
+    }
+    
+    addStaticPropFunc(func: MirFunc, propType: MirPropType, field: string) {
+        this.staticProps.push(new MirProp(func, propType, field));
     }
 }
 
