@@ -4,7 +4,7 @@ import { DebugAsserts } from "../../../utils/DebugAsserts";
 import { MirFuncPass, MirFuncPassCtx } from "../FuncPass";
 
 import Logger, { LOG_MODULE_TYPE } from '../../../utils/logger';
-import { MirPropType } from "../../../model/mir/MirClass";
+import { MirMethodType } from "../../../model/mir/MirClass";
 
 const logger = Logger.getLogger(LOG_MODULE_TYPE.ABC2ARKIR, 'ReachDef');
 
@@ -44,7 +44,7 @@ export class ClassDefine implements MirFuncPass {
                     let func = user.value() as MirDefFunc;
                     DebugAsserts.assert(func instanceof MirDefFunc, "mirset's value must be a mirdeffunc");
 
-                    c.mirClass.addStaticPropFunc(func.mirFunc, MirPropType.Function, name);
+                    c.mirClass.addStatMethod(func.mirFunc, MirMethodType.Function, name);
                     if (user.block) {
                         user.block.remove(user);
                     };
@@ -85,8 +85,8 @@ export class ClassDefine implements MirFuncPass {
                     let key: MirStr = user.key as MirStr;
                     let getter = (user.getter === MirMeta.UNDEFINED ? undefined : user.getter as MirDefFunc);
                     let setter = (user.setter === MirMeta.UNDEFINED ? undefined : user.setter as MirDefFunc);
-                    if (getter) c.mirClass.addPropFunc(getter.mirFunc, MirPropType.Getter, key.value);
-                    if (setter) c.mirClass.addPropFunc(setter.mirFunc, MirPropType.Setter, key.value);
+                    if (getter) c.mirClass.addInstMethod(getter.mirFunc, MirMethodType.Getter, key.value);
+                    if (setter) c.mirClass.addInstMethod(setter.mirFunc, MirMethodType.Setter, key.value);
                     if (user.block) {
                         user.block.remove(user);
                     };
@@ -101,7 +101,7 @@ export class ClassDefine implements MirFuncPass {
                     DebugAsserts.assert(target === p, "mirSet target must be prototype");
                     let key: MirStr = user.key() as MirStr;
                     let func: MirDefFunc = user.value() as MirDefFunc;
-                    c.mirClass.addPropFunc(func.mirFunc, MirPropType.Function, key.value);
+                    c.mirClass.addInstMethod(func.mirFunc, MirMethodType.Function, key.value);
                     if (user.block) {
                         user.block.remove(user);
                     };

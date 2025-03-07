@@ -1,7 +1,7 @@
 import { ClassNames } from "./Consts";
 import { MirFunc } from "./MirFunc";
 
-export enum MirPropType {
+export enum MirMethodType {
     Getter,
     Setter,
     Function
@@ -10,44 +10,47 @@ export enum MirPropType {
 export class MirClass {
     name: string;
     ctor: MirFunc;
-    props: MirProp[];
-    fields: MirField[] = [];
-    
-    staticProps: MirProp[] = [];
-    staticFields: MirField[] = [];
 
-    constructor(ctor: MirFunc, propFuncs: MirProp[]) {
+    instMethods: MirMethod[];
+    statMethods: MirMethod[];
+    instFields: MirField[];
+    statFields: MirField[];
+
+    constructor(ctor: MirFunc, instMethods: MirMethod[], statMethods: MirMethod[]) {
         this.name = ctor.name;
         this.ctor = ctor;
         this.ctor.name = ClassNames.CONSTRUCTOR;
-        this.props = propFuncs;
+        this.instMethods = instMethods;
+        this.statMethods = statMethods;
+        this.instFields = [];
+        this.statFields = [];
     }
 
-    addPropFunc(func: MirFunc, propType: MirPropType, field: string) {
-        this.props.push(new MirProp(func, propType, field));
+    addInstMethod(func: MirFunc, methodType: MirMethodType, field: string) {
+        this.instMethods.push(new MirMethod(func, methodType, field));
     }
 
-    addField(name: string) {
-        this.fields.push(new MirField(name));
+    addInstField(name: string) {
+        this.instFields.push(new MirField(name));
     }
 
-    addStaticPropFunc(func: MirFunc, propType: MirPropType, field: string) {
-        this.staticProps.push(new MirProp(func, propType, field));
+    addStatMethod(func: MirFunc, methodType: MirMethodType, field: string) {
+        this.statMethods.push(new MirMethod(func, methodType, field));
     }
 
-    addStaticField(name: string) {
-        this.staticFields.push(new MirField(name));
+    addStatField(name: string) {
+        this.statFields.push(new MirField(name));
     }
 }
 
-export class MirProp {
+export class MirMethod {
     func: MirFunc;
     name: string;
-    propType: MirPropType;
+    methodType: MirMethodType;
 
-    constructor(func: MirFunc, propType: MirPropType, name: string) {
+    constructor(func: MirFunc, methodType: MirMethodType, name: string) {
         this.func = func;
-        this.propType = propType;
+        this.methodType = methodType;
         this.name = name;
     }
 }

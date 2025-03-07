@@ -44,7 +44,7 @@ export class ArkFileBuilder {
 
     build(): ArkFile {
         let entry = this.mirModule.entry;
-        let methodBuilder = new ArkMethodBuilder(this, entry);
+        let methodBuilder = new ArkMethodBuilder(this, entry, false);
         let arkMethod = methodBuilder.build();
         this.getDefaultClass().setDefaultArkMethod(arkMethod);
         return this.arkFile;
