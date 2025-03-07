@@ -4,6 +4,7 @@ import { MirProj } from "../../model/mir/MirProj";
 import { MirFuncPassMgr } from "../../pass/mir/FuncPass";
 import { BlockNaming } from "../../pass/mir/funcs/BlockNaming";
 import { ClassDefine } from "../../pass/mir/funcs/ClassDefine";
+import { ClassPasses } from "../../pass/mir/funcs/ClassPasses";
 import { LocalNaming } from "../../pass/mir/funcs/LocalNaming";
 import { MergeMirBlocks } from "../../pass/mir/funcs/MergeMirBlocks";
 import { Mir2Text } from "../../pass/mir/funcs/Mir2Text";
@@ -33,6 +34,7 @@ export class MirBuilder {
             BlockNaming,
             LocalNaming,
             Mir2Text,
+            ClassPasses,
             // // general pass
             // ClassDefine,
         ]);
