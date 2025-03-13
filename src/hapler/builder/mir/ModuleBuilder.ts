@@ -74,16 +74,16 @@ export class ModuleBuilder {
             return Asserts.todo(`module ${moduleName} not found`);
         }
         let builder = new ModuleBuilder(abcProj, module_);
-        let entryName = moduleName + ".func_main_0:(any,any,any)";
+        let entryName = moduleName + ".func_main_0";
         //todo name2entryname
         return builder.fromEntry(entryName, mgr);
     }
 
-    fromEntry(sign: string, mgr: MirFuncPassMgr): MirModule {
-        let entryFunc = this.abcProj_.findFuncBySign(sign)!;
-        DebugAsserts.assert(entryFunc !== undefined, `entryFunc ${sign} not found`);
+    fromEntry(name: string, mgr: MirFuncPassMgr): MirModule {
+        let entryFunc = this.abcProj_.findFuncByName(name)!;
+        DebugAsserts.assert(entryFunc !== undefined, `entryFunc ${name} not found`);
         let builder = new FuncBuilder(this, entryFunc, 0, mgr);
-        let mirModule = new MirModule(sign, builder.build());
+        let mirModule = new MirModule(name, builder.build());
         return mirModule;
     }
 }
