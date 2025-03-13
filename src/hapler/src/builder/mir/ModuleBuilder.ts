@@ -1,0 +1,110 @@
+import { AbcProj } from "../../model/abc/AbcProj";
+import { MirModule } from "../../model/mir/MirModule";
+import { FuncBuilder } from "./FuncBuilder";
+import { LexStack } from "./LexStack";
+import { AbcImport, AbcModule } from "../../model/abc/AbcModule";
+import { MirVar } from "../../model/mir/Mir";
+import { DebugAsserts } from "../../utils/DebugAsserts";
+import { Asserts } from "../../utils/Asserts";
+import { MirFuncPassMgr } from "../../pass/mir/FuncPass";
+import exp from "constants";
+
+export class ModuleBuilder {
+    abcProj_: AbcProj;
+    abcModule_: AbcModule;
+    private lexStack_: LexStack;
+    private importVars_: MirImport[];
+    private exportVars_: MirExport[];
+
+    constructor(abcProj: AbcProj, abcModule: AbcModule) {
+        this.abcProj_ = abcProj;
+        this.lexStack_ = new LexStack();
+        this.abcModule_ = abcModule;
+        this.importVars_ = this.makeImportVars(abcModule);
+        this.exportVars_ = this.makeExportVars(abcModule);
+    }
+
+    makeImportVars(abcModule: AbcModule): MirImport[] {
+        let importVars = new Array(abcModule.imports.length);
+        for (let i = 0; i < abcModule.imports.length; i++) {
+            let importVar = new MirImport(new MirVar(abcModule.imports[i].localName), abcModule.imports[i].importName, abcModule.imports[i].moduleRequest);
+            importVars[i] = importVar;
+        }
+        return importVars;
+    }
+
+    makeExportVars(abcModule: AbcModule): MirExport[] {
+        let exportVars = new Array(abcModule.exports.length);
+        for (let i = 0; i < abcModule.exports.length; i++) {
+            let exportVar = new MirExport(new MirVar(abcModule.exports[i].localName), abcModule.exports[i].exportName);
+            exportVars[i] = exportVar;
+        }
+        return exportVars;
+    }
+
+    abcProj(): AbcProj {
+        return this.abcProj_;
+    }
+
+    lexStack(): LexStack {
+        return this.lexStack_;
+    }
+
+    getOrInitImportVar(index: number): MirVar {
+        DebugAsserts.assert(index < this.importVars_.length, `index ${index} out of imports range`);
+        if (!this.importVars_[index]) {
+            let importVar = new MirVar(this.abcModule_.imports[index].localName);
+            this.importVars_[index] = new MirImport(importVar, this.abcModule_.imports[index].importName, this.abcModule_.imports[index].moduleRequest);
+        }
+        return this.importVars_[index].localName;
+    }
+
+    getOrInitExportVar(index: number): MirVar {
+        DebugAsserts.assert(index < this.exportVars_.length, `index ${index} out of exports range`);
+        if (!this.exportVars_[index]) {
+            let exportVar = new MirVar(this.abcModule_.exports[index].localName);
+            this.exportVars_[index] = new MirExport(exportVar, this.abcModule_.exports[index].exportName);
+        }
+        return this.exportVars_[index].localName;
+    }
+
+    static fromModule(abcProj: AbcProj, moduleName: string, mgr: MirFuncPassMgr): MirModule {
+        let module_ = abcProj.findModule(moduleName);
+        if (!module_) {
+            return Asserts.todo(`module ${moduleName} not found`);
+        }
+        let builder = new ModuleBuilder(abcProj, module_);
+        let entryName = moduleName + ".func_main_0:(any,any,any)";
+        //todo name2entryname
+        return builder.fromEntry(entryName, mgr);
+    }
+
+    fromEntry(sign: string, mgr: MirFuncPassMgr): MirModule {
+        let entryFunc = this.abcProj_.findFuncBySign(sign)!;
+        DebugAsserts.assert(entryFunc !== undefined, `entryFunc ${sign} not found`);
+        let builder = new FuncBuilder(this, entryFunc, 0, mgr);
+        let mirModule = new MirModule(sign, builder.build());
+        return mirModule;
+    }
+}
+
+export class MirImport {
+    localName: MirVar;
+    importName: string;
+    moduleRequest: string;
+    constructor(localName: MirVar, importName: string, moduleRequest: string) {
+        this.localName = localName;
+        this.importName = importName;
+        this.moduleRequest = moduleRequest;
+    }
+}
+
+export class MirExport {
+    localName: MirVar;
+    exportName: string;
+    constructor(localName: MirVar, exportName: string) {
+        this.localName = localName;
+        this.exportName = exportName;
+    }
+}
+

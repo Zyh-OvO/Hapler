@@ -1,0 +1,38 @@
+import { AbcFunc } from "../../model/abc/AbcFunc";
+import { AbcProj } from "../../model/abc/AbcProj";
+import { BuildCfg } from "../../pass/abc/BuildCfg";
+import { DeadBlocks } from "../../pass/abc/DeadBlocks";
+import { InitLex } from "../../pass/abc/InitLex";
+import { UpdateLex } from "../../pass/abc/LexUpdate";
+import { JsonParser } from "./JsonParser";
+import { Abc2Text } from "../../pass/abc/abc2text";
+import { MergeBlocks } from "../../pass/abc/MergeBlocks";
+
+export class AbcBuilder {
+
+    build(jsonPath: string): AbcProj {
+        let arkProj = JsonParser.fromPath(jsonPath);
+
+        for (let [k, v] of arkProj.funcs) {
+            this.funcPass(v);
+        }
+
+        return arkProj;
+    }
+
+    funcPass(func: AbcFunc) {
+        let passes = [
+            BuildCfg,
+            DeadBlocks,
+            InitLex,
+            UpdateLex,
+            // MergeBlocks,
+            Abc2Text
+        ]
+
+        for (let Ptype of passes) {
+            let pass = new Ptype();
+            pass.run(func);
+        }
+    }
+}

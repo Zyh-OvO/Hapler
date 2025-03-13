@@ -1,0 +1,203 @@
+import * as fs from 'fs';
+import { AbcProj } from '../../model/abc/AbcProj';
+import { AbcFunc } from '../../model/abc/AbcFunc';
+import { AbcInst } from '../../model/abc/AbcInst';
+import { AbcOp, ArkOpHelper } from '../../model/abc/AbcOp';
+import { AbcBlock } from '../../model/abc/AbcBlock';
+import { AbcFlags } from '../../model/abc/AbcFlags';
+import Logger, { LOG_MODULE_TYPE } from '../../utils/logger';
+import { AbcExport, AbcImport, AbcModule } from '../../model/abc/AbcModule';
+import { DebugAsserts } from '../../utils/DebugAsserts';
+
+const logger = Logger.getLogger(LOG_MODULE_TYPE.ABC2ARKIR, 'JsonParser');
+
+export class JsonParser {
+    jsdata: any;
+    abcProj: AbcProj;
+    constructor(jsdata: any) {
+        this.jsdata = jsdata;
+        this.abcProj = new AbcProj();
+    }
+
+    static fromPath(path: string): AbcProj {
+        let data = fs.readFileSync(path, "utf8");
+        let panda = JSON.parse(data);
+        let parse = new JsonParser(panda);
+        parse.parse();
+        return parse.abcProj;
+    }
+
+    parse() {
+        this.parseRecords();
+        this.parseFunctions();
+        this.parseLiterals();
+    }
+
+    parseFunctions() {
+        for (let m of this.jsdata["functions"]) {
+            this.parseFunction(m)
+        }
+    }
+
+    parseFunction(obj: any) {
+        logger.info(obj["name"]);
+        // console.log(obj["name"])
+        let func = new AbcFunc(obj["name"], obj["sign"], obj["id"], obj["params_num"], obj["regs_num"]);
+        let entry = func.block("entry");
+        let block = func.block("block0");
+        for (let [index, inst] of obj["instructions"].entries()) {
+            let label: string = inst["label"];
+            if (label) {
+                logger.info(label);
+                // console.log(label)
+                block = func.block(label);
+            }
+            let abcInst = this.parseInst(inst);
+            block.append(abcInst);
+            if (index < obj["instructions"].length - 1 &&
+                !obj["instructions"][index + 1]["label"] &&
+                (abcInst.hasFlag(AbcFlags.JUMP) || abcInst.hasFlag(AbcFlags.COND) || abcInst.hasFlag(AbcFlags.RETURN) || abcInst.hasFlag(AbcFlags.THROWING))) {
+                const newBlockLabel = `label_${index}`;
+                logger.info(`label_${index}`);
+                // console.log(`label_${index}`)
+                block = func.block(newBlockLabel);
+            }
+        }
+        for (let trap_ of obj["try_catch"]) {
+            const blocks = func.body.blocks;
+
+            let tries: AbcBlock[] = this.getBlockSection(blocks, trap_["try_begin_label"], trap_["try_end_label"]);
+            let catches: AbcBlock[] = this.getBlockSection(blocks, trap_["catch_begin_label"], trap_["catch_end_label"]);
+
+            func.body.addTrap(trap_["exception_record"], tries, catches);
+        }
+        let exit = func.block("exit");
+        this.abcProj.funcs.set(func.sign, func);
+        if (this.abcProj.nameToSign.has(func.name)) {
+            DebugAsserts.assert(false, `Function ${func.name} already exists`);
+        }
+        this.abcProj.nameToSign.set(func.name, func.sign);
+    }
+
+    getBlockSection(blocks: AbcBlock[], startLabel: string, endLabel: string): AbcBlock[] {
+        let ret: AbcBlock[] = [];
+        let adding = false;
+        for (let i = 0; i < blocks.length; i++) {
+            if (blocks[i].label === startLabel) {
+                adding = true;
+            }
+            if (adding && blocks[i].label !== endLabel) {
+                ret.push(blocks[i]);
+            }
+            if (blocks[i].label === endLabel) {
+                break;
+            }
+        }
+        return ret;
+    }
+
+    parseInst(obj: any): AbcInst {
+        let inst = new AbcInst(
+            ArkOpHelper.fromIndex(obj["opcode"]),
+            obj["imms"],
+            obj["regs"],
+            obj["ids"],
+            obj["flag"],
+            obj["toString"]);
+        // console.log(inst);
+        return inst
+    }
+
+    parseRecords() {
+        for (let r of this.jsdata["records"]) {
+            this.parseRecord(r);
+        }
+    }
+
+    parseRecord(obj: any) {
+        logger.info(obj["name"]);
+        if (!obj["name"].startsWith("_") && !obj["name"].startsWith("@")) {
+            let module_ = new AbcModule(obj["id"], obj["name"], obj["params_num"], obj["conflict"], obj["body_presence"]);
+            module_.setModuleRecordIdx(obj["field_list"]["moduleRecordIdx"]);
+            this.abcProj.modules.set(module_.name, module_);
+        }
+    }
+
+    parseLiterals() {
+        for (let l of this.jsdata["literals"]) {
+            this.parseLiteral(l);
+        }
+    }
+
+    parseLiteral(obj: any) {
+        if (obj["type"] === "module") {
+            let index = obj["id"].replace(/.*\s+(0x[a-fA-F0-9]+)/, "$1");
+            let module_ = this.abcProj.findModuleByModuleRecordIdx(index);
+            if (module_) {
+                let imports_: AbcImport[] = [];
+                let exports_: AbcExport[] = [];
+
+                for (let moduleTag of obj["modules"]) {
+                    if (moduleTag.trim().startsWith("MODULE_REQUEST_ARRAY")) {
+                        continue;
+                    }
+                    const parts = this.parseModuleTag(moduleTag);
+                    if (parts.tag === "REGULAR_IMPORT") {
+                        imports_.push(new AbcImport(parts.localName, parts.importName!, parts.moduleRequest!));
+                    } else if (parts.tag === "LOCAL_EXPORT") {
+                        exports_.push(new AbcExport(parts.localName, parts.exportName!));
+                    }
+                }
+
+                module_.setImports(imports_);
+                module_.setExports(exports_);
+            }
+        }
+    }
+
+    private parseModuleTag(moduleTag: string): {
+        tag: string;
+        localName: string;
+        importName?: string;
+        exportName?: string;
+        moduleRequest?: string;
+    } {
+        moduleTag = moduleTag.trim();
+
+        const parts = moduleTag.slice("ModuleTag:".length).split(",");
+
+        let tag = "";
+        let localName = "";
+        let nameType = "";
+        let name = "";
+        let moduleRequest = "";
+
+        for (let part of parts) {
+            part = part.trim();
+            if (part.startsWith("local_name:")) {
+                localName = part.split(":")[1].trim();
+            } else if (part.startsWith("import_name:") || part.startsWith("export_name:")) {
+                const [key, value] = part.split(":").map(s => s.trim());
+                nameType = key;
+                name = value;
+            } else if (part.startsWith("module_request:")) {
+                moduleRequest = part.split(":")[1].trim();
+            } else if (!tag) {
+                tag = part.trim();
+            }
+        }
+
+        if (!tag || !localName || !nameType || !name) {
+            throw new Error(`Missing required fields in moduleTag: ${moduleTag}`);
+        }
+
+        if (tag === "REGULAR_IMPORT") {
+            return { tag, localName, importName: name, moduleRequest };
+        } else if (tag === "LOCAL_EXPORT") {
+            return { tag, localName, exportName: name };
+        }
+
+        throw new Error(`Unknown tag type: ${tag}`);
+    }
+
+}
