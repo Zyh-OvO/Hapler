@@ -34,27 +34,27 @@ let abcBuilder: AbcBuilder = new AbcBuilder();
 
 // let abcProj: AbcProj = abcBuilder.build("./tests/hapler/input/demos/demo_branch_loop.json");
 let abcProj: AbcProj = abcBuilder.build("./tests/hapler/input/demos/demo_branch_loop_noif.json");
-
+let outputDir = 'output/demo_branch_loop_noif';
 
 let abcDotBuilder = new AbcDotBuilder();
-abcDotBuilder.build(abcProj, 'targets/demo_branch_loop_noif/abcdot');
+abcDotBuilder.build(abcProj, `${outputDir}/abcdot`);
 
 let mirBuilder: MirBuilder = new MirBuilder(abcProj);
 // mirBuilder.build();
 let mirProj: MirProj = mirBuilder.build();
 let mirDotBuilder = new MirDotBuilder();
-mirDotBuilder.build(mirProj, 'targets/demo_branch_loop_noif/mirdot');
+mirDotBuilder.build(mirProj, `${outputDir}/mirdot`);
 
 let arkBuilder: ArkBuilder = new ArkBuilder(mirProj);
 let scene: Scene = arkBuilder.build();
 
-let printer = new ScenePrinter(scene, 'targets/demo_branch_loop_noif/arkdot', { noMethodBody: false, pureTs: true });
+let printer = new ScenePrinter(scene, `${outputDir}/arkdot`, { noMethodBody: false, pureTs: true });
 // printer.dumpToTs();
 
 printer.dumpToDot();
 
 for (let f of scene.getFiles()) {
-    printer.printer.dumpToTs(f, path.join('targets/demo_branch_loop_noif/ts', f.getName() + '.ts'));
+    printer.printer.dumpToTs(f, path.join(`${outputDir}/ts`, f.getName() + '.ts'));
 }
 
 debugger;
