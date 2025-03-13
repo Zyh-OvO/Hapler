@@ -1,0 +1,63 @@
+import { AbcBody, AbcFunc } from "../../model/abc/AbcFunc";
+import { Pass } from "../../core/Pass";
+import { AbcBlock } from "../../model/abc/AbcBlock";
+
+export class MergeAbcBlocks implements Pass<AbcFunc> {
+    get name(): string {
+        return "merge blocks";
+    }
+
+    run(t: AbcFunc) {
+        let i = 0;
+        while (i < t.blocks.length) {
+            let block = t.blocks[i];
+            if (block.nexts.length === 1 && block.label !== "entry") {
+                let nextBlock = block.nexts[0];
+                if (nextBlock.prevs.length === 1 && nextBlock.label !== "exit") {
+                    const blockTrap = this.blockInTrap(block, t);
+                    const nextBlockTrap = this.blockInTrap(nextBlock, t);
+                    // merge block not in trap
+                    if (!blockTrap && !nextBlockTrap) {
+                        this.mergeBlocks(t, block, nextBlock);
+                        continue;
+                    }
+                    // merge block in the same trap
+                    else if (blockTrap && nextBlockTrap) {
+                        if (blockTrap.trap === nextBlockTrap.trap && blockTrap.section === nextBlockTrap.section) {
+                            this.mergeBlocks(t, block, nextBlock);
+                            continue;
+                        }
+                    }
+                }
+            }
+            i++;
+        }
+    }
+
+    private mergeBlocks(func: AbcFunc, block1: AbcBlock, block2: AbcBlock): AbcBlock {
+        block1.insts.push(...block2.insts);
+
+        block1.nexts = block2.nexts;
+        for (let nextBlock of block2.nexts) {
+            nextBlock.prevs = nextBlock.prevs.map((prev) =>
+                prev === block2 ? block1 : prev
+            );
+        }
+
+        func.body.blocks = func.blocks.filter((block) => block !== block2);
+
+        return block1;
+    }
+
+    private blockInTrap(block: AbcBlock, func: AbcFunc): { trap: any, section: 'try' | 'catch' } | undefined {
+        for (let trap of func.traps) {
+            if (trap.tries.includes(block)) {
+                return { trap, section: 'try' };
+            }
+            if (trap.catches.includes(block)) {
+                return { trap, section: 'catch' };
+            }
+        }
+        return undefined;
+    }
+}
