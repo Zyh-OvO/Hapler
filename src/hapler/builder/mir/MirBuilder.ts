@@ -14,6 +14,7 @@ import { Mir2Text } from "../../pass/mir/funcs/Mir2Text";
 import { ObjectOperation } from "../../pass/mir/funcs/ObjectOperation";
 import { PhiElimination } from "../../pass/mir/funcs/PhiElimination";
 import { ReachDef } from "../../pass/mir/funcs/ReachDef";
+import { ReverseCond } from "../../pass/mir/funcs/ReverseCond";
 import { ModuleBuilder } from "./ModuleBuilder";
 
 export class MirBuilder {
@@ -42,6 +43,7 @@ export class MirBuilder {
             ClassPasses,
             BlockNaming,
             LocalNaming,
+            ReverseCond,
             Mir2Text,
             // // general pass
             // ClassDefine,

@@ -98,6 +98,12 @@ export class ArkMethodBuilder {
             this.arkMethod.getBody()?.getCfg().addBlock(arkBlock);
         }
         this.buildCfg();
+        for (let [, local] of this.mirVar2Local) {
+            this.arkMethod.getBody()?.addLocal(local.getName(), local);
+        }
+        for (let [, local] of this.value2Local) {
+            this.arkMethod.getBody()?.addLocal(local.getName(), local);
+        }
         return this.arkMethod;
     }
 

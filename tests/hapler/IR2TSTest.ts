@@ -33,8 +33,8 @@ let abcBuilder: AbcBuilder = new AbcBuilder();
 // let abcProj: AbcProj = abcBuilder.build("./test/input/apps/app_SystemUI-SystemDialog.json");
 
 // let abcProj: AbcProj = abcBuilder.build("./tests/hapler/input/demos/demo_branch_loop.json");
-let abcProj: AbcProj = abcBuilder.build("./tests/hapler/input/demos/demo_branch_loop_noif.json");
-let outputDir = 'output/demo_branch_loop_noif';
+let abcProj: AbcProj = abcBuilder.build("./tests/hapler/input/demos/demo_branch_loop.json");
+let outputDir = 'output/demo_branch_loop';
 
 let abcDotBuilder = new AbcDotBuilder();
 abcDotBuilder.build(abcProj, `${outputDir}/abcdot`);
@@ -54,7 +54,9 @@ let printer = new ScenePrinter(scene, `${outputDir}/arkdot`, { noMethodBody: fal
 printer.dumpToDot();
 
 for (let f of scene.getFiles()) {
+    // if (f.getName().includes("loop")) {
     printer.printer.dumpToTs(f, path.join(`${outputDir}/ts`, f.getName() + '.ts'));
+    // }
 }
 
 debugger;
