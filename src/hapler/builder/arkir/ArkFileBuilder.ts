@@ -1,4 +1,4 @@
-import { DEFAULT_ARK_CLASS_NAME } from "../../../core/common/Const";
+import { DEFAULT_ARK_CLASS_NAME, DEFAULT_ARK_METHOD_NAME } from "../../../core/common/Const";
 import { ArkClass, ClassCategory } from "../../../core/model/ArkClass";
 import { ArkFile } from "../../../core/model/ArkFile";
 import { FileSignature, ClassSignature } from "../../../core/model/ArkSignature";
@@ -47,6 +47,7 @@ export class ArkFileBuilder {
 
     build(): ArkFile {
         let entry = this.mirModule.entry;
+        entry.name = DEFAULT_ARK_METHOD_NAME;
         let methodBuilder = new ArkMethodBuilder(this, entry, false);
         let arkMethod = methodBuilder.build();
         this.getDefaultClass().setDefaultArkMethod(arkMethod);

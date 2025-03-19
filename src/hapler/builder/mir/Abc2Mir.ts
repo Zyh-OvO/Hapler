@@ -55,7 +55,7 @@ export class BlockRegs {
         return this.getOrInit(1 + index)
     }
 
-    getOrInit(index: number): MirStmt {
+    private getOrInit(index: number): MirStmt {
         if (!this.defs[index]) {
             // if (!this.uses[index]) {
             //     let reg = new MirReg(index);
@@ -99,12 +99,12 @@ export class Abc2Mir {
     }
 
     setArg(abcBlock: AbcBlock, value: MirStmt[]): BuildBlock {
-        let arkBlock = new MirBlock(abcBlock.label);
-        let regs = new BlockRegs(this.funcBuilder.regNum(), this.funcBuilder.paraNum(), arkBlock);
+        let mirBlock = new MirBlock(abcBlock.label);
+        let regs = new BlockRegs(this.funcBuilder.regNum(), this.funcBuilder.paraNum(), mirBlock);
         for (let i = 0; i < value.length; i++) {
             regs.setArg(i, value[i]);
         }
-        return new BuildBlock(regs, arkBlock);
+        return new BuildBlock(regs, mirBlock);
     }
 
     abc2Mir(blockIndex: number, abcBlock: AbcBlock): BuildBlock {

@@ -24,9 +24,9 @@ let scene = new Scene();
 scene.buildSceneFromProjectDir(config);
 scene.inferTypes();
 
-let printer = new ScenePrinter(scene, 'output_dot_2', { noMethodBody: false, pureTs: true });
-// printer.dumpToTs();
-printer.dumpToDot();
+let printer = new ScenePrinter(scene, 'output/sourcecode', { noMethodBody: false, pureTs: true });
+printer.dumpToTs();
+// printer.dumpToDot();
 
 // for (let f of scene.getFiles()) {
 //     printer.printer.dumpToTs(f, path.join('output_ts_2', f.getName()));

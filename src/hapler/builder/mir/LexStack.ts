@@ -11,7 +11,7 @@ export class LexEnv {
         this.upper = upper;
         this.slots = [];
         for (let i = 0; i < num; i++) {
-            this.slots.push(new MirLexVar(`${id + i}`));
+            this.slots.push(new MirLexVar(`lex${id + i}`));
         }
     }
 

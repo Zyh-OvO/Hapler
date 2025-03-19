@@ -100,7 +100,7 @@ export class FuncBuilder {
     }
 
     build(): MirFunc {
-        for (let i = 0; i < this.abcFunc_.paraNum; i++) {
+        for (let i = 0; i < this.abcFunc_.paraNum - 3; i++) {
             let arg = new MirVar(`a${i}`);
             this.mirFunc_.args.push(arg);
         }

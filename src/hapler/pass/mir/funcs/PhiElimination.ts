@@ -49,7 +49,7 @@ export class PhiElimination implements MirFuncPass {
             for (let use of phi.uses()) {
                 let stmt = use;
                 let stmtBlock = stmt.block!;
-                // DebugAsserts.assert(stmtBlock !== undefined, "stmt block is undefined");
+                DebugAsserts.assert(stmtBlock !== undefined, "stmt block is undefined");
                 if (stmtBlock === undefined) {
                     logger.error("stmt block is undefined");
                     continue;
@@ -69,6 +69,7 @@ export class PhiElimination implements MirFuncPass {
                 }
             }
             let tmp2 = new MirVar(`phi_${this.counter++}`);
+            tmp2.block = phiBlock;
             let copyStmt = new MirCopy(tmp2, tmp1);
             phi.replaceUsers(tmp2);
             phiBlock.replaceStmt(phi, copyStmt);
