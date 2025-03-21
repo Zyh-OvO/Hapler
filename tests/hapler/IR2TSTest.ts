@@ -18,7 +18,7 @@ Logger.configure(logPath, LOG_LEVEL.DEBUG, LOG_LEVEL.DEBUG);
 
 let abcBuilder: AbcBuilder = new AbcBuilder();
 
-//  let abcProj: AbcProj = abcBuilder.build("./test/input/apps/app_Calc_Demo.json");
+// let abcProj: AbcProj = abcBuilder.build("./tests/hapler/input/apps/app_Calc_Demo.json");
 // let abcProj: AbcProj = abcBuilder.build("./test/input/apps/app_Clock_Demo.json");
 // let abcProj: AbcProj = abcBuilder.build("./tests/hapler/input/apps/app_kikaInput.json");
 // let abcProj: AbcProj = abcBuilder.build("./test/input/apps/app_Music_Demo.json");

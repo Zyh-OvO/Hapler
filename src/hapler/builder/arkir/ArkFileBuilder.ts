@@ -1,6 +1,5 @@
 import { DEFAULT_ARK_CLASS_NAME, DEFAULT_ARK_METHOD_NAME } from "../../../core/common/Const";
 import { ArkClass, ClassCategory } from "../../../core/model/ArkClass";
-import { ExportInfo } from "../../../core/model/ArkExport";
 import { ArkFile } from "../../../core/model/ArkFile";
 import { ImportInfo } from "../../../core/model/ArkImport";
 import { FileSignature, ClassSignature } from "../../../core/model/ArkSignature";
@@ -56,9 +55,12 @@ export class ArkFileBuilder {
         for (let import_ of this.mirModule.imports) {
             let importInfo = new ImportInfo();
             importInfo.setDeclaringArkFile(this.arkFile);
-            importInfo.setImportClauseName(import_.importName);
+            importInfo.setImportClauseName(import_.localName.name);
+            if(import_.importName === "default") {
+                importInfo.setImportClauseName(import_.localName.name);
+            }
             importInfo.setImportType("Identifier");
-            importInfo.setImportFrom(import_.moduleRequest+import_.localName.name);
+            importInfo.setImportFrom(import_.moduleRequest.replace(":","."));
             this.arkFile.addImportInfo(importInfo);
         }
         return this.arkFile;

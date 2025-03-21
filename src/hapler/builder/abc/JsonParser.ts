@@ -175,13 +175,13 @@ export class JsonParser {
         for (let part of parts) {
             part = part.trim();
             if (part.startsWith("local_name:")) {
-                localName = part.split(":")[1].trim();
+                localName = part.split(": ")[1].trim();
             } else if (part.startsWith("import_name:") || part.startsWith("export_name:")) {
-                const [key, value] = part.split(":").map(s => s.trim());
+                const [key, value] = part.split(": ").map(s => s.trim());
                 nameType = key;
                 name = value;
             } else if (part.startsWith("module_request:")) {
-                moduleRequest = part.split(":")[1].trim();
+                moduleRequest = part.split(": ")[1].trim();
             } else if (!tag) {
                 tag = part.trim();
             }
