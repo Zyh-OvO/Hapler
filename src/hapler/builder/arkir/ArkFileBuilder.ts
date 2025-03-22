@@ -1,5 +1,6 @@
 import { DEFAULT_ARK_CLASS_NAME, DEFAULT_ARK_METHOD_NAME } from "../../../core/common/Const";
 import { ArkClass, ClassCategory } from "../../../core/model/ArkClass";
+import { ExportInfo } from "../../../core/model/ArkExport";
 import { ArkFile } from "../../../core/model/ArkFile";
 import { ImportInfo } from "../../../core/model/ArkImport";
 import { FileSignature, ClassSignature } from "../../../core/model/ArkSignature";
@@ -46,23 +47,40 @@ export class ArkFileBuilder {
         return arkClass;
     }
 
+    buildImportInfo() {
+        for (let import_ of this.mirModule.imports) {
+            let importInfo = new ImportInfo();
+            importInfo.setDeclaringArkFile(this.arkFile);
+            importInfo.setImportClauseName(import_.localName.name);
+            if(import_.importName === "default") {
+                importInfo.setImportType("Identifier");
+            }
+            else {
+                importInfo.setImportType("NamedImports");
+            }
+            importInfo.setImportFrom(import_.moduleRequest);
+            this.arkFile.addImportInfo(importInfo);
+        }
+    }
+
+    buildExportInfo() {
+        for (let export_ of this.mirModule.exports) {
+            let exportInfo = new ExportInfo.Builder();
+            exportInfo.declaringArkFile(this.arkFile);
+            exportInfo.exportClauseName(export_.exportName);
+            exportInfo.build();
+            this.arkFile.addExportInfo(exportInfo.exportInfo);
+        }
+    }
+
     build(): ArkFile {
         let entry = this.mirModule.entry;
         entry.name = DEFAULT_ARK_METHOD_NAME;
         let methodBuilder = new ArkMethodBuilder(this, entry, false);
         let arkMethod = methodBuilder.build();
         this.getDefaultClass().setDefaultArkMethod(arkMethod);
-        for (let import_ of this.mirModule.imports) {
-            let importInfo = new ImportInfo();
-            importInfo.setDeclaringArkFile(this.arkFile);
-            importInfo.setImportClauseName(import_.localName.name);
-            if(import_.importName === "default") {
-                importInfo.setImportClauseName(import_.localName.name);
-            }
-            importInfo.setImportType("Identifier");
-            importInfo.setImportFrom(import_.moduleRequest.replace(":","."));
-            this.arkFile.addImportInfo(importInfo);
-        }
+        this.buildImportInfo();
+        this.buildExportInfo();
         return this.arkFile;
     }
 }
