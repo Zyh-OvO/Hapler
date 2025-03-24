@@ -12,13 +12,13 @@ import { BuildECfg } from "../../pass/abc/BuildECfg";
 export class AbcBuilder {
 
     build(jsonPath: string): AbcProj {
-        let arkProj = JsonParser.fromPath(jsonPath);
+        let abcProj = JsonParser.fromPath(jsonPath);
 
-        for (let [k, v] of arkProj.funcs) {
+        for (let [k, v] of abcProj.funcs) {
             this.funcPass(v);
         }
 
-        return arkProj;
+        return abcProj;
     }
 
     funcPass(func: AbcFunc) {

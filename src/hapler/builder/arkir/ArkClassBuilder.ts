@@ -16,7 +16,11 @@ export class ArkClassBuilder {
         this.arkClass = new ArkClass();
         this.arkClass.setCategory(ClassCategory.CLASS);
         this.arkClass.setDeclaringArkFile(arkFileBuilder.arkFile);
-        this.arkClass.setSignature(new ClassSignature(mirClass.name, arkFileBuilder.arkFile.getFileSignature()));
+        this.arkClass.setSignature(new ClassSignature(this.mirClassName2ArkClassName(mirClass.name), arkFileBuilder.arkFile.getFileSignature()));
+    }
+
+    private mirClassName2ArkClassName(mirClassName: string): string {
+        return mirClassName.replace(/.*&\./, '');
     }
 
     build(): ArkClass {

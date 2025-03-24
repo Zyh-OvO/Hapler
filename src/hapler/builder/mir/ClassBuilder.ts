@@ -38,7 +38,6 @@ export class ClassBuilder {
         }
 
         DebugAsserts.assert(instMethods.length == instanceMethodNum, "props.length == instanceMethodNum");
-
         return new MirClass(ctFunc, instMethods, statMethods);
     }
 }

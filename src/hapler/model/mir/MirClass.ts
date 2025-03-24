@@ -19,7 +19,7 @@ export class MirClass {
     constructor(ctor: MirFunc, instMethods: MirMethod[], statMethods: MirMethod[]) {
         this.name = ctor.name;
         this.ctor = ctor;
-        this.ctor.name = ClassNames.CONSTRUCTOR;
+        ctor.name = ctor.name + "." + ClassNames.CONSTRUCTOR;
         this.instMethods = instMethods;
         this.statMethods = statMethods;
         this.instFields = [];

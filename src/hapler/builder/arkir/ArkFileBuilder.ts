@@ -17,9 +17,16 @@ export class ArkFileBuilder {
     constructor(arkBuilder: ArkBuilder, mirModule: MirModule) {
         this.arkBuilder = arkBuilder;
         this.mirModule = mirModule;
+        let filePath = this.moduleName2FilePath(mirModule.name);
         this.arkFile = new ArkFile();
         this.arkFile.setScene(arkBuilder.scene);
-        this.arkFile.setFileSignature(new FileSignature(arkBuilder.getProjectName(), this.mirModule.name));
+        this.arkFile.setFileSignature(new FileSignature(arkBuilder.getProjectName(), filePath));
+        this.arkFile.setProjectDir("/");
+        this.arkFile.setFilePath(filePath);
+    }
+
+    private moduleName2FilePath(moduleName: string): string {
+        return '/' + moduleName.replace(/^&|&$/g, '').replace(/\./g, '/');
     }
 
     getDefaultClass(): ArkClass {
@@ -52,7 +59,7 @@ export class ArkFileBuilder {
             let importInfo = new ImportInfo();
             importInfo.setDeclaringArkFile(this.arkFile);
             importInfo.setImportClauseName(import_.localName.name);
-            if(import_.importName === "default") {
+            if (import_.importName === "default") {
                 importInfo.setImportType("Identifier");
             }
             else {
