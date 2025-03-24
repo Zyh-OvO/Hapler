@@ -25,10 +25,10 @@ export class AbcBuilder {
         let passes = [
             BuildCfg,
             DeadBlocks,
+            MergeAbcBlocks,
             InitLex,
             UpdateLex,
             Abc2Text,
-            MergeAbcBlocks,
             BuildECfg,
         ]
 

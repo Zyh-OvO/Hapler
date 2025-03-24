@@ -102,8 +102,8 @@ export class ArkStmtBuilder {
         return null as any;
     }
 
-    getMethodSignature(): MethodSignature {
-        return new MethodSignature(new ClassSignature(UNKNOWN_CLASS_NAME, new FileSignature(UNKNOWN_PROJECT_NAME, UNKNOWN_FILE_NAME)), new MethodSubSignature(UNKNOWN_METHOD_NAME, [], UnknownType.getInstance()));
+    getMethodSignature(methodName: string = UNKNOWN_METHOD_NAME): MethodSignature {
+        return new MethodSignature(new ClassSignature(UNKNOWN_CLASS_NAME, new FileSignature(UNKNOWN_PROJECT_NAME, UNKNOWN_FILE_NAME)), new MethodSubSignature(methodName, [], UnknownType.getInstance()));
     }
 
     getES2015FileSignature(): FileSignature {
@@ -142,28 +142,26 @@ export class ArkStmtBuilder {
     }
 
     caseCall(mirCall: MirCall): AbstractInvokeExpr {
-        let mirCaller = mirCall.callee();
-        if (mirCaller instanceof MirGet) {
-            let key = mirCaller.key();
-            let obj = mirCaller.obj();
-            if (key instanceof MirStr) {
-                let caller = this.expr(obj);
-                let localCaller = this.makeLocal(caller);
-                let args = [];
-                for (let arg of mirCall.args()) {
-                    args.push(this.makeArg(arg));
-                }
-                let subSig = new MethodSubSignature(key.value, [], UnknownType.getInstance());
-                let methodSig = new MethodSignature(new ClassSignature(UNKNOWN_CLASS_NAME, new FileSignature(UNKNOWN_PROJECT_NAME, UNKNOWN_FILE_NAME)), subSig);
-                return new ArkInstanceInvokeExpr(localCaller, methodSig, args);
-            }
-        }
-        let caller = this.expr(mirCall.callee());
-        let localCaller = this.makeLocal(caller);
+        let mirCallee = mirCall.callee();
         let args = [];
         for (let arg of mirCall.args()) {
             args.push(this.makeArg(arg));
         }
+        if (mirCallee instanceof MirGet) {
+            let key = mirCallee.key();
+            let obj = mirCallee.obj();
+            if (key instanceof MirStr) {
+                let caller = this.expr(obj);
+                let localCaller = this.makeLocal(caller);
+                let subSig = new MethodSubSignature(key.value, [], UnknownType.getInstance());
+                let methodSig = new MethodSignature(new ClassSignature(UNKNOWN_CLASS_NAME, new FileSignature(UNKNOWN_PROJECT_NAME, UNKNOWN_FILE_NAME)), subSig);
+                return new ArkInstanceInvokeExpr(localCaller, methodSig, args);
+            }
+        } else if (mirCallee instanceof MirLexVar || mirCallee instanceof MirVar) {
+            return new ArkStaticInvokeExpr(this.getMethodSignature(mirCallee.name), args);
+        }
+        let caller = this.expr(mirCall.callee());
+        let localCaller = this.makeLocal(caller);
         return new ArkInstanceInvokeExpr(localCaller, this.getMethodSignature(), args);
     }
 
