@@ -47,7 +47,7 @@ export interface MirFmt {
 // mirvalue begin
 
 export class MirMeta extends MirValue {
-    withDefs_ = false;
+    // withDefs_ = false;
 
     static UNDEFINED = new MirMeta("undefined");
     static NULL = new MirMeta("null");

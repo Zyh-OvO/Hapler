@@ -33,22 +33,37 @@ export class ArraySpread implements MirFuncPass {
 
             let tmpArray = new MirVar("tmpArray");
 
+            let inserts: MirStmt[] = [];
+
             let slice1 = new MirGet(tmpArray, new MirStr("slice"));
+            inserts.push(slice1);
             let call1 = new MirCallThis(slice1, tmpArray, [new MirNum(0), index]);
+            inserts.push(call1);
+
             let slice2 = new MirGet(tmpArray, new MirStr("slice"));
+            inserts.push(slice2);
             let call2 = new MirCallThis(slice2, tmpArray, [index]);
+            inserts.push(call2);
 
             let part1 = new MirUni(MirUniOp.Spread, call1);
+            inserts.push(part1);
             let part2 = new MirUni(MirUniOp.Spread, spreadArray);
+            inserts.push(part2);
             let part3 = new MirUni(MirUniOp.Spread, call2);
+            inserts.push(part3);
 
             let newArray = new MirArray([part1, part2, part3]);
             let newLength = new MirGet(newArray, new MirStr("length"));
+            inserts.push(newLength);
 
             targetArray.block!.replaceStmt(targetArray, newArray);
             targetArray.replaceUsers(newArray);
             tmpArray.replaceUsers(targetArray);
             tmpArray.remove();
+
+            for (let insert of inserts) {
+                arraySpread.block!.insertAfter(arraySpread, insert);
+            }
 
             arraySpread.replaceUsers(newLength);
             arraySpread.block!.remove(arraySpread);
