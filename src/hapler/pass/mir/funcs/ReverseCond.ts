@@ -12,7 +12,6 @@ export class ReverseCond implements MirFuncPass {
     }
 
     run(t: MirFunc, ctx: MirFuncPassCtx): void {
-        let visitFunc = new VisitMirFunc(t);
         let conds: MirCond[] = [];
 
         for (let block of t.blocks) {
