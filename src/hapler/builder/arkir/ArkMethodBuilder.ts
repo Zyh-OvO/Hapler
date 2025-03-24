@@ -51,11 +51,18 @@ export class ArkMethodBuilder {
         // create method parameters
         let methodParas: MethodParameter[] = [];
         for (let i = 3; i < this.mirFunc.args.length; i++) {
-            let arg = this.mirFunc.args[i] as MirVar;
-            DebugAsserts.assert(arg instanceof MirVar, `mirfunc ${this.mirFunc.name}'s arg ${i} is not MirVar`);
+            let arg = this.mirFunc.args[i];
             let para = new MethodParameter();
-            para.setName(arg.name);
-            para.setType(UnknownType.getInstance());
+            if (arg instanceof MirVar) {
+                para.setName(arg.name);
+                para.setType(UnknownType.getInstance());
+            } else if (arg instanceof MirContext && arg.symbol === MirContextSymbol.RestArgs) {
+                para.setName(arg.name);
+                para.setDotDotDotToken(true);
+                para.setType(UnknownType.getInstance());
+            } else {
+                DebugAsserts.assert(false, "Unsupported arg type");
+            }
             methodParas.push(para);
         }
         // set method signature

@@ -298,7 +298,9 @@ export class Abc2Mir {
                 case AbcOp.WIDE_COPYRESTARGS: {
                     let start = inst.imms[0];
                     DebugAsserts.assert(start == this.funcBuilder.abcFunc().paraNum - 4, "copyrestargs: restargs start is not equal with args length");
-                    regs.acc = this.funcBuilder.getOrInitCtx(MirContextSymbol.RestArgs);
+                    let restArgs = this.funcBuilder.getOrInitCtx(MirContextSymbol.RestArgs);
+                    regs.acc = restArgs;
+                    this.funcBuilder.args().push(restArgs);
                     break;
                 }
                 // ----------------copy end----------------
