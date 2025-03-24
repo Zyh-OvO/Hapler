@@ -65,7 +65,10 @@ export class AbcBlock implements LexBlock {
         this.insts.push(inst);
     }
 
-    last(): AbcInst {
+    last(): AbcInst | undefined {
+        if (this.insts.length === 0) {
+            return undefined;
+        }
         return this.insts[this.insts.length - 1]
     }
 

@@ -1,6 +1,7 @@
 import { AbcBody, AbcFunc } from "../../model/abc/AbcFunc";
 import { Pass } from "../../core/Pass";
 import { AbcBlock } from "../../model/abc/AbcBlock";
+import { AbcOp } from "../../model/abc/AbcOp";
 
 export class MergeAbcBlocks implements Pass<AbcFunc> {
     get name(): string {
@@ -35,6 +36,9 @@ export class MergeAbcBlocks implements Pass<AbcFunc> {
     }
 
     private mergeBlocks(func: AbcFunc, block1: AbcBlock, block2: AbcBlock): AbcBlock {
+        if(block1.last() && block1.last()!.op === AbcOp.JMP) {
+            block1.insts.pop();
+        }
         block1.insts.push(...block2.insts);
 
         block1.nexts = block2.nexts;
