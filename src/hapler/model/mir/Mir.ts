@@ -452,11 +452,27 @@ export class MirCallThis extends MirCall {
     constructor(target: MirStmt, this_: MirStmt, args: MirStmt[]) {
         super(target, [this_, ...args]);
     }
+
+    this() {
+        return this.useAt(1);
+    }
+
+    args() {
+        return Array.from(this.uses()).slice(2);
+    }
 }
 
 export class MirApply extends MirCall {
     constructor(target: MirStmt, this_: MirStmt, args: MirStmt) {
         super(target, [this_, args]);
+    }
+
+    this() {
+        return this.useAt(1);
+    }
+
+    args() {
+        return Array.from(this.uses()).slice(2);
     }
 }
 
