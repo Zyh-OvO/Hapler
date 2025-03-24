@@ -55,17 +55,11 @@ export class ArkStmtBuilder {
             return new ArkInvokeStmt(expr);
         }
         else if (mirStmt instanceof MirSetSuper) {
-            let super_ = this.getMethodBuilder().mirFunc.getOrInitCtx(MirContextSymbol.Super);
-            let superLocal = this.getMethodBuilder().getOrInit(super_);
-
-            let fieldSig = new FieldSignature(this.caseField(mirStmt.key())!, new ClassSignature(UNKNOWN_CLASS_NAME, new FileSignature(UNKNOWN_PROJECT_NAME, UNKNOWN_FILE_NAME)), UnknownType.getInstance());
-            let field = new ArkInstanceFieldRef(superLocal, fieldSig);
+            let field = this.caseField(mirStmt);
             return new ArkAssignStmt(field, this.expr(mirStmt.value()));
         }
         else if (mirStmt instanceof MirSet) {
-            let base = this.makeLocal(this.expr(mirStmt.obj()));
-            let fieldSig = new FieldSignature(this.caseField(mirStmt.key())!, new ClassSignature(UNKNOWN_CLASS_NAME, new FileSignature(UNKNOWN_PROJECT_NAME, UNKNOWN_FILE_NAME)), UnknownType.getInstance());
-            let field = new ArkInstanceFieldRef(base, fieldSig);
+            let field = this.caseField(mirStmt);
             return new ArkAssignStmt(field, this.expr(mirStmt.value()));
         }
         else if (mirStmt instanceof MirGoto) {
@@ -124,12 +118,20 @@ export class ArkStmtBuilder {
         return undefined;
     }
 
-    caseField(key: MirStmt): string | undefined {
-        if (key instanceof MirStr) {
-            return key.value;
+    caseField(mirSet: MirSet) {
+        let base = this.makeLocal(this.expr(mirSet.obj()));
+        if (mirSet instanceof MirSetSuper) {
+            let super_ = this.getMethodBuilder().mirFunc.getOrInitCtx(MirContextSymbol.Super);
+            base = this.getMethodBuilder().getOrInit(super_);
         }
-        logger.warn("key not MirStr");
-        return undefined;
+        let key = mirSet.key();
+        if (key instanceof MirStr) {
+            let fieldSig = new FieldSignature(key.value, new ClassSignature(UNKNOWN_CLASS_NAME, new FileSignature(UNKNOWN_PROJECT_NAME, UNKNOWN_FILE_NAME)), UnknownType.getInstance());
+            return new ArkInstanceFieldRef(base, fieldSig);
+        } else {
+            let index = this.expr(key);
+            return new ArkArrayRef(base, index);
+        }
     }
 
     makeArg(mirStmt: MirStmt): Local {
