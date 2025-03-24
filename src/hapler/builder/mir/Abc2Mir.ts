@@ -300,7 +300,10 @@ export class Abc2Mir {
                     DebugAsserts.assert(start == this.funcBuilder.abcFunc().paraNum - 4, "copyrestargs: restargs start is not equal with args length");
                     let restArgs = this.funcBuilder.getOrInitCtx(MirContextSymbol.RestArgs);
                     regs.acc = restArgs;
-                    this.funcBuilder.args().push(restArgs);
+                    // If restArgs is used, the last argument is restArgs
+                    let args = this.funcBuilder.args();
+                    DebugAsserts.assert(args.length > 0, "args.length > 0");
+                    args[args.length - 1] = restArgs;
                     break;
                 }
                 // ----------------copy end----------------
