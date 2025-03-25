@@ -24,14 +24,14 @@ export class ArkClassBuilder {
     }
 
     build(): ArkClass {
-        let builder = new ArkMethodBuilder(this.arkFileBuilder, this.mirClass.ctor, false);
+        let builder = new ArkMethodBuilder(this.arkFileBuilder, this.mirClass.ctor, false, this);
         this.arkClass.addMethod(builder.build());
         for (let instMethod of this.mirClass.instMethods) {
-            let builder = new ArkMethodBuilder(this.arkFileBuilder, instMethod.func, false);
+            let builder = new ArkMethodBuilder(this.arkFileBuilder, instMethod.func, false, this);
             this.arkClass.addMethod(builder.build());
         }
         for (let statMethod of this.mirClass.statMethods) {
-            let builder = new ArkMethodBuilder(this.arkFileBuilder, statMethod.func, true);
+            let builder = new ArkMethodBuilder(this.arkFileBuilder, statMethod.func, true, this);
             this.arkClass.addMethod(builder.build());
         }
         for (let instField of this.mirClass.instFields) {
