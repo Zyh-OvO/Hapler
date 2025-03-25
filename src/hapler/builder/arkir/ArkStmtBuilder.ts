@@ -54,10 +54,6 @@ export class ArkStmtBuilder {
             let expr = this.caseCall(mirStmt);
             return new ArkInvokeStmt(expr);
         }
-        else if (mirStmt instanceof MirSetSuper) {
-            let field = this.caseField(mirStmt);
-            return new ArkAssignStmt(field, this.expr(mirStmt.value()));
-        }
         else if (mirStmt instanceof MirSet) {
             let field = this.caseField(mirStmt);
             return new ArkAssignStmt(field, this.expr(mirStmt.value()));

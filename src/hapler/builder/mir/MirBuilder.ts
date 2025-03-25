@@ -7,13 +7,16 @@ import { BlockNaming } from "../../pass/mir/funcs/BlockNaming";
 import { BoolElimination } from "../../pass/mir/funcs/BoolElimination";
 import { ClassDefine } from "../../pass/mir/funcs/ClassDefine";
 import { ClassPasses } from "../../pass/mir/funcs/ClassPasses";
+import { CopyPropagation } from "../../pass/mir/funcs/CopyPropagation";
 import { FindAllInstincts } from "../../pass/mir/funcs/FindAllInstincts";
 import { LocalNaming } from "../../pass/mir/funcs/LocalNaming";
 import { MergeMirBlocks } from "../../pass/mir/funcs/MergeMirBlocks";
 import { Mir2Text } from "../../pass/mir/funcs/Mir2Text";
 import { ObjectOperation } from "../../pass/mir/funcs/ObjectOperation";
 import { PhiElimination } from "../../pass/mir/funcs/PhiElimination";
+import { PhiEliminationOneCopy } from "../../pass/mir/funcs/PhiEliminationOneCopy";
 import { ReachDef } from "../../pass/mir/funcs/ReachDef";
+import { RemoveGlobalThis } from "../../pass/mir/funcs/RemoveGlobalThis";
 import { ReverseCond } from "../../pass/mir/funcs/ReverseCond";
 import { SimplifyCond } from "../../pass/mir/funcs/SimplifyCond";
 import { ModuleBuilder } from "./ModuleBuilder";
@@ -34,6 +37,8 @@ export class MirBuilder {
             ReachDef,
             Mir2Text,
             PhiElimination,
+            // PhiEliminationOneCopy,
+            // RemoveGlobalThis,
             // MergeMirBlocks,
             FindAllInstincts,
             BoolElimination,
@@ -42,6 +47,7 @@ export class MirBuilder {
             Mir2Text,
             ClassDefine,
             ClassPasses,
+            // CopyPropagation,
             BlockNaming,
             LocalNaming,
             ReverseCond,
