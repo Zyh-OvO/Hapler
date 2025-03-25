@@ -33,8 +33,8 @@ let abcBuilder: AbcBuilder = new AbcBuilder();
 // let abcProj: AbcProj = abcBuilder.build("./test/input/apps/app_SystemUI-SystemDialog.json");
 
 // let abcProj: AbcProj = abcBuilder.build("./tests/hapler/input/demos/demo_branch_loop.json");
-let abcProj: AbcProj = abcBuilder.build("./tests/hapler/input/demos/demo_api.json");
-let outputDir = 'output/demo_api';
+let abcProj: AbcProj = abcBuilder.build("./tests/hapler/input/demos/demo_all.json");
+let outputDir = 'output/demo_all';
 
 let abcDotBuilder = new AbcDotBuilder();
 abcDotBuilder.build(abcProj, `${outputDir}/abcdot`);
@@ -48,16 +48,17 @@ mirDotBuilder.build(mirProj, `${outputDir}/mirdot`);
 let arkBuilder: ArkBuilder = new ArkBuilder(mirProj);
 let scene: Scene = arkBuilder.build();
 
-let printer = new ScenePrinter(scene, `${outputDir}/arkdot`, { noMethodBody: false, pureTs: true });
-// printer.dumpToTs();
+let arkDotPrinter = new ScenePrinter(scene, `${outputDir}/arkdot`, { noMethodBody: false, pureTs: true });
+arkDotPrinter.dumpToDot();
 
-printer.dumpToDot();
+let tsPrinter = new ScenePrinter(scene, `${outputDir}/ts`, { noMethodBody: false, pureTs: true });
+tsPrinter.dumpToTs();
 
-for (let f of scene.getFiles()) {
-    // if (f.getName().includes("loop")) {
-    printer.printer.dumpToTs(f, path.join(`${outputDir}/ts`, f.getName() + '.ts'));
-    // }
-}
+// for (let f of scene.getFiles()) {
+//     // if (f.getName().includes("loop")) {
+//     printer.printer.dumpToTs(f, path.join(`${outputDir}/ts`, f.getName() + '.ts'));
+//     // }
+// }
 
 debugger;
 

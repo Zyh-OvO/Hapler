@@ -23,6 +23,7 @@ import { ArkField, FieldCategory } from "../../../core/model/ArkField";
 import { ArkMethod } from "../../../core/model/ArkMethod";
 import { FieldSignature, ClassSignature, FileSignature, MethodSignature, MethodSubSignature } from "../../../core/model/ArkSignature";
 import { ArkInstinct } from "../../model/arkir/ArkInstinct";
+import { ArkClass } from "../../../core/model/ArkClass";
 
 const logger = Logger.getLogger(LOG_MODULE_TYPE.ABC2ARKIR, 'ArkStmtBuilder');
 
@@ -42,26 +43,16 @@ export class ArkStmtBuilder {
     }
 
     stmt(mirStmt: MirStmt): Stmt {
-        if (mirStmt instanceof MirCopy) {
+        if (mirStmt instanceof MirInstinct) {
+            return this.toAssignStmt(mirStmt);
+        }
+        else if (mirStmt instanceof MirCopy) {
             let source = mirStmt.from();
             let target = mirStmt.to();
             DebugAsserts.assert((target instanceof MirVar || target instanceof MirLexVar), "copy to must be MirVar or MirLexVar");
             let left = this.getMethodBuilder().getOrInit(target as MirVar | MirLexVar);
             let right = this.expr(source);
             return new ArkAssignStmt(left, right);
-        }
-        else if (mirStmt instanceof MirCall) {
-            let expr = this.caseCall(mirStmt);
-            return new ArkInvokeStmt(expr);
-        }
-        else if (mirStmt instanceof MirSet) {
-            let field = this.caseField(mirStmt);
-            return new ArkAssignStmt(field, this.expr(mirStmt.value()));
-        }
-        else if (mirStmt instanceof MirGoto) {
-            // let cond = new ArkConditionExpr(ValueUtil.getBooleanConstant(true), ValueUtil.getBooleanConstant(true), RelationalBinaryOperator.Equality);
-            // return new ArkIfStmt(cond);
-            return null as any;
         }
         else if (mirStmt instanceof MirRet) {
             return new ArkReturnStmt(this.expr(mirStmt.value()));
@@ -74,8 +65,13 @@ export class ArkStmtBuilder {
             }
             return new ArkIfStmt(cond!)
         }
-        else if (mirStmt instanceof MirThrow) {
-            return new ArkThrowStmt(this.expr(mirStmt.error()));
+        else if (mirStmt instanceof MirCall) {
+            let expr = this.caseCall(mirStmt);
+            return new ArkInvokeStmt(expr);
+        }
+        else if (mirStmt instanceof MirSet) {
+            let field = this.caseField(mirStmt);
+            return new ArkAssignStmt(field, this.expr(mirStmt.value()));
         }
         else if (mirStmt instanceof MirDefFunc) {
             this.caseDefFunc(mirStmt);
@@ -83,13 +79,25 @@ export class ArkStmtBuilder {
         else if (mirStmt instanceof MirDefClass) {
             this.caseDefClass(mirStmt);
         }
-        else {
-            let mirValue = this.expr(mirStmt);
-            let tmpVar = this.makeLocal(mirValue);
-            // this.getMethodBuilder().setMirLocal(mirStmt, tmpVar);
-            return new ArkAssignStmt(tmpVar, mirValue);
+        else if (mirStmt instanceof MirObject) {
+            return this.toAssignStmt(mirStmt);
+        }
+        else if (mirStmt instanceof MirNew) {
+            return this.toAssignStmt(mirStmt);
+        }
+        else if (mirStmt instanceof MirArray) {
+            return this.toAssignStmt(mirStmt);
+        }
+        else if (mirStmt instanceof MirThrow) {
+            return new ArkThrowStmt(this.expr(mirStmt.error()));
         }
         return null as any;
+    }
+
+    private toAssignStmt(mirStmt: MirStmt): ArkAssignStmt {
+        let mirValue = this.expr(mirStmt);
+        let tmpVar = this.makeLocal(mirValue);
+        return new ArkAssignStmt(tmpVar, mirValue);
     }
 
     getMethodSignature(methodName: string = UNKNOWN_METHOD_NAME): MethodSignature {
@@ -114,7 +122,7 @@ export class ArkStmtBuilder {
         return undefined;
     }
 
-    caseField(mirSet: MirSet) {
+    caseField(mirSet: MirSet): AbstractRef {
         let base = this.makeLocal(this.expr(mirSet.obj()));
         if (mirSet instanceof MirSetSuper) {
             let super_ = this.getMethodBuilder().mirFunc.getOrInitCtx(MirContextSymbol.Super);
@@ -187,7 +195,7 @@ export class ArkStmtBuilder {
         return newLocal;
     }
 
-    caseNewObject(mirStmt: MirObject) {
+    caseNewObject(mirStmt: MirObject): Value {
         let arkClass = this.getFileBuilder().addAnonymousClass(mirStmt.keys());
 
         let props = mirStmt.keys();
@@ -291,7 +299,7 @@ export class ArkStmtBuilder {
         }
     }
 
-    caseDefFunc(mirDefFunc: MirDefFunc) {
+    caseDefFunc(mirDefFunc: MirDefFunc): ArkMethod {
         let fileBuilder = this.getFileBuilder();
         let builder = new ArkMethodBuilder(fileBuilder, (mirDefFunc as MirDefFunc).mirFunc, false);
         let arkMethod = builder.build();
@@ -299,10 +307,12 @@ export class ArkStmtBuilder {
         return arkMethod;
     }
 
-    caseDefClass(mirDefClass: MirDefClass) {
+    caseDefClass(mirDefClass: MirDefClass): ArkClass {
         let fileBuilder = this.getFileBuilder();
-        let builder = new ArkClassBuilder(fileBuilder, (mirDefClass as MirDefClass).mirClass);
-        fileBuilder.addArkClass(builder.build());
+        let builder = new ArkClassBuilder(fileBuilder, mirDefClass.mirClass);
+        let arkClass = builder.build();
+        fileBuilder.addArkClass(arkClass);
+        return arkClass;
     }
 
     creatLocal(name?: string): Local {
@@ -330,7 +340,10 @@ export class ArkStmtBuilder {
 
     expr(mirStmt: MirStmt): Value {
         if (mirStmt instanceof MirDefClass) {
-            this.caseDefClass(mirStmt);
+            let arkClass = this.caseDefClass(mirStmt);
+            let local = this.creatLocal(arkClass.getName());
+            local.setType(new ClassType(arkClass.getSignature()));
+            return local;
         }
         else if (mirStmt instanceof MirDefFunc) {
             let arkMethod = this.caseDefFunc(mirStmt);
@@ -391,9 +404,9 @@ export class ArkStmtBuilder {
         // else if (mirStmt instanceof MirArg) {
         //     Asserts.todo("MirArg");
         // }
-        else if (mirStmt instanceof MirLabel) {
-            Asserts.todo("MirLabel");
-        }
+        // else if (mirStmt instanceof MirLabel) {
+        //     Asserts.todo("MirLabel");
+        // }
         else if (mirStmt instanceof MirError) {
             let classSig = new ClassSignature("Error", new FileSignature(UNKNOWN_PROJECT_NAME, UNKNOWN_FILE_NAME));
             let classType = new ClassType(classSig);
@@ -510,9 +523,9 @@ export class ArkStmtBuilder {
 
             return arrLocal;
         }
-        else if (mirStmt instanceof MirAccessor) {
-            Asserts.unreachable("MirAccessor is removed in mir");
-        }
+        // else if (mirStmt instanceof MirAccessor) {
+        //     Asserts.unreachable("MirAccessor is removed in mir");
+        // }
         return this.creatLocal(`$expr$${mirStmt.constructor.name}$${mirStmt.id()}`);
     }
 
