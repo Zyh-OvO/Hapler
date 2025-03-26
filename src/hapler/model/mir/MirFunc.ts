@@ -37,7 +37,7 @@ export class MirBody implements CFG<MirBlock> {
 }
 
 export class MirFunc {
-    private id_: number = 0;
+    id_: number = 0;
     args: MirValue[] = [];
     parent?: MirFunc;
     name: string;
@@ -47,7 +47,8 @@ export class MirFunc {
     subFuncs: MirFunc[] = [];
     mirContexts_: Map<MirContextSymbol, MirContext> = new Map();
 
-    constructor(name: string) {
+    constructor(name: string, id_: number) {
+        this.id_ = id_;
         this.name = name;
         this.body = new MirBody();
     }

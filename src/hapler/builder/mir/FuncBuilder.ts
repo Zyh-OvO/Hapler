@@ -47,7 +47,7 @@ export class FuncBuilder {
         this.abcFunc_ = func;
         this.defIndex = defIndex;
         this.mgr_ = mgr;
-        this.mirFunc_ = new MirFunc(func.name);
+        this.mirFunc_ = new MirFunc(func.name, func.id);
         this.mirFunc_.args = [this.getOrInitCtx(MirContextSymbol.FunctionObject), this.getOrInitCtx(MirContextSymbol.NewTarget), this.getOrInitCtx(MirContextSymbol.This)];
     }
     id(): number {

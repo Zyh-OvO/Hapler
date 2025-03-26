@@ -7,7 +7,6 @@ import { BlockNaming } from "../../pass/mir/funcs/BlockNaming";
 import { BoolElimination } from "../../pass/mir/funcs/BoolElimination";
 import { ClassDefine } from "../../pass/mir/funcs/ClassDefine";
 import { ClassPasses } from "../../pass/mir/funcs/ClassPasses";
-import { CopyPropagation } from "../../pass/mir/funcs/CopyPropagation";
 import { FindAllInstincts } from "../../pass/mir/funcs/FindAllInstincts";
 import { LocalNaming } from "../../pass/mir/funcs/LocalNaming";
 import { MergeMirBlocks } from "../../pass/mir/funcs/MergeMirBlocks";
