@@ -13,6 +13,7 @@ import { MethodSignature, MethodSubSignature } from "../../../core/model/ArkSign
 import { MethodParameter } from "../../../core/model/builder/ArkMethodBuilder";
 import { MirContext, MirLexVar, MirVar } from "../../model/mir/Mir";
 import { MirBlock } from "../../model/mir/MirBlock";
+import { MirMethodType } from "../../model/mir/MirClass";
 import { MirFunc } from "../../model/mir/MirFunc";
 import { MirContextSymbol } from "../../model/mir/MirOp";
 import { Asserts } from "../../utils/Asserts";
@@ -35,7 +36,7 @@ export class ArkMethodBuilder {
     tmpVarSum: number = 0;
     private mirBlock2ArkBlock: Map<MirBlock, BasicBlock> = new Map();
 
-    constructor(arkFileBuilder: ArkFileBuilder, mirFunc: MirFunc, isStatic: boolean, arkClassBuilder?: ArkClassBuilder) {
+    constructor(arkFileBuilder: ArkFileBuilder, mirFunc: MirFunc, isStatic: boolean, arkClassBuilder?: ArkClassBuilder, mirMethodType?: MirMethodType) {
         this.arkFileBuilder = arkFileBuilder;
         this.arkClassBuilder = arkClassBuilder;
         this.mirFunc = mirFunc;
@@ -65,9 +66,17 @@ export class ArkMethodBuilder {
             }
             methodParas.push(para);
         }
+        // set method name
+        let methodName = this.mirFunc.name.split('.').pop()?.split('#').pop() || this.mirFunc.name;
+        if(mirMethodType === MirMethodType.Getter) {
+            methodName = `Get-${methodName}`;
+        }
+        if(mirMethodType === MirMethodType.Setter) {
+            methodName = `Set-${methodName}`;
+        }
         // set method signature
         this.arkMethod.setImplementationSignature(new MethodSignature(classSig, new MethodSubSignature(
-            this.mirFunc.name.split('.').pop() || this.mirFunc.name,
+            methodName,
             methodParas,
             UnknownType.getInstance(),
             isStatic,
