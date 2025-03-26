@@ -1,5 +1,6 @@
 import { MirGet, MirSet, MirStr } from "../../../model/mir/Mir";
 import { MirClass } from "../../../model/mir/MirClass";
+import { MirFunc } from "../../../model/mir/MirFunc";
 import { MirContextSymbol } from "../../../model/mir/MirOp";
 import { MirClassPass, MirClassPassCtx } from "../ClassPass";
 
@@ -7,8 +8,10 @@ export class FieldInfer implements MirClassPass<void> {
     name = "FieldInfer";
 
     run(mirClass: MirClass, ctx: MirClassPassCtx) {
-        for (const mirFunc of mirClass.instMethods) {
-            let thisCtx = mirFunc.func.mirContexts_.get(MirContextSymbol.This)!;
+        let allFuncs: MirFunc[] = mirClass.instMethods.map((v) => v.func);
+        allFuncs.push(mirClass.ctor);
+        for (const mirFunc of allFuncs) {
+            let thisCtx = mirFunc.mirContexts_.get(MirContextSymbol.This)!;
             for (const use of thisCtx.users()) {
                 if (use) {
                     const user = use.user;
