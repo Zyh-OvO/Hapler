@@ -13,6 +13,7 @@ import { MirContextSymbol } from "../../model/mir/MirOp";
 import { AbcModule } from "../../model/abc/AbcModule";
 import { DebugAsserts } from "../../utils/DebugAsserts";
 import Logger, { LOG_MODULE_TYPE } from '../../utils/logger';
+import { BuildECfg } from "../../pass/abc/BuildECfg";
 
 const logger = Logger.getLogger(LOG_MODULE_TYPE.ABC2ARKIR, 'BuildMirCfg');
 
@@ -122,6 +123,7 @@ export class FuncBuilder {
     }
 
     buildBlocks(): ReachDefArg {
+        let eMap = new BuildECfg().run(this.abcFunc_);
         let blockReg = new ReachDefArg();
 
         let visited = new Set<AbcBlock>();
@@ -152,7 +154,12 @@ export class FuncBuilder {
             blockReg.addBlockReg(new BuildBlock(ret.regs, ret.block));
             this.mirFunc_.push(ret.block);
 
-            for (let next of abcBlock.nexts) {
+            let allNexts = [...abcBlock.nexts];
+            if(eMap.has(abcBlock)) {
+                allNexts.push(eMap.get(abcBlock)!);
+            }
+
+            for (let next of allNexts) {
                 if (!visited.has(next)) {
                     vsStack.push(next);
                     preTop.set(next, this.lexStack().currentTop());

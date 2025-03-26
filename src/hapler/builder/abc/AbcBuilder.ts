@@ -29,7 +29,7 @@ export class AbcBuilder {
             InitLex,
             UpdateLex,
             Abc2Text,
-            BuildECfg,
+            // BuildECfg,
         ]
 
         for (let Ptype of passes) {
