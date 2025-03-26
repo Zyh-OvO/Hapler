@@ -16,6 +16,7 @@ import { ObjectOperation } from "../../pass/mir/funcs/ObjectOperation";
 import { PhiElimination } from "../../pass/mir/funcs/PhiElimination";
 import { PhiEliminationOneCopy } from "../../pass/mir/funcs/PhiEliminationOneCopy";
 import { ReachDef } from "../../pass/mir/funcs/ReachDef";
+import { RemoveContext } from "../../pass/mir/funcs/RemoveContext";
 import { RemoveGlobalThis } from "../../pass/mir/funcs/RemoveGlobalThis";
 import { ReverseCond } from "../../pass/mir/funcs/ReverseCond";
 import { SimplifyCond } from "../../pass/mir/funcs/SimplifyCond";
@@ -38,7 +39,8 @@ export class MirBuilder {
             Mir2Text,
             // PhiElimination,
             PhiEliminationOneCopy,
-            // RemoveGlobalThis,
+            RemoveGlobalThis,
+            RemoveContext,
             // MergeMirBlocks,
             FindAllInstincts,
             BoolElimination,
