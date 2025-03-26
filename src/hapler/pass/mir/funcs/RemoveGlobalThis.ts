@@ -1,5 +1,7 @@
-import { MirGet, MirMeta } from "../../../model/mir/Mir";
+import { MirGet, MirMeta, MirStr, MirVar } from "../../../model/mir/Mir";
 import { MirFunc } from "../../../model/mir/MirFunc";
+import { MirContextSymbol } from "../../../model/mir/MirOp";
+import { DebugAsserts } from "../../../utils/DebugAsserts";
 import { MirFuncPass, MirFuncPassCtx } from "../FuncPass";
 
 export class RemoveGlobalThis implements MirFuncPass {
@@ -13,8 +15,11 @@ export class RemoveGlobalThis implements MirFuncPass {
                 if (stmt instanceof MirGet) {
                     if (stmt.obj() === MirMeta.GLOBAL) {
                         let key = stmt.key();
-                        stmt.replaceUsers(key);
-                        stmt.block!.replaceStmt(stmt, key);
+                        DebugAsserts.assert(key instanceof MirStr, "key must be MirStr");
+                        let keyVar = new MirVar((key as MirStr).value);
+                        stmt.replaceUsers(keyVar);
+                        stmt.block!.remove(stmt);
+                        // stmt.block!.replaceStmt(stmt, keyVar);
                     }
                 }
             }
