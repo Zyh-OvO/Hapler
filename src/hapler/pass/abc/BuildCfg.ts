@@ -58,6 +58,7 @@ export class BuildCfg implements Pass<AbcFunc> {
                             if (trap.tries.includes(block)) {
                                 if (trap.catches.length > 0) {
                                     block.link(trap.catches[0]);
+                                    break;
                                 }
                             }
                         }

@@ -271,6 +271,11 @@ export class ArkStmtBuilder {
 
                 return this.caseNewClass(classType, mirNew.args());
             }
+        } else if (defClass instanceof MirVar) {
+            let classSig = new ClassSignature(defClass.name, new FileSignature(UNKNOWN_PROJECT_NAME, UNKNOWN_FILE_NAME));
+            let classType = new ClassType(classSig);
+
+            return this.caseNewClass(classType, mirNew.args());
         }
         let base = this.expr(defClass);
 

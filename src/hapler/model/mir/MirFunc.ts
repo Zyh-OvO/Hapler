@@ -37,6 +37,7 @@ export class MirBody implements CFG<MirBlock> {
 }
 
 export class MirFunc {
+    private id_: number = 0;
     args: MirValue[] = [];
     parent?: MirFunc;
     name: string;
