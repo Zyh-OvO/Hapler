@@ -3,11 +3,12 @@ import { MirModule } from "../../model/mir/MirModule";
 import { FuncBuilder } from "./FuncBuilder";
 import { LexStack } from "./LexStack";
 import { AbcImport, AbcModule } from "../../model/abc/AbcModule";
-import { MirVar } from "../../model/mir/Mir";
+import { MirRet, MirVar } from "../../model/mir/Mir";
 import { DebugAsserts } from "../../utils/DebugAsserts";
 import { Asserts } from "../../utils/Asserts";
 import { MirFuncPassMgr } from "../../pass/mir/FuncPass";
 import exp from "constants";
+import { MirFunc } from "../../model/mir/MirFunc";
 
 export class ModuleBuilder {
     abcProj_: AbcProj;
@@ -83,7 +84,9 @@ export class ModuleBuilder {
         let entryFunc = this.abcProj_.findFuncByName(name)!;
         DebugAsserts.assert(entryFunc !== undefined, `entryFunc ${name} not found`);
         let builder = new FuncBuilder(this, entryFunc, 0, mgr);
-        let mirModule = new MirModule(this.abcModule_.name, builder.build());
+        let entry = builder.build();
+        this.removeEntryReturn(entry);
+        let mirModule = new MirModule(this.abcModule_.name, entry);
         for (let import_ of this.importVars_) {
             mirModule.addImport(import_);
         }
@@ -91,6 +94,17 @@ export class ModuleBuilder {
             mirModule.addExport(export_);
         }
         return mirModule;
+    }
+
+    private removeEntryReturn(mirFunc: MirFunc) {
+        for (let block of mirFunc.blocks) {
+            let stmts = block.stmts();
+            for (let stmt of stmts) {
+                if (stmt instanceof MirRet) {
+                    block.remove(stmt);
+                }
+            }
+        }
     }
 }
 
