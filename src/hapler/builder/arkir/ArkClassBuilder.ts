@@ -20,7 +20,7 @@ export class ArkClassBuilder {
     }
 
     private mirClassName2ArkClassName(mirClassName: string): string {
-        return mirClassName.replace(/.*&\./, '');
+        return mirClassName.replace(/.*\./, '');
     }
 
     build(): ArkClass {
