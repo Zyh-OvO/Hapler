@@ -33,8 +33,8 @@ let abcBuilder: AbcBuilder = new AbcBuilder();
 // let abcProj: AbcProj = abcBuilder.build("./test/input/apps/app_SystemUI-SystemDialog.json");
 
 // let abcProj: AbcProj = abcBuilder.build("./tests/hapler/input/demos/demo_branch_loop.json");
-let abcProj: AbcProj = abcBuilder.build("./tests/hapler/input/demos/demo_all.json");
-let outputDir = 'output/demo_all';
+let abcProj: AbcProj = abcBuilder.build("./tests/hapler/input/apps/app_kikaInput.json");
+let outputDir = 'output/app_kikaInput';
 
 let abcDotBuilder = new AbcDotBuilder();
 abcDotBuilder.build(abcProj, `${outputDir}/abcdot`);

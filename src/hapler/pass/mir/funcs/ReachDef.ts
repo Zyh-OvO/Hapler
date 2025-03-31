@@ -7,6 +7,7 @@ import { DebugAsserts } from "../../../utils/DebugAsserts";
 import { PhiSet } from "./PhiElimination";
 import Logger, { LOG_MODULE_TYPE } from '../../../utils/logger';
 import { MirBlock } from "../../../model/mir/MirBlock";
+import { a } from "vitest/dist/suite-dWqIFb_-";
 
 const logger = Logger.getLogger(LOG_MODULE_TYPE.ABC2ARKIR, 'ReachDef');
 
@@ -114,6 +115,9 @@ export class ReachDef implements MirFuncPass {
                     if (set.size == 1) {
                         let [valStmt, valBlock] = arr[0];
                         valStmt = valStmt as MirStmt;
+                        if(!valStmt.block){
+                            valStmt.block = valBlock as MirBlock;
+                        }
                         logger.info(`reg ${reg.id()} replace to value ${valStmt.id()}`);
                         // let bval = valStmt.userNum();
                         // let breg = reg.userNum();
@@ -140,6 +144,7 @@ export class ReachDef implements MirFuncPass {
                             stmt = stmt as MirStmt;
                             blk = blk as Block;
                             if (!stmt.block) {
+                                stmt.block = blk as MirBlock;
                                 let phi = new MirPhi([stmt]);
                                 singlePhiSet.add([phi, blk]);
                                 phiSet.addPhi(phi);
