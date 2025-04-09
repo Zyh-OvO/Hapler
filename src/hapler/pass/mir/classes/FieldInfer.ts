@@ -66,6 +66,20 @@ export class FieldInfer implements MirClassPass<void> {
                 }
             }
         }
+        for (const mirFunc of mirClass.statMethods) {
+            for (const mirField of mirClass.statFields) {
+                if (mirFunc.name == mirField.name) {
+                    mirClass.statFields = mirClass.statFields.filter(f => f.name != mirField.name);
+                }
+            }
+        }
+        for (const mirFunc of mirClass.instMethods) {
+            for (const mirField of mirClass.instFields) {
+                if (mirFunc.name == mirField.name) {
+                    mirClass.instFields = mirClass.instFields.filter(f => f.name != mirField.name);
+                }
+            }
+        }
     }
 
 }
