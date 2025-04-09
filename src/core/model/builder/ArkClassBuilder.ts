@@ -13,20 +13,15 @@
  * limitations under the License.
  */
 
-import { ArkField } from '../ArkField';
+import { ArkField, FieldCategory } from '../ArkField';
 import { ArkFile } from '../ArkFile';
 import { ArkMethod } from '../ArkMethod';
 import { ArkNamespace } from '../ArkNamespace';
 import Logger, { LOG_MODULE_TYPE } from '../../../utils/logger';
-import ts from 'ohos-typescript';
+import ts, { ParameterDeclaration } from 'ohos-typescript';
 import { ArkClass, ClassCategory } from '../ArkClass';
-import {
-    buildArkMethodFromArkClass,
-    buildDefaultArkMethodFromArkClass,
-    buildInitMethod,
-    checkAndUpdateMethod,
-} from './ArkMethodBuilder';
-import { buildDecorators, buildHeritageClauses, buildModifiers, buildTypeParameters } from './builderUtils';
+import { buildArkMethodFromArkClass, buildDefaultArkMethodFromArkClass, buildInitMethod, checkAndUpdateMethod } from './ArkMethodBuilder';
+import { buildDecorators, buildGenericType, buildHeritageClauses, buildModifiers, buildTypeParameters, tsNode2Type } from './builderUtils';
 import { buildGetAccessor2ArkField, buildIndexSignature2ArkField, buildProperty2ArkField } from './ArkFieldBuilder';
 import { ArkIRTransformer } from '../../common/ArkIRTransformer';
 import { ArkAssignStmt, ArkInvokeStmt, Stmt } from '../../base/Stmt';
@@ -40,10 +35,10 @@ import {
     STATIC_INIT_METHOD_NAME,
 } from '../../common/Const';
 import { IRUtils } from '../../common/IRUtils';
-import { ClassSignature, MethodSignature, MethodSubSignature } from '../ArkSignature';
+import { ClassSignature, FieldSignature, MethodSignature, MethodSubSignature } from '../ArkSignature';
 import { ArkSignatureBuilder } from './ArkSignatureBuilder';
-import { FullPosition } from '../../base/Position';
-import { VoidType } from '../../base/Type';
+import { FullPosition, LineColPosition } from '../../base/Position';
+import { Type, UnknownType, VoidType } from '../../base/Type';
 import { BodyBuilder } from './BodyBuilder';
 import { ArkStaticInvokeExpr } from '../../base/Expr';
 
@@ -79,13 +74,13 @@ export function buildDefaultArkClassFromArkNamespace(arkNamespace: ArkNamespace,
     buildDefaultArkClass(defaultClass, sourceFile, nsNode);
 }
 
-export function buildNormalArkClassFromArkMethod(clsNode: ts.TypeLiteralNode,
-                                                 cls: ArkClass, sourceFile: ts.SourceFile) {
+export function buildNormalArkClassFromArkMethod(clsNode: ClassLikeNode, cls: ArkClass, sourceFile: ts.SourceFile,
+                                                 declaringMethod?: ArkMethod) {
     const namespace = cls.getDeclaringArkNamespace();
     if (namespace) {
-        buildNormalArkClassFromArkNamespace(clsNode, namespace, cls, sourceFile);
+        buildNormalArkClassFromArkNamespace(clsNode, namespace, cls, sourceFile, declaringMethod);
     } else {
-        buildNormalArkClassFromArkFile(clsNode, cls.getDeclaringArkFile(), cls, sourceFile);
+        buildNormalArkClassFromArkFile(clsNode, cls.getDeclaringArkFile(), cls, sourceFile, declaringMethod);
     }
 }
 
@@ -168,6 +163,7 @@ function init4InstanceInitMethod(cls: ArkClass) {
     instanceInit.setDeclaringArkClass(cls);
     instanceInit.setIsGeneratedFlag(true);
     const methodSubSignature = ArkSignatureBuilder.buildMethodSubSignatureFromMethodName(INSTANCE_INIT_METHOD_NAME);
+    methodSubSignature.setReturnType(VoidType.getInstance());
     const methodSignature = new MethodSignature(instanceInit.getDeclaringArkClass().getSignature(),
         methodSubSignature);
     instanceInit.setImplementationSignature(methodSignature);
@@ -183,6 +179,7 @@ function init4StaticInitMethod(cls: ArkClass) {
     staticInit.setDeclaringArkClass(cls);
     staticInit.setIsGeneratedFlag(true);
     const methodSubSignature = ArkSignatureBuilder.buildMethodSubSignatureFromMethodName(STATIC_INIT_METHOD_NAME);
+    methodSubSignature.setReturnType(VoidType.getInstance());
     const methodSignature = new MethodSignature(staticInit.getDeclaringArkClass().getSignature(),
         methodSubSignature);
     staticInit.setImplementationSignature(methodSignature);
@@ -194,12 +191,7 @@ function init4StaticInitMethod(cls: ArkClass) {
 }
 
 function buildStruct2ArkClass(clsNode: ts.StructDeclaration, cls: ArkClass, sourceFile: ts.SourceFile, declaringMethod?: ArkMethod) {
-    let className = '';
-    if (clsNode.name) {
-        className = clsNode.name.text;
-    } else {
-        className = genAnonymousClassName(clsNode, cls, declaringMethod);
-    }
+    const className = genClassName(clsNode.name ? clsNode.name.text : '', cls, declaringMethod);
     const classSignature = new ClassSignature(className,
         cls.getDeclaringArkFile().getFileSignature(), cls.getDeclaringArkNamespace()?.getSignature() || null);
     cls.setSignature(classSignature);
@@ -222,12 +214,7 @@ function buildStruct2ArkClass(clsNode: ts.StructDeclaration, cls: ArkClass, sour
 }
 
 function buildClass2ArkClass(clsNode: ts.ClassDeclaration | ts.ClassExpression, cls: ArkClass, sourceFile: ts.SourceFile, declaringMethod?: ArkMethod) {
-    let className = '';
-    if (clsNode.name) {
-        className = clsNode.name.text;
-    } else {
-        className = genAnonymousClassName(clsNode, cls, declaringMethod);
-    }
+    const className = genClassName(clsNode.name ? clsNode.name.text : '', cls, declaringMethod);
     const classSignature = new ClassSignature(className,
         cls.getDeclaringArkFile().getFileSignature(), cls.getDeclaringArkNamespace()?.getSignature() || null);
     cls.setSignature(classSignature);
@@ -264,12 +251,7 @@ function initHeritage(heritageClauses: Map<string, string>, cls: ArkClass): void
 }
 
 function buildInterface2ArkClass(clsNode: ts.InterfaceDeclaration, cls: ArkClass, sourceFile: ts.SourceFile, declaringMethod?: ArkMethod) {
-    let className = '';
-    if (clsNode.name) {
-        className = clsNode.name.text;
-    } else {
-        className = genAnonymousClassName(clsNode, cls, declaringMethod);
-    }
+    const className = genClassName(clsNode.name ? clsNode.name.text : '', cls, declaringMethod);
     const classSignature = new ClassSignature(className,
         cls.getDeclaringArkFile().getFileSignature(), cls.getDeclaringArkNamespace()?.getSignature() || null);
     cls.setSignature(classSignature);
@@ -291,12 +273,7 @@ function buildInterface2ArkClass(clsNode: ts.InterfaceDeclaration, cls: ArkClass
 }
 
 function buildEnum2ArkClass(clsNode: ts.EnumDeclaration, cls: ArkClass, sourceFile: ts.SourceFile, declaringMethod?: ArkMethod) {
-    let className = '';
-    if (clsNode.name) {
-        className = clsNode.name.text;
-    } else {
-        className = genAnonymousClassName(clsNode, cls, declaringMethod);
-    }
+    const className = genClassName(clsNode.name ? clsNode.name.text : '', cls, declaringMethod);
     const classSignature = new ClassSignature(className,
         cls.getDeclaringArkFile().getFileSignature(), cls.getDeclaringArkNamespace()?.getSignature() || null);
     cls.setSignature(classSignature);
@@ -312,7 +289,7 @@ function buildEnum2ArkClass(clsNode: ts.EnumDeclaration, cls: ArkClass, sourceFi
 
 function buildTypeLiteralNode2ArkClass(clsNode: ts.TypeLiteralNode, cls: ArkClass,
                                        sourceFile: ts.SourceFile, declaringMethod?: ArkMethod) {
-    const className = genAnonymousClassName(clsNode, cls, declaringMethod);
+    const className = genClassName('', cls, declaringMethod);
     const classSignature = new ClassSignature(className,
         cls.getDeclaringArkFile().getFileSignature(), cls.getDeclaringArkNamespace()?.getSignature() || null);
     cls.setSignature(classSignature);
@@ -329,7 +306,7 @@ function buildTypeLiteralNode2ArkClass(clsNode: ts.TypeLiteralNode, cls: ArkClas
 
 function buildObjectLiteralExpression2ArkClass(clsNode: ts.ObjectLiteralExpression, cls: ArkClass,
                                                sourceFile: ts.SourceFile, declaringMethod?: ArkMethod) {
-    const className = genAnonymousClassName(clsNode, cls, declaringMethod);
+    const className = genClassName('', cls, declaringMethod);
     const classSignature = new ClassSignature(className,
         cls.getDeclaringArkFile().getFileSignature(), cls.getDeclaringArkNamespace()?.getSignature() || null);
     cls.setSignature(classSignature);
@@ -361,20 +338,14 @@ function buildObjectLiteralExpression2ArkClass(clsNode: ts.ObjectLiteralExpressi
     });
 }
 
-function genAnonymousClassName(clsNode: ClassLikeNode, cls: ArkClass, declaringMethod?: ArkMethod): string {
-    const declaringArkNamespace = cls.getDeclaringArkNamespace();
-    const declaringArkFile = cls.getDeclaringArkFile();
-    let anonymousClassName = '';
-    let declaringMethodName = '';
-    if (declaringMethod) {
-        declaringMethodName = declaringMethod.getDeclaringArkClass().getName() + ANONYMOUS_CLASS_DELIMITER + declaringMethod.getName() + ANONYMOUS_CLASS_DELIMITER;
+function genClassName(declaringName: string, cls: ArkClass, declaringMethod?: ArkMethod): string {
+    if (!declaringName) {
+        const declaringArkNamespace = cls.getDeclaringArkNamespace();
+        const num = declaringArkNamespace ? declaringArkNamespace.getAnonymousClassNumber() : cls.getDeclaringArkFile().getAnonymousClassNumber();
+        declaringName = ANONYMOUS_CLASS_PREFIX + num;
     }
-    if (declaringArkNamespace) {
-        anonymousClassName = ANONYMOUS_CLASS_PREFIX + ANONYMOUS_CLASS_DELIMITER + declaringMethodName + declaringArkNamespace.getAnonymousClassNumber();
-    } else {
-        anonymousClassName = ANONYMOUS_CLASS_PREFIX + ANONYMOUS_CLASS_DELIMITER + declaringMethodName + declaringArkFile.getAnonymousClassNumber();
-    }
-    return anonymousClassName;
+    const suffix = declaringMethod ? ANONYMOUS_CLASS_DELIMITER + declaringMethod.getDeclaringArkClass().getName() + '.' + declaringMethod.getName() : '';
+    return declaringName + suffix;
 }
 
 function buildArkClassMembers(clsNode: ClassLikeNode, cls: ArkClass, sourceFile: ts.SourceFile) {
@@ -448,13 +419,45 @@ function buildMethodsForClass(clsNode: ClassLikeNodeWithMethod, cls: ArkClass, s
             buildArkMethodFromArkClass(member, cls, mthd, sourceFile);
             if (ts.isGetAccessor(member)) {
                 buildGetAccessor2ArkField(member, mthd, sourceFile);
+            } else if (ts.isConstructorDeclaration(member)) {
+                buildParameterProperty2ArkField(member.parameters, cls, sourceFile);
             }
         }
     });
 }
 
+// params of constructor method may have modifiers such as public or private to directly define class properties with constructor
+function buildParameterProperty2ArkField(params: ts.NodeArray<ParameterDeclaration>, cls: ArkClass, sourceFile: ts.SourceFile): void {
+    if (params.length === 0) {
+        return;
+    }
+    params.forEach((parameter) => {
+        if (parameter.modifiers === undefined || !ts.isIdentifier(parameter.name)) {
+            return;
+        }
+        let field = new ArkField();
+        field.setDeclaringArkClass(cls);
+
+        field.setCode(parameter.getText(sourceFile));
+        field.setCategory(FieldCategory.PARAMETER_PROPERTY);
+        field.setOriginPosition(LineColPosition.buildFromNode(parameter, sourceFile));
+
+        let fieldName = parameter.name.text;
+        let fieldType: Type;
+        if (parameter.type) {
+            fieldType = (buildGenericType(tsNode2Type(parameter.type, sourceFile, field), field));
+        } else {
+            fieldType = UnknownType.getInstance();
+        }
+        const fieldSignature = new FieldSignature(fieldName, cls.getSignature(), fieldType, false);
+        field.setSignature(fieldSignature);
+        field.setModifiers(buildModifiers(parameter));
+        cls.addField(field);
+    });
+}
+
 function buildStaticBlocksForClass(clsNode: ClassLikeNodeWithMethod, cls: ArkClass,
-                                       sourceFile: ts.SourceFile): MethodSignature[] {
+                                   sourceFile: ts.SourceFile): MethodSignature[] {
     let staticInitBlockId = 0;
     const staticBlockMethodSignatures: MethodSignature[] = [];
     clsNode.members.forEach((member) => {
@@ -512,5 +515,8 @@ function getInitStmts(transformer: ArkIRTransformer, field: ArkField, initNode?:
             stmt.setOriginalText(fieldSourceCode);
         }
         field.setInitializer(stmts);
+        if (field.getType() instanceof UnknownType) {
+            field.getSignature().setType(initValue.getType());
+        }
     }
 }

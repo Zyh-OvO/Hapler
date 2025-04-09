@@ -21,7 +21,7 @@ import { initModulePathMap, ModelUtils } from './core/common/ModelUtils';
 import { TypeInference } from './core/common/TypeInference';
 import { VisibleValue } from './core/common/VisibleValue';
 import { ArkClass } from './core/model/ArkClass';
-import { ArkFile } from './core/model/ArkFile';
+import { ArkFile, Language } from './core/model/ArkFile';
 import { ArkMethod } from './core/model/ArkMethod';
 import { ArkNamespace } from './core/model/ArkNamespace';
 import { ClassSignature, FileSignature, MethodSignature, NamespaceSignature } from './core/model/ArkSignature';
@@ -30,7 +30,7 @@ import { Local } from './core/base/Local';
 import { buildArkFileFromFile } from './core/model/builder/ArkFileBuilder';
 import { fetchDependenciesFromFile, parseJsonText } from './utils/json5parser';
 import { getAllFiles } from './utils/getAllFiles';
-import { getFileRecursively } from './utils/FileUtils';
+import { FileUtils, getFileRecursively } from './utils/FileUtils';
 import { ArkExport, ExportInfo, ExportType } from './core/model/ArkExport';
 import { addInitInConstructor, buildDefaultConstructor } from './core/model/builder/ArkMethodBuilder';
 import { DEFAULT_ARK_CLASS_NAME, STATIC_INIT_METHOD_NAME } from './core/common/Const';
@@ -38,7 +38,7 @@ import { CallGraph } from './callgraph/model/CallGraph';
 import { CallGraphBuilder } from './callgraph/model/builder/CallGraphBuilder';
 import { IRInference } from './core/common/IRInference';
 import { ImportInfo } from './core/model/ArkImport';
-import { ALL, TSCONFIG_JSON } from './core/common/TSConst';
+import { ALL, CONSTRUCTOR_NAME, TSCONFIG_JSON } from './core/common/TSConst';
 import { BUILD_PROFILE_JSON5, OH_PACKAGE_JSON5 } from './core/common/EtsConst';
 import { SdkUtils } from './core/common/SdkUtils';
 
@@ -89,6 +89,8 @@ export class Scene {
     private baseUrl?: string | undefined;
 
     private buildStage: SceneBuildStage = SceneBuildStage.BUILD_INIT;
+    private fileLanguages: Map<string, Language> = new Map();
+
     private options!: SceneOptions;
     private indexPathArray = ['Index.ets', 'Index.ts', 'Index.d.ets', 'Index.d.ts', 'index.ets', 'index.ts', 'index.d.ets', 'index.d.ts'];
 
@@ -207,6 +209,7 @@ export class Scene {
             }
         });
 
+        this.fileLanguages = sceneConfig.getFileLanguages();
     }
 
     private parseBuildProfile(): void {
@@ -285,7 +288,10 @@ export class Scene {
         for (const file of this.getFiles()) {
             for (const cls of ModelUtils.getAllClassesInFile(file)) {
                 buildDefaultConstructor(cls);
-                addInitInConstructor(cls);
+                const constructor = cls.getMethodWithName(CONSTRUCTOR_NAME);
+                if (constructor !== null) {
+                    addInitInConstructor(constructor);
+                }
             }
         }
     }
@@ -316,7 +322,7 @@ export class Scene {
         this.projectFiles.forEach((file) => {
             logger.info('=== parse file:', file);
             try {
-                const arkFile: ArkFile = new ArkFile();
+                const arkFile: ArkFile = new ArkFile(FileUtils.getFileLanguage(file, this.fileLanguages));
                 arkFile.setScene(this);
                 buildArkFileFromFile(file, this.realProjectDir, arkFile, this.projectName);
                 this.filesMap.set(arkFile.getFileSignature().toMapKey(), arkFile);
@@ -347,7 +353,7 @@ export class Scene {
             return;
         }
         try {
-            const arkFile = new ArkFile();
+            const arkFile = new ArkFile(FileUtils.getFileLanguage(projectFile, this.fileLanguages));
             arkFile.setScene(this);
             buildArkFileFromFile(projectFile, this.getRealProjectDir(), arkFile, this.getProjectName());
             for (const [modulePath, moduleName] of this.modulePath2NameMap) {
@@ -559,7 +565,7 @@ export class Scene {
         allFiles.forEach((file) => {
             logger.info('=== parse sdk file:', file);
             try {
-                const arkFile: ArkFile = new ArkFile();
+                const arkFile: ArkFile = new ArkFile(FileUtils.getFileLanguage(file, this.fileLanguages));
                 arkFile.setScene(this);
                 buildArkFileFromFile(file, path.normalize(sdkPath), arkFile, sdkName);
                 ModelUtils.getAllClassesInFile(arkFile).forEach(cls => {
@@ -761,6 +767,10 @@ export class Scene {
      */
     public getFiles(): ArkFile[] {
         return Array.from(this.filesMap.values());
+    }
+
+    public getFileLanguages(): Map<string, Language> {
+        return this.fileLanguages;
     }
 
     public getSdkArkFiles(): ArkFile[] {
@@ -1373,7 +1383,7 @@ export class ModuleScene {
         getAllFiles(this.modulePath, supportFileExts, this.projectScene.getOptions().ignoreFileNames).forEach((file) => {
             logger.info('=== parse file:', file);
             try {
-                const arkFile: ArkFile = new ArkFile();
+                const arkFile: ArkFile = new ArkFile(FileUtils.getFileLanguage(file, this.projectScene.getFileLanguages()));
                 arkFile.setScene(this.projectScene);
                 arkFile.setModuleScene(this);
                 buildArkFileFromFile(file, this.projectScene.getRealProjectDir(), arkFile,

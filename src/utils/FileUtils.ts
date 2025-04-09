@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -18,6 +18,7 @@ import path from 'path';
 import Logger, { LOG_MODULE_TYPE } from './logger';
 import { transfer2UnixPath } from './pathTransfer';
 import { OH_PACKAGE_JSON5 } from '../core/common/EtsConst';
+import { Language } from '../core/model/ArkFile';
 
 const logger = Logger.getLogger(LOG_MODULE_TYPE.ARKANALYZER, 'FileUtils');
 
@@ -77,6 +78,20 @@ export class FileUtils {
         return moduleMap;
     }
 
+    public static getFileLanguage(file: string, fileTags?: Map<string, Language>): Language {
+        if (fileTags && fileTags.has(file)) {
+            return fileTags.get(file) as Language;
+        }
+        const extension = path.extname(file).toLowerCase();
+        switch (extension) {
+            case '.ts':
+                return Language.TYPESCRIPT;
+            case '.ets':
+                return Language.ARKTS1_1;
+            default:
+                return Language.UNKNOWN;
+        }
+    }
 }
 
 export class ModulePath {

@@ -13,16 +13,11 @@
  * limitations under the License.
  */
 
-import {
-    AliasTypeSignature,
-    ClassSignature,
-    MethodSignature,
-    NamespaceSignature,
-} from '../model/ArkSignature';
+import { AliasTypeSignature, ClassSignature, MethodSignature, NamespaceSignature, } from '../model/ArkSignature';
 import { ArkExport, ExportType } from '../model/ArkExport';
 import { MODIFIER_TYPE_MASK, ModifierType } from '../model/ArkBaseModel';
 import {
-    ANY_KEYWORD,
+    ANY_KEYWORD, BIGINT_KEYWORD,
     BOOLEAN_KEYWORD,
     NEVER_KEYWORD,
     NULL_KEYWORD,
@@ -161,6 +156,22 @@ export class NumberType extends PrimitiveType {
     }
 }
 
+/**
+ * bigint type
+ * @category core/base/type
+ */
+export class BigIntType extends PrimitiveType {
+    private static readonly INSTANCE = new BigIntType();
+
+    private constructor() {
+        super(BIGINT_KEYWORD);
+    }
+
+    public static getInstance() {
+        return this.INSTANCE;
+    }
+}
+
 export class StringType extends PrimitiveType {
     private static readonly INSTANCE = new StringType();
 
@@ -224,7 +235,7 @@ export class LiteralType extends PrimitiveType {
         return this.literalName;
     }
 
-    public getTypeString():string {
+    public getTypeString(): string {
         return this.literalName.toString();
     }
 }
@@ -656,7 +667,7 @@ export class GenericType extends Type {
     private name: string;
     private defaultType?: Type;
     private constraint?: Type;
-    private index?: number;
+    private index: number = 0;
 
     constructor(name: string, defaultType?: Type, constraint?: Type) {
         super();

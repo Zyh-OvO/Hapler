@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -19,7 +19,7 @@ import path from 'path';
 import { ArkIRFilePrinter } from '../../../src/save/arkir/ArkIRFilePrinter';
 
 const CASE1_EXPECT = `class %dflt {
-  forLoopTest() {
+  forLoopTest(): void {
     label0:
       this = this: @save/basic.ts: %dflt
       %0 = new @%unk/%unk: Person
@@ -32,7 +32,7 @@ const CASE1_EXPECT = `class %dflt {
       if i < 10 goto label2 label3
 
     label2:
-      %1 = myPerson.<@%unk/%unk: .age>
+      %1 = myPerson.<@%unk/%unk: Person.age>
       newAge = %1 + i
       instanceinvoke logger.<@%unk/%unk: .info()>(newAge)
       i = i + 1
@@ -40,10 +40,9 @@ const CASE1_EXPECT = `class %dflt {
 
     label3:
       return
-
   }
 
-  controlTest() {
+  controlTest(): void {
     label0:
       this = this: @save/basic.ts: %dflt
       %0 = newarray (number)[5]
@@ -136,25 +135,25 @@ const CASE1_EXPECT = `class %dflt {
     label17:
       k = 0
       goto label11
-
   }
 
-  export classMethodTest() {
-    this = this: @save/basic.ts: %dflt
-    %0 = new @%unk/%unk: Person
-    instanceinvoke %0.<@%unk/%unk: Person.constructor()>(10)
-    notPerson = %0
-    %1 = new @%unk/%unk: Map
-    instanceinvoke %1.<@%unk/%unk: Map.constructor()>()
-    x = %1
-    %2 = new @%unk/%unk: Error
-    instanceinvoke %2.<@%unk/%unk: Error.constructor()>()
-    z = %2
-    y = staticinvoke <@%unk/%unk: .controlTest()>()
-    a = notPerson.<@%unk/%unk: .age>
-    instanceinvoke notPerson.<@%unk/%unk: .growOld()>()
-    instanceinvoke Person.<@%unk/%unk: .wooooof()>()
-    return
+  export classMethodTest(): void {
+    label0:
+      this = this: @save/basic.ts: %dflt
+      %0 = new @%unk/%unk: Person
+      instanceinvoke %0.<@%unk/%unk: Person.constructor()>(10)
+      notPerson = %0
+      %1 = new @%unk/%unk: Map
+      instanceinvoke %1.<@%unk/%unk: Map.constructor()>()
+      x = %1
+      %2 = new @%unk/%unk: Error
+      instanceinvoke %2.<@%unk/%unk: Error.constructor()>()
+      z = %2
+      y = staticinvoke <@%unk/%unk: .controlTest()>()
+      a = notPerson.<@%unk/%unk: Person.age>
+      instanceinvoke notPerson.<@%unk/%unk: Person.growOld()>()
+      instanceinvoke Person.<@%unk/%unk: .wooooof()>()
+      return
   }
 
   export foo(x: number): number {
@@ -175,61 +174,64 @@ const CASE1_EXPECT = `class %dflt {
 
     label3:
       return y
-
   }
 
-  export listParameters(u: number, v: number, w: string): @save/basic.ts: %AC$0 {
-    u = parameter0: number
-    v = parameter1: number
-    w = parameter2: string
-    this = this: @save/basic.ts: %dflt
-    %0 = new @save/basic.ts: %AC$%dflt$listParameters$9
-    instanceinvoke %0.<@save/basic.ts: %AC$%dflt$listParameters$9.constructor()>()
-    return %0
+  export listParameters(u: number, v: number, w: string): @save/basic.ts: %AC0 {
+    label0:
+      u = parameter0: number
+      v = parameter1: number
+      w = parameter2: string
+      this = this: @save/basic.ts: %dflt
+      %0 = new @save/basic.ts: %AC9$%dflt.listParameters
+      instanceinvoke %0.<@save/basic.ts: %AC9$%dflt.listParameters.constructor()>()
+      return %0
   }
 
-  deleteTest() {
-    this = this: @save/basic.ts: %dflt
-    %0 = new @save/basic.ts: %AC$%dflt$deleteTest$11
-    instanceinvoke %0.<@save/basic.ts: %AC$%dflt$deleteTest$11.constructor()>()
-    x = %0
-    bbb = x.<@%unk/%unk: .b>
-    %1 = delete x.<@%unk/%unk: .a>
-    %2 = delete bbb[0]
-    instanceinvoke logger.<@%unk/%unk: .info()>(x)
-    %3 = delete x
-    return
+  deleteTest(): void {
+    label0:
+      this = this: @save/basic.ts: %dflt
+      %0 = new @save/basic.ts: %AC11$%dflt.deleteTest
+      instanceinvoke %0.<@save/basic.ts: %AC11$%dflt.deleteTest.constructor()>()
+      x = %0
+      bbb = x.<@save/basic.ts: %AC10.b>
+      %1 = delete x.<@save/basic.ts: %AC10.a>
+      %2 = delete bbb[0]
+      instanceinvoke logger.<@%unk/%unk: .info()>(x)
+      %3 = delete x
+      return
   }
 
-  async * yieldTest() {
-    this = this: @save/basic.ts: %dflt
-    %0 = yield 1
-    %1 = yield 2
-    %2 = yield 3
-    return
+  async * yieldTest(): unknown {
+    label0:
+      this = this: @save/basic.ts: %dflt
+      %0 = yield 1
+      %1 = yield 2
+      %2 = yield 3
+      return
   }
 
-  %dflt() {
-    this = this: @save/basic.ts: %dflt
-    %0 = new @save/basic.ts: %AC$%dflt$%dflt$2
-    instanceinvoke %0.<@save/basic.ts: %AC$%dflt$%dflt$2.constructor()>()
-    staticinvoke <@%unk/%unk: .configure()>(%0)
-    logger = staticinvoke <@%unk/%unk: .getLogger()>()
-    someClass = %AC$%dflt$%dflt$8
-    %1 = new @%unk/%unk: someClass
-    instanceinvoke %1.<@%unk/%unk: someClass.constructor()>('Hello, world')
-    m = %1
-    %2 = staticinvoke <@%unk/%unk: .yieldTest()>()
-    iterator = await %2
-    x = 1
-    soo = 123
-    staticinvoke <@%unk/%unk: .forLoopTest()>()
-    staticinvoke <@%unk/%unk: .controlTest()>()
-    staticinvoke <@%unk/%unk: .deleteTest()>()
-    return
+  %dflt(): void {
+    label0:
+      this = this: @save/basic.ts: %dflt
+      %0 = new @save/basic.ts: %AC2$%dflt.%dflt
+      instanceinvoke %0.<@save/basic.ts: %AC2$%dflt.%dflt.constructor()>()
+      staticinvoke <@%unk/%unk: .configure()>(%0)
+      logger = staticinvoke <@%unk/%unk: .getLogger()>()
+      someClass = %AC8$%dflt.%dflt
+      %1 = new @%unk/%unk: someClass
+      instanceinvoke %1.<@%unk/%unk: someClass.constructor()>('Hello, world')
+      m = %1
+      %2 = staticinvoke <@%unk/%unk: .yieldTest()>()
+      iterator = await %2
+      x = 1
+      soo = 123
+      staticinvoke <@%unk/%unk: .forLoopTest()>()
+      staticinvoke <@%unk/%unk: .controlTest()>()
+      staticinvoke <@%unk/%unk: .deleteTest()>()
+      return
   }
 
-  dealColor(rRGB: number, gRGB: number, bRGB: number) {
+  dealColor(rRGB: number, gRGB: number, bRGB: number): void {
     label0:
       rRGB = parameter0: number
       gRGB = parameter1: number
@@ -310,32 +312,31 @@ const CASE1_EXPECT = `class %dflt {
 
     label13:
       return
-
   }
 
-  specialString(text: string) {
-    text = parameter0: string
-    this = this: @save/basic.ts: %dflt
-    %0 = new @%unk/%unk: RegExp
-    instanceinvoke %0.<@%unk/%unk: RegExp.constructor()>('\\[\\d{2,}:\\d{2}((\\.|:)\\d{2,})\\]', 'g')
-    lrcLineRegex = %0
-    %1 = new @%unk/%unk: RegExp
-    instanceinvoke %1.<@%unk/%unk: RegExp.constructor()>('\\[\\d{2,}', 'i')
-    lrcTimeRegex1 = %1
-    %2 = new @%unk/%unk: RegExp
-    instanceinvoke %2.<@%unk/%unk: RegExp.constructor()>('\\d{2}\\.\\d{2,}', 'i')
-    lrcTimeRegex2 = %2
-    lyric = instanceinvoke text.<@%unk/%unk: .split()>('
-')
-    return
+  specialString(text: string): void {
+    label0:
+      text = parameter0: string
+      this = this: @save/basic.ts: %dflt
+      %0 = new @%unk/%unk: RegExp
+      instanceinvoke %0.<@%unk/%unk: RegExp.constructor()>('\\[\\d{2,}:\\d{2}((\\.|:)\\d{2,})\\]', 'g')
+      lrcLineRegex = %0
+      %1 = new @%unk/%unk: RegExp
+      instanceinvoke %1.<@%unk/%unk: RegExp.constructor()>('\\[\\d{2,}', 'i')
+      lrcTimeRegex1 = %1
+      %2 = new @%unk/%unk: RegExp
+      instanceinvoke %2.<@%unk/%unk: RegExp.constructor()>('\\d{2}\\.\\d{2,}', 'i')
+      lrcTimeRegex2 = %2
+      lyric = instanceinvoke text.<@%unk/%unk: .split()>('\n')
+      return
   }
 
   dotDotDotTokenTest(...args: string[]): void {
-    args = parameter0: string[]
-    this = this: @save/basic.ts: %dflt
-    return
+    label0:
+      args = parameter0: string[]
+      this = this: @save/basic.ts: %dflt
+      return
   }
-
 }
 /*
  * Copyright (c) 2024 Huawei Device Co., Ltd.
@@ -352,346 +353,464 @@ const CASE1_EXPECT = `class %dflt {
  * limitations under the License.
  */
 import {configure, getLogger} from 'log4js';
-object %AC$%dflt$%dflt$2 {
-  appenders;
-  categories;
-  %instInit() {
-    this = this: @save/basic.ts: %AC$%dflt$%dflt$2
-    %0 = new @save/basic.ts: %AC$%AC$%dflt$%dflt$2$%instInit$3
-    instanceinvoke %0.<@save/basic.ts: %AC$%AC$%dflt$%dflt$2$%instInit$3.constructor()>()
-    this.<@save/basic.ts: %AC$%dflt$%dflt$2.appenders> = %0
-    %1 = new @save/basic.ts: %AC$%AC$%dflt$%dflt$2$%instInit$6
-    instanceinvoke %1.<@save/basic.ts: %AC$%AC$%dflt$%dflt$2$%instInit$6.constructor()>()
-    this.<@save/basic.ts: %AC$%dflt$%dflt$2.categories> = %1
-    return
+object %AC2$%dflt.%dflt {
+  appenders: @save/basic.ts: %AC3$%AC2$%dflt.%dflt.%instInit
+  categories: @save/basic.ts: %AC6$%AC2$%dflt.%dflt.%instInit
+
+  constructor(): @save/basic.ts: %AC2$%dflt.%dflt {
+    label0:
+      this = this: @save/basic.ts: %AC2$%dflt.%dflt
+      instanceinvoke this.<@save/basic.ts: %AC2$%dflt.%dflt.%instInit()>()
+      return this
   }
 
+  %instInit(): void {
+    label0:
+      this = this: @save/basic.ts: %AC2$%dflt.%dflt
+      %0 = new @save/basic.ts: %AC3$%AC2$%dflt.%dflt.%instInit
+      instanceinvoke %0.<@save/basic.ts: %AC3$%AC2$%dflt.%dflt.%instInit.constructor()>()
+      this.<@save/basic.ts: %AC2$%dflt.%dflt.appenders> = %0
+      %1 = new @save/basic.ts: %AC6$%AC2$%dflt.%dflt.%instInit
+      instanceinvoke %1.<@save/basic.ts: %AC6$%AC2$%dflt.%dflt.%instInit.constructor()>()
+      this.<@save/basic.ts: %AC2$%dflt.%dflt.categories> = %1
+      return
+  }
 }
-object %AC$%AC$%dflt$%dflt$2$%instInit$3 {
-  console;
-  %instInit() {
-    this = this: @save/basic.ts: %AC$%AC$%dflt$%dflt$2$%instInit$3
-    %0 = new @save/basic.ts: %AC$%AC$%AC$%dflt$%dflt$2$%instInit$3$%instInit$4
-    instanceinvoke %0.<@save/basic.ts: %AC$%AC$%AC$%dflt$%dflt$2$%instInit$3$%instInit$4.constructor()>()
-    this.<@save/basic.ts: %AC$%AC$%dflt$%dflt$2$%instInit$3.console> = %0
-    return
+object %AC3$%AC2$%dflt.%dflt.%instInit {
+  console: @save/basic.ts: %AC4$%AC3$%AC2$%dflt.%dflt.%instInit.%instInit
+
+  constructor(): @save/basic.ts: %AC3$%AC2$%dflt.%dflt.%instInit {
+    label0:
+      this = this: @save/basic.ts: %AC3$%AC2$%dflt.%dflt.%instInit
+      instanceinvoke this.<@save/basic.ts: %AC3$%AC2$%dflt.%dflt.%instInit.%instInit()>()
+      return this
   }
 
+  %instInit(): void {
+    label0:
+      this = this: @save/basic.ts: %AC3$%AC2$%dflt.%dflt.%instInit
+      %0 = new @save/basic.ts: %AC4$%AC3$%AC2$%dflt.%dflt.%instInit.%instInit
+      instanceinvoke %0.<@save/basic.ts: %AC4$%AC3$%AC2$%dflt.%dflt.%instInit.%instInit.constructor()>()
+      this.<@save/basic.ts: %AC3$%AC2$%dflt.%dflt.%instInit.console> = %0
+      return
+  }
 }
-object %AC$%AC$%AC$%dflt$%dflt$2$%instInit$3$%instInit$4 {
-  type;
-  layout;
-  %instInit() {
-    this = this: @save/basic.ts: %AC$%AC$%AC$%dflt$%dflt$2$%instInit$3$%instInit$4
-    this.<@save/basic.ts: %AC$%AC$%AC$%dflt$%dflt$2$%instInit$3$%instInit$4.type> = 'console'
-    %0 = new @save/basic.ts: %AC$%AC$%AC$%AC$%dflt$%dflt$2$%instInit$3$%instInit$4$%instInit$5
-    instanceinvoke %0.<@save/basic.ts: %AC$%AC$%AC$%AC$%dflt$%dflt$2$%instInit$3$%instInit$4$%instInit$5.constructor()>()
-    this.<@save/basic.ts: %AC$%AC$%AC$%dflt$%dflt$2$%instInit$3$%instInit$4.layout> = %0
-    return
+object %AC4$%AC3$%AC2$%dflt.%dflt.%instInit.%instInit {
+  type: string
+  layout: @save/basic.ts: %AC5$%AC4$%AC3$%AC2$%dflt.%dflt.%instInit.%instInit.%instInit
+
+  constructor(): @save/basic.ts: %AC4$%AC3$%AC2$%dflt.%dflt.%instInit.%instInit {
+    label0:
+      this = this: @save/basic.ts: %AC4$%AC3$%AC2$%dflt.%dflt.%instInit.%instInit
+      instanceinvoke this.<@save/basic.ts: %AC4$%AC3$%AC2$%dflt.%dflt.%instInit.%instInit.%instInit()>()
+      return this
   }
 
+  %instInit(): void {
+    label0:
+      this = this: @save/basic.ts: %AC4$%AC3$%AC2$%dflt.%dflt.%instInit.%instInit
+      this.<@save/basic.ts: %AC4$%AC3$%AC2$%dflt.%dflt.%instInit.%instInit.type> = 'console'
+      %0 = new @save/basic.ts: %AC5$%AC4$%AC3$%AC2$%dflt.%dflt.%instInit.%instInit.%instInit
+      instanceinvoke %0.<@save/basic.ts: %AC5$%AC4$%AC3$%AC2$%dflt.%dflt.%instInit.%instInit.%instInit.constructor()>()
+      this.<@save/basic.ts: %AC4$%AC3$%AC2$%dflt.%dflt.%instInit.%instInit.layout> = %0
+      return
+  }
 }
-object %AC$%AC$%AC$%AC$%dflt$%dflt$2$%instInit$3$%instInit$4$%instInit$5 {
-  type;
-  pattern;
-  %instInit() {
-    this = this: @save/basic.ts: %AC$%AC$%AC$%AC$%dflt$%dflt$2$%instInit$3$%instInit$4$%instInit$5
-    this.<@save/basic.ts: %AC$%AC$%AC$%AC$%dflt$%dflt$2$%instInit$3$%instInit$4$%instInit$5.type> = 'pattern'
-    this.<@save/basic.ts: %AC$%AC$%AC$%AC$%dflt$%dflt$2$%instInit$3$%instInit$4$%instInit$5.pattern> = '[%d] [%p] [%z] [ArkAnalyzer] - %m'
-    return
+object %AC5$%AC4$%AC3$%AC2$%dflt.%dflt.%instInit.%instInit.%instInit {
+  type: string
+  pattern: string
+
+  constructor(): @save/basic.ts: %AC5$%AC4$%AC3$%AC2$%dflt.%dflt.%instInit.%instInit.%instInit {
+    label0:
+      this = this: @save/basic.ts: %AC5$%AC4$%AC3$%AC2$%dflt.%dflt.%instInit.%instInit.%instInit
+      instanceinvoke this.<@save/basic.ts: %AC5$%AC4$%AC3$%AC2$%dflt.%dflt.%instInit.%instInit.%instInit.%instInit()>()
+      return this
   }
 
+  %instInit(): void {
+    label0:
+      this = this: @save/basic.ts: %AC5$%AC4$%AC3$%AC2$%dflt.%dflt.%instInit.%instInit.%instInit
+      this.<@save/basic.ts: %AC5$%AC4$%AC3$%AC2$%dflt.%dflt.%instInit.%instInit.%instInit.type> = 'pattern'
+      this.<@save/basic.ts: %AC5$%AC4$%AC3$%AC2$%dflt.%dflt.%instInit.%instInit.%instInit.pattern> = '[%d] [%p] [%z] [ArkAnalyzer] - %m'
+      return
+  }
 }
-object %AC$%AC$%dflt$%dflt$2$%instInit$6 {
-  default;
-  %instInit() {
-    this = this: @save/basic.ts: %AC$%AC$%dflt$%dflt$2$%instInit$6
-    %0 = new @save/basic.ts: %AC$%AC$%AC$%dflt$%dflt$2$%instInit$6$%instInit$7
-    instanceinvoke %0.<@save/basic.ts: %AC$%AC$%AC$%dflt$%dflt$2$%instInit$6$%instInit$7.constructor()>()
-    this.<@save/basic.ts: %AC$%AC$%dflt$%dflt$2$%instInit$6.default> = %0
-    return
+object %AC6$%AC2$%dflt.%dflt.%instInit {
+  default: @save/basic.ts: %AC7$%AC6$%AC2$%dflt.%dflt.%instInit.%instInit
+
+  constructor(): @save/basic.ts: %AC6$%AC2$%dflt.%dflt.%instInit {
+    label0:
+      this = this: @save/basic.ts: %AC6$%AC2$%dflt.%dflt.%instInit
+      instanceinvoke this.<@save/basic.ts: %AC6$%AC2$%dflt.%dflt.%instInit.%instInit()>()
+      return this
   }
 
+  %instInit(): void {
+    label0:
+      this = this: @save/basic.ts: %AC6$%AC2$%dflt.%dflt.%instInit
+      %0 = new @save/basic.ts: %AC7$%AC6$%AC2$%dflt.%dflt.%instInit.%instInit
+      instanceinvoke %0.<@save/basic.ts: %AC7$%AC6$%AC2$%dflt.%dflt.%instInit.%instInit.constructor()>()
+      this.<@save/basic.ts: %AC6$%AC2$%dflt.%dflt.%instInit.default> = %0
+      return
+  }
 }
-object %AC$%AC$%AC$%dflt$%dflt$2$%instInit$6$%instInit$7 {
-  appenders;
-  level;
-  enableCallStack;
-  %instInit() {
-    this = this: @save/basic.ts: %AC$%AC$%AC$%dflt$%dflt$2$%instInit$6$%instInit$7
-    %0 = newarray (string)[1]
-    %0[0] = 'console'
-    this.<@save/basic.ts: %AC$%AC$%AC$%dflt$%dflt$2$%instInit$6$%instInit$7.appenders> = %0
-    this.<@save/basic.ts: %AC$%AC$%AC$%dflt$%dflt$2$%instInit$6$%instInit$7.level> = 'info'
-    this.<@save/basic.ts: %AC$%AC$%AC$%dflt$%dflt$2$%instInit$6$%instInit$7.enableCallStack> = false
-    return
+object %AC7$%AC6$%AC2$%dflt.%dflt.%instInit.%instInit {
+  appenders: string[]
+  level: string
+  enableCallStack: boolean
+
+  constructor(): @save/basic.ts: %AC7$%AC6$%AC2$%dflt.%dflt.%instInit.%instInit {
+    label0:
+      this = this: @save/basic.ts: %AC7$%AC6$%AC2$%dflt.%dflt.%instInit.%instInit
+      instanceinvoke this.<@save/basic.ts: %AC7$%AC6$%AC2$%dflt.%dflt.%instInit.%instInit.%instInit()>()
+      return this
   }
 
+  %instInit(): void {
+    label0:
+      this = this: @save/basic.ts: %AC7$%AC6$%AC2$%dflt.%dflt.%instInit.%instInit
+      %0 = newarray (string)[1]
+      %0[0] = 'console'
+      this.<@save/basic.ts: %AC7$%AC6$%AC2$%dflt.%dflt.%instInit.%instInit.appenders> = %0
+      this.<@save/basic.ts: %AC7$%AC6$%AC2$%dflt.%dflt.%instInit.%instInit.level> = 'info'
+      this.<@save/basic.ts: %AC7$%AC6$%AC2$%dflt.%dflt.%instInit.%instInit.enableCallStack> = false
+      return
+  }
 }
 class Person {
-  %statInit() {
-    this = this: @save/basic.ts: Person
-    return
+  x: number
+  public age: number
+  growOld: @save/basic.ts: Person.%AM0$%instInit()
+
+  %statInit(): void {
+    label0:
+      this = this: @save/basic.ts: Person
+      return
   }
 
-  x: number;
-  constructor(age: number) {
-    instanceinvoke this.<@save/basic.ts: Person.%instInit()>()
-    age = parameter0: number
-    this = this: @save/basic.ts: Person
-    return
+  constructor(age: number): @save/basic.ts: Person {
+    label0:
+      age = parameter0: number
+      this = this: @save/basic.ts: Person
+      instanceinvoke this.<@save/basic.ts: Person.%instInit()>()
+      return this
   }
 
-  growOld;
-  %AM0$%instInit() {
-    this = this: @save/basic.ts: Person
-    %0 = this.<@%unk/%unk: .age>
-    %0 = %0 + 1
-    return
+  %instInit(): void {
+    label0:
+      this = this: @save/basic.ts: Person
+      this.<@save/basic.ts: Person.x> = 0
+      this.<@save/basic.ts: Person.growOld> = %AM0$%instInit
+      return
   }
 
-  %instInit() {
-    this = this: @save/basic.ts: Person
-    this.<@save/basic.ts: Person.x> = 0
-    this.<@save/basic.ts: Person.growOld> = %AM0$%instInit
-    return
+  %AM0$%instInit(): void {
+    label0:
+      this = this: @save/basic.ts: Person
+      %0 = this.<@save/basic.ts: Person.age>
+      %0 = %0 + 1
+      return
   }
 
-  public getAge() {
-    this = this: @save/basic.ts: Person
-    %0 = this.<@%unk/%unk: .age>
-    return %0
+  public getAge(): unknown {
+    label0:
+      this = this: @save/basic.ts: Person
+      %0 = this.<@save/basic.ts: Person.age>
+      return %0
   }
 
-  static wooooof() {
-    this = this: @save/basic.ts: Person
-    instanceinvoke logger.<@%unk/%unk: .info()>('not a person sound')
-    return
+  static wooooof(): void {
+    label0:
+      this = this: @save/basic.ts: Person
+      instanceinvoke logger.<@%unk/%unk: .info()>('not a person sound')
+      return
   }
-
 }
 interface Alarm {
-  alert(): void;
+  alert(): void
 }
 interface Alarm2 {
-  alert2(): void;
+  alert2(): void
 }
 class Door {
-  %instInit() {
-    this = this: @save/basic.ts: Door
-    return
+  %instInit(): void {
+    label0:
+      this = this: @save/basic.ts: Door
+      return
   }
 
-  %statInit() {
-    this = this: @save/basic.ts: Door
-    return
+  %statInit(): void {
+    label0:
+      this = this: @save/basic.ts: Door
+      return
   }
 
+  constructor(): @save/basic.ts: Door {
+    label0:
+      this = this: @save/basic.ts: Door
+      instanceinvoke this.<@save/basic.ts: Door.%instInit()>()
+      return this
+  }
 }
 class Adder {
-  %statInit() {
-    this = this: @save/basic.ts: Adder
-    return
-  }
-
-  constructor(a: number) {
-    instanceinvoke this.<@save/basic.ts: Adder.%instInit()>()
-    a = parameter0: number
-    this = this: @save/basic.ts: Adder
-    return
-  }
-
+  public a: number
   // This function is now safe to pass around
-  add;
+  add: @save/basic.ts: Adder.%AM0$%instInit(string)
+
+  %statInit(): void {
+    label0:
+      this = this: @save/basic.ts: Adder
+      return
+  }
+
+  constructor(a: number): @save/basic.ts: Adder {
+    label0:
+      a = parameter0: number
+      this = this: @save/basic.ts: Adder
+      instanceinvoke this.<@save/basic.ts: Adder.%instInit()>()
+      return this
+  }
+
+  %instInit(): void {
+    label0:
+      this = this: @save/basic.ts: Adder
+      this.<@save/basic.ts: Adder.add> = %AM0$%instInit
+      return
+  }
+
   %AM0$%instInit(b: string): string {
-    b = parameter0: string
-    this = this: @save/basic.ts: Adder
-    %0 = this.<@%unk/%unk: .a>
-    %1 = %0 + b
-    return %1
+    label0:
+      b = parameter0: string
+      this = this: @save/basic.ts: Adder
+      %0 = this.<@save/basic.ts: Adder.a>
+      %1 = %0 + b
+      return %1
   }
-
-  %instInit() {
-    this = this: @save/basic.ts: Adder
-    this.<@save/basic.ts: Adder.add> = %AM0$%instInit
-    return
-  }
-
 }
 class ExtendedAdder extends Adder {
-  %statInit() {
-    this = this: @save/basic.ts: ExtendedAdder
-    return
-  }
-
   // Create a copy of parent before creating our own
-  private superAdd;
+  private superAdd
   // Now create our override
-  add;
+  add: @save/basic.ts: ExtendedAdder.%AM0$%instInit(string)
+
+  %statInit(): void {
+    label0:
+      this = this: @save/basic.ts: ExtendedAdder
+      return
+  }
+
+  constructor(a: number): @save/basic.ts: ExtendedAdder {
+    label0:
+      a = parameter0: number
+      this = this: @save/basic.ts: ExtendedAdder
+      staticinvoke <@save/basic.ts: ExtendedAdder.super(number)>(a)
+      instanceinvoke this.<@save/basic.ts: ExtendedAdder.%instInit()>()
+      return this
+  }
+
+  %instInit(): void {
+    label0:
+      this = this: @save/basic.ts: ExtendedAdder
+      %0 = this.<@save/basic.ts: ExtendedAdder.add>
+      this.<@save/basic.ts: ExtendedAdder.superAdd> = %0
+      this.<@save/basic.ts: ExtendedAdder.add> = %AM0$%instInit
+      return
+  }
+
   %AM0$%instInit(b: string): string {
-    b = parameter0: string
-    this = this: @save/basic.ts: ExtendedAdder
-    %0 = instanceinvoke this.<@%unk/%unk: .superAdd()>(b)
-    return %0
+    label0:
+      b = parameter0: string
+      this = this: @save/basic.ts: ExtendedAdder
+      %0 = instanceinvoke this.<@save/basic.ts: ExtendedAdder.superAdd()>(b)
+      return %0
   }
-
-  %instInit() {
-    this = this: @save/basic.ts: ExtendedAdder
-    %0 = this.<@%unk/%unk: .add>
-    this.<@save/basic.ts: ExtendedAdder.superAdd> = %0
-    this.<@save/basic.ts: ExtendedAdder.add> = %AM0$%instInit
-    return
-  }
-
 }
-typeliteral %AC$0 {
-  x: number;
-  y: number;
-  z: string;
+typeliteral %AC0 {
+  x: number
+  y: number
+  z: string
 }
-object %AC$%dflt$listParameters$9 {
-  x;
-  y;
-  z;
-  %instInit() {
-    this = this: @save/basic.ts: %AC$%dflt$listParameters$9
-    this.<@save/basic.ts: %AC$%dflt$listParameters$9.x> = u
-    this.<@save/basic.ts: %AC$%dflt$listParameters$9.y> = v
-    this.<@save/basic.ts: %AC$%dflt$listParameters$9.z> = w
-    return
+object %AC9$%dflt.listParameters {
+  x
+  y
+  z
+
+  constructor(): @save/basic.ts: %AC9$%dflt.listParameters {
+    label0:
+      this = this: @save/basic.ts: %AC9$%dflt.listParameters
+      instanceinvoke this.<@save/basic.ts: %AC9$%dflt.listParameters.%instInit()>()
+      return this
   }
 
+  %instInit(): void {
+    label0:
+      this = this: @save/basic.ts: %AC9$%dflt.listParameters
+      this.<@save/basic.ts: %AC9$%dflt.listParameters.x> = u
+      this.<@save/basic.ts: %AC9$%dflt.listParameters.y> = v
+      this.<@save/basic.ts: %AC9$%dflt.listParameters.z> = w
+      return
+  }
 }
 export class SecurityDoor extends Door implements Alarm, Alarm2 {
-  %statInit() {
-    this = this: @save/basic.ts: SecurityDoor
-    return
+  x: number
+  y: string
+  z: Person
+  public Members: @save/basic.ts: %AC1$SecurityDoor.%instInit
+
+  %statInit(): void {
+    label0:
+      this = this: @save/basic.ts: SecurityDoor
+      return
   }
 
-  x: number;
-  y: string;
-  z: Person;
   alert(): void {
-    this = this: @save/basic.ts: SecurityDoor
-    instanceinvoke logger.<@%unk/%unk: .info()>('SecurityDoor alert')
-    return
+    label0:
+      this = this: @save/basic.ts: SecurityDoor
+      instanceinvoke logger.<@%unk/%unk: .info()>('SecurityDoor alert')
+      return
   }
 
   alert2(): void {
-    this = this: @save/basic.ts: SecurityDoor
-    instanceinvoke logger.<@%unk/%unk: .info()>('SecurityDoor alert2')
-    return
+    label0:
+      this = this: @save/basic.ts: SecurityDoor
+      instanceinvoke logger.<@%unk/%unk: .info()>('SecurityDoor alert2')
+      return
   }
 
-  public Members;
-  %instInit() {
-    this = this: @save/basic.ts: SecurityDoor
-    this.<@save/basic.ts: SecurityDoor.x> = 0
-    this.<@save/basic.ts: SecurityDoor.y> = ''
-    %0 = new @%unk/%unk: Person
-    instanceinvoke %0.<@%unk/%unk: Person.constructor()>(10)
-    this.<@save/basic.ts: SecurityDoor.z> = %0
-    this.<@save/basic.ts: SecurityDoor.Members> = %AC$SecurityDoor$%instInit$1
-    return
+  %instInit(): void {
+    label0:
+      this = this: @save/basic.ts: SecurityDoor
+      this.<@save/basic.ts: SecurityDoor.x> = 0
+      this.<@save/basic.ts: SecurityDoor.y> = ''
+      %0 = new @%unk/%unk: Person
+      instanceinvoke %0.<@%unk/%unk: Person.constructor()>(10)
+      this.<@save/basic.ts: SecurityDoor.z> = %0
+      this.<@save/basic.ts: SecurityDoor.Members> = %AC1$SecurityDoor.%instInit
+      return
   }
 
-  public fooo() {
-    this = this: @save/basic.ts: SecurityDoor
-    instanceinvoke logger.<@%unk/%unk: .info()>('This is fooo!')
-    return
+  public fooo(): void {
+    label0:
+      this = this: @save/basic.ts: SecurityDoor
+      instanceinvoke logger.<@%unk/%unk: .info()>('This is fooo!')
+      return
   }
 
-  constructor(x: number, y: string) {
-    instanceinvoke this.<@save/basic.ts: SecurityDoor.%instInit()>()
-    x = parameter0: number
-    y = parameter1: string
-    this = this: @save/basic.ts: SecurityDoor
-    staticinvoke <@%unk/%unk: .super()>()
-    this.<@%unk/%unk: .x> = x
-    this.<@%unk/%unk: .y> = y
-    instanceinvoke logger.<@%unk/%unk: .info()>('This is a constrctor!')
-    return
+  constructor(x: number, y: string): @save/basic.ts: SecurityDoor {
+    label0:
+      x = parameter0: number
+      y = parameter1: string
+      this = this: @save/basic.ts: SecurityDoor
+      staticinvoke <@%unk/%unk: .super()>()
+      instanceinvoke this.<@save/basic.ts: SecurityDoor.%instInit()>()
+      this.<@save/basic.ts: SecurityDoor.x> = x
+      this.<@save/basic.ts: SecurityDoor.y> = y
+      instanceinvoke logger.<@%unk/%unk: .info()>('This is a constrctor!')
+      return this
   }
-
 }
-class %AC$SecurityDoor$%instInit$1 {
-  %instInit() {
-    this = this: @save/basic.ts: %AC$SecurityDoor$%instInit$1
-    return
+class %AC1$SecurityDoor.%instInit {
+  %instInit(): void {
+    label0:
+      this = this: @save/basic.ts: %AC1$SecurityDoor.%instInit
+      return
   }
 
-  %statInit() {
-    this = this: @save/basic.ts: %AC$SecurityDoor$%instInit$1
-    return
+  %statInit(): void {
+    label0:
+      this = this: @save/basic.ts: %AC1$SecurityDoor.%instInit
+      return
   }
 
+  constructor(): @save/basic.ts: %AC1$SecurityDoor.%instInit {
+    label0:
+      this = this: @save/basic.ts: %AC1$SecurityDoor.%instInit
+      instanceinvoke this.<@save/basic.ts: %AC1$SecurityDoor.%instInit.%instInit()>()
+      return this
+  }
 }
-class %AC$%dflt$%dflt$8<Type> {
-  %instInit() {
-    this = this: @save/basic.ts: %AC$%dflt$%dflt$8
-    return
+class %AC8$%dflt.%dflt<Type> {
+  content: Type
+
+  %instInit(): void {
+    label0:
+      this = this: @save/basic.ts: %AC8$%dflt.%dflt
+      return
   }
 
-  %statInit() {
-    this = this: @save/basic.ts: %AC$%dflt$%dflt$8
-    return
+  %statInit(): void {
+    label0:
+      this = this: @save/basic.ts: %AC8$%dflt.%dflt
+      return
   }
 
-  content: Type;
-  constructor(value: Type) {
-    instanceinvoke this.<@save/basic.ts: %AC$%dflt$%dflt$8.%instInit()>()
-    value = parameter0: Type
-    this = this: @save/basic.ts: %AC$%dflt$%dflt$8
-    this.<@%unk/%unk: .content> = value
-    return
+  constructor(value: Type): @save/basic.ts: %AC8$%dflt.%dflt {
+    label0:
+      value = parameter0: Type
+      this = this: @save/basic.ts: %AC8$%dflt.%dflt
+      instanceinvoke this.<@save/basic.ts: %AC8$%dflt.%dflt.%instInit()>()
+      this.<@save/basic.ts: %AC8$%dflt.%dflt.content> = value
+      return this
   }
-
 }
 abstract class Animal {
-  %instInit() {
-    this = this: @save/basic.ts: Animal
-    return
+  public name
+
+  %instInit(): void {
+    label0:
+      this = this: @save/basic.ts: Animal
+      return
   }
 
-  %statInit() {
-    this = this: @save/basic.ts: Animal
-    return
+  %statInit(): void {
+    label0:
+      this = this: @save/basic.ts: Animal
+      return
   }
 
-  public abstract sayHi(): void;
-  public name;
-  public constructor(name: string) {
-    instanceinvoke this.<@save/basic.ts: Animal.%instInit()>()
-    name = parameter0: string
-    this = this: @save/basic.ts: Animal
-    this.<@%unk/%unk: .name> = name
-    return
-  }
+  public abstract sayHi(): void
 
+  public constructor(name: string): @save/basic.ts: Animal {
+    label0:
+      name = parameter0: string
+      this = this: @save/basic.ts: Animal
+      instanceinvoke this.<@save/basic.ts: Animal.%instInit()>()
+      this.<@save/basic.ts: Animal.name> = name
+      return this
+  }
 }
-typeliteral %AC$10 {
-  a?: number;
-  b: number[];
+typeliteral %AC10 {
+  a?: number
+  b: number[]
 }
-object %AC$%dflt$deleteTest$11 {
-  a;
-  b;
-  %instInit() {
-    this = this: @save/basic.ts: %AC$%dflt$deleteTest$11
-    this.<@save/basic.ts: %AC$%dflt$deleteTest$11.a> = 42
-    %0 = newarray (number)[2]
-    %0[0] = 5
-    %0[1] = 100
-    this.<@save/basic.ts: %AC$%dflt$deleteTest$11.b> = %0
-    return
+object %AC11$%dflt.deleteTest {
+  a: number
+  b: number[]
+
+  constructor(): @save/basic.ts: %AC11$%dflt.deleteTest {
+    label0:
+      this = this: @save/basic.ts: %AC11$%dflt.deleteTest
+      instanceinvoke this.<@save/basic.ts: %AC11$%dflt.deleteTest.%instInit()>()
+      return this
   }
 
+  %instInit(): void {
+    label0:
+      this = this: @save/basic.ts: %AC11$%dflt.deleteTest
+      this.<@save/basic.ts: %AC11$%dflt.deleteTest.a> = 42
+      %0 = newarray (number)[2]
+      %0[0] = 5
+      %0[1] = 100
+      this.<@save/basic.ts: %AC11$%dflt.deleteTest.b> = %0
+      return
+  }
 }
 export {default};
 export interface StringValidator {
-  isAcceptable(s?: string): boolean;
-  color?: string;
-  width?: number;
+  color?: string
+  width?: number
+
+  isAcceptable(s?: string): boolean
 }
 export {ExtendedAdder as ExtAdder};
 export {ExtendedAdder};
@@ -713,6 +832,4 @@ describe('ArkIRPrinterTest', () => {
         let ir = printer.dump();
         expect(ir).eq(CASE1_EXPECT);
     });
-
-    
 });

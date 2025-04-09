@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -14,7 +14,7 @@
  */
 
 import Logger, { LOG_MODULE_TYPE } from '../../utils/logger';
-import { AbstractExpr, ArkInstanceInvokeExpr, ArkStaticInvokeExpr } from '../base/Expr';
+import { AbstractExpr, ArkInstanceInvokeExpr, ArkPtrInvokeExpr, ArkStaticInvokeExpr } from '../base/Expr';
 import { Local } from '../base/Local';
 import {
     AbstractFieldRef,
@@ -24,12 +24,12 @@ import {
     ArkParameterRef,
     ArkStaticFieldRef,
 } from '../base/Ref';
-import { ArkAliasTypeDefineStmt, ArkAssignStmt, Stmt } from '../base/Stmt';
+import { ArkAliasTypeDefineStmt, ArkAssignStmt, ArkReturnStmt, Stmt } from '../base/Stmt';
 import {
     AliasType,
     AnnotationNamespaceType,
     AnyType,
-    ArrayType,
+    ArrayType, BigIntType,
     BooleanType,
     ClassType,
     FunctionType,
@@ -38,7 +38,8 @@ import {
     NeverType,
     NullType,
     NumberType,
-    StringType, TupleType,
+    StringType,
+    TupleType,
     Type,
     UnclearReferenceType,
     UndefinedType,
@@ -53,16 +54,28 @@ import { ArkField } from '../model/ArkField';
 import { Value } from '../base/Value';
 import { Constant } from '../base/Constant';
 import { ArkNamespace } from '../model/ArkNamespace';
-import { ALL, CONSTRUCTOR_NAME, SUPER_NAME } from './TSConst';
+import {
+    ALL, ANY_KEYWORD, BIGINT_KEYWORD,
+    BOOLEAN_KEYWORD,
+    CONSTRUCTOR_NAME,
+    GLOBAL_THIS_NAME, NEVER_KEYWORD, NULL_KEYWORD,
+    NUMBER_KEYWORD,
+    PROMISE,
+    STRING_KEYWORD,
+    SUPER_NAME,
+    THIS_NAME, UNDEFINED_KEYWORD, VOID_KEYWORD,
+} from './TSConst';
 import { ModelUtils } from './ModelUtils';
 import { Builtin } from './Builtin';
-import { MethodSignature } from '../model/ArkSignature';
+import { MethodSignature, MethodSubSignature, NamespaceSignature } from '../model/ArkSignature';
 import { INSTANCE_INIT_METHOD_NAME, LEXICAL_ENV_NAME_PREFIX, UNKNOWN_FILE_NAME } from './Const';
 import { EMPTY_STRING } from './ValueUtil';
 import { ImportInfo } from '../model/ArkImport';
 import { MethodParameter } from '../model/builder/ArkMethodBuilder';
 import { IRInference } from './IRInference';
 import { AbstractTypeExpr, KeyofTypeExpr, TypeQueryExpr } from '../base/TypeExpr';
+import { SdkUtils } from './SdkUtils';
+import { ModifierType } from '../model/ArkBaseModel';
 
 const logger = Logger.getLogger(LOG_MODULE_TYPE.ARKANALYZER, 'TypeInference');
 
@@ -76,10 +89,7 @@ export class TypeInference {
             arkClass.getMethodWithName(CONSTRUCTOR_NAME);
         for (const stmt of stmts) {
             if (method) {
-                this.resolveTypeExprsInStmt(stmt, method);
-                this.resolveExprsInStmt(stmt, method);
-                this.resolveFieldRefsInStmt(stmt, method);
-                this.resolveArkAssignStmt(stmt, method);
+                this.resolveStmt(stmt, method);
             }
         }
         const beforeType = arkField.getType();
@@ -165,20 +175,30 @@ export class TypeInference {
             s.getMethodSubSignature().getParameters().forEach(p => {
                 this.inferParameterType(p, arkMethod);
             });
-            this.inferSignatureReturnType(s, arkMethod);
         });
         const body = arkMethod.getBody();
         if (!body) {
+            signatures.forEach(s => this.inferSignatureReturnType(s, arkMethod));
             return;
         }
         const cfg = body.getCfg();
         for (const block of cfg.getBlocks()) {
             for (const stmt of block.getStmts()) {
-                this.resolveTypeExprsInStmt(stmt, arkMethod);
-                this.resolveExprsInStmt(stmt, arkMethod);
-                this.resolveFieldRefsInStmt(stmt, arkMethod);
-                this.resolveArkAssignStmt(stmt, arkMethod);
+                this.resolveStmt(stmt, arkMethod);
             }
+        }
+        signatures.forEach(s => this.inferSignatureReturnType(s, arkMethod));
+    }
+
+    private static resolveStmt(stmt: Stmt, arkMethod: ArkMethod): void {
+        try {
+            this.resolveTypeExprsInStmt(stmt, arkMethod);
+            this.resolveExprsInStmt(stmt, arkMethod);
+            this.resolveFieldRefsInStmt(stmt, arkMethod);
+            this.resolveArkAssignStmt(stmt, arkMethod);
+            this.resolveArkReturnStmt(stmt, arkMethod);
+        } catch (e) {
+            logger.warn('stmt is not correct: ' + stmt.toString());
         }
     }
 
@@ -207,7 +227,8 @@ export class TypeInference {
     private static resolveExprsInStmt(stmt: Stmt, arkMethod: ArkMethod): void {
         for (const expr of stmt.getExprs()) {
             const newExpr = expr.inferType(arkMethod);
-            if (stmt.containsInvokeExpr() && expr instanceof ArkInstanceInvokeExpr && newExpr instanceof ArkStaticInvokeExpr) {
+            if (stmt.containsInvokeExpr() && ((expr instanceof ArkInstanceInvokeExpr && newExpr instanceof ArkStaticInvokeExpr) ||
+                newExpr instanceof ArkPtrInvokeExpr)) {
                 stmt.replaceUse(expr, newExpr);
             }
         }
@@ -290,18 +311,20 @@ export class TypeInference {
         }
         const arkClass = arkMethod.getDeclaringArkClass();
         const rightOp = stmt.getRightOp();
+        if (rightOp instanceof Local && rightOp.getType() instanceof UnknownType) {
+            IRInference.inferLocal(rightOp, arkMethod);
+        }
         let rightType: Type | null | undefined = rightOp.getType();
         if (this.isUnclearType(rightType)) {
             rightType = this.inferUnclearedType(rightType, arkClass);
             if (rightType) {
                 this.setValueType(rightOp, rightType);
-            } else {
-                if (rightOp instanceof Local) {
-                    IRInference.inferLocal(rightOp, arkMethod);
-                    rightType = rightOp.getType();
-                }
             }
         }
+        TypeInference.resolveLeftOp(stmt, arkClass, rightType, arkMethod);
+    }
+
+    private static resolveLeftOp(stmt: ArkAssignStmt, arkClass: ArkClass, rightType: Type | null | undefined, arkMethod: ArkMethod): void {
         const leftOp = stmt.getLeftOp();
         let leftType: Type | null | undefined = leftOp.getType();
         if (this.isUnclearType(leftType)) {
@@ -311,6 +334,8 @@ export class TypeInference {
             } else if (newLeftType) {
                 leftType = newLeftType;
             }
+        } else if (leftOp instanceof Local && leftOp.getName() === THIS_NAME) {
+            leftType = rightType;
         }
         if (leftType && !this.isUnclearType(leftType)) {
             this.setValueType(leftOp, leftType);
@@ -322,6 +347,12 @@ export class TypeInference {
             }
             if (rightType) {
                 IRInference.inferRightWithSdkType(leftType, rightType, arkClass);
+            }
+            if (leftOp instanceof AbstractFieldRef) {
+                const declaringSignature = leftOp.getFieldSignature().getDeclaringSignature();
+                if (declaringSignature instanceof NamespaceSignature && declaringSignature.getNamespaceName() === GLOBAL_THIS_NAME) {
+                    SdkUtils.computeGlobalThis(leftOp, arkMethod);
+                }
             }
         }
     }
@@ -339,13 +370,15 @@ export class TypeInference {
         if (!type || type instanceof UnknownType || type instanceof UnclearReferenceType
             || type instanceof NullType || type instanceof UndefinedType) {
             return true;
-        } else if (type instanceof ClassType
-            && type.getClassSignature().getDeclaringFileSignature().getFileName() === UNKNOWN_FILE_NAME) {
+        } else if (type instanceof ClassType && (type.getClassSignature().getDeclaringFileSignature().getFileName() === UNKNOWN_FILE_NAME ||
+            (type.getClassSignature().getDeclaringFileSignature().getFileName() === Builtin.DUMMY_FILE_NAME &&
+                type.getRealGenericTypes()?.find(t => t instanceof GenericType)))) {
             return true;
         } else if (type instanceof UnionType || type instanceof IntersectionType || type instanceof TupleType) {
             return !!type.getTypes().find(t => this.hasUnclearReferenceType(t));
         } else if (type instanceof ArrayType) {
-            return this.hasUnclearReferenceType(type.getBaseType());
+            const baseType = type.getBaseType();
+            return this.hasUnclearReferenceType(baseType) || baseType instanceof AnyType || baseType instanceof GenericType;
         } else if (type instanceof AliasType) {
             return this.isUnclearType(type.getOriginalType());
         } else if (type instanceof KeyofTypeExpr) {
@@ -390,22 +423,24 @@ export class TypeInference {
     // Deal only with simple situations
     public static buildTypeFromStr(typeStr: string): Type {
         switch (typeStr) {
-            case 'boolean':
+            case BOOLEAN_KEYWORD:
                 return BooleanType.getInstance();
-            case 'number':
+            case NUMBER_KEYWORD:
                 return NumberType.getInstance();
-            case 'string':
+            case STRING_KEYWORD:
                 return StringType.getInstance();
-            case 'undefined':
+            case UNDEFINED_KEYWORD:
                 return UndefinedType.getInstance();
-            case 'null':
+            case NULL_KEYWORD:
                 return NullType.getInstance();
-            case 'any':
+            case ANY_KEYWORD:
                 return AnyType.getInstance();
-            case 'void':
+            case VOID_KEYWORD:
                 return VoidType.getInstance();
-            case 'never':
+            case NEVER_KEYWORD:
                 return NeverType.getInstance();
+            case BIGINT_KEYWORD:
+                return BigIntType.getInstance();
             case 'RegularExpression': {
                 const classSignature = Builtin.REGEXP_CLASS_SIGNATURE;
                 return new ClassType(classSignature);
@@ -427,13 +462,17 @@ export class TypeInference {
 
     private static inferParameterType(param: MethodParameter, arkMethod: ArkMethod): void {
         let pType = param.getType();
-        const type = TypeInference.inferUnclearedType(pType, arkMethod.getDeclaringArkClass());
+        const arkClass = arkMethod.getDeclaringArkClass();
+        let type;
+        if (pType instanceof AbstractTypeExpr) {
+            pType.inferType(arkMethod);
+        } else if (param.getName() === 'value' && arkClass.hasComponentDecorator() && arkMethod.getName() === CONSTRUCTOR_NAME) {
+            type = this.parseArkExport2Type(arkClass);
+        } else {
+            type = TypeInference.inferUnclearedType(pType, arkClass);
+        }
         if (type) {
             param.setType(type);
-        } else {
-            if (pType instanceof AbstractTypeExpr) {
-                pType.inferType(arkMethod);
-            }
         }
     }
 
@@ -462,20 +501,35 @@ export class TypeInference {
         if (newReturnType) {
             oldSignature.getMethodSubSignature().setReturnType(newReturnType);
         } else if (arkMethod.getBody()) {
-            const typeMap: Map<string, Type> = new Map();
-            for (let returnValue of arkMethod.getReturnValues()) {
-                const type = returnValue.getType();
-                if (type instanceof UnionType) {
-                    type.flatType().filter(t => !TypeInference.isUnclearType(t)).forEach(t => typeMap.set(t.toString(), t));
-                } else if (!TypeInference.isUnclearType(type)) {
-                    typeMap.set(type.toString(), type);
-                }
-            }
-            if (typeMap.size > 0) {
-                const types: Type[] = Array.from(typeMap.values());
-                oldSignature.getMethodSubSignature().setReturnType(types.length === 1 ? types[0] : new UnionType(types));
+            const returnType = TypeInference.inferReturnType(arkMethod);
+            if (returnType) {
+                oldSignature.getMethodSubSignature().setReturnType(returnType);
             }
         }
+    }
+
+    private static inferReturnType(arkMethod: ArkMethod): Type | null {
+        const typeMap: Map<string, Type> = new Map();
+        for (let returnValue of arkMethod.getReturnValues()) {
+            const type = returnValue.getType();
+            if (type instanceof UnionType) {
+                type.flatType().filter(t => !TypeInference.isUnclearType(t)).forEach(t => typeMap.set(t.toString(), t));
+            } else if (!TypeInference.isUnclearType(type)) {
+                typeMap.set(type.toString(), type);
+            }
+        }
+        if (typeMap.size > 0) {
+            const types: Type[] = Array.from(typeMap.values());
+            let returnType = types.length === 1 ? types[0] : new UnionType(types);
+            if (arkMethod.containsModifier(ModifierType.ASYNC)) {
+                const promise = arkMethod.getDeclaringArkFile().getScene().getSdkGlobal(PROMISE);
+                if (promise instanceof ArkClass) {
+                    returnType = new ClassType(promise.getSignature(), [returnType]);
+                }
+            }
+            return returnType;
+        }
+        return null;
     }
 
     public static inferGenericType(types: GenericType[] | undefined, arkClass: ArkClass) {
@@ -511,7 +565,7 @@ export class TypeInference {
         if (urType.getName() === Builtin.ARRAY) {
             return new ArrayType(realTypes[0] ?? AnyType.getInstance(), 1);
         }
-        let type = this.inferUnclearRefName(urType.getName(), arkClass);
+        const type = this.inferUnclearRefName(urType.getName(), arkClass);
         return type ? this.replaceTypeWithReal(type, realTypes) : null;
     }
 
@@ -588,10 +642,6 @@ export class TypeInference {
             if (!arkClass) {
                 return propertyAndType;
             }
-            if (arkClass.isAnonymousClass()) {
-                const fieldType = this.inferUnclearRefName(fieldName, arkClass);
-                return fieldType ? [null, fieldType] : null;
-            }
             const property = ModelUtils.findPropertyInClass(fieldName, arkClass);
             let propertyType: Type | null = null;
             if (property instanceof ArkField) {
@@ -601,6 +651,9 @@ export class TypeInference {
             }
             if (propertyType) {
                 propertyAndType = [property, propertyType];
+            } else if (arkClass.isAnonymousClass()) {
+                const fieldType = this.inferUnclearRefName(fieldName, arkClass);
+                propertyAndType = fieldType ? [null, fieldType] : null;
             }
         } else if (baseType instanceof AnnotationNamespaceType) {
             const namespace = declareClass.getDeclaringArkFile().getScene().getNamespace(baseType.getNamespaceSignature());
@@ -699,7 +752,7 @@ export class TypeInference {
             return new ArrayType(replacedBaseType, type.getDimension());
         } else if (type instanceof TupleType && realTypes) {
             let replacedTypes: Type[] = [];
-            type.getTypes().forEach(t => { replacedTypes.push(this.replaceTypeWithReal(t, realTypes)) });
+            type.getTypes().forEach(t => replacedTypes.push(this.replaceTypeWithReal(t, realTypes)));
             return new TupleType(replacedTypes);
         } else if (type instanceof GenericType) {
             const realType = realTypes?.[type.getIndex()] ?? type.getDefaultType() ?? type.getConstraint();
@@ -724,7 +777,13 @@ export class TypeInference {
     }
 
 
-    public static inferFunctionType(argType: FunctionType, params: MethodParameter[] | undefined, realTypes: Type[] | undefined): void {
+    public static inferFunctionType(argType: FunctionType, paramSubSignature: MethodSubSignature | undefined, realTypes: Type[] | undefined): void {
+        const returnType = argType.getMethodSignature().getMethodSubSignature().getReturnType();
+        const declareType = paramSubSignature?.getReturnType();
+        if (declareType instanceof GenericType && realTypes && !this.isUnclearType(returnType) && !(returnType instanceof VoidType)) {
+            realTypes[declareType.getIndex()] = returnType;
+        }
+        const params = paramSubSignature?.getParameters();
         if (!params) {
             return;
         }
@@ -739,6 +798,19 @@ export class TypeInference {
                     p.setType(type);
                 }
             });
+    }
+
+    private static resolveArkReturnStmt(stmt: Stmt, arkMethod: ArkMethod): void {
+        if (!(stmt instanceof ArkReturnStmt)) {
+            return;
+        }
+        let returnType: Type | undefined = arkMethod.getSignature().getType();
+        if (returnType instanceof ClassType && returnType.getClassSignature().getClassName() === PROMISE) {
+            returnType = returnType.getRealGenericTypes()?.at(0);
+        }
+        if (returnType) {
+            IRInference.inferRightWithSdkType(returnType, stmt.getOp().getType(), arkMethod.getDeclaringArkClass());
+        }
     }
 
 }

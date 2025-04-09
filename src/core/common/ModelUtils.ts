@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -37,11 +37,20 @@ import path from 'path';
 import { Sdk } from '../../Config';
 import { ALL, DEFAULT, THIS_NAME } from './TSConst';
 import { buildDefaultExportInfo } from '../model/builder/ArkExportBuilder';
-import { AnnotationNamespaceType, ClassType, FunctionType, Type, UnclearReferenceType, UnknownType } from '../base/Type';
+import {
+    AnnotationNamespaceType,
+    ClassType,
+    FunctionType,
+    Type,
+    UnclearReferenceType,
+    UnknownType
+} from '../base/Type';
 import { Scene } from '../../Scene';
 import { DEFAULT_ARK_CLASS_NAME, DEFAULT_ARK_METHOD_NAME, NAME_DELIMITER, TEMP_LOCAL_PREFIX } from './Const';
 import { EMPTY_STRING } from './ValueUtil';
 import { ArkBaseModel } from '../model/ArkBaseModel';
+import { ArkAssignStmt } from '../base/Stmt';
+import { ClosureFieldRef } from '../base/Ref';
 
 export class ModelUtils {
     public static implicitArkUIBuilderMethods: Set<ArkMethod> = new Set();
@@ -373,13 +382,14 @@ export class ModelUtils {
         if (name === THIS_NAME || name.startsWith(TEMP_LOCAL_PREFIX)) {
             return null;
         }
+        const parameter = arkMethod.getParameters().find(p => p.getName() === name);
+        if (parameter) {
+            return new Local(parameter.getName(), parameter.getType());
+        }
         if (times > 0) {
-            const parameter = arkMethod.getParameters().find(p => p.getName() === name);
-            if (parameter) {
-                return new Local(parameter.getName(), parameter.getType());
-            }
             const declaredLocal = arkMethod.getBody()?.getLocals().get(name);
-            if (declaredLocal && declaredLocal.getDeclaringStmt()) {
+            if (declaredLocal && declaredLocal.getDeclaringStmt() instanceof ArkAssignStmt &&
+                !((declaredLocal.getDeclaringStmt() as ArkAssignStmt).getRightOp() instanceof ClosureFieldRef)) {
                 return declaredLocal;
             }
         }
@@ -387,14 +397,18 @@ export class ModelUtils {
         if (parentName === DEFAULT_ARK_METHOD_NAME) {
             return null;
         }
-        const start = parentName.indexOf(NAME_DELIMITER);
-        let invokeMethod;
-        if (start < 0) {
-            const cls = arkMethod.getDeclaringArkClass();
-            invokeMethod = cls.getDefaultArkMethod() ?? cls.getDeclaringArkFile().getDefaultClass()?.getDefaultArkMethod();
-        } else {
-            parentName = parentName.substring(start + 1);
-            invokeMethod = arkMethod.getDeclaringArkClass().getMethodWithName(parentName);
+        let invokeMethod: ArkMethod | null | undefined = arkMethod.getOuterMethod();
+        if (!invokeMethod) {
+            const className = arkMethod.getDeclaringArkClass().getName();
+            const outerStart = className.indexOf(NAME_DELIMITER);
+            const outerEnd = className.lastIndexOf('.');
+            if (outerStart > -1 && outerEnd > -1) {
+                invokeMethod = arkMethod.getDeclaringArkFile().getClassWithName(className.substring(outerStart + 1, outerEnd))
+                    ?.getMethodWithName(className.substring(outerEnd + 1));
+            } else {
+                const cls = arkMethod.getDeclaringArkClass();
+                invokeMethod = cls.getDefaultArkMethod() ?? cls.getDeclaringArkFile().getDefaultClass()?.getDefaultArkMethod();
+            }
         }
         if (invokeMethod) {
             return this.findDeclaredLocal(local, invokeMethod, ++times);
@@ -494,7 +508,6 @@ export class ModelUtils {
 
 const logger = Logger.getLogger(LOG_MODULE_TYPE.ARKANALYZER, 'ModelUtils');
 let moduleMap: Map<string, ModulePath> | undefined;
-const fileSuffixArray = ['.ets', '.ts', '.d.ets', '.d.ts'];
 export const sdkImportMap: Map<string, ArkFile> = new Map<string, ArkFile>();
 
 /**
@@ -643,6 +656,10 @@ function getArkFileFromScene(im: FromInfo, originPath: string) {
 function getArkFileFormMap(projectName: string, filePath: string, scene: Scene): ArkFile | null {
     if (/\.e?ts$/.test(filePath)) {
         return scene.getFile(new FileSignature(projectName, filePath));
+    }
+    const fileSuffixArray = scene.getOptions().supportFileExts;
+    if (!fileSuffixArray) {
+        return null;
     }
     for (const suffix of fileSuffixArray) {
         const arkFile = scene.getFile(new FileSignature(projectName, filePath + suffix));

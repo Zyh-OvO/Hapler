@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -17,7 +17,6 @@ import { assert, describe, expect, it } from 'vitest';
 import { Scene } from '../../../../src/Scene';
 import { SceneConfig } from '../../../../src/Config';
 import path from 'path';
-import { Builtin } from '../../../../src/core/common/Builtin';
 import { Local, Stmt, Value } from '../../../../src';
 
 let config: SceneConfig = new SceneConfig();
@@ -38,16 +37,16 @@ describe("ArkMethod Test", () => {
             const hasDotDotDotToken = parameter.hasDotDotDotToken();
             expect(hasDotDotDotToken).eq(true);
         }
-    })
+    });
 
     it('test object parameter', async () => {
         let method = arkDefaultClass?.getMethodWithName('testObjectTypeParam');
         let parameter = method?.getParameters().find((param) => param.getName() == 'obj');
         if (parameter) {
             const paramTypeName = parameter.getType().toString();
-            expect(paramTypeName).eq(Builtin.OBJECT_CLASS_SIGNATURE.toString());
+            expect(paramTypeName).eq('object');
         }
-    })
+    });
 });
 
 describe('Nested Method with Function Declaration Statement', () => {
@@ -59,13 +58,12 @@ describe('Nested Method with Function Declaration Statement', () => {
        const stmts = method?.getBody()?.getCfg().getStmts();
        assert.isDefined(stmts);
        expect((stmts as Stmt[])[1].toString()).toEqual('instanceinvoke console.<@%unk/%unk: .log()>(\'This is nested function with function declaration.\')');
-       expect((stmts as Stmt[])[2].toString()).toEqual('staticinvoke <@%unk/%unk: .innerInnerFunction1()>()');
+        expect((stmts as Stmt[])[2].toString()).toEqual('staticinvoke <@method/method.ts: %dflt.%innerInnerFunction1$%innerFunction1$outerFunction1()>()');
 
        const global = method!.getBody()?.getUsedGlobals()?.get('innerInnerFunction1');
        assert.isDefined(global);
 
-       // TODO： the type should be FunctionType after inferType support
-       expect(global!.getType().toString()).toEqual('unknown');
+       expect(global!.getType().toString()).toEqual('@method/method.ts: %dflt.%innerInnerFunction1$%innerFunction1$outerFunction1()');
     });
 
     it('test nested method in nested method', async () => {
@@ -78,7 +76,10 @@ describe('Nested Method with Function Declaration Statement', () => {
             'instanceinvoke console.<@%unk/%unk: .log()>(\'This is nested function in nested function with function declaration.\')');
         const locals = method?.getBody()?.getLocals();
         assert.isDefined(locals);
-        expect((locals as Map<string, Local>).size).toEqual(2);
+        expect((locals as Map<string, Local>).size).toEqual(1);
+        const globals = method?.getBody()?.getUsedGlobals();
+        assert.isDefined(globals);
+        expect(globals!.size).toEqual(1);
     });
 
     it('test outer method', async() => {
@@ -88,13 +89,12 @@ describe('Nested Method with Function Declaration Statement', () => {
 
         const stmts = method?.getBody()?.getCfg().getStmts();
         assert.isDefined(stmts);
-        expect((stmts as Stmt[])[1].toString()).toEqual('staticinvoke <@%unk/%unk: .innerFunction1()>()');
+        expect((stmts as Stmt[])[1].toString()).toEqual('staticinvoke <@method/method.ts: %dflt.%innerFunction1$outerFunction1()>()');
 
         const global = method!.getBody()?.getUsedGlobals()?.get('innerFunction1');
         assert.isDefined(global);
 
-        // TODO： the type should be FunctionType after inferType support
-        expect(global!.getType().toString()).toEqual('unknown');
+        expect(global!.getType().toString()).toEqual('@method/method.ts: %dflt.%innerFunction1$outerFunction1()');
     });
 });
 
@@ -212,8 +212,7 @@ describe('Recursive Method', () => {
         const global = method!.getBody()?.getUsedGlobals()?.get('factorial');
         assert.isDefined(global);
 
-        // TODO： the type should be FunctionType after inferType support
-        expect(global!.getType().toString()).toEqual('unknown');
+        expect(global!.getType().toString()).toEqual('@method/method.ts: %dflt.%factorial$outerFunction5(number)');
 
         expect(method!.getReturnType().toString()).toEqual('number');
     })
@@ -257,7 +256,7 @@ describe('Nested Method in Class', () => {
 
         const stmts = outerMethod?.getBody()?.getCfg().getStmts();
         assert.isDefined(stmts);
-        expect((stmts as Stmt[])[1].toString()).toEqual('staticinvoke <@%unk/%unk: .innerFunction1()>()');
+        expect((stmts as Stmt[])[1].toString()).toEqual('staticinvoke <@method/method.ts: %dflt.%innerFunction1$outerFunction1()>()');
         expect((stmts as Stmt[])[4].toString()).toEqual('ptrinvoke <@%unk/%unk: .innerFunction2()>()');
         expect((stmts as Stmt[])[5].toString()).toEqual('ptrinvoke <@%unk/%unk: .innerFunction3()>()');
 
@@ -271,8 +270,7 @@ describe('Nested Method in Class', () => {
         innerFunction1Value = globals!.get('innerFunction1');
         assert.isDefined(innerFunction1Value);
 
-        // TODO： the type should be FunctionType after inferType support
-        expect(innerFunction1Value!.getType().toString()).toEqual('unknown');
+        expect(innerFunction1Value!.getType().toString()).toEqual('@method/method.ts: NestedTestClass.%innerFunction1$outerMethod()');
         const innerFunction2Local = locals?.get('innerFunction2');
         assert.isDefined(innerFunction2Local);
         expect(innerFunction2Local!.getType().toString()).toEqual('@method/method.ts: NestedTestClass.%AM1$outerMethod()');
@@ -281,3 +279,59 @@ describe('Nested Method in Class', () => {
         expect(innerFunction3Local!.getType().toString()).toEqual('@method/method.ts: NestedTestClass.%AM2$outerMethod()');
     });
 })
+
+describe('Optional Method', () => {
+    it('optional methods', async () => {
+        const method1 = arkFile?.getClassWithName('InterfaceA')?.getMethodWithName('optionalMethod');
+        assert.isDefined(method1);
+        assert.isNotNull(method1);
+        assert.isTrue(method1!.getQuestionToken());
+
+        const method2 = arkFile?.getClassWithName('ClassA')?.getMethodWithName('optionalMethod');
+        assert.isDefined(method2);
+        assert.isNotNull(method2);
+        assert.isTrue(method2!.getQuestionToken());
+
+        const method3 = arkFile?.getClassWithName('%AC0')?.getMethodWithName('optionalMethod');
+        assert.isDefined(method3);
+        assert.isNotNull(method3);
+        assert.isTrue(method3!.getQuestionToken());
+
+        const method4 = arkFile?.getClassWithName('%AC1')?.getMethodWithName('optionalMethod');
+        assert.isDefined(method4);
+        assert.isNotNull(method4);
+        assert.isTrue(method4!.getQuestionToken());
+    });
+
+    it('nonOptional methods', async () => {
+        const method1 = arkFile?.getDefaultClass().getMethodWithName('testDotDotDotToken');
+        assert.isDefined(method1);
+        assert.isNotNull(method1);
+        assert.isFalse(method1!.getQuestionToken());
+
+        const method2 = arkFile?.getDefaultClass().getMethodWithName('%innerFunction1$outerFunction1');
+        assert.isDefined(method2);
+        assert.isNotNull(method2);
+        assert.isFalse(method2!.getQuestionToken());
+
+        const method3 = arkFile?.getDefaultClass().getMethodWithName('%AM1$outerFunction3');
+        assert.isDefined(method3);
+        assert.isNotNull(method3);
+        assert.isFalse(method3!.getQuestionToken());
+
+        const method4 = arkFile?.getDefaultClass().getDefaultArkMethod();
+        assert.isDefined(method4);
+        assert.isNotNull(method4);
+        assert.isFalse(method4!.getQuestionToken());
+
+        const method5 = arkFile?.getClassWithName('%AC0')?.getMethodWithName('requiredMethod');
+        assert.isDefined(method5);
+        assert.isNotNull(method5);
+        assert.isFalse(method5!.getQuestionToken());
+
+        const method6 = arkFile?.getClassWithName('%AC1')?.getMethodWithName('requiredMethod');
+        assert.isDefined(method6);
+        assert.isNotNull(method6);
+        assert.isFalse(method6!.getQuestionToken());
+    });
+});

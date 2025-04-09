@@ -13,11 +13,26 @@
  * limitations under the License.
  */
 
-import { CallGraph, FuncID, CallGraphNode, CallSite, DynCallSite, CallGraphNodeKind } from '../model/CallGraph';
+import { CallGraph, CallGraphNode, CallGraphNodeKind, CallSite, DynCallSite, FuncID } from '../model/CallGraph';
 import { Scene } from '../../Scene'
-import { Stmt, ArkAssignStmt, ArkReturnStmt, ArkInvokeStmt } from '../../core/base/Stmt'
-import { AbstractExpr, AbstractInvokeExpr, ArkInstanceInvokeExpr, ArkNewArrayExpr, ArkNewExpr, ArkPtrInvokeExpr, ArkStaticInvokeExpr } from '../../core/base/Expr';
-import { AbstractFieldRef, ArkArrayRef, ArkInstanceFieldRef, ArkParameterRef, ArkStaticFieldRef, ArkThisRef } from '../../core/base/Ref';
+import { ArkAssignStmt, ArkInvokeStmt, ArkReturnStmt, Stmt } from '../../core/base/Stmt'
+import {
+    AbstractExpr,
+    AbstractInvokeExpr,
+    ArkInstanceInvokeExpr,
+    ArkNewArrayExpr,
+    ArkNewExpr,
+    ArkPtrInvokeExpr,
+    ArkStaticInvokeExpr
+} from '../../core/base/Expr';
+import {
+    AbstractFieldRef,
+    ArkArrayRef,
+    ArkInstanceFieldRef,
+    ArkParameterRef,
+    ArkStaticFieldRef,
+    ArkThisRef
+} from '../../core/base/Ref';
 import { Value } from '../../core/base/Value';
 import { ArkMethod } from '../../core/model/ArkMethod';
 import Logger, { LOG_MODULE_TYPE } from "../../utils/logger";
@@ -30,20 +45,34 @@ import { Constant } from '../../core/base/Constant';
 import { PAGStat } from '../common/Statistics';
 import { ContextID, DUMMY_CID, KLimitedContextSensitive } from './Context';
 import {
-    Pag, FuncPag, PagEdgeKind, PagLocalNode, PagNode, PagThisRefNode, IntraProceduralEdge, PagFuncNode, StorageType, StorageLinkEdgeType,
-    PagGlobalThisNode, InterFuncPag, InterProceduralEdge, PagNodeType, PagNewContainerExprNode
+    FuncPag,
+    InterFuncPag,
+    InterProceduralEdge,
+    IntraProceduralEdge,
+    Pag,
+    PagEdgeKind,
+    PagFuncNode,
+    PagGlobalThisNode,
+    PagLocalNode,
+    PagNewContainerExprNode,
+    PagNode,
+    PagNodeType,
+    PagThisRefNode,
+    StorageLinkEdgeType,
+    StorageType
 } from './Pag';
 import { GLOBAL_THIS_NAME } from '../../core/common/TSConst';
 import { IPtsCollection } from './PtsDS';
 import { UNKNOWN_FILE_NAME } from '../../core/common/Const';
 import { IsCollectionAPI, IsCollectionMapSet, IsCollectionSetAdd } from './PTAUtils';
-import { PointerAnalysisConfig } from './PointerAnalysisConfig';
+import { PointerAnalysisConfig, PtaAnalysisScale } from './PointerAnalysisConfig';
 
 const logger = Logger.getLogger(LOG_MODULE_TYPE.ARKANALYZER, 'PTA');
 
 export class CSFuncID {
     public cid: ContextID;
     public funcID: FuncID;
+
     constructor(cid: ContextID, fid: FuncID) {
         this.cid = cid;
         this.funcID = fid;
@@ -53,6 +82,7 @@ export class CSFuncID {
 export class PagBuilder {
     private pag: Pag;
     private cg: CallGraph;
+    private scale: PtaAnalysisScale;
     private funcPags: Map<FuncID, FuncPag>;
     private interFuncPags?: Map<FuncID, InterFuncPag>;
     private handledFunc: Set<string> = new Set()
@@ -68,7 +98,7 @@ export class PagBuilder {
     private cid2ThisLocalMap: Map<ContextID, NodeID> = new Map();
     private sdkMethodReturnValueMap: Map<ArkMethod, Map<ContextID, ArkNewExpr>> = new Map();
     // record the SDK API param, and create fake Values
-    private sdkMethodParamValueMap: Map<FuncID, Value[]> = new Map();
+    private methodParamValueMap: Map<FuncID, Map<number, Value>> = new Map();
     private fakeSdkMethodParamDeclaringStmt: Stmt = new ArkAssignStmt(new Local(""), new Local(""));
     private funcHandledThisRound: Set<FuncID> = new Set();
     private updatedNodesThisRound: Map<NodeID, IPtsCollection<NodeID>> = new Map()
@@ -78,9 +108,10 @@ export class PagBuilder {
     private storagePropertyMap: Map<StorageType, Map<string, Local>> = new Map();
     private externalScopeVariableMap: Map<Local, Local[]> = new Map();
 
-    constructor(p: Pag, cg: CallGraph, s: Scene, kLimit: number) {
+    constructor(p: Pag, cg: CallGraph, s: Scene, kLimit: number, scale: PtaAnalysisScale) {
         this.pag = p;
         this.cg = cg;
+        this.scale = scale;
         this.funcPags = new Map<FuncID, FuncPag>;
         this.ctx = new KLimitedContextSensitive(kLimit);
         this.scene = s;
@@ -179,50 +210,9 @@ export class PagBuilder {
                 }
 
                 // handle call
-                let ivkExpr = stmt.getInvokeExpr();
-                if (ivkExpr instanceof ArkStaticInvokeExpr) {
-                    let cs = this.cg.getCallSiteByStmt(stmt);
-                    if (cs) {
-                        // direct call is already existing in CG
-                        // TODO: API Invoke stmt has anonymous method param, how to add these param into callee
-                        fpag.addNormalCallSite(cs);
-                        if (ivkExpr.getMethodSignature().getDeclaringClassSignature()
-                            .getDeclaringFileSignature().getFileName() === UNKNOWN_FILE_NAME) {
-                            fpag.addUnknownCallSite(cs);
-                            continue;
-                        }
-                    } else {
-                        throw new Error('Can not find static callsite');
-                    }
-                } else if (ivkExpr instanceof ArkInstanceInvokeExpr || ivkExpr instanceof ArkPtrInvokeExpr) {
-                    let ptcs = this.cg.getDynCallsiteByStmt(stmt);
-                    if (ptcs) {
-                        this.addToDynamicCallSite(fpag, ptcs);
-                    }
-                }
-            } else if (stmt instanceof ArkInvokeStmt) {
-                // TODO: discuss if we need a invokeStmt
-
-                let cs = this.cg.getCallSiteByStmt(stmt);
-                if (cs) {
-                    // direct call or constructor call is already existing in CG
-                    // TODO: some ptr invoke stmt is recognized as Static invoke in tests/resources/callgraph/funPtrTest1/fnPtrTest4.ts
-                    // TODO: instance invoke(ptr invoke)
-                    if (this.cg.isUnknownMethod(cs.calleeFuncID)) {
-                        fpag.addUnknownCallSite(cs);
-                    } else {
-                        fpag.addNormalCallSite(cs);
-                    }
-
-                    continue;
-                }
-
-                let dycs = this.cg.getDynCallsiteByStmt(stmt);
-                if (dycs) {
-                    this.addToDynamicCallSite(fpag, dycs);
-                } else {
-                    throw new Error('Can not find callsite by stmt');
-                }
+                this.buildInvokeExprInAssignStmt(stmt, fpag);
+            } else if (stmt instanceof ArkInvokeStmt && this.scale === PtaAnalysisScale.WholeProgram) {
+                this.buildInvokeExprInInvokeStmt(stmt, fpag);
             } else {
                 // TODO: need handle other type of stmt?
             }
@@ -231,6 +221,55 @@ export class PagBuilder {
         this.funcPags.set(funcID, fpag);
         this.pagStat.numTotalFunction++;
         return true;
+    }
+
+    private buildInvokeExprInAssignStmt(stmt: ArkAssignStmt, fpag: FuncPag): void {
+        let ivkExpr = stmt.getInvokeExpr();
+        if (ivkExpr instanceof ArkStaticInvokeExpr) {
+            let cs = this.cg.getCallSiteByStmt(stmt);
+            if (cs) {
+                // direct call is already existing in CG
+                // TODO: API Invoke stmt has anonymous method param, how to add these param into callee
+                fpag.addNormalCallSite(cs);
+                if (ivkExpr.getMethodSignature().getDeclaringClassSignature()
+                    .getDeclaringFileSignature().getFileName() === UNKNOWN_FILE_NAME) {
+                    fpag.addUnknownCallSite(cs);
+                    return;
+                }
+            } else {
+                throw new Error('Can not find static callsite');
+            }
+        } else if (ivkExpr instanceof ArkInstanceInvokeExpr || ivkExpr instanceof ArkPtrInvokeExpr) {
+            let ptcs = this.cg.getDynCallsiteByStmt(stmt);
+            if (ptcs) {
+                this.addToDynamicCallSite(fpag, ptcs);
+            }
+        }
+    }
+
+    private buildInvokeExprInInvokeStmt(stmt: ArkInvokeStmt, fpag: FuncPag): void {
+        // TODO: discuss if we need a invokeStmt
+
+        let cs = this.cg.getCallSiteByStmt(stmt);
+        if (cs) {
+            // direct call or constructor call is already existing in CG
+            // TODO: some ptr invoke stmt is recognized as Static invoke in tests/resources/callgraph/funPtrTest1/fnPtrTest4.ts
+            // TODO: instance invoke(ptr invoke)
+            if (this.cg.isUnknownMethod(cs.calleeFuncID)) {
+                fpag.addUnknownCallSite(cs);
+            } else {
+                fpag.addNormalCallSite(cs);
+            }
+
+            return;
+        }
+
+        let dycs = this.cg.getDynCallsiteByStmt(stmt);
+        if (dycs) {
+            this.addToDynamicCallSite(fpag, dycs);
+        } else {
+            throw new Error('Can not find callsite by stmt');
+        }
     }
 
     /**
@@ -242,21 +281,61 @@ export class PagBuilder {
         if (!cgNode.isSdkMethod()) {
             return;
         }
+        let paramArr: Map<number, Value> = this.createDummyParamValue(funcID);
 
-        let args = this.cg.getArkMethodByFuncID(funcID)?.getParameters();
-        if (!args) {
-            return;
+        this.methodParamValueMap.set(funcID, paramArr);
+    }
+
+    private createDummyParamValue(funcID: FuncID, type: number = 1): Map<number, Value> {
+        let arkMethod = this.cg.getArkMethodByFuncID(funcID);
+        if (!arkMethod) {
+            return new Map();
         }
 
-        let paramArr: Value[] = [];
+        let args = arkMethod.getParameters();
+        if (!args) {
+            return new Map();
+        }
 
-        args.forEach((arg) => {
-            let argInstance: Local = new Local(arg.getName(), arg.getType());
-            argInstance.setDeclaringStmt(this.fakeSdkMethodParamDeclaringStmt);
-            paramArr.push(argInstance);
-        })
+        let paramArr: Map<number, Value> = new Map();
 
-        this.sdkMethodParamValueMap.set(funcID, paramArr);
+        if (type === 0) {
+            // heapObj
+            args.forEach((arg, index) => {
+                let paramType = arg.getType();
+                if (!(paramType instanceof ClassType)) {
+                    return;
+                    // TODO: support more type
+                }
+
+                let argInstance: ArkNewExpr = new ArkNewExpr(paramType);
+                paramArr.set(index, argInstance);
+            });
+        } else if (type === 1) {
+            // Local
+            args.forEach((arg, index) => {
+                let argInstance: Local = new Local(arg.getName(), arg.getType());
+                argInstance.setDeclaringStmt(this.fakeSdkMethodParamDeclaringStmt);
+                paramArr.set(index, argInstance);
+            });
+        }
+
+        return paramArr;
+    }
+
+    private createDummyParamPagNodes(value: Map<number, Value>, funcID: FuncID): Map<number, NodeID> {
+        let paramPagNodes: Map<number, NodeID> = new Map();
+        let method = this.cg.getArkMethodByFuncID(funcID)!;
+        if (!method || !method.getCfg()) {
+            return paramPagNodes;
+        }
+
+        value.forEach((v, index) => {
+            let paramArkExprNode = this.pag.getOrNewNode(DUMMY_CID, v, this.fakeSdkMethodParamDeclaringStmt);
+            paramPagNodes.set(index, paramArkExprNode.getID());
+        });
+
+        return paramPagNodes;
     }
 
     public buildPagFromFuncPag(funcID: FuncID, cid: ContextID) {
@@ -268,7 +347,7 @@ export class PagBuilder {
             return;
         }
 
-        this.addEdgesFromFuncPag(funcPag, cid);
+        this.addEdgesFromFuncPag(funcPag, cid, funcID);
         let interFuncPag = this.interFuncPags?.get(funcID);
         if (interFuncPag) {
             this.addEdgesFromInterFuncPag(interFuncPag, cid);
@@ -277,14 +356,19 @@ export class PagBuilder {
         this.addCallsEdgesFromFuncPag(funcPag, cid);
         this.addDynamicCallSite(funcPag, funcID);
         this.addUnknownCallSite(funcPag, funcID);
-        this.handledFunc.add(`${cid}-${funcID}`)
+        this.handledFunc.add(`${cid}-${funcID}`);
     }
 
     /// Add Pag Nodes and Edges in function
-    public addEdgesFromFuncPag(funcPag: FuncPag, cid: ContextID): boolean {
+    public addEdgesFromFuncPag(funcPag: FuncPag, cid: ContextID, funcID: FuncID): boolean {
         let inEdges = funcPag.getInternalEdges();
         if (inEdges === undefined) {
             return false;
+        }
+        let paramNodes;
+        let paramRefIndex = 0;
+        if (this.scale === PtaAnalysisScale.MethodLevel) {
+            paramNodes = this.createDummyParamPagNodes(this.createDummyParamValue(funcID, 0), funcID);
         }
 
         for (let e of inEdges) {
@@ -296,6 +380,16 @@ export class PagBuilder {
             // Take place of the real stmt for return
             if (dstPagNode.getStmt() instanceof ArkReturnStmt) {
                 dstPagNode.setStmt(e.stmt);
+            }
+
+            // for demand-driven analysis, add fake parameter heapObj nodes
+            if (e.src instanceof ArkParameterRef && this.scale === PtaAnalysisScale.MethodLevel) {
+                let paramObjNodeID = paramNodes?.get(paramRefIndex ++);
+                if (!paramObjNodeID) {
+                    continue;
+                }
+
+                this.pag.addPagEdge(this.pag.getNode(paramObjNodeID) as PagNode, srcPagNode, PagEdgeKind.Address);
             }
         }
 
@@ -309,6 +403,10 @@ export class PagBuilder {
             let calleeCid = this.ctx.getOrNewContext(cid, cs.calleeFuncID, true);
 
             let calleeCGNode = this.cg.getNode(cs.calleeFuncID) as CallGraphNode;
+
+            if (this.scale === PtaAnalysisScale.MethodLevel) {
+                this.addStaticPagCallReturnEdge(cs, cid, calleeCid);
+            }
 
             // process the Storage API(Static)
             if (!this.processStorage(cs, calleeCGNode, cid)) {
@@ -480,8 +578,8 @@ export class PagBuilder {
             let base!: Local;
             if (invokeExpr instanceof ArkInstanceInvokeExpr) {
                 base = invokeExpr.getBase();
-            } else if (invokeExpr instanceof ArkPtrInvokeExpr) {
-                base = invokeExpr.getFuncPtrLocal();
+            } else if (invokeExpr instanceof ArkPtrInvokeExpr && invokeExpr.getFuncPtrLocal() instanceof Local) {
+                base = invokeExpr.getFuncPtrLocal() as Local;
             }
             // TODO: check base under different cid
             let baseNodeIDs = this.pag.getNodesByValue(base);
@@ -566,6 +664,11 @@ export class PagBuilder {
             if (!this.cg.detectReachable(dstCGNode.getID(), callerNode.getID())) {
                 let calleeCid = this.ctx.getOrNewContext(cid, dstCGNode.getID(), true);
                 let staticCS = new CallSite(cs.callStmt, cs.args, dstCGNode.getID(), cs.callerFuncID);
+
+                if (this.scale === PtaAnalysisScale.MethodLevel) {
+                    srcNodes.push(...this.addStaticPagCallReturnEdge(staticCS, baseClassPTNode, calleeCid));
+                    continue;
+                }
                 srcNodes.push(...this.processContainerPagCallEdge(staticCS, cid, baseClassPTNode));
                 srcNodes.push(...this.addStaticPagCallEdge(staticCS, cid, calleeCid));
 
@@ -740,7 +843,7 @@ export class PagBuilder {
     }
 
     private addThisRefCallEdge(baseClassPTNode: NodeID, cid: ContextID,
-        ivkExpr: ArkInstanceInvokeExpr, callee: ArkMethod, calleeCid: ContextID, callerFunID: FuncID): NodeID {
+                               ivkExpr: ArkInstanceInvokeExpr, callee: ArkMethod, calleeCid: ContextID, callerFunID: FuncID): NodeID {
 
         if (!callee || !callee.getCfg()) {
             logger.error(`callee is null`);
@@ -814,32 +917,8 @@ export class PagBuilder {
         let params = calleeMethod.getCfg()!.getStmts()
             .filter(stmt => stmt instanceof ArkAssignStmt && stmt.getRightOp() instanceof ArkParameterRef)
             .map(stmt => (stmt as ArkAssignStmt).getRightOp());
-        let argNum = cs.args?.length;
 
-        if (argNum) {
-            // add args to parameters edges
-            for (let i = 0; i < argNum; i++) {
-                let arg = cs.args?.at(i);
-                let param = params.at(i);
-                // TODO: param type should be ArkParameterRef?
-                if (arg && param) {
-                    if (arg instanceof Constant) {
-                        continue
-                    }
-                    if (arg instanceof AbstractExpr) {
-                        // TODO: handle this
-                        continue;
-                    }
-                    // Get or create new PAG node for argument and parameter
-                    let srcPagNode = this.getOrNewPagNode(callerCid, arg, cs.callStmt);
-                    let dstPagNode = this.getOrNewPagNode(calleeCid, param, cs.callStmt);
-
-                    this.pag.addPagEdge(srcPagNode, dstPagNode, PagEdgeKind.Copy, cs.callStmt);
-                    srcNodes.push(srcPagNode.getID());
-                }
-                // TODO: handle other types of parmeters
-            }
-        }
+        srcNodes.push(...this.addCallParamPagEdge(params, cs, callerCid, calleeCid));
 
         // add ret to caller edges
         let retStmts = calleeMethod.getReturnStmt();
@@ -867,6 +946,86 @@ export class PagBuilder {
         return srcNodes;
     }
 
+    public addStaticPagCallReturnEdge(cs: CallSite, callerCid: ContextID, calleeCid: ContextID): NodeID[] {
+        if (!calleeCid) {
+            calleeCid = this.ctx.getOrNewContext(callerCid, cs.calleeFuncID, true);
+        }
+
+        let srcNodes: NodeID[] = [];
+        // Add reachable
+
+        let calleeNode = this.cg.getNode(cs.calleeFuncID) as CallGraphNode;
+        let calleeMethod: ArkMethod | null = this.scene.getMethod(calleeNode.getMethod());
+        if (!calleeMethod) {
+            // TODO: check if nodes need to delete
+            return srcNodes;
+        }
+        srcNodes.push(...this.addSDKMethodReturnPagEdge(cs, callerCid, calleeCid, calleeMethod));
+        return srcNodes;
+    }
+
+    public addCallParamPagEdge(params: Value[], cs: CallSite, callerCid: ContextID, calleeCid: ContextID): NodeID[] {
+        let srcNodes: NodeID[] = [];
+        let argNum = cs.args?.length;
+        if (argNum === params.length) {
+            // add args to parameters edges
+            for (let i = 0; i < argNum; i++) {
+                let arg = cs.args?.at(i);
+                let param = params.at(i);
+                if (!arg || !param) {
+                    return srcNodes;
+                }
+
+                if (arg instanceof Constant || arg instanceof AbstractExpr) {
+                    // TODO: handle AbstractExpr
+                    continue;
+                }
+
+                // Get or create new PAG node for argument and parameter
+                let srcPagNode = this.getOrNewPagNode(callerCid, arg, cs.callStmt);
+                let dstPagNode = this.getOrNewPagNode(calleeCid, param, cs.callStmt);
+
+                this.pag.addPagEdge(srcPagNode, dstPagNode, PagEdgeKind.Copy, cs.callStmt);
+                srcNodes.push(srcPagNode.getID());
+                // TODO: handle other types of parmeters
+            }
+        } else {
+            /**
+             *  process foreach situation
+             *  e.g. arr.forEach((item) => { ... })
+             *  cs.args is anonymous method local, will have only 1 parameter
+             *  but inside foreach will have >= 1 parameters
+             */
+            if (!(cs.callStmt.getInvokeExpr()?.getMethodSignature().getMethodSubSignature().getMethodName() === 'forEach')) {
+                return srcNodes;
+            }
+            // container value is the base value of callstmt, its points-to is PagNewContainerExprNode
+            let containerValue = (cs.callStmt.getInvokeExpr() as ArkInstanceInvokeExpr).getBase();
+            let param = params.at(0);
+            if (!containerValue || !param) {
+                return srcNodes;
+            }
+
+            let basePagNode = this.getOrNewPagNode(callerCid, containerValue, cs.callStmt);
+            let dstPagNode = this.getOrNewPagNode(calleeCid, param, cs.callStmt);
+
+            for (let pt of basePagNode.getPointTo()) {
+                let newContainerExprPagNode = this.pag.getNode(pt) as PagNewContainerExprNode;
+
+                // PagNewContainerExprNode's points-to is the element node
+                if (!newContainerExprPagNode || !newContainerExprPagNode.getElementNode()) {
+                    continue;
+                }
+                let srcPagNode = this.pag.getNode(newContainerExprPagNode.getElementNode()!) as PagNode;
+
+                // connect the element node with the value inside foreach
+                this.pag.addPagEdge(srcPagNode, dstPagNode, PagEdgeKind.Copy, cs.callStmt);
+                srcNodes.push(srcPagNode.getID());
+            }
+        }
+        return srcNodes;
+    }
+
     private addSDKMethodPagCallEdge(cs: CallSite, callerCid: ContextID, calleeCid: ContextID): NodeID[] {
         let srcNodes: NodeID[] = [];
         let calleeNode = this.cg.getNode(cs.calleeFuncID) as CallGraphNode;
@@ -881,19 +1040,20 @@ export class PagBuilder {
             return srcNodes;
         }
 
-        if (!this.sdkMethodParamValueMap.has(calleeNode.getID())) {
+        if (!this.methodParamValueMap.has(calleeNode.getID())) {
             this.buildSDKFuncPag(calleeNode.getID());
         }
 
-        this.addSDKMethodReturnPagEdge(cs, callerCid, calleeCid, calleeMethod);
+        srcNodes.push(...this.addSDKMethodReturnPagEdge(cs, callerCid, calleeCid, calleeMethod));
         srcNodes.push(...this.addSDKMethodParamPagEdge(cs, callerCid, calleeCid, calleeNode.getID()));
         return srcNodes
     }
 
-    private addSDKMethodReturnPagEdge(cs: CallSite, callerCid: ContextID, calleeCid: ContextID, calleeMethod: ArkMethod): void {
+    private addSDKMethodReturnPagEdge(cs: CallSite, callerCid: ContextID, calleeCid: ContextID, calleeMethod: ArkMethod): NodeID[] {
+        let srcNodes: NodeID[] = [];
         let returnType = calleeMethod.getReturnType();
         if (!(returnType instanceof ClassType) || !(cs.callStmt instanceof ArkAssignStmt)) {
-            return;
+            return srcNodes;
         }
 
         // check fake heap object exists or not
@@ -914,6 +1074,8 @@ export class PagBuilder {
         let dstPagNode = this.getOrNewPagNode(callerCid, cs.callStmt.getLeftOp(), cs.callStmt);
 
         this.pag.addPagEdge(srcPagNode, dstPagNode, PagEdgeKind.Address, cs.callStmt);
+        srcNodes.push(srcPagNode.getID());
+        return srcNodes;
     }
 
     private addSDKMethodParamPagEdge(cs: CallSite, callerCid: ContextID, calleeCid: ContextID, funcID: FuncID): NodeID[] {
@@ -928,7 +1090,7 @@ export class PagBuilder {
 
                 if (arg instanceof Local && arg.getType() instanceof FunctionType) {
                     // TODO: cannot find value
-                    paramValue = this.sdkMethodParamValueMap.get(funcID)![i];
+                    paramValue = this.methodParamValueMap.get(funcID)!.get(i);
                 } else {
                     continue;
                 }
@@ -945,7 +1107,7 @@ export class PagBuilder {
                          * some API param is in the form of anonymous method:
                          *  component/common.d.ts
                          *  declare function animateTo(value: AnimateParam, event: () => void): void;
-                         * 
+                         *
                          * this param fake Value will create PagFuncNode rather than PagLocalNode
                          * when this API is called, the anonymous method pointer will not be able to pass into the fake Value PagNode
                          */
@@ -1254,7 +1416,7 @@ export class PagBuilder {
     }
 
     private funcPagDfs(graph: Map<Value, Value[]>, visited: Set<Value>, currentNode: Value, targetNode: Value,
-        staticFieldFound: boolean): boolean {
+                       staticFieldFound: boolean): boolean {
         if (currentNode === targetNode) {
             return staticFieldFound;
         }
@@ -1305,7 +1467,7 @@ export class PagBuilder {
 
     /**
      * get storageType enum with method's Declaring ClassName
-     * 
+     *
      * @param storageName ClassName that method belongs to, currently support AppStorage and SubscribedAbstractProperty
      * SubscribedAbstractProperty: in following listing, `link1` is infered as ClassType `SubscribedAbstractProperty`,
      * it needs to get PAG node to check the StorageType
@@ -1452,7 +1614,7 @@ export class PagBuilder {
     /**
      * build export edge in internal func pag
      * @param value: Value that need to check if it is from import/export
-     * @param originValue: if Value if InstanceFieldRef, the base will be passed to `value` recursively, 
+     * @param originValue: if Value if InstanceFieldRef, the base will be passed to `value` recursively,
      *                      fieldRef will be passed to `originValue`
      */
     private handleValueFromExternalScope(value: Value, funcID: FuncID, originValue?: Value): void {

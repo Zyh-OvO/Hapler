@@ -39,7 +39,7 @@ import {
     ArkThrowStmt,
     Stmt,
 } from '../base/Stmt';
-import { AliasType, BooleanType, ClassType, Type, UnclearReferenceType, UnknownType } from '../base/Type';
+import { AliasType, BooleanType, ClassType, Type, UnclearReferenceType, UnknownType, VoidType } from '../base/Type';
 import { ValueUtil } from './ValueUtil';
 import {
     AliasTypeSignature,
@@ -63,12 +63,15 @@ import {
 import { FullPosition, LineColPosition } from '../base/Position';
 import { ModelUtils } from './ModelUtils';
 import { Builtin } from './Builtin';
-import { DEFAULT } from './TSConst';
+import { DEFAULT, PROMISE } from './TSConst';
 import { buildGenericType, buildModifiers, buildTypeParameters } from '../model/builder/builderUtils';
 import { ArkValueTransformer } from './ArkValueTransformer';
 import { ImportInfo } from '../model/ArkImport';
 import { TypeInference } from './TypeInference';
 import { AbstractTypeExpr } from '../base/TypeExpr';
+import { buildNormalArkClassFromArkMethod } from '../model/builder/ArkClassBuilder';
+import { ArkClass } from '../model/ArkClass';
+import { ModifierType } from '../model/ArkBaseModel';
 
 export type ValueAndStmts = {
     value: Value,
@@ -174,6 +177,8 @@ export class ArkIRTransformer {
             stmts = this.functionDeclarationToStmts(node);
         } else if (ts.isExportAssignment(node)) {
             stmts = this.expressionInExportToStmts(node.expression);
+        } else if (ts.isClassDeclaration(node)) {
+            stmts = this.classDeclarationToStmts(node);
         }
 
         this.mapStmtsToTsStmt(stmts, node);
@@ -197,6 +202,17 @@ export class ArkIRTransformer {
         return [];
     }
 
+    private classDeclarationToStmts(node: ts.ClassDeclaration): Stmt[] {
+        const cls = new ArkClass();
+        const declaringArkNamespace = this.declaringMethod.getDeclaringArkClass().getDeclaringArkNamespace();
+        if (declaringArkNamespace) {
+            cls.setDeclaringArkNamespace(declaringArkNamespace);
+        }
+        cls.setDeclaringArkFile(this.declaringMethod.getDeclaringArkFile());
+        buildNormalArkClassFromArkMethod(node, cls, this.sourceFile, this.declaringMethod);
+        return [];
+    }
+
     private returnStatementToStmts(returnStatement: ts.ReturnStatement): Stmt[] {
         const stmts: Stmt[] = [];
         if (returnStatement.expression) {
@@ -217,8 +233,23 @@ export class ArkIRTransformer {
             const returnStmt = new ArkReturnStmt(exprValue);
             returnStmt.setOperandOriginalPositions(exprPositions);
             stmts.push(returnStmt);
-        } else {
-            stmts.push(new ArkReturnVoidStmt());
+            if (this.declaringMethod.getSubSignature().getReturnType() instanceof UnknownType) {
+                this.declaringMethod.getSubSignature().setReturnType(exprValue.getType());
+            }
+            return stmts;
+        }
+        stmts.push(new ArkReturnVoidStmt());
+        if (this.declaringMethod.getSubSignature().getReturnType() instanceof UnknownType) {
+            if (this.declaringMethod.containsModifier(ModifierType.ASYNC)) {
+                const promise = this.declaringMethod.getDeclaringArkFile().getScene().getSdkGlobal(PROMISE);
+                if (promise instanceof ArkClass) {
+                    this.declaringMethod.getSubSignature().setReturnType(new ClassType(promise.getSignature()));
+                } else {
+                    this.declaringMethod.getSubSignature().setReturnType(new UnclearReferenceType(PROMISE, [VoidType.getInstance()]));
+                }
+            } else {
+                this.declaringMethod.getSubSignature().setReturnType(VoidType.getInstance());
+            }
         }
         return stmts;
     }
@@ -278,15 +309,15 @@ export class ArkIRTransformer {
             return this.shouldGenerateExtraAssignStmt(expression.expression);
         }
         if ((ts.isBinaryExpression(expression) && (expression.operatorToken.kind === ts.SyntaxKind.FirstAssignment ||
-                                                   ArkValueTransformer.isCompoundAssignmentOperator(expression.operatorToken.kind))) ||
+                ArkValueTransformer.isCompoundAssignmentOperator(expression.operatorToken.kind))) ||
             ts.isEtsComponentExpression(expression) || ts.isVoidExpression(expression) ||
             ts.isNewExpression(expression) || ts.isCallExpression(expression) ||
             (ts.isPrefixUnaryExpression(expression) &&
-             (expression.operator === ts.SyntaxKind.PlusPlusToken ||
-              expression.operator === ts.SyntaxKind.MinusMinusToken)) ||
+                (expression.operator === ts.SyntaxKind.PlusPlusToken ||
+                    expression.operator === ts.SyntaxKind.MinusMinusToken)) ||
             (ts.isPostfixUnaryExpression(expression) &&
-             (expression.operator === ts.SyntaxKind.PlusPlusToken ||
-              expression.operator === ts.SyntaxKind.MinusMinusToken))) {
+                (expression.operator === ts.SyntaxKind.PlusPlusToken ||
+                    expression.operator === ts.SyntaxKind.MinusMinusToken))) {
             return false;
         }
 

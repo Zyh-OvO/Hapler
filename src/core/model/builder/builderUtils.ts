@@ -44,7 +44,16 @@ import { Builtin } from '../../common/Builtin';
 import { modifierKind2Enum } from '../ArkBaseModel';
 import { ArkValueTransformer } from '../../common/ArkValueTransformer';
 import { KeyofTypeExpr, TypeQueryExpr } from '../../base/TypeExpr';
-import { THIS_NAME } from '../../common/TSConst';
+import {
+    ANY_KEYWORD,
+    BIGINT_KEYWORD,
+    BOOLEAN_KEYWORD, NEVER_KEYWORD,
+    NULL_KEYWORD,
+    NUMBER_KEYWORD,
+    STRING_KEYWORD,
+    THIS_NAME,
+    UNDEFINED_KEYWORD, VOID_KEYWORD,
+} from '../../common/TSConst';
 import { ArkSignatureBuilder } from './ArkSignatureBuilder';
 import { ArkInstanceFieldRef } from '../../base/Ref';
 import { Local } from '../../base/Local';
@@ -150,11 +159,17 @@ export function buildHeritageClauses(heritageClauses?: ts.NodeArray<HeritageClau
 export function buildTypeParameters(typeParameters: ts.NodeArray<TypeParameterDeclaration>,
                                     sourceFile: ts.SourceFile, arkInstance: ArkMethod | ArkClass): GenericType[] {
     const genericTypes: GenericType[] = [];
-    let index = -1;
+    let index = 0;
+    if (arkInstance instanceof ArkMethod) {
+        const len = arkInstance.getDeclaringArkClass().getGenericsTypes()?.length;
+        if (len) {
+            index = len;
+        }
+    }
     typeParameters.forEach((typeParameter) => {
         const genericType = tsNode2Type(typeParameter, sourceFile, arkInstance);
         if (genericType instanceof GenericType) {
-            genericType.setIndex(++index);
+            genericType.setIndex(index++);
             genericTypes.push(genericType);
         }
 
@@ -323,6 +338,11 @@ export function buildGenericType(type: Type, arkInstance: ArkMethod | ArkField |
         if (baseType instanceof UnclearReferenceType) {
             type.setBaseType(replace(baseType));
         }
+    } else if (type instanceof FunctionType) {
+        const returnType = type.getMethodSignature().getType();
+        if (returnType instanceof UnclearReferenceType) {
+            type.getMethodSignature().getMethodSubSignature().setReturnType(replace(returnType));
+        }
     }
     return type;
 }
@@ -350,6 +370,9 @@ export function tsNode2Type(typeNode: ts.TypeNode | ts.TypeParameterDeclaration,
             return new UnclearReferenceType(parameterTypeStr, genericTypes);
         } else {
             let parameterTypeStr = referenceNodeName.text;
+            if (parameterTypeStr === Builtin.OBJECT) {
+                return Builtin.OBJECT_CLASS_TYPE;
+            }
             return new UnclearReferenceType(parameterTypeStr, genericTypes);
         }
     } else if (ts.isUnionTypeNode(typeNode) || ts.isIntersectionTypeNode(typeNode)) {
@@ -422,7 +445,8 @@ export function tsNode2Type(typeNode: ts.TypeNode | ts.TypeParameterDeclaration,
     } else if (ts.isTypeQueryNode(typeNode)) {
         return buildTypeFromTypeQuery(typeNode as ts.TypeQueryNode, sourceFile, arkInstance);
     } else if (typeNode.kind === ts.SyntaxKind.ObjectKeyword) {
-        return new ClassType(Builtin.OBJECT_CLASS_SIGNATURE);
+        // TODO: type object which is different from Object is needed to support, such as let a: object = {}
+        return new UnclearReferenceType('object');
     } else {
         return buildTypeFromPreStr(ts.SyntaxKind[typeNode.kind]);
     }
@@ -432,43 +456,46 @@ export function buildTypeFromPreStr(preStr: string) {
     let postStr = '';
     switch (preStr) {
         case 'BooleanKeyword':
-            postStr = 'boolean';
+            postStr = BOOLEAN_KEYWORD;
             break;
         case 'FalseKeyword':
-            postStr = 'boolean';
+            postStr = BOOLEAN_KEYWORD;
             break;
         case 'TrueKeyword':
-            postStr = 'boolean';
+            postStr = BOOLEAN_KEYWORD;
             break;
         case 'NumberKeyword':
-            postStr = 'number';
+            postStr = NUMBER_KEYWORD;
             break;
         case 'NumericLiteral':
-            postStr = 'number';
+            postStr = NUMBER_KEYWORD;
             break;
         case 'FirstLiteralToken':
-            postStr = 'number';
+            postStr = NUMBER_KEYWORD;
             break;
         case 'StringKeyword':
-            postStr = 'string';
+            postStr = STRING_KEYWORD;
             break;
         case 'StringLiteral':
-            postStr = 'string';
+            postStr = STRING_KEYWORD;
             break;
         case 'UndefinedKeyword':
-            postStr = 'undefined';
+            postStr = UNDEFINED_KEYWORD;
             break;
         case 'NullKeyword':
-            postStr = 'null';
+            postStr = NULL_KEYWORD;
             break;
         case 'AnyKeyword':
-            postStr = 'any';
+            postStr = ANY_KEYWORD;
             break;
         case 'VoidKeyword':
-            postStr = 'void';
+            postStr = VOID_KEYWORD;
             break;
         case 'NeverKeyword':
-            postStr = 'never';
+            postStr = NEVER_KEYWORD;
+            break;
+        case 'BigIntKeyword':
+            postStr = BIGINT_KEYWORD;
             break;
         default:
             postStr = preStr;
