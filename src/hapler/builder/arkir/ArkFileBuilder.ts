@@ -1,7 +1,7 @@
 import { DEFAULT_ARK_CLASS_NAME, DEFAULT_ARK_METHOD_NAME } from "../../../core/common/Const";
 import { ArkClass, ClassCategory } from "../../../core/model/ArkClass";
 import { ExportInfo } from "../../../core/model/ArkExport";
-import { ArkFile } from "../../../core/model/ArkFile";
+import { ArkFile, Language } from "../../../core/model/ArkFile";
 import { ImportInfo } from "../../../core/model/ArkImport";
 import { FileSignature, ClassSignature } from "../../../core/model/ArkSignature";
 import { MirModule } from "../../model/mir/MirModule";
@@ -18,7 +18,7 @@ export class ArkFileBuilder {
         this.arkBuilder = arkBuilder;
         this.mirModule = mirModule;
         let filePath = this.moduleName2FilePath(mirModule.name);
-        this.arkFile = new ArkFile();
+        this.arkFile = new ArkFile(Language.TYPESCRIPT);
         this.arkFile.setScene(arkBuilder.scene);
         this.arkFile.setFileSignature(new FileSignature(arkBuilder.getProjectName(), filePath));
         this.arkFile.setProjectDir("/");
