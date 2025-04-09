@@ -67,7 +67,21 @@ export class ArkMethodBuilder {
             methodParas.push(para);
         }
         // set method name
-        let methodName = this.mirFunc.name.split('.').pop()?.split('#').pop() || this.mirFunc.name;
+        let methodName: string;
+        if (this.mirFunc.name.includes('#')) {
+            const parts = this.mirFunc.name.split('#');
+            if (parts.length === 3 && parts[2] === '') {
+                // 格式: com.example.kikakeyboard.entry.ets.model.KeyboardController.#15480595908312469483#
+                methodName = `$AM${parts[1]}`;
+            } else {
+                // 格式: com.example.myapplication.entry.ets.case.class_complex.#3#hobbies
+                methodName = parts[2];
+            }
+        } else {
+            // 格式: com.example.kikakeyboard.entry.ets.model.KeyboardController.addLog
+            methodName = this.mirFunc.name.split('.').pop() || this.mirFunc.name;
+        }
+
         if(mirMethodType === MirMethodType.Getter) {
             methodName = `Get-${methodName}`;
         }
