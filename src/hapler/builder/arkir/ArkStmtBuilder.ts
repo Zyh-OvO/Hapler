@@ -14,7 +14,7 @@ import { ArkInstanceFieldRef, AbstractRef, ArkArrayRef, ArkThisRef } from "../..
 import { Stmt, ArkAssignStmt, ArkInvokeStmt, ArkIfStmt, ArkReturnStmt, ArkThrowStmt, ArkReturnVoidStmt } from "../../../core/base/Stmt";
 import { UnknownType, ClassType, StringType, NumberType, AnyType, UnionType, Type, FunctionType } from "../../../core/base/Type";
 import { Value } from "../../../core/base/Value";
-import { UNKNOWN_CLASS_NAME, UNKNOWN_PROJECT_NAME, UNKNOWN_FILE_NAME, UNKNOWN_METHOD_NAME } from "../../../core/common/Const";
+import { UNKNOWN_CLASS_NAME, UNKNOWN_PROJECT_NAME, UNKNOWN_FILE_NAME, UNKNOWN_METHOD_NAME, INSTANCE_INIT_METHOD_NAME } from "../../../core/common/Const";
 import { ValueUtil } from "../../../core/common/ValueUtil";
 import { BasicBlock } from "../../../core/graph/BasicBlock";
 import { Cfg } from "../../../core/graph/Cfg";
@@ -96,7 +96,7 @@ export class ArkStmtBuilder {
 
     private toAssignStmt(mirStmt: MirStmt): ArkAssignStmt {
         let mirValue = this.expr(mirStmt);
-        let tmpVar = this.makeLocal(mirValue);
+        let tmpVar = this.creatLocal();
         return new ArkAssignStmt(tmpVar, mirValue);
     }
 
@@ -138,13 +138,14 @@ export class ArkStmtBuilder {
         }
     }
 
-    makeArg(mirStmt: MirStmt): Local {
+    makeArg(mirStmt: MirStmt): Value {
         let argExp = this.expr(mirStmt);
-        if (argExp instanceof Local) {
-            return argExp;
-        }
-        let local = this.makeLocal(argExp);
-        return local;
+        // if (argExp instanceof Local) {
+        //     return argExp;
+        // }
+        // let local = this.makeLocal(argExp);
+        // return local;
+        return argExp;
     }
 
     caseCall(mirCall: MirCall): AbstractInvokeExpr {
@@ -196,7 +197,7 @@ export class ArkStmtBuilder {
     }
 
     caseNewObject(mirStmt: MirObject): Value {
-        let arkClass = this.getFileBuilder().addAnonymousClass(mirStmt.keys());
+        let arkClass = this.getFileBuilder().addAnonymousClass();
 
         let props = mirStmt.keys();
         let properties = mirStmt.properties();
@@ -215,10 +216,9 @@ export class ArkStmtBuilder {
         // build instInit method
         let instInitMethod = new ArkMethod();
         instInitMethod.setBody(new ArkBody(new Set(), new Cfg()));
-        instInitMethod.setImplementationSignature(new MethodSignature(arkClass.getSignature(), new MethodSubSignature("instInit", [], UnknownType.getInstance())));
+        instInitMethod.setImplementationSignature(new MethodSignature(arkClass.getSignature(), new MethodSubSignature(INSTANCE_INIT_METHOD_NAME, [], UnknownType.getInstance())));
         arkClass.addMethod(instInitMethod);
         let block1 = new BasicBlock();
-        instInitMethod.getBody()!.getCfg().addBlock(block1);
 
         let classType = new ClassType(arkClass.getSignature());
         let thisLocal1 = this.creatLocal("this");
@@ -226,6 +226,7 @@ export class ArkStmtBuilder {
         let thisRef1 = new ArkThisRef(classType);
         let thisStmt1 = new ArkAssignStmt(thisLocal1, thisRef1);
         block1.addStmt(thisStmt1);
+        instInitMethod.getBody()!.getCfg().setStartingStmt(thisStmt1);
 
         for (let fieldSig of fieldSigs) {
             let leftOp = new ArkInstanceFieldRef(thisLocal1, fieldSig);
@@ -236,26 +237,30 @@ export class ArkStmtBuilder {
         let retStmt1 = new ArkReturnVoidStmt();
         block1.addStmt(retStmt1);
 
+        instInitMethod.getBody()!.getCfg().addBlock(block1);
+
         // build constructor
         let constructorMethod = new ArkMethod();
         constructorMethod.setBody(new ArkBody(new Set(), new Cfg()));
         constructorMethod.setImplementationSignature(new MethodSignature(arkClass.getSignature(), new MethodSubSignature("constructor", [], UnknownType.getInstance())));
         arkClass.addMethod(constructorMethod);
         let block2 = new BasicBlock();
-        constructorMethod.getBody()!.getCfg().addBlock(block2);
 
         let thisLocal2 = this.creatLocal("this");
         thisLocal2.setType(classType);
         let thisRef2 = new ArkThisRef(classType);
         let thisStmt2 = new ArkAssignStmt(thisLocal2, thisRef2);
-        block1.addStmt(thisStmt2);
+        block2.addStmt(thisStmt2);
+        constructorMethod.getBody()!.getCfg().setStartingStmt(thisStmt2);
 
-        let invokeExpr = new ArkInstanceInvokeExpr(thisLocal2, new MethodSignature(arkClass.getSignature(), new MethodSubSignature("instInit", [], UnknownType.getInstance())), []);
+        let invokeExpr = new ArkInstanceInvokeExpr(thisLocal2, new MethodSignature(arkClass.getSignature(), new MethodSubSignature(INSTANCE_INIT_METHOD_NAME, [], UnknownType.getInstance())), []);
         let invokeStmt = new ArkInvokeStmt(invokeExpr);
         block2.addStmt(invokeStmt);
 
-        let retStmt2 = new ArkReturnVoidStmt();
-        block1.addStmt(retStmt2);
+        let retStmt2 = new ArkReturnStmt(thisLocal2);
+        block2.addStmt(retStmt2);
+        
+        constructorMethod.getBody()!.getCfg().addBlock(block2);
 
         return this.caseNewClass(new ClassType(arkClass.getSignature()), mirStmt.values());
     }

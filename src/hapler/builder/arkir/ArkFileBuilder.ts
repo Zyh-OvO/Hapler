@@ -45,7 +45,7 @@ export class ArkFileBuilder {
         this.arkFile.addArkClass(arkClass);
     }
 
-    addAnonymousClass(props: string[]): ArkClass {
+    addAnonymousClass(): ArkClass {
         let arkClass = new ArkClass();
         arkClass.setCategory(ClassCategory.OBJECT);
         arkClass.setDeclaringArkFile(this.arkFile);
