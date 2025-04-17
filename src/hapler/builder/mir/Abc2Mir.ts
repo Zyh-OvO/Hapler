@@ -57,17 +57,12 @@ export class BlockRegs {
 
     private getOrInit(index: number): MirStmt {
         if (!this.defs[index]) {
-            // if (!this.uses[index]) {
-            //     let reg = new MirReg(index);
-            //     this.block.push(reg);
-            //     this.uses[index] = reg;
-            // }
-            // return this.uses[index];
-            // // this.defs[index] = reg;
-            let reg = new MirReg(index);
-            this.block.push(reg);
-            this.uses[index] = reg;
-            this.defs[index] = reg;
+            if (!this.uses[index]) {
+                let reg = new MirReg(index);
+                this.block.push(reg);
+                this.uses[index] = reg;
+            }
+            return this.uses[index];
         }
         return this.defs[index]
     }
@@ -984,7 +979,7 @@ export class Abc2Mir {
                 case AbcOp.JMP: {
                     let target = inst.ids[0];
                     let to: AbcBlock = this.funcBuilder.abcFunc().blockOf(target);
-                    let toLabel: MirLabel = this.funcBuilder.labels().getOrInit(to);
+                    let toLabel: MirLabel = this.funcBuilder.getLabel(to);
                     mirBlock.push(new MirGoto(toLabel));
                     DebugAsserts.assert(instIndex == abcBlock.insts.length - 1, "jump/branch must be last inst");
                     break;
@@ -997,8 +992,8 @@ export class Abc2Mir {
                     let acc = regs.acc;
                     let val = regs.getReg(inst.regs[0]);
                     let cond = mirBlock.push(new MirBin(MirBinOp.Eq, acc, val));
-                    let trueLabel = this.funcBuilder.labels().getOrInit(trueBlock);
-                    let falseLabel = this.funcBuilder.labels().getOrInit(falseBlock);
+                    let trueLabel = this.funcBuilder.getLabel(trueBlock);
+                    let falseLabel = this.funcBuilder.getLabel(falseBlock);
                     mirBlock.push(new MirCond(cond, trueLabel, falseLabel));
                     DebugAsserts.assert(instIndex == abcBlock.insts.length - 1, "jump/branch must be last inst");
                     break;
@@ -1011,8 +1006,8 @@ export class Abc2Mir {
                     let acc = regs.acc;
                     let val = regs.getReg(inst.regs[0]);
                     let cond = mirBlock.push(new MirBin(MirBinOp.NotEq, acc, val));
-                    let trueLabel = this.funcBuilder.labels().getOrInit(trueBlock);
-                    let falseLabel = this.funcBuilder.labels().getOrInit(falseBlock);
+                    let trueLabel = this.funcBuilder.getLabel(trueBlock);
+                    let falseLabel = this.funcBuilder.getLabel(falseBlock);
                     mirBlock.push(new MirCond(cond, trueLabel, falseLabel));
                     DebugAsserts.assert(instIndex == abcBlock.insts.length - 1, "jump/branch must be last inst");
                     break;
@@ -1025,8 +1020,8 @@ export class Abc2Mir {
                     let acc = regs.acc;
                     let val = regs.getReg(inst.regs[0]);
                     let cond = mirBlock.push(new MirBin(MirBinOp.StrictEq, acc, val));
-                    let trueLabel = this.funcBuilder.labels().getOrInit(trueBlock);
-                    let falseLabel = this.funcBuilder.labels().getOrInit(falseBlock);
+                    let trueLabel = this.funcBuilder.getLabel(trueBlock);
+                    let falseLabel = this.funcBuilder.getLabel(falseBlock);
                     mirBlock.push(new MirCond(cond, trueLabel, falseLabel));
                     DebugAsserts.assert(instIndex == abcBlock.insts.length - 1, "jump/branch must be last inst");
                     break;
@@ -1039,8 +1034,8 @@ export class Abc2Mir {
                     let acc = regs.acc;
                     let val = regs.getReg(inst.regs[0]);
                     let cond = mirBlock.push(new MirBin(MirBinOp.StrictNotEq, acc, val));
-                    let trueLabel = this.funcBuilder.labels().getOrInit(trueBlock);
-                    let falseLabel = this.funcBuilder.labels().getOrInit(falseBlock);
+                    let trueLabel = this.funcBuilder.getLabel(trueBlock);
+                    let falseLabel = this.funcBuilder.getLabel(falseBlock);
                     mirBlock.push(new MirCond(cond, trueLabel, falseLabel));
                     DebugAsserts.assert(instIndex == abcBlock.insts.length - 1, "jump/branch must be last inst");
                     break;
@@ -1052,8 +1047,8 @@ export class Abc2Mir {
                     let falseBlock = this.funcBuilder.abcFunc().blocks[blockIndex + 1];
                     let acc = regs.acc;
                     let cond = mirBlock.push(new MirBin(MirBinOp.NotEq, acc, new MirNum(0)));
-                    let trueLabel = this.funcBuilder.labels().getOrInit(trueBlock);
-                    let falseLabel = this.funcBuilder.labels().getOrInit(falseBlock);
+                    let trueLabel = this.funcBuilder.getLabel(trueBlock);
+                    let falseLabel = this.funcBuilder.getLabel(falseBlock);
                     mirBlock.push(new MirCond(cond, trueLabel, falseLabel));
                     DebugAsserts.assert(instIndex == abcBlock.insts.length - 1, "jump/branch must be last inst");
                     break;
@@ -1065,8 +1060,8 @@ export class Abc2Mir {
                     let falseBlock = this.funcBuilder.abcFunc().blocks[blockIndex + 1];
                     let acc = regs.acc;
                     let cond = mirBlock.push(new MirBin(MirBinOp.Eq, acc, new MirNum(0)));
-                    let trueLabel = this.funcBuilder.labels().getOrInit(trueBlock);
-                    let falseLabel = this.funcBuilder.labels().getOrInit(falseBlock);
+                    let trueLabel = this.funcBuilder.getLabel(trueBlock);
+                    let falseLabel = this.funcBuilder.getLabel(falseBlock);
                     mirBlock.push(new MirCond(cond, trueLabel, falseLabel));
                     DebugAsserts.assert(instIndex == abcBlock.insts.length - 1, "jump/branch must be last inst");
                     break;
@@ -1078,8 +1073,8 @@ export class Abc2Mir {
                     let falseBlock = this.funcBuilder.abcFunc().blocks[blockIndex + 1];
                     let acc = regs.acc;
                     let cond = mirBlock.push(new MirBin(MirBinOp.StrictEq, acc, new MirNum(0)));
-                    let trueLabel = this.funcBuilder.labels().getOrInit(trueBlock);
-                    let falseLabel = this.funcBuilder.labels().getOrInit(falseBlock);
+                    let trueLabel = this.funcBuilder.getLabel(trueBlock);
+                    let falseLabel = this.funcBuilder.getLabel(falseBlock);
                     mirBlock.push(new MirCond(cond, trueLabel, falseLabel));
                     DebugAsserts.assert(instIndex == abcBlock.insts.length - 1, "jump/branch must be last inst");
                     break;
@@ -1091,8 +1086,8 @@ export class Abc2Mir {
                     let falseBlock = this.funcBuilder.abcFunc().blocks[blockIndex + 1];
                     let acc = regs.acc;
                     let cond = mirBlock.push(new MirBin(MirBinOp.StrictNotEq, acc, new MirNum(0)));
-                    let trueLabel = this.funcBuilder.labels().getOrInit(trueBlock);
-                    let falseLabel = this.funcBuilder.labels().getOrInit(falseBlock);
+                    let trueLabel = this.funcBuilder.getLabel(trueBlock);
+                    let falseLabel = this.funcBuilder.getLabel(falseBlock);
                     mirBlock.push(new MirCond(cond, trueLabel, falseLabel));
                     DebugAsserts.assert(instIndex == abcBlock.insts.length - 1, "jump/branch must be last inst");
                     break;
@@ -1104,8 +1099,8 @@ export class Abc2Mir {
                     let falseBlock = this.funcBuilder.abcFunc().blocks[blockIndex + 1];
                     let acc = regs.acc;
                     let cond = mirBlock.push(new MirBin(MirBinOp.Eq, acc, MirMeta.NULL));
-                    let trueLabel = this.funcBuilder.labels().getOrInit(trueBlock);
-                    let falseLabel = this.funcBuilder.labels().getOrInit(falseBlock);
+                    let trueLabel = this.funcBuilder.getLabel(trueBlock);
+                    let falseLabel = this.funcBuilder.getLabel(falseBlock);
                     mirBlock.push(new MirCond(cond, trueLabel, falseLabel));
                     DebugAsserts.assert(instIndex == abcBlock.insts.length - 1, "jump/branch must be last inst");
                     break;
@@ -1117,8 +1112,8 @@ export class Abc2Mir {
                     let falseBlock = this.funcBuilder.abcFunc().blocks[blockIndex + 1];
                     let acc = regs.acc;
                     let cond = mirBlock.push(new MirBin(MirBinOp.NotEq, acc, MirMeta.NULL));
-                    let trueLabel = this.funcBuilder.labels().getOrInit(trueBlock);
-                    let falseLabel = this.funcBuilder.labels().getOrInit(falseBlock);
+                    let trueLabel = this.funcBuilder.getLabel(trueBlock);
+                    let falseLabel = this.funcBuilder.getLabel(falseBlock);
                     mirBlock.push(new MirCond(cond, trueLabel, falseLabel));
                     DebugAsserts.assert(instIndex == abcBlock.insts.length - 1, "jump/branch must be last inst");
                     break;
@@ -1130,8 +1125,8 @@ export class Abc2Mir {
                     let falseBlock = this.funcBuilder.abcFunc().blocks[blockIndex + 1];
                     let acc = regs.acc;
                     let cond = mirBlock.push(new MirBin(MirBinOp.StrictEq, acc, MirMeta.NULL));
-                    let trueLabel = this.funcBuilder.labels().getOrInit(trueBlock);
-                    let falseLabel = this.funcBuilder.labels().getOrInit(falseBlock);
+                    let trueLabel = this.funcBuilder.getLabel(trueBlock);
+                    let falseLabel = this.funcBuilder.getLabel(falseBlock);
                     mirBlock.push(new MirCond(cond, trueLabel, falseLabel));
                     DebugAsserts.assert(instIndex == abcBlock.insts.length - 1, "jump/branch must be last inst");
                     break;
@@ -1143,8 +1138,8 @@ export class Abc2Mir {
                     let falseBlock = this.funcBuilder.abcFunc().blocks[blockIndex + 1];
                     let acc = regs.acc;
                     let cond = mirBlock.push(new MirBin(MirBinOp.StrictNotEq, acc, MirMeta.NULL));
-                    let trueLabel = this.funcBuilder.labels().getOrInit(trueBlock);
-                    let falseLabel = this.funcBuilder.labels().getOrInit(falseBlock);
+                    let trueLabel = this.funcBuilder.getLabel(trueBlock);
+                    let falseLabel = this.funcBuilder.getLabel(falseBlock);
                     mirBlock.push(new MirCond(cond, trueLabel, falseLabel));
                     DebugAsserts.assert(instIndex == abcBlock.insts.length - 1, "jump/branch must be last inst");
                     break;
@@ -1156,8 +1151,8 @@ export class Abc2Mir {
                     let falseBlock = this.funcBuilder.abcFunc().blocks[blockIndex + 1];
                     let acc = regs.acc;
                     let cond = mirBlock.push(new MirBin(MirBinOp.Eq, acc, MirMeta.UNDEFINED));
-                    let trueLabel = this.funcBuilder.labels().getOrInit(trueBlock);
-                    let falseLabel = this.funcBuilder.labels().getOrInit(falseBlock);
+                    let trueLabel = this.funcBuilder.getLabel(trueBlock);
+                    let falseLabel = this.funcBuilder.getLabel(falseBlock);
                     mirBlock.push(new MirCond(cond, trueLabel, falseLabel));
                     DebugAsserts.assert(instIndex == abcBlock.insts.length - 1, "jump/branch must be last inst");
                     break;
@@ -1169,8 +1164,8 @@ export class Abc2Mir {
                     let falseBlock = this.funcBuilder.abcFunc().blocks[blockIndex + 1];
                     let acc = regs.acc;
                     let cond = mirBlock.push(new MirBin(MirBinOp.NotEq, acc, MirMeta.UNDEFINED));
-                    let trueLabel = this.funcBuilder.labels().getOrInit(trueBlock);
-                    let falseLabel = this.funcBuilder.labels().getOrInit(falseBlock);
+                    let trueLabel = this.funcBuilder.getLabel(trueBlock);
+                    let falseLabel = this.funcBuilder.getLabel(falseBlock);
                     mirBlock.push(new MirCond(cond, trueLabel, falseLabel));
                     DebugAsserts.assert(instIndex == abcBlock.insts.length - 1, "jump/branch must be last inst");
                     break;
@@ -1182,8 +1177,8 @@ export class Abc2Mir {
                     let falseBlock = this.funcBuilder.abcFunc().blocks[blockIndex + 1];
                     let acc = regs.acc;
                     let cond = mirBlock.push(new MirBin(MirBinOp.StrictEq, acc, MirMeta.UNDEFINED));
-                    let trueLabel = this.funcBuilder.labels().getOrInit(trueBlock);
-                    let falseLabel = this.funcBuilder.labels().getOrInit(falseBlock);
+                    let trueLabel = this.funcBuilder.getLabel(trueBlock);
+                    let falseLabel = this.funcBuilder.getLabel(falseBlock);
                     mirBlock.push(new MirCond(cond, trueLabel, falseLabel));
                     DebugAsserts.assert(instIndex == abcBlock.insts.length - 1, "jump/branch must be last inst");
                     break;
@@ -1195,8 +1190,8 @@ export class Abc2Mir {
                     let falseBlock = this.funcBuilder.abcFunc().blocks[blockIndex + 1];
                     let acc = regs.acc;
                     let cond = mirBlock.push(new MirBin(MirBinOp.StrictNotEq, acc, MirMeta.UNDEFINED));
-                    let trueLabel = this.funcBuilder.labels().getOrInit(trueBlock);
-                    let falseLabel = this.funcBuilder.labels().getOrInit(falseBlock);
+                    let trueLabel = this.funcBuilder.getLabel(trueBlock);
+                    let falseLabel = this.funcBuilder.getLabel(falseBlock);
                     mirBlock.push(new MirCond(cond, trueLabel, falseLabel));
                     DebugAsserts.assert(instIndex == abcBlock.insts.length - 1, "jump/branch must be last inst");
                     break;

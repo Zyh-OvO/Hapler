@@ -18,17 +18,17 @@ import { BuildECfg } from "../../pass/abc/BuildECfg";
 const logger = Logger.getLogger(LOG_MODULE_TYPE.ABC2ARKIR, 'BuildMirCfg');
 
 class FuncLabels {
-    private Block2Label: Map<AbcBlock, MirLabel>;
+    private Block2Label: Map<string, MirLabel>;
 
-    constructor() {
+    constructor(abcFunc: AbcFunc) {
         this.Block2Label = new Map();
+        for (let block of abcFunc.blocks) {
+            this.Block2Label.set(block.label, new MirLabel(block.label));
+        }
     }
 
-    getOrInit(block: AbcBlock): MirLabel {
-        if (!this.Block2Label.has(block)) {
-            this.Block2Label.set(block, new MirLabel(block.label));
-        }
-        return this.Block2Label.get(block)!;
+    getLabel(block: AbcBlock): MirLabel {
+        return this.Block2Label.get(block.label)!;
     }
 }
 
@@ -37,18 +37,20 @@ export class FuncBuilder {
     private abcFunc_: AbcFunc;
     private mirFunc_: MirFunc;
     private defIndex: number;
-    private labels_ = new FuncLabels();
     private classDefines_: ClassDefineArg = new ClassDefineArg();
     private funcDefines_: MirDefFunc[] = [];
     private mgr_: MirFuncPassMgr;
 
-    constructor(moduleBuilder: ModuleBuilder, func: AbcFunc, defIndex: number, mgr: MirFuncPassMgr) {
+    constructor(moduleBuilder: ModuleBuilder, abcFunc: AbcFunc, defIndex: number, mgr: MirFuncPassMgr) {
         this.moduleBuilder_ = moduleBuilder;
-        this.abcFunc_ = func;
+        this.abcFunc_ = abcFunc;
         this.defIndex = defIndex;
         this.mgr_ = mgr;
-        this.mirFunc_ = new MirFunc(func.name, func.id);
+        this.mirFunc_ = new MirFunc(abcFunc.name, abcFunc.id);
         this.mirFunc_.args = [this.getOrInitCtx(MirContextSymbol.FunctionObject), this.getOrInitCtx(MirContextSymbol.NewTarget), this.getOrInitCtx(MirContextSymbol.This)];
+        for (let block of abcFunc.blocks) {
+            this.mirFunc_.addLabel(block.label, new MirLabel(block.label));
+        }
     }
     id(): number {
         return this.abcFunc_.id;
@@ -62,10 +64,6 @@ export class FuncBuilder {
 
     moduleBuilder(): ModuleBuilder {
         return this.moduleBuilder_;
-    }
-
-    labels(): FuncLabels {
-        return this.labels_;
     }
 
     classDefines(): ClassDefineArg {
@@ -82,6 +80,10 @@ export class FuncBuilder {
 
     getOrInitCtx(ctxName: MirContextSymbol): MirContext {
         return this.mirFunc_.getOrInitCtx(ctxName);
+    }
+
+    getLabel(block: AbcBlock): MirLabel {
+        return this.mirFunc_.labelOf(block.label)!;
     }
 
     abcProj(): AbcProj {
@@ -155,7 +157,7 @@ export class FuncBuilder {
             this.mirFunc_.push(ret.block);
 
             let allNexts = [...abcBlock.nexts];
-            if(eMap.has(abcBlock)) {
+            if (eMap.has(abcBlock)) {
                 allNexts.push(eMap.get(abcBlock)!);
             }
 
@@ -204,54 +206,4 @@ export class FuncBuilder {
             mirBlock.nexts = mirNexts;
         }
     }
-
-    // private buildCfg() {
-    //     logger.info(`buildCfg ${this.mirFunc_.name}`);
-    //     let exitBlock = this.mirFunc_.blockOf("exit")
-    //     for (let i = 0; i < this.mirFunc_.blocks.length - 1; i++) {
-    //         let block = this.mirFunc_.blocks[i];
-    //         let nextBlock = this.mirFunc_.blocks[i + 1];
-    //         let stmt = block.last();
-    //         if (stmt) {
-    //             switch (true) {
-    //                 case stmt instanceof MirGoto: {
-    //                     let target = stmt.target();
-    //                     let to = this.mirFunc_.blockOf(target.label);
-    //                     block.link(to);
-    //                     logger.info(`MirGoto link ${block.label} to ${to.label}`);
-    //                     break;
-    //                 }
-    //                 case stmt instanceof MirCond: {
-    //                     let trueLabel = stmt.trueLabel();
-    //                     let falseLabel = stmt.falseLabel();
-    //                     let trueBlock = this.mirFunc_.blockOf(trueLabel.label);
-    //                     let falseBlock = this.mirFunc_.blockOf(falseLabel.label);
-    //                     block.link(trueBlock);
-    //                     block.link(falseBlock);
-    //                     logger.info(`MirCond link ${block.label} to ${trueBlock.label} and ${falseBlock.label}`);
-    //                     break;
-    //                 }
-    //                 case stmt instanceof MirRet: {
-    //                     block.link(exitBlock);
-    //                     logger.info(`MirRet link ${block.label} to exit`);
-    //                     break;
-    //                 }
-    //                 case stmt instanceof MirThrow: {
-    //                     // todo: check
-    //                     block.link(exitBlock);
-    //                     logger.info(`MirThrow link ${block.label} to exit`);
-    //                     break;
-    //                 }
-    //                 default: {
-    //                     block.link(nextBlock);
-    //                     logger.info(`default link ${block.label} to ${nextBlock.label}`);
-    //                 }
-    //             }
-    //         } else {
-    //             block.link(nextBlock);
-    //             logger.info(`nostmt link ${block.label} to ${nextBlock.label}`);
-    //         }
-    //     }
-    // }
-
 }

@@ -32,6 +32,7 @@ export class BoolElimination implements MirFuncPass {
                 isTrue.block.replaceStmt(isTrue, cond);
             }
             isTrue.replaceUsers(cond);
+            isTrue.remove();
         }
 
         for (let isFalse of isFalses) {
@@ -41,6 +42,7 @@ export class BoolElimination implements MirFuncPass {
                 isFalse.block.replaceStmt(isFalse, cond);
             }
             isFalse.replaceUsers(cond);
+            isFalse.remove();
         }
     }
 }

@@ -111,6 +111,9 @@ export class UserList<T extends Unit<T>> {
                 if (!current.next || current.next === iter.first_user) {
                     iter.current = undefined;
                 }
+                if (current === undefined) {
+                    return { value: undefined, done: true }
+                }
                 return { value: current as Use<T>, done: false }
             }
         }

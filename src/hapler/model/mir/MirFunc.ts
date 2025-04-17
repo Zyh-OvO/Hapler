@@ -1,6 +1,6 @@
 import { CFG, Trap } from "../../core/CFG";
 import { MirBlock as MirBlock } from "./MirBlock";
-import { MirContext, MirValue } from "./Mir";
+import { MirContext, MirLabel, MirValue } from "./Mir";
 import { MirClass } from "./MirClass";
 import { MirContextSymbol } from "./MirOp";
 
@@ -37,15 +37,17 @@ export class MirBody implements CFG<MirBlock> {
 }
 
 export class MirFunc {
-    id_: number = 0;
+    private id_: number = 0;
     args: MirValue[] = [];
     parent?: MirFunc;
     name: string;
     body: MirBody;
-    //defined classes in func
+    // defined classes in func
     classes: MirClass[] = [];
+    // defined functions in func
     subFuncs: MirFunc[] = [];
-    mirContexts_: Map<MirContextSymbol, MirContext> = new Map();
+    private mirContexts_: Map<MirContextSymbol, MirContext> = new Map();
+    private str2Label_: Map<string, MirLabel> = new Map();
 
     constructor(name: string, id_: number) {
         this.id_ = id_;
@@ -68,7 +70,19 @@ export class MirFunc {
         return this.body.blocks;
     }
 
+    get mirContexts(): Map<MirContextSymbol, MirContext> {
+        return this.mirContexts_;
+    }
+
     blockOf(label: string): MirBlock {
         return this.body.blockOf(label);
+    }
+
+    labelOf(label: string): MirLabel | undefined {
+        return this.str2Label_.get(label);
+    }
+
+    addLabel(label: string, mirLabel: MirLabel) {
+        this.str2Label_.set(label, mirLabel);
     }
 }

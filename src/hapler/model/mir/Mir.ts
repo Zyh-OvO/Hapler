@@ -4,6 +4,7 @@ import { contextSymbol2String, MirBinOp, MirContextSymbol, MirInstinctOp, MirUni
 import { MirBlock } from "./MirBlock";
 import { MirClass } from "./MirClass";
 import { MirFunc } from "./MirFunc";
+import { DebugAsserts } from "../../utils/DebugAsserts";
 
 const nodeId = function () {
     let count = 1;
@@ -24,12 +25,19 @@ export abstract class MirStmt extends Unit<MirStmt> implements Link<MirStmt> {
         this.isJmp = isJmp;
     }
     abstract format(fmt: MirFmt): string;
+
     useAt(index: number): MirStmt {
         return super.useAt(index) as MirStmt;
     }
+
     uses(): Iterable<MirStmt> {
         return super.uses() as Iterable<MirStmt>;
     }
+
+    userList() {
+        return Array.from(super.users()).map((v) => v!.user as MirStmt);
+    }
+
     id(): number {
         return this.id_;
     }
@@ -247,18 +255,18 @@ export class MirVar extends MirValue {
 }
 
 export class MirLabel extends MirValue {
-    private value: string;
+    private value_: string;
     constructor(value: string) {
         super([]);
-        this.value = value;
+        this.value_ = value;
     }
 
     format(fmt: MirFmt): string {
-        return `$l$${this.value}`;
+        return `$l$${this.value_}`;
     }
 
-    get label(): string {
-        return this.value;
+    get value(): string {
+        return this.value_;
     }
 }
 
@@ -612,8 +620,8 @@ export class MirDefClass extends MirStmt {
 }
 
 export class MirPhi extends MirStmt {
-    constructor(elements: MirStmt[]) {
-        super(elements);
+    constructor(elements: [MirStmt, MirLabel][]) {
+        super(elements.flat());
     }
 
     format(fmt: MirFmt): string {
@@ -622,6 +630,18 @@ export class MirPhi extends MirStmt {
             str += `${fmt.format(use)}, `;
         }
         return str;
+    }
+
+    pairs(): [MirStmt, MirLabel][] {
+        let pairs: [MirStmt, MirLabel][] = [];
+        let useArr = Array.from(this.uses());
+        DebugAsserts.assert(useArr.length % 2 == 0, "phi use length must be even");
+        for (let i = 0; i < useArr.length; i += 2) {
+            let value = useArr[i];
+            let label = useArr[i + 1] as MirLabel;
+            pairs.push([value, label]);
+        }
+        return pairs;
     }
 }
 

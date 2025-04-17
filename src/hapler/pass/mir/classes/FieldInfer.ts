@@ -11,7 +11,7 @@ export class FieldInfer implements MirClassPass<void> {
         let allFuncs: MirFunc[] = mirClass.instMethods.map((v) => v.func);
         allFuncs.push(mirClass.ctor);
         for (const mirFunc of allFuncs) {
-            let thisCtx = mirFunc.mirContexts_.get(MirContextSymbol.This)!;
+            let thisCtx = mirFunc.mirContexts.get(MirContextSymbol.This)!;
             for (const use of thisCtx.users()) {
                 if (use) {
                     const user = use.user;
@@ -39,7 +39,7 @@ export class FieldInfer implements MirClassPass<void> {
             }
         }
         for (const mirFunc of mirClass.statMethods) {
-            let thisCtx = mirFunc.func.mirContexts_.get(MirContextSymbol.This)!;
+            let thisCtx = mirFunc.func.mirContexts.get(MirContextSymbol.This)!;
             for (const use of thisCtx.users()) {
                 if (use) {
                     const user = use.user;

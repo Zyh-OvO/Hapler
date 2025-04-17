@@ -19,9 +19,9 @@ Logger.configure(logPath, LOG_LEVEL.DEBUG, LOG_LEVEL.DEBUG);
 let abcBuilder: AbcBuilder = new AbcBuilder();
 
 // let abcProj: AbcProj = abcBuilder.build("./tests/hapler/input/apps/app_Calc_Demo.json");
-// let abcProj: AbcProj = abcBuilder.build("./test/input/apps/app_Clock_Demo.json");
+// let abcProj: AbcProj = abcBuilder.build("./tests/hapler/input/apps/app_Clock_Demo.json");
 // let abcProj: AbcProj = abcBuilder.build("./tests/hapler/input/apps/app_kikaInput.json");
-// let abcProj: AbcProj = abcBuilder.build("./test/input/apps/app_Music_Demo.json");
+// let abcProj: AbcProj = abcBuilder.build("./tests/hapler/input/apps/app_Music_Demo.json");
 // let abcProj: AbcProj = abcBuilder.build("./test/input/apps/app_AudioPicker.json");
 // let abcProj: AbcProj = abcBuilder.build("./test/input/apps/app_SettingsData.json");
 // let abcProj: AbcProj = abcBuilder.build("./test/input/apps/app_ScreenShot.json");
@@ -33,8 +33,8 @@ let abcBuilder: AbcBuilder = new AbcBuilder();
 // let abcProj: AbcProj = abcBuilder.build("./test/input/apps/app_SystemUI-SystemDialog.json");
 
 // let abcProj: AbcProj = abcBuilder.build("./tests/hapler/input/demos/demo_branch_loop.json");
-let abcProj: AbcProj = abcBuilder.build("./tests/hapler/input/apps/app_kikaInput.json");
-let outputDir = 'output/app_kikaInput';
+let abcProj: AbcProj = abcBuilder.build("./tests/hapler/input/demos/demo_all2.json");
+let outputDir = 'output/demo_all2';
 
 let abcDotBuilder = new AbcDotBuilder();
 abcDotBuilder.build(abcProj, `${outputDir}/abcdot`);

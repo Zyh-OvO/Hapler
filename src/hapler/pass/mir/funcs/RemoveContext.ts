@@ -16,7 +16,7 @@ export class RemoveContext implements MirFuncPass {
 
         let allContexts: MirContext[] = [];
         for (let ctxSymbol of ctxSymbols) {
-            let ctx = t.mirContexts_.get(ctxSymbol);
+            let ctx = t.mirContexts.get(ctxSymbol);
             if (ctx) {
                 allContexts.push(ctx);
             }

@@ -21,22 +21,23 @@ export class MirBlock implements Block {
         return this.label_;
     }
 
-    get prevs(): Block[] {
+    get prevs(): MirBlock[] {
         return this.prevs_;
     }
-    set prevs(prevs: Block[]) {
-        this.prevs_ = prevs as MirBlock[];
+
+    set prevs(prevs: MirBlock[]) {
+        this.prevs_ = prevs;
     }
 
-    get nexts(): Block[] {
+    get nexts(): MirBlock[] {
         return this.nexts_;
     }
-    set nexts(nexts: Block[]) {
-        this.nexts_ = nexts as MirBlock[];
+
+    set nexts(nexts: MirBlock[]) {
+        this.nexts_ = nexts;
     }
 
-    link(to: Block): void {
-        Asserts.assert(to instanceof MirBlock, "to is not an ArkBlock");
+    link(to: MirBlock): void {
         this.nexts.push(to);
         to.prevs.push(this);
     }

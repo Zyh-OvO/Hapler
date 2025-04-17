@@ -1,5 +1,4 @@
 import { BlockRegs, BuildBlock } from "../../../builder/mir/Abc2Mir";
-import { Block } from "../../../core/CFG";
 import { MirFunc } from "../../../model/mir/MirFunc";
 import { MirPhi, MirReg, MirStmt, MirVar } from "../../../model/mir/Mir";
 import { MirFuncArg, MirFuncPass, MirFuncPassCtx } from "../FuncPass";
@@ -7,7 +6,6 @@ import { DebugAsserts } from "../../../utils/DebugAsserts";
 import { PhiSet } from "./PhiElimination";
 import Logger, { LOG_MODULE_TYPE } from '../../../utils/logger';
 import { MirBlock } from "../../../model/mir/MirBlock";
-import { a } from "vitest/dist/suite-dWqIFb_-";
 
 const logger = Logger.getLogger(LOG_MODULE_TYPE.ABC2ARKIR, 'ReachDef');
 
@@ -29,49 +27,45 @@ export class ReachDefArg implements MirFuncArg {
 
 export class ReachDef implements MirFuncPass {
     get name(): string {
-        return "detach local used stmts";
+        return "Reach definition analysis";
     }
 
     run(t: MirFunc, ctx: MirFuncPassCtx): void {
-        let blockRegArr = ctx.args.take(ReachDefArg);
-        if (!blockRegArr) {
+        let blockRegArg = ctx.args.take(ReachDefArg);
+        if (!blockRegArg) {
             DebugAsserts.assert(false, `must have blockReg ctx parameter`);
             return;
         }
-        let blockRegMap: Map<Block, BlockRegs> = new Map();
-        for (let buildBlock of blockRegArr.blockReg) {
+        let blockRegMap: Map<MirBlock, BlockRegs> = new Map();
+        for (let buildBlock of blockRegArg.blockReg) {
             blockRegMap.set(buildBlock.block, buildBlock.regs);
         }
-        let length = blockRegArr.blockReg[0].regs.getLength();
+        let regCount = blockRegArg.blockReg[0].regs.getLength();
 
-        let inDefs: Map<Block, Array<Set<[MirStmt, Block]>>> = new Map();
-        let outDefs: Map<Block, Array<Set<[MirStmt, Block]>>> = new Map();
+        let inDefs: Map<MirBlock, Array<Map<string, [MirStmt, MirBlock]>>> = new Map();
+        let outDefs: Map<MirBlock, Array<Map<string, [MirStmt, MirBlock]>>> = new Map();
 
-        let gens: Map<Block, Array<boolean>> = new Map(); 
-        let kills: Map<Block, Array<boolean>> = new Map();
+        let gens: Map<MirBlock, Array<boolean>> = new Map();
+        // let kills: Map<Block, Array<boolean>> = new Map();
 
         t.blocks.forEach(block => {
             let defs = blockRegMap.get(block)!.defs;
-            inDefs.set(block, new Array(length).fill(new Set()));
-            let arr = new Array(length);
-            for (let regIndex = 0; regIndex < length; regIndex++) {
-                arr[regIndex] = new Set();
+            inDefs.set(block, Array.from({ length: regCount }, () => new Map()));
+            let outDefsArr: Array<Map<string, [MirStmt, MirBlock]>> = Array.from({ length: regCount }, () => new Map());
+            for (let regIndex = 0; regIndex < regCount; regIndex++) {
                 if (defs[regIndex]) {
-                    arr[regIndex].add([defs[regIndex], block]);
+                    outDefsArr[regIndex].set(this.defKey(defs[regIndex], block), [defs[regIndex], block]);
                 }
             }
-            outDefs.set(block, arr);
+            outDefs.set(block, outDefsArr);
 
-            let gen = new Array(length).fill(false);
-            let kill = new Array(length).fill(false);
-            for (let i = 0; i < length; i++) {
+            let gen = new Array(regCount).fill(false);
+            for (let i = 0; i < regCount; i++) {
                 if (defs[i]) {
                     gen[i] = true;
-                    kill[i] = true;
                 }
             }
             gens.set(block, gen);
-            kills.set(block, gen);
         });
 
         let changed = true;
@@ -79,22 +73,22 @@ export class ReachDef implements MirFuncPass {
             changed = false;
             t.blocks.forEach(block => {
                 // 计算 in[block] 为每个前驱的 out[pred] 的并集
-                for (let regIndex = 0; regIndex < length; regIndex++) {
-                    let in_ = new Set<[MirStmt, Block]>();
-                    block.prevs.forEach((pred: Block) => {
-                        let outDef = outDefs.get(pred)![regIndex];
-                        for (const elem of outDef) {
-                            in_.add(elem);
-                        }
+                for (let regIndex = 0; regIndex < regCount; regIndex++) {
+                    let in_ = new Map<string, [MirStmt, MirBlock]>();
+                    block.prevs.forEach((pred: MirBlock) => {
+                        let regOutDef = outDefs.get(pred)![regIndex];
+                        regOutDef.forEach((value, key) => {
+                            in_.set(key, value);
+                        });
                     });
 
-                    if (!this.setEquals(inDefs.get(block)![regIndex], in_)) {
+                    if (!this.mapEquals(inDefs.get(block)![regIndex], in_)) {
                         changed = true;
                         inDefs.get(block)![regIndex] = in_;
                     }
 
                     // out[block] = (in[block] - kill) ∪ gen
-                    if (!kills.get(block)![regIndex]) {
+                    if (!gens.get(block)![regIndex]) {
                         outDefs.get(block)![regIndex] = in_;
                     }
                 }
@@ -102,35 +96,34 @@ export class ReachDef implements MirFuncPass {
         }
 
         let phiSet: PhiSet = new PhiSet();
-        let reg2phi = new Map<MirStmt, MirStmt>();
+        let reg2stmt = new Map<MirStmt, MirStmt>();
+        let defs2phi = new Map<string, MirPhi>();
+
         t.blocks.forEach(block => {
-            let blockReg = blockRegMap.get(block);
-            for (let regIndex = 0; regIndex < length; regIndex++) {
-                let reg = blockReg?.uses[regIndex];
+            let blockReg = blockRegMap.get(block)!;
+            for (let regIndex = 0; regIndex < regCount; regIndex++) {
+                let reg = blockReg.uses[regIndex];
                 if (reg) {
                     DebugAsserts.assert(reg instanceof MirReg, "reg must be MirReg");
-                    let set = inDefs.get(block)![regIndex];
-                    let arr = Array.from(set).map(([stmt, blk]) => reg2phi.has(stmt) ? [reg2phi.get(stmt)!, blk] : [stmt, blk]);
-                    set = new Set(arr as [MirStmt, Block][]);
-                    if (set.size == 1) {
-                        let [valStmt, valBlock] = arr[0];
-                        valStmt = valStmt as MirStmt;
-                        if(!valStmt.block){
-                            valStmt.block = valBlock as MirBlock;
-                        }
-                        logger.info(`reg ${reg.id()} replace to value ${valStmt.id()}`);
-                        // let bval = valStmt.userNum();
-                        // let breg = reg.userNum();
-                        reg.replaceUsers(valStmt);
-                        // let aval = valStmt.userNum();
-                        // logger.info(`val ${valStmt.id()} user num after ${aval} , before val ${bval} reg ${breg}`);
-                        // DebugAsserts.assertEq(aval , bval+breg,"must have same user");
-                        reg2phi.set(reg, valStmt);
-                        block.detach(reg);
+                    let regInDefMap = inDefs.get(block)![regIndex];
+                    let regInArr = Array.from(regInDefMap.values()).map(([stmt, blk]) => reg2stmt.has(stmt) ? [reg2stmt.get(stmt)!, blk] : [stmt, blk]);
+                    let newRegInDefMap = new Map<string, [MirStmt, MirBlock]>();
+                    for (let [stmt, blk] of regInArr) {
+                        let key = this.defKey(stmt as MirStmt, blk as MirBlock);
+                        newRegInDefMap.set(key, [stmt as MirStmt, blk as MirBlock]);
                     }
-                    else if (set.size == 0) {
+                    regInDefMap = newRegInDefMap;
+                    if (regInDefMap.size == 0) {
                         logger.info(`reg ${reg.id()} no use`);
                         block.detach(reg);
+                    }
+                    else if (regInDefMap.size == 1) {
+                        let [valStmt, _] = Array.from(regInDefMap.values())[0];
+                        valStmt = valStmt as MirStmt;
+                        logger.info(`reg ${reg.id()} replace to value ${valStmt.id()}`);
+                        reg.replaceUsers(valStmt);
+                        reg2stmt.set(reg, valStmt);
+                        block.remove(reg);
                     }
                     else {
                         if (reg.cmpUserNum(0).eq()) {
@@ -139,50 +132,18 @@ export class ReachDef implements MirFuncPass {
                             continue;
                         }
 
-                        let singlePhiSet = new Set<[MirPhi, Block]>();
-                        let newArr = arr.map(([stmt, blk]) => {
-                            stmt = stmt as MirStmt;
-                            blk = blk as Block;
-                            if (!stmt.block) {
-                                stmt.block = blk as MirBlock;
-                                let phi = new MirPhi([stmt]);
-                                singlePhiSet.add([phi, blk]);
-                                phiSet.addPhi(phi);
-                                reg2phi.set(stmt, phi);
-                                return [phi, block];
-                            }
-                            return [stmt, blk];
-                        });
-                    
-                        let phiNode = new MirPhi(newArr.map(([stmt, _]) => stmt as MirStmt));
-                        
-                        DebugAsserts.assert(phiNode.cmpUserNum(0).eq(),"must has no user");
-                        // DebugAsserts.assert(!reg.cmpUserNum(0).eq(),"must has user");
-                        
-                        logger.info(`reg ${reg.id()} replace to phi ${phiNode.id()}`);
-                        block.replaceStmt(reg, phiNode);
-                        for (let [phi, blk] of singlePhiSet) {
-                            if(blk == block) {
-                                block.insertBefore(phiNode, phi);
-                            }
-                            else {
-                                let mirBlock = blk as MirBlock;
-                                let last = mirBlock.last();
-                                if(!last) {
-                                    mirBlock.push(phi);
-                                }
-                                else{
-                                    while(last.isJmp && last.prev!=last) {
-                                        last = last.prev as MirStmt;
-                                    }
-                                    mirBlock.insertAfter(last, phi);
-                                }
-                            }
+                        let keyUnion = this.serializeKeyArr(Array.from(regInDefMap.keys()));
+                        let phiNode = defs2phi.get(keyUnion);
+                        if (!phiNode) {
+                            phiNode = new MirPhi(Array.from(regInDefMap.values()).map(([stmt, blk]) => [stmt as MirStmt, t.labelOf((blk as MirBlock).label)!]));
+                            defs2phi.set(keyUnion, phiNode);
                         }
+
+                        logger.info(`reg ${reg.id()} replace to phi ${phiNode.id()}`);
                         reg.replaceUsers(phiNode);
-                        DebugAsserts.assert(!phiNode.cmpUserNum(0).eq(),"must has user");
+                        block.remove(reg);
                         phiSet.addPhi(phiNode);
-                        reg2phi.set(reg, phiNode);
+                        reg2stmt.set(reg, phiNode);
                     }
                 }
             }
@@ -191,11 +152,22 @@ export class ReachDef implements MirFuncPass {
         ctx.args.set(PhiSet, phiSet);
     }
 
-    setEquals(setA: Set<any>, setB: Set<any>): boolean {
+    private mapEquals(setA: Map<string, [MirStmt, MirBlock]>, setB: Map<string, [MirStmt, MirBlock]>): boolean {
         if (setA.size !== setB.size) return false;
-        for (let val of setA) {
-            if (!setB.has(val)) return false;
+        for (const [key, valueA] of setA) {
+            const valueB = setB.get(key);
+            if (!valueB || valueA[0] !== valueB[0] || valueA[1] !== valueB[1]) {
+                return false;
+            }
         }
         return true;
+    }
+
+    private defKey(stmt: MirStmt, block: MirBlock): string {
+        return `${stmt.id()}@${block.label}`;
+    }
+
+    private serializeKeyArr(keys: string[]): string {
+        return keys.sort().join('|');  // 顺序保证一致性
     }
 }
