@@ -9,17 +9,18 @@ export class SimplifyCond implements MirFuncPass {
     }
 
     run(t: MirFunc, ctx: MirFuncPassCtx): void {
+        let conds: MirCond[] = [];
+
+        for (let block of t.blocks) {
+            let lastStmt = block.last();
+            if (lastStmt instanceof MirCond) {
+                conds.push(lastStmt);
+            }
+        }
+
         let changed = true;
         while (changed) { // Repeat until no more changes are made in a pass
             changed = false;
-            let conds: MirCond[] = [];
-
-            for (let block of t.blocks) {
-                let lastStmt = block.last();
-                if (lastStmt instanceof MirCond) {
-                    conds.push(lastStmt);
-                }
-            }
 
             for (let mirCond of conds) {
                 let cond = mirCond.cond();
