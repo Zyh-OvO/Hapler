@@ -157,6 +157,9 @@ export abstract class Unit<T extends Unit<T>> {
     replaceUse(index: number, use: Unit<T>): Unit<T> {
         let old = this.uses_[index];
         // this.removeUser(old);
+        if(old.use === use) {
+            return old.use; 
+        }
         old.use.removeUser(old);
         this.uses_[index] = new UseBox(use, index, this);
         use.addUser(this.uses_[index]);

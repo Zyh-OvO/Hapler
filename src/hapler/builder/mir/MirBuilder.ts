@@ -5,6 +5,7 @@ import { MirFuncPassMgr } from "../../pass/mir/FuncPass";
 import { ArraySpread } from "../../pass/mir/funcs/ArraySpread";
 import { BlockNaming } from "../../pass/mir/funcs/BlockNaming";
 import { BoolElimination } from "../../pass/mir/funcs/BoolElimination";
+import { CheckRegExist } from "../../pass/mir/funcs/CheckRegExist";
 import { ClassDefine } from "../../pass/mir/funcs/ClassDefine";
 import { ClassPasses } from "../../pass/mir/funcs/ClassPasses";
 import { FindAllInstincts } from "../../pass/mir/funcs/FindAllInstincts";
@@ -36,6 +37,7 @@ export class MirBuilder {
             Mir2Text,
             // PhiElimination,
             PhiEliminationOneCopy,
+            CheckRegExist,
             RemoveGlobalThis,
             RemoveContext,
             // MergeMirBlocks,

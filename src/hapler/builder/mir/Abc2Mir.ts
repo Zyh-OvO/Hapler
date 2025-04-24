@@ -19,6 +19,7 @@ const logger = Logger.getLogger(LOG_MODULE_TYPE.ABC2ARKIR, 'Abc2Mir');
 export class BlockRegs {
     // local regs
     block: MirBlock;
+    prevs: BlockRegs[] = [];
     uses: MirStmt[];
     defs: MirStmt[];
     regNum: number;
@@ -82,34 +83,39 @@ export class BuildBlock {
 }
 
 export class Abc2Mir {
-    funcBuilder: FuncBuilder;
-    defIndex: number;
-    constructor(funcBuilder: FuncBuilder, defIndex: number) {
+    private funcBuilder: FuncBuilder;
+    private defIndex: number;
+    private blockIndex: number;
+    private abcBlock: AbcBlock;
+    private mirBlock: MirBlock;
+    private regs: BlockRegs;
+    constructor(funcBuilder: FuncBuilder, defIndex: number, blockIndex: number, abcBlock: AbcBlock) {
         this.funcBuilder = funcBuilder;
         this.defIndex = defIndex;
+        this.blockIndex = blockIndex;
+        this.abcBlock = abcBlock;
+        this.mirBlock = new MirBlock(abcBlock.label);
+        this.regs = new BlockRegs(funcBuilder.regNum(), funcBuilder.paraNum(), this.mirBlock);
     }
 
     lexStack(): LexStack {
         return this.funcBuilder.lexStack();
     }
 
-    setArg(abcBlock: AbcBlock, value: MirStmt[]): BuildBlock {
-        let mirBlock = new MirBlock(abcBlock.label);
-        let regs = new BlockRegs(this.funcBuilder.regNum(), this.funcBuilder.paraNum(), mirBlock);
+    setArg(value: MirStmt[]) {
         for (let i = 0; i < value.length; i++) {
-            regs.setArg(i, value[i]);
+            this.regs.setArg(i, value[i]);
         }
-        return new BuildBlock(regs, mirBlock);
     }
 
-    abc2Mir(blockIndex: number, abcBlock: AbcBlock): BuildBlock {
-        // let currentIndex = this.defIndex + abcBlock.index;
+    setError(errName: string) {
+        this.regs.acc = new MirError(errName);
+    }
+
+    abc2Mir(): BuildBlock {
         // currentIndex表示的是当前词法环境的层级，最小为0，且每一层级可能有多个词法环境
         let currentIndex = this.defIndex;
-        // this.lexStack().resetTop(currentIndex);
-        let mirBlock = new MirBlock(abcBlock.label);
-        let regs = new BlockRegs(this.funcBuilder.regNum(), this.funcBuilder.paraNum(), mirBlock);
-        for (let [instIndex, inst] of abcBlock.insts.entries()) {
+        for (let [instIndex, inst] of this.abcBlock.insts.entries()) {
             switch (inst.op) {
                 // ----------------lexenv begin----------------
                 case AbcOp.NEWLEXENV:
@@ -120,7 +126,7 @@ export class Abc2Mir {
                     let num = inst.imms[0];
                     this.lexStack().addEnv(this.funcBuilder.id(), num);
                     currentIndex += 1;
-                    regs.acc = MirMeta.LEXENV;
+                    this.regs.acc = MirMeta.LEXENV;
                     break;
                 }
                 case AbcOp.POPLEXENV: {
@@ -132,38 +138,38 @@ export class Abc2Mir {
                 // ----------------new begin----------------
                 case AbcOp.NEWOBJRANGE: {
                     let paraNum = inst.imms[1];
-                    let classObj = regs.getReg(inst.regs[0]);
+                    let classObj = this.regs.getReg(inst.regs[0]);
                     let args = [];
                     for (let i = 1; i < paraNum; i++) {
-                        args.push(regs.getReg(inst.regs[0] + i));
+                        args.push(this.regs.getReg(inst.regs[0] + i));
                     }
-                    regs.acc = mirBlock.push(new MirNew(classObj, args));
+                    this.regs.acc = this.mirBlock.push(new MirNew(classObj, args));
                     break;
                 }
                 case AbcOp.WIDE_NEWOBJRANGE: {
                     let paraNum = inst.imms[0];
-                    let classObj = regs.getReg(inst.regs[0]);
+                    let classObj = this.regs.getReg(inst.regs[0]);
                     let args = [];
                     for (let i = 1; i < paraNum; i++) {
-                        args.push(regs.getReg(inst.regs[0] + i));
+                        args.push(this.regs.getReg(inst.regs[0] + i));
                     }
-                    regs.acc = mirBlock.push(new MirNew(classObj, args));
+                    this.regs.acc = this.mirBlock.push(new MirNew(classObj, args));
                     break;
                 }
                 case AbcOp.NEWOBJAPPLY: {
-                    let classObj = regs.getReg(inst.regs[0]);
-                    let args = [regs.acc];
-                    regs.acc = mirBlock.push(new MirNew(classObj, args));
+                    let classObj = this.regs.getReg(inst.regs[0]);
+                    let args = [this.regs.acc];
+                    this.regs.acc = this.mirBlock.push(new MirNew(classObj, args));
                     break;
                 }
                 // ----------------new end----------------
                 // ----------------create begin----------------
                 case AbcOp.CREATEEMPTYOBJECT: {
-                    regs.acc = mirBlock.push(new MirObject([]));
+                    this.regs.acc = this.mirBlock.push(new MirObject([]));
                     break;
                 }
                 case AbcOp.CREATEEMPTYARRAY: {
-                    regs.acc = mirBlock.push(new MirArray([]));
+                    this.regs.acc = this.mirBlock.push(new MirArray([]));
                     break;
                 }
                 case AbcOp.CREATEARRAYWITHBUFFER: {
@@ -184,7 +190,7 @@ export class Abc2Mir {
                             }
                         }
                     }
-                    regs.acc = mirBlock.push(new MirArray(items));
+                    this.regs.acc = this.mirBlock.push(new MirArray(items));
                     break;
                 }
                 case AbcOp.CREATEOBJECTWITHBUFFER: {
@@ -210,7 +216,7 @@ export class Abc2Mir {
                                 let affiliate: number = buffer[index + 1].value as number;
                                 // 替换ctFunc的最后一个字符串
                                 let name: string = this.funcBuilder.abcFunc().name.replace(/([^\.]+)$/g, shortName);
-                                let method = mirBlock.push(new MirDefFunc(this.funcBuilder.defFuncByName(name, currentIndex), affiliate));
+                                let method = this.mirBlock.push(new MirDefFunc(this.funcBuilder.defFuncByName(name, currentIndex), affiliate));
                                 properties.push(method);
                                 break;
                             }
@@ -222,62 +228,62 @@ export class Abc2Mir {
                             }
                         }
                     }
-                    regs.acc = mirBlock.push(new MirObject(properties));
+                    this.regs.acc = this.mirBlock.push(new MirObject(properties));
                     break;
                 }
                 case AbcOp.CREATEREGEXPWITHLITERAL: {
                     let regexStr = inst.getStr(0);
                     let modifier = inst.imms[1];
-                    regs.acc = mirBlock.push(new MirRegex(regexStr, modifier));
+                    this.regs.acc = this.mirBlock.push(new MirRegex(regexStr, modifier));
                     break;
                 }
                 case AbcOp.CREATEOBJECTWITHEXCLUDEDKEYS:
                 case AbcOp.WIDE_CREATEOBJECTWITHEXCLUDEDKEYS: {
                     let range = inst.imms[0];
-                    let obj = regs.getReg(inst.regs[0]);
+                    let obj = this.regs.getReg(inst.regs[0]);
                     let begin = inst.regs[1];
                     let excludes = [];
                     for (let i = 0; i <= range; i++) {
-                        excludes.push(regs.getReg(begin + i));
+                        excludes.push(this.regs.getReg(begin + i));
                     }
-                    regs.acc = mirBlock.push(new MirInstinct(MirInstinctOp.CreateObjectWithExcludedKeys, [obj, ...excludes]));
+                    this.regs.acc = this.mirBlock.push(new MirInstinct(MirInstinctOp.CreateObjectWithExcludedKeys, [obj, ...excludes]));
                     break;
                 }
                 case AbcOp.CREATEITERRESULTOBJ: {
-                    let val = regs.getReg(inst.regs[0]);
-                    let done = regs.getReg(inst.regs[1]);
-                    regs.acc = mirBlock.push(new MirInstinct(MirInstinctOp.CreateIterResultObject, [val, done]));
+                    let val = this.regs.getReg(inst.regs[0]);
+                    let done = this.regs.getReg(inst.regs[1]);
+                    this.regs.acc = this.mirBlock.push(new MirInstinct(MirInstinctOp.CreateIterResultObject, [val, done]));
                     break;
                 }
                 case AbcOp.CREATEGENERATOROBJ: {
-                    let funcObj = regs.getReg(inst.regs[0]);
-                    regs.acc = mirBlock.push(new MirInstinct(MirInstinctOp.CreateGeneratorObj, [funcObj]));
+                    let funcObj = this.regs.getReg(inst.regs[0]);
+                    this.regs.acc = this.mirBlock.push(new MirInstinct(MirInstinctOp.CreateGeneratorObj, [funcObj]));
                     break;
                 }
                 case AbcOp.CREATEASYNCGENERATOROBJ: {
-                    let funcObj = regs.getReg(inst.regs[0]);
-                    regs.acc = mirBlock.push(new MirInstinct(MirInstinctOp.CreateAsyncGeneratorObj, [funcObj]));
+                    let funcObj = this.regs.getReg(inst.regs[0]);
+                    this.regs.acc = this.mirBlock.push(new MirInstinct(MirInstinctOp.CreateAsyncGeneratorObj, [funcObj]));
                     break;
                 }
                 // ----------------create end----------------
                 // ----------------object operation begin----------------
                 case AbcOp.DELOBJPROP: {
-                    let obj = regs.getReg(inst.regs[0]);
-                    mirBlock.push(new MirBin(MirBinOp.Delete, obj, regs.acc));
+                    let obj = this.regs.getReg(inst.regs[0]);
+                    this.mirBlock.push(new MirBin(MirBinOp.Delete, obj, this.regs.acc));
                     break;
                 }
                 case AbcOp.COPYDATAPROPERTIES: {
-                    let from = regs.acc;
-                    let to = regs.getReg(inst.regs[0]);
-                    regs.acc = mirBlock.push(new MirInstinct(MirInstinctOp.CopyDataProperties, [to, from]));
+                    let from = this.regs.acc;
+                    let to = this.regs.getReg(inst.regs[0]);
+                    this.regs.acc = this.mirBlock.push(new MirInstinct(MirInstinctOp.CopyDataProperties, [to, from]));
                     break;
                 }
                 case AbcOp.DEFINEPROPERTYBYNAME:
                 case AbcOp.DEFINEFIELDBYNAME: {
-                    let obj = regs.getReg(inst.regs[0]);
+                    let obj = this.regs.getReg(inst.regs[0]);
                     let key = new MirStr(inst.getStr(0));
-                    let val = regs.acc;
-                    mirBlock.push(new MirSet(obj, key, val));
+                    let val = this.regs.acc;
+                    this.mirBlock.push(new MirSet(obj, key, val));
                     break;
                 }
                 // ----------------object operation end----------------
@@ -285,8 +291,8 @@ export class Abc2Mir {
                 case AbcOp.MOV: {
                     let to = inst.regs[0];
                     let from = inst.regs[1];
-                    let freg = regs.getReg(from);
-                    regs.setReg(to, freg);
+                    let freg = this.regs.getReg(from);
+                    this.regs.setReg(to, freg);
                     break;
                 }
                 case AbcOp.COPYRESTARGS:
@@ -294,7 +300,7 @@ export class Abc2Mir {
                     let start = inst.imms[0];
                     DebugAsserts.assert(start == this.funcBuilder.abcFunc().paraNum - 4, "copyrestargs: restargs start is not equal with args length");
                     let restArgs = this.funcBuilder.getOrInitCtx(MirContextSymbol.RestArgs);
-                    regs.acc = restArgs;
+                    this.regs.acc = restArgs;
                     // If restArgs is used, the last argument is restArgs
                     let args = this.funcBuilder.args();
                     DebugAsserts.assert(args.length > 0, "args.length > 0");
@@ -305,123 +311,123 @@ export class Abc2Mir {
                 // ----------------ld begin----------------
                 case AbcOp.LDA: {
                     let reg = inst.regs[0];
-                    let val = regs.getReg(reg);
-                    regs.acc = val;
+                    let val = this.regs.getReg(reg);
+                    this.regs.acc = val;
                     break;
                 }
                 case AbcOp.LDAI:
                 case AbcOp.FLDAI: {
                     let val = inst.imms[0];
-                    regs.acc = new MirNum(val);
+                    this.regs.acc = new MirNum(val);
                     break;
                 }
                 case AbcOp.LDUNDEFINED: {
-                    regs.acc = MirMeta.UNDEFINED;
+                    this.regs.acc = MirMeta.UNDEFINED;
                     break;
                 }
                 case AbcOp.LDNULL: {
-                    regs.acc = MirMeta.NULL;
+                    this.regs.acc = MirMeta.NULL;
                     break;
                 }
                 case AbcOp.LDHOLE: {
-                    regs.acc = MirMeta.HOLE;
+                    this.regs.acc = MirMeta.HOLE;
                     break;
                 }
                 case AbcOp.LDTRUE: {
-                    regs.acc = MirMeta.TRUE;
+                    this.regs.acc = MirMeta.TRUE;
                     break;
                 }
                 case AbcOp.LDFALSE: {
-                    regs.acc = MirMeta.FALSE;
+                    this.regs.acc = MirMeta.FALSE;
                     break;
                 }
                 case AbcOp.LDNAN: {
-                    regs.acc = MirMeta.NAN;
+                    this.regs.acc = MirMeta.NAN;
                     break;
                 }
                 case AbcOp.LDINFINITY: {
-                    regs.acc = MirMeta.INFINITY;
+                    this.regs.acc = MirMeta.INFINITY;
                     break;
                 }
                 case AbcOp.LDGLOBAL: {
-                    regs.acc = MirMeta.GLOBAL;
+                    this.regs.acc = MirMeta.GLOBAL;
                     break;
                 }
                 case AbcOp.LDSYMBOL: {
-                    regs.acc = MirMeta.SYMBOL;
+                    this.regs.acc = MirMeta.SYMBOL;
                     break;
                 }
                 case AbcOp.LDNEWTARGET: {
-                    regs.acc = this.funcBuilder.getOrInitCtx(MirContextSymbol.NewTarget);
+                    this.regs.acc = this.funcBuilder.getOrInitCtx(MirContextSymbol.NewTarget);
                     break;
                 }
                 case AbcOp.LDTHIS: {
-                    regs.acc = this.funcBuilder.getOrInitCtx(MirContextSymbol.This);
+                    this.regs.acc = this.funcBuilder.getOrInitCtx(MirContextSymbol.This);
                     break;
                 }
                 case AbcOp.LDFUNCTION: {
-                    regs.acc = this.funcBuilder.getOrInitCtx(MirContextSymbol.FunctionObject);
+                    this.regs.acc = this.funcBuilder.getOrInitCtx(MirContextSymbol.FunctionObject);
                     break;
                 }
                 case AbcOp.GETUNMAPPEDARGS: {
-                    regs.acc = this.funcBuilder.getOrInitCtx(MirContextSymbol.Arguments);
+                    this.regs.acc = this.funcBuilder.getOrInitCtx(MirContextSymbol.Arguments);
                     break;
                 }
                 case AbcOp.LDA_STR: {
                     let str = inst.getStr(0);
-                    regs.acc = new MirStr(str);
+                    this.regs.acc = new MirStr(str);
                     break;
                 }
                 case AbcOp.LDOBJBYNAME: {
-                    let obj = regs.acc;
+                    let obj = this.regs.acc;
                     let key = new MirStr(inst.getStr(0));
-                    let getObj = mirBlock.push(new MirGet(obj, key));
-                    regs.acc = getObj;
+                    let getObj = this.mirBlock.push(new MirGet(obj, key));
+                    this.regs.acc = getObj;
                     break;
                 }
                 case AbcOp.LDOBJBYVALUE: {
-                    let obj = regs.acc;
-                    let key = regs.getReg(inst.regs[0]);
-                    let getObj = mirBlock.push(new MirGet(obj, key));
-                    regs.acc = getObj;
+                    let obj = this.regs.acc;
+                    let key = this.regs.getReg(inst.regs[0]);
+                    let getObj = this.mirBlock.push(new MirGet(obj, key));
+                    this.regs.acc = getObj;
                     break;
                 }
                 case AbcOp.LDOBJBYINDEX: {
-                    let obj = regs.acc;
+                    let obj = this.regs.acc;
                     let key = new MirNum(inst.imms[1]);
-                    let getObj = mirBlock.push(new MirGet(obj, key));
-                    regs.acc = getObj;
+                    let getObj = this.mirBlock.push(new MirGet(obj, key));
+                    this.regs.acc = getObj;
                     break;
                 }
                 case AbcOp.WIDE_LDOBJBYINDEX: {
-                    let obj = regs.acc;
+                    let obj = this.regs.acc;
                     let key = new MirNum(inst.imms[0]);
-                    let getObj = mirBlock.push(new MirGet(obj, key));
-                    regs.acc = getObj;
+                    let getObj = this.mirBlock.push(new MirGet(obj, key));
+                    this.regs.acc = getObj;
                     break;
                 }
                 case AbcOp.LDTHISBYNAME: {
                     let key = new MirStr(inst.getStr(0));
                     let this_ = this.funcBuilder.getOrInitCtx(MirContextSymbol.This);
-                    let getObj = mirBlock.push(new MirGet(this_, key));
-                    regs.acc = getObj;
+                    let getObj = this.mirBlock.push(new MirGet(this_, key));
+                    this.regs.acc = getObj;
                     break;
                 }
                 case AbcOp.LDTHISBYVALUE: {
                     let this_ = this.funcBuilder.getOrInitCtx(MirContextSymbol.This);
-                    regs.acc = mirBlock.push(new MirGet(this_, regs.acc));
+                    this.regs.acc = this.mirBlock.push(new MirGet(this_, this.regs.acc));
                     break;
                 }
                 case AbcOp.LDSUPERBYNAME: {
                     let super_ = this.funcBuilder.getOrInitCtx(MirContextSymbol.Super);
                     let key = new MirStr(inst.getStr(0));
-                    regs.acc = mirBlock.push(new MirGetSuper(super_, key, regs.acc));
+                    this.regs.acc = this.mirBlock.push(new MirGetSuper(super_, key, this.regs.acc));
                     break;
                 }
                 case AbcOp.LDSUPERBYVALUE: {
                     let super_ = this.funcBuilder.getOrInitCtx(MirContextSymbol.Super);
-                    let accessorThis = regs.getReg(inst.regs[0]);
-                    regs.acc = mirBlock.push(new MirGetSuper(super_, regs.acc, accessorThis));
+                    let accessorThis = this.regs.getReg(inst.regs[0]);
+                    this.regs.acc = this.mirBlock.push(new MirGetSuper(super_, this.regs.acc, accessorThis));
                     break;
                 }
                 case AbcOp.LDLEXVAR:
@@ -430,39 +436,39 @@ export class Abc2Mir {
                     let slot = inst.imms[1];
                     let env = this.lexStack().getTop(level)
                     let val = env.getSlot(slot);
-                    regs.acc = val;
+                    this.regs.acc = val;
                     break;
                 }
                 case AbcOp.LDGLOBALVAR: {
                     let key = inst.getStr(0);
                     let global_ = MirMeta.GLOBAL;
-                    let getObj = mirBlock.push(new MirGet(global_, new MirStr(key)));
-                    regs.acc = getObj;
+                    let getObj = this.mirBlock.push(new MirGet(global_, new MirStr(key)));
+                    this.regs.acc = getObj;
                     break;
                 }
                 case AbcOp.TRYLDGLOBALBYNAME: {
                     let key = inst.getStr(0);
                     let global_ = MirMeta.GLOBAL;
-                    let getObj = mirBlock.push(new MirGet(global_, new MirStr(key)));
-                    regs.acc = getObj;
+                    let getObj = this.mirBlock.push(new MirGet(global_, new MirStr(key)));
+                    this.regs.acc = getObj;
                     // todo: may throw error
                     break;
                 }
                 case AbcOp.LDEXTERNALMODULEVAR:
                 case AbcOp.WIDE_LDEXTERNALMODULEVAR: {
                     let index = inst.imms[0];
-                    regs.acc = this.funcBuilder.moduleBuilder().getOrInitImportVar(index);
+                    this.regs.acc = this.funcBuilder.moduleBuilder().getOrInitImportVar(index);
                     break;
                 }
                 case AbcOp.LDLOCALMODULEVAR:
                 case AbcOp.WIDE_LDLOCALMODULEVAR: {
                     let index = inst.imms[0];
-                    regs.acc = this.funcBuilder.moduleBuilder().getOrInitExportVar(index);
+                    this.regs.acc = this.funcBuilder.moduleBuilder().getOrInitExportVar(index);
                     break;
                 }
                 case AbcOp.LDBIGINT: {
                     let val = inst.getStr(0);
-                    regs.acc = new MirBigInt(BigInt(val));
+                    this.regs.acc = new MirBigInt(BigInt(val));
                     break;
                 }
                 case AbcOp.LDPRIVATEPROPERTY: {
@@ -470,304 +476,304 @@ export class Abc2Mir {
                     let slot = inst.imms[2];
                     let env = this.lexStack().getTop(level)
                     let val = env.getSlot(slot);
-                    regs.acc = mirBlock.push(new MirGet(regs.acc, val));
+                    this.regs.acc = this.mirBlock.push(new MirGet(this.regs.acc, val));
                     break;
                 }
                 // ----------------ld end----------------
                 // ----------------st begin----------------
                 case AbcOp.STA: {
                     let reg = inst.regs[0];
-                    let val = regs.acc;
-                    regs.setReg(reg, val);
+                    let val = this.regs.acc;
+                    this.regs.setReg(reg, val);
                     break;
                 }
                 case AbcOp.STLEXVAR:
                 case AbcOp.WIDE_STLEXVAR: {
-                    let acc = regs.acc;
+                    let acc = this.regs.acc;
                     let level = inst.imms[0];
                     let slot = inst.imms[1];
                     let env = this.lexStack().getTop(level)
                     let val = env.getSlot(slot);
-                    mirBlock.push(new MirCopy(val, acc));
+                    this.mirBlock.push(new MirCopy(val, acc));
                     break;
                 }
                 case AbcOp.STGLOBALVAR: {
                     let key = new MirStr(inst.getStr(0));
-                    mirBlock.push(new MirSet(MirMeta.GLOBAL, key, regs.acc));
+                    this.mirBlock.push(new MirSet(MirMeta.GLOBAL, key, this.regs.acc));
                     break;
                 }
                 case AbcOp.STMODULEVAR:
                 case AbcOp.WIDE_STMODULEVAR: {
                     let index = inst.imms[0];
-                    mirBlock.push(new MirCopy(this.funcBuilder.moduleBuilder().getOrInitExportVar(index), regs.acc));
+                    this.mirBlock.push(new MirCopy(this.funcBuilder.moduleBuilder().getOrInitExportVar(index), this.regs.acc));
                     break;
                 }
                 case AbcOp.STOWNBYNAME: {
-                    let obj = regs.getReg(inst.regs[0]);
+                    let obj = this.regs.getReg(inst.regs[0]);
                     let key = new MirStr(inst.getStr(0));
-                    mirBlock.push(new MirSet(obj, key, regs.acc));
+                    this.mirBlock.push(new MirSet(obj, key, this.regs.acc));
                     break;
                 }
                 case AbcOp.STOWNBYVALUE: {
-                    let obj = regs.getReg(inst.regs[0]);
-                    let key = regs.getReg(inst.regs[1]);
-                    mirBlock.push(new MirSet(obj, key, regs.acc));
+                    let obj = this.regs.getReg(inst.regs[0]);
+                    let key = this.regs.getReg(inst.regs[1]);
+                    this.mirBlock.push(new MirSet(obj, key, this.regs.acc));
                     break;
                 }
                 case AbcOp.STOWNBYINDEX: {
-                    let obj = regs.getReg(inst.regs[0]);
+                    let obj = this.regs.getReg(inst.regs[0]);
                     let key = new MirNum(inst.imms[1]);
-                    mirBlock.push(new MirSet(obj, key, regs.acc));
+                    this.mirBlock.push(new MirSet(obj, key, this.regs.acc));
                     break;
                 }
                 case AbcOp.WIDE_STOWNBYINDEX: {
-                    let obj = regs.getReg(inst.regs[0]);
+                    let obj = this.regs.getReg(inst.regs[0]);
                     let key = new MirNum(inst.imms[0]);
-                    mirBlock.push(new MirSet(obj, key, regs.acc));
+                    this.mirBlock.push(new MirSet(obj, key, this.regs.acc));
                     break;
                 }
                 case AbcOp.STOWNBYNAMEWITHNAMESET: {
-                    let obj = regs.getReg(inst.regs[0]);
+                    let obj = this.regs.getReg(inst.regs[0]);
                     let key = inst.getStr(0);
-                    mirBlock.push(new MirSet(obj, new MirStr(key), regs.acc));
-                    mirBlock.push(new MirInstinct(MirInstinctOp.SetFuncName, [regs.acc, new MirStr(key)]));
+                    this.mirBlock.push(new MirSet(obj, new MirStr(key), this.regs.acc));
+                    this.mirBlock.push(new MirInstinct(MirInstinctOp.SetFuncName, [this.regs.acc, new MirStr(key)]));
                     break;
                 }
                 case AbcOp.STOWNBYVALUEWITHNAMESET: {
-                    let obj = regs.getReg(inst.regs[0]);
-                    let key = regs.getReg(inst.regs[1]);
-                    mirBlock.push(new MirSet(obj, key, regs.acc));
-                    mirBlock.push(new MirInstinct(MirInstinctOp.SetFuncName, [regs.acc, key]));
+                    let obj = this.regs.getReg(inst.regs[0]);
+                    let key = this.regs.getReg(inst.regs[1]);
+                    this.mirBlock.push(new MirSet(obj, key, this.regs.acc));
+                    this.mirBlock.push(new MirInstinct(MirInstinctOp.SetFuncName, [this.regs.acc, key]));
                     break;
                 }
                 case AbcOp.STOBJBYNAME: {
-                    let obj = regs.getReg(inst.regs[0]);
+                    let obj = this.regs.getReg(inst.regs[0]);
                     let key = new MirStr(inst.getStr(0));
-                    mirBlock.push(new MirSet(obj, key, regs.acc));
+                    this.mirBlock.push(new MirSet(obj, key, this.regs.acc));
                     break;
                 }
                 case AbcOp.STOBJBYVALUE: {
-                    let obj = regs.getReg(inst.regs[0]);
-                    let key = regs.getReg(inst.regs[1]);
-                    mirBlock.push(new MirSet(obj, key, regs.acc));
+                    let obj = this.regs.getReg(inst.regs[0]);
+                    let key = this.regs.getReg(inst.regs[1]);
+                    this.mirBlock.push(new MirSet(obj, key, this.regs.acc));
                     break;
                 }
                 case AbcOp.STOBJBYINDEX: {
-                    let obj = regs.getReg(inst.regs[0]);
+                    let obj = this.regs.getReg(inst.regs[0]);
                     let key = new MirNum(inst.imms[1]);
-                    mirBlock.push(new MirSet(obj, key, regs.acc));
+                    this.mirBlock.push(new MirSet(obj, key, this.regs.acc));
                     break;
                 }
                 case AbcOp.WIDE_STOBJBYINDEX: {
-                    let obj = regs.getReg(inst.regs[0]);
+                    let obj = this.regs.getReg(inst.regs[0]);
                     let key = new MirNum(inst.imms[0]);
-                    mirBlock.push(new MirSet(obj, key, regs.acc));
+                    this.mirBlock.push(new MirSet(obj, key, this.regs.acc));
                     break;
                 }
                 case AbcOp.STTHISBYNAME: {
                     let this_ = this.funcBuilder.getOrInitCtx(MirContextSymbol.This);
                     let key = new MirStr(inst.getStr(0));
-                    mirBlock.push(new MirSet(this_, key, regs.acc));
+                    this.mirBlock.push(new MirSet(this_, key, this.regs.acc));
                     break;
                 }
                 case AbcOp.STTHISBYVALUE: {
                     let this_ = this.funcBuilder.getOrInitCtx(MirContextSymbol.This);
-                    let key = regs.getReg(inst.regs[0]);
-                    mirBlock.push(new MirSet(this_, key, regs.acc));
+                    let key = this.regs.getReg(inst.regs[0]);
+                    this.mirBlock.push(new MirSet(this_, key, this.regs.acc));
                     break;
                 }
                 case AbcOp.STSUPERBYVALUE: {
                     let super_ = this.funcBuilder.getOrInitCtx(MirContextSymbol.Super);
-                    let accessorThis = regs.getReg(inst.regs[0]);
-                    let key = regs.getReg(inst.regs[1]);
-                    mirBlock.push(new MirSetSuper(super_, key, regs.acc, accessorThis));
+                    let accessorThis = this.regs.getReg(inst.regs[0]);
+                    let key = this.regs.getReg(inst.regs[1]);
+                    this.mirBlock.push(new MirSetSuper(super_, key, this.regs.acc, accessorThis));
                     break;
                 }
                 case AbcOp.STSUPERBYNAME: {
                     let super_ = this.funcBuilder.getOrInitCtx(MirContextSymbol.Super);
                     let key = new MirStr(inst.getStr(0));
-                    let accessorThis = regs.getReg(inst.regs[0]);
-                    mirBlock.push(new MirSetSuper(super_, key, regs.acc, accessorThis));
+                    let accessorThis = this.regs.getReg(inst.regs[0]);
+                    this.mirBlock.push(new MirSetSuper(super_, key, this.regs.acc, accessorThis));
                     break;
                 }
                 case AbcOp.STCONSTTOGLOBALRECORD:
                 case AbcOp.STTOGLOBALRECORD: {
                     let key = inst.getStr(0);
                     let global_ = MirMeta.GLOBAL;
-                    mirBlock.push(new MirSet(global_, new MirStr(key), regs.acc));
+                    this.mirBlock.push(new MirSet(global_, new MirStr(key), this.regs.acc));
                     break;
                 }
                 case AbcOp.TRYSTGLOBALBYNAME: {
                     let key = inst.getStr(0);
                     let global_ = MirMeta.GLOBAL;
-                    mirBlock.push(new MirSet(global_, new MirStr(key), regs.acc));
+                    this.mirBlock.push(new MirSet(global_, new MirStr(key), this.regs.acc));
                     // todo: may throw error
                     break;
                 }
                 case AbcOp.STARRAYSPREAD: {
-                    let array = regs.getReg(inst.regs[0]);
-                    let index = regs.getReg(inst.regs[1]);
-                    regs.acc = mirBlock.push(new MirInstinct(MirInstinctOp.StArraySpread, [array, index, regs.acc]));
+                    let array = this.regs.getReg(inst.regs[0]);
+                    let index = this.regs.getReg(inst.regs[1]);
+                    this.regs.acc = this.mirBlock.push(new MirInstinct(MirInstinctOp.StArraySpread, [array, index, this.regs.acc]));
                     break;
                 }
                 case AbcOp.STPRIVATEPROPERTY: {
                     let level = inst.imms[1];
                     let slot = inst.imms[2];
-                    let obj = regs.getReg(inst.regs[0]);
+                    let obj = this.regs.getReg(inst.regs[0]);
                     let env = this.lexStack().getTop(level)
                     let key = env.getSlot(slot);
-                    mirBlock.push(new MirSet(obj, key, regs.acc));
+                    this.mirBlock.push(new MirSet(obj, key, this.regs.acc));
                     break;
                 }
                 case AbcOp.SETOBJECTWITHPROTO: {
-                    let val = regs.getReg(inst.regs[0]);
-                    mirBlock.push(new MirSet(regs.acc, new MirStr("__proto__"), val));
+                    let val = this.regs.getReg(inst.regs[0]);
+                    this.mirBlock.push(new MirSet(this.regs.acc, new MirStr("__proto__"), val));
                     break;
                 }
                 case AbcOp.SETGENERATORSTATE: {
-                    let generator = regs.acc;
+                    let generator = this.regs.acc;
                     let state = inst.imms[0];
-                    mirBlock.push(new MirInstinct(MirInstinctOp.SetGeneratorState, [generator, new MirNum(state)]));
+                    this.mirBlock.push(new MirInstinct(MirInstinctOp.SetGeneratorState, [generator, new MirNum(state)]));
                     break;
                 }
                 // ----------------st end----------------
                 // ----------------bin begin----------------
                 case AbcOp.ADD2: {
-                    let val = regs.getReg(inst.regs[0]);
-                    let add = mirBlock.push(new MirBin(MirBinOp.Add, val, regs.acc));
-                    regs.acc = add;
+                    let val = this.regs.getReg(inst.regs[0]);
+                    let add = this.mirBlock.push(new MirBin(MirBinOp.Add, val, this.regs.acc));
+                    this.regs.acc = add;
                     break;
                 }
                 case AbcOp.SUB2: {
-                    let val = regs.getReg(inst.regs[0]);
-                    let sub = mirBlock.push(new MirBin(MirBinOp.Sub, val, regs.acc));
-                    regs.acc = sub;
+                    let val = this.regs.getReg(inst.regs[0]);
+                    let sub = this.mirBlock.push(new MirBin(MirBinOp.Sub, val, this.regs.acc));
+                    this.regs.acc = sub;
                     break;
                 }
                 case AbcOp.MUL2: {
-                    let val = regs.getReg(inst.regs[0]);
-                    let mul = mirBlock.push(new MirBin(MirBinOp.Mul, val, regs.acc));
-                    regs.acc = mul;
+                    let val = this.regs.getReg(inst.regs[0]);
+                    let mul = this.mirBlock.push(new MirBin(MirBinOp.Mul, val, this.regs.acc));
+                    this.regs.acc = mul;
                     break;
                 }
                 case AbcOp.DIV2: {
-                    let val = regs.getReg(inst.regs[0]);
-                    let div = mirBlock.push(new MirBin(MirBinOp.Div, val, regs.acc));
-                    regs.acc = div;
+                    let val = this.regs.getReg(inst.regs[0]);
+                    let div = this.mirBlock.push(new MirBin(MirBinOp.Div, val, this.regs.acc));
+                    this.regs.acc = div;
                     break;
                 }
                 case AbcOp.MOD2: {
-                    let val = regs.getReg(inst.regs[0]);
-                    let mod = mirBlock.push(new MirBin(MirBinOp.Mod, val, regs.acc));
-                    regs.acc = mod;
+                    let val = this.regs.getReg(inst.regs[0]);
+                    let mod = this.mirBlock.push(new MirBin(MirBinOp.Mod, val, this.regs.acc));
+                    this.regs.acc = mod;
                     break;
                 }
                 case AbcOp.EQ: {
-                    let val = regs.getReg(inst.regs[0]);
-                    let eq = mirBlock.push(new MirBin(MirBinOp.Eq, val, regs.acc));
-                    regs.acc = eq;
+                    let val = this.regs.getReg(inst.regs[0]);
+                    let eq = this.mirBlock.push(new MirBin(MirBinOp.Eq, val, this.regs.acc));
+                    this.regs.acc = eq;
                     break;
                 }
                 case AbcOp.STRICTEQ: {
-                    let val = regs.getReg(inst.regs[0]);
-                    let seq = mirBlock.push(new MirBin(MirBinOp.StrictEq, val, regs.acc));
-                    regs.acc = seq;
+                    let val = this.regs.getReg(inst.regs[0]);
+                    let seq = this.mirBlock.push(new MirBin(MirBinOp.StrictEq, val, this.regs.acc));
+                    this.regs.acc = seq;
                     break;
                 }
                 case AbcOp.NOTEQ: {
-                    let val = regs.getReg(inst.regs[0]);
-                    let neq = mirBlock.push(new MirBin(MirBinOp.NotEq, val, regs.acc));
-                    regs.acc = neq;
+                    let val = this.regs.getReg(inst.regs[0]);
+                    let neq = this.mirBlock.push(new MirBin(MirBinOp.NotEq, val, this.regs.acc));
+                    this.regs.acc = neq;
                     break;
                 }
                 case AbcOp.STRICTNOTEQ: {
-                    let val = regs.getReg(inst.regs[0]);
-                    let sneq = mirBlock.push(new MirBin(MirBinOp.StrictNotEq, val, regs.acc));
-                    regs.acc = sneq;
+                    let val = this.regs.getReg(inst.regs[0]);
+                    let sneq = this.mirBlock.push(new MirBin(MirBinOp.StrictNotEq, val, this.regs.acc));
+                    this.regs.acc = sneq;
                     break;
                 }
                 case AbcOp.LESS: {
-                    let val = regs.getReg(inst.regs[0]);
-                    let less = mirBlock.push(new MirBin(MirBinOp.Less, val, regs.acc));
-                    regs.acc = less;
+                    let val = this.regs.getReg(inst.regs[0]);
+                    let less = this.mirBlock.push(new MirBin(MirBinOp.Less, val, this.regs.acc));
+                    this.regs.acc = less;
                     break;
                 }
                 case AbcOp.LESSEQ: {
-                    let val = regs.getReg(inst.regs[0]);
-                    let leq = mirBlock.push(new MirBin(MirBinOp.LessEq, val, regs.acc));
-                    regs.acc = leq;
+                    let val = this.regs.getReg(inst.regs[0]);
+                    let leq = this.mirBlock.push(new MirBin(MirBinOp.LessEq, val, this.regs.acc));
+                    this.regs.acc = leq;
                     break;
                 }
                 case AbcOp.GREATER: {
-                    let val = regs.getReg(inst.regs[0]);
-                    let gt = mirBlock.push(new MirBin(MirBinOp.Greater, val, regs.acc));
-                    regs.acc = gt;
+                    let val = this.regs.getReg(inst.regs[0]);
+                    let gt = this.mirBlock.push(new MirBin(MirBinOp.Greater, val, this.regs.acc));
+                    this.regs.acc = gt;
                     break;
                 }
                 case AbcOp.GREATEREQ: {
-                    let val = regs.getReg(inst.regs[0]);
-                    let geq = mirBlock.push(new MirBin(MirBinOp.GreaterEq, val, regs.acc));
-                    regs.acc = geq;
+                    let val = this.regs.getReg(inst.regs[0]);
+                    let geq = this.mirBlock.push(new MirBin(MirBinOp.GreaterEq, val, this.regs.acc));
+                    this.regs.acc = geq;
                     break;
                 }
                 case AbcOp.SHL2: {
-                    let val = regs.getReg(inst.regs[0]);
-                    let shl = mirBlock.push(new MirBin(MirBinOp.Shl, val, regs.acc));
-                    regs.acc = shl;
+                    let val = this.regs.getReg(inst.regs[0]);
+                    let shl = this.mirBlock.push(new MirBin(MirBinOp.Shl, val, this.regs.acc));
+                    this.regs.acc = shl;
                     break;
                 }
                 case AbcOp.SHR2: {
-                    let val = regs.getReg(inst.regs[0]);
-                    let shr = mirBlock.push(new MirBin(MirBinOp.Shr, val, regs.acc));
-                    regs.acc = shr;
+                    let val = this.regs.getReg(inst.regs[0]);
+                    let shr = this.mirBlock.push(new MirBin(MirBinOp.Shr, val, this.regs.acc));
+                    this.regs.acc = shr;
                     break;
                 }
                 case AbcOp.ASHR2: {
-                    let val = regs.getReg(inst.regs[0]);
-                    let ashr = mirBlock.push(new MirBin(MirBinOp.Ashr, val, regs.acc));
-                    regs.acc = ashr;
+                    let val = this.regs.getReg(inst.regs[0]);
+                    let ashr = this.mirBlock.push(new MirBin(MirBinOp.Ashr, val, this.regs.acc));
+                    this.regs.acc = ashr;
                     break;
                 }
                 case AbcOp.AND2: {
-                    let val = regs.getReg(inst.regs[0]);
-                    let and = mirBlock.push(new MirBin(MirBinOp.And, val, regs.acc));
-                    regs.acc = and;
+                    let val = this.regs.getReg(inst.regs[0]);
+                    let and = this.mirBlock.push(new MirBin(MirBinOp.And, val, this.regs.acc));
+                    this.regs.acc = and;
                     break;
                 }
                 case AbcOp.OR2: {
-                    let val = regs.getReg(inst.regs[0]);
-                    let or = mirBlock.push(new MirBin(MirBinOp.Or, val, regs.acc));
-                    regs.acc = or;
+                    let val = this.regs.getReg(inst.regs[0]);
+                    let or = this.mirBlock.push(new MirBin(MirBinOp.Or, val, this.regs.acc));
+                    this.regs.acc = or;
                     break;
                 }
                 case AbcOp.XOR2: {
-                    let val = regs.getReg(inst.regs[0]);
-                    let xor = mirBlock.push(new MirBin(MirBinOp.Xor, val, regs.acc));
-                    regs.acc = xor;
+                    let val = this.regs.getReg(inst.regs[0]);
+                    let xor = this.mirBlock.push(new MirBin(MirBinOp.Xor, val, this.regs.acc));
+                    this.regs.acc = xor;
                     break;
                 }
                 case AbcOp.EXP: {
-                    let val = regs.getReg(inst.regs[0]);
-                    let exp = mirBlock.push(new MirBin(MirBinOp.Exp, val, regs.acc));
-                    regs.acc = exp;
+                    let val = this.regs.getReg(inst.regs[0]);
+                    let exp = this.mirBlock.push(new MirBin(MirBinOp.Exp, val, this.regs.acc));
+                    this.regs.acc = exp;
                     break;
                 }
                 case AbcOp.INC: {
-                    let acc = regs.acc;
-                    let inc = mirBlock.push(new MirBin(MirBinOp.Add, acc, new MirNum(1)));
-                    regs.acc = inc;
+                    let acc = this.regs.acc;
+                    let inc = this.mirBlock.push(new MirBin(MirBinOp.Add, acc, new MirNum(1)));
+                    this.regs.acc = inc;
                     break;
                 }
                 case AbcOp.DEC: {
-                    let acc = regs.acc;
-                    let mir = mirBlock.push(new MirBin(MirBinOp.Sub, acc, new MirNum(1)));
-                    regs.acc = mir;
+                    let acc = this.regs.acc;
+                    let mir = this.mirBlock.push(new MirBin(MirBinOp.Sub, acc, new MirNum(1)));
+                    this.regs.acc = mir;
                     break;
                 }
                 case AbcOp.ISIN: {
-                    let acc = regs.acc;
-                    let val = regs.getReg(inst.regs[0]);
-                    regs.acc = mirBlock.push(new MirBin(MirBinOp.IsIn, val, acc));
+                    let acc = this.regs.acc;
+                    let val = this.regs.getReg(inst.regs[0]);
+                    this.regs.acc = this.mirBlock.push(new MirBin(MirBinOp.IsIn, val, acc));
                     break;
                 }
                 case AbcOp.TESTIN: {
@@ -775,59 +781,59 @@ export class Abc2Mir {
                     let slot = inst.imms[2];
                     let env = this.lexStack().getTop(level)
                     let val = env.getSlot(slot);
-                    regs.acc = mirBlock.push(new MirBin(MirBinOp.IsIn, val, regs.acc));
+                    this.regs.acc = this.mirBlock.push(new MirBin(MirBinOp.IsIn, val, this.regs.acc));
                     break;
                 }
                 case AbcOp.INSTANCEOF: {
-                    let acc = regs.acc;
-                    let val = regs.getReg(inst.regs[0]);
-                    regs.acc = mirBlock.push(new MirBin(MirBinOp.InstanceOf, val, acc));
+                    let acc = this.regs.acc;
+                    let val = this.regs.getReg(inst.regs[0]);
+                    this.regs.acc = this.mirBlock.push(new MirBin(MirBinOp.InstanceOf, val, acc));
                     break;
                 }
                 // ----------------bin end----------------
                 // ----------------uni begin----------------
                 case AbcOp.NEG: {
-                    let acc = regs.acc;
-                    regs.acc = mirBlock.push(new MirUni(MirUniOp.Neg, acc));
+                    let acc = this.regs.acc;
+                    this.regs.acc = this.mirBlock.push(new MirUni(MirUniOp.Neg, acc));
                     break;
                 }
                 case AbcOp.NOT: {
-                    let acc = regs.acc;
-                    regs.acc = mirBlock.push(new MirUni(MirUniOp.Not, acc));
+                    let acc = this.regs.acc;
+                    this.regs.acc = this.mirBlock.push(new MirUni(MirUniOp.Not, acc));
                     break;
                 }
                 case AbcOp.TYPEOF: {
-                    let acc = regs.acc;
-                    regs.acc = mirBlock.push(new MirUni(MirUniOp.TypeOf, acc));
+                    let acc = this.regs.acc;
+                    this.regs.acc = this.mirBlock.push(new MirUni(MirUniOp.TypeOf, acc));
                     break;
                 }
                 case AbcOp.ISFALSE: {
-                    let acc = regs.acc;
-                    regs.acc = mirBlock.push(new MirInstinct(MirInstinctOp.IsFalse, [acc]));
+                    let acc = this.regs.acc;
+                    this.regs.acc = this.mirBlock.push(new MirInstinct(MirInstinctOp.IsFalse, [acc]));
                     break;
                 }
                 case AbcOp.ISTRUE: {
-                    let acc = regs.acc;
-                    regs.acc = mirBlock.push(new MirInstinct(MirInstinctOp.IsTrue, [acc]));
+                    let acc = this.regs.acc;
+                    this.regs.acc = this.mirBlock.push(new MirInstinct(MirInstinctOp.IsTrue, [acc]));
                     break;
                 }
                 // ----------------uni end----------------
                 // ----------------iter begin----------------
                 case AbcOp.GETNEXTPROPNAME: {
-                    regs.acc = mirBlock.push(new MirInstinct(MirInstinctOp.ForInNext, [regs.acc]));
+                    this.regs.acc = this.mirBlock.push(new MirInstinct(MirInstinctOp.ForInNext, [this.regs.acc]));
                     break;
                 }
                 case AbcOp.GETPROPITERATOR: {
-                    regs.acc = mirBlock.push(new MirInstinct(MirInstinctOp.ForInIter, [regs.acc]));
+                    this.regs.acc = this.mirBlock.push(new MirInstinct(MirInstinctOp.ForInIter, [this.regs.acc]));
                     break;
                 }
                 case AbcOp.GETITERATOR: {
-                    regs.acc = mirBlock.push(new MirInstinct(MirInstinctOp.ForOfIter, [regs.acc]));
+                    this.regs.acc = this.mirBlock.push(new MirInstinct(MirInstinctOp.ForOfIter, [this.regs.acc]));
                     break;
                 }
                 case AbcOp.CLOSEITERATOR: {
-                    let arg = regs.getReg(inst.regs[0]);
-                    regs.acc = mirBlock.push(new MirInstinct(MirInstinctOp.ForOfClose, [arg]));
+                    let arg = this.regs.getReg(inst.regs[0]);
+                    this.regs.acc = this.mirBlock.push(new MirInstinct(MirInstinctOp.ForOfClose, [arg]));
                     break;
                 }
                 // ----------------iter end----------------
@@ -835,80 +841,80 @@ export class Abc2Mir {
                 case AbcOp.GETMODULENAMESPACE:
                 case AbcOp.WIDE_GETMODULENAMESPACE: {
                     let index = new MirNum(inst.imms[0]);
-                    regs.acc = mirBlock.push(new MirInstinct(MirInstinctOp.GetModuleNamespace, [index]));
+                    this.regs.acc = this.mirBlock.push(new MirInstinct(MirInstinctOp.GetModuleNamespace, [index]));
                     break;
                 }
                 case AbcOp.GETASYNCITERATOR: {
-                    regs.acc = mirBlock.push(new MirInstinct(MirInstinctOp.GetAsyncIter, [regs.acc]));
+                    this.regs.acc = this.mirBlock.push(new MirInstinct(MirInstinctOp.GetAsyncIter, [this.regs.acc]));
                     break;
                 }
                 // ----------------module namespace end----------------
                 // ----------------generator begin----------------
                 case AbcOp.RESUMEGENERATOR: {
-                    regs.acc = mirBlock.push(new MirInstinct(MirInstinctOp.GeneratorResume, [regs.acc]));
+                    this.regs.acc = this.mirBlock.push(new MirInstinct(MirInstinctOp.GeneratorResume, [this.regs.acc]));
                     break;
                 }
                 case AbcOp.GETRESUMEMODE: {
-                    regs.acc = mirBlock.push(new MirInstinct(MirInstinctOp.GetResumeMode, [regs.acc]));
+                    this.regs.acc = this.mirBlock.push(new MirInstinct(MirInstinctOp.GetResumeMode, [this.regs.acc]));
                     break;
                 }
                 case AbcOp.SUSPENDGENERATOR: {
-                    regs.acc = mirBlock.push(new MirInstinct(MirInstinctOp.GeneratorSuspend, [regs.acc]));
+                    this.regs.acc = this.mirBlock.push(new MirInstinct(MirInstinctOp.GeneratorSuspend, [this.regs.acc]));
                     break;
                 }
                 // ----------------generator end----------------
                 // ----------------special instinct begin----------------
                 case AbcOp.GETTEMPLATEOBJECT: {
-                    regs.acc = mirBlock.push(new MirInstinct(MirInstinctOp.GetTemplateObject, [regs.acc]));
+                    this.regs.acc = this.mirBlock.push(new MirInstinct(MirInstinctOp.GetTemplateObject, [this.regs.acc]));
                     break;
                 }
                 case AbcOp.DYNAMICIMPORT: {
-                    regs.acc = mirBlock.push(new MirInstinct(MirInstinctOp.ImportCall, [regs.acc]));
+                    this.regs.acc = this.mirBlock.push(new MirInstinct(MirInstinctOp.ImportCall, [this.regs.acc]));
                     break;
                 }
                 // ----------------special insinct end----------------
                 // ----------------call runtime begin----------------
                 case AbcOp.CALLRUNTIME_NOTIFYCONCURRENTRESULT: {
-                    mirBlock.push(new MirInstinct(MirInstinctOp.NotifyConcurrentResult, [regs.acc]));
+                    this.mirBlock.push(new MirInstinct(MirInstinctOp.NotifyConcurrentResult, [this.regs.acc]));
                     break;
                 }
                 case AbcOp.CALLRUNTIME_DEFINEFIELDBYVALUE: {
-                    let obj = regs.getReg(inst.regs[1]);
-                    let key = regs.getReg(inst.regs[0]);
-                    let val = regs.acc;
-                    mirBlock.push(new MirSet(obj, key, val));
+                    let obj = this.regs.getReg(inst.regs[1]);
+                    let key = this.regs.getReg(inst.regs[0]);
+                    let val = this.regs.acc;
+                    this.mirBlock.push(new MirSet(obj, key, val));
                     break;
                 }
                 case AbcOp.CALLRUNTIME_DEFINEFIELDBYINDEX: {
-                    let obj = regs.getReg(inst.regs[0]);
+                    let obj = this.regs.getReg(inst.regs[0]);
                     let key = new MirNum(inst.imms[1]);
-                    let val = regs.acc;
-                    mirBlock.push(new MirSet(obj, key, val));
+                    let val = this.regs.acc;
+                    this.mirBlock.push(new MirSet(obj, key, val));
                     break;
                 }
                 case AbcOp.CALLRUNTIME_TOPROPERTYKEY: {
-                    regs.acc = mirBlock.push(new MirInstinct(MirInstinctOp.ToPropertyKey, [regs.acc]));
+                    this.regs.acc = this.mirBlock.push(new MirInstinct(MirInstinctOp.ToPropertyKey, [this.regs.acc]));
                     break;
                 }
                 case AbcOp.CALLRUNTIME_CREATEPRIVATEPROPERTY: {
                     let cnt = inst.imms[0];
                     // todo: add lit array
-                    mirBlock.push(new MirInstinct(MirInstinctOp.CreatePrivateProperty, [new MirNum(cnt)]))
+                    this.mirBlock.push(new MirInstinct(MirInstinctOp.CreatePrivateProperty, [new MirNum(cnt)]))
                     break;
                 }
                 case AbcOp.CALLRUNTIME_DEFINEPRIVATEPROPERTY: {
                     let level = inst.imms[1];
                     let slot = inst.imms[2];
-                    let obj = regs.getReg(inst.regs[0]);
+                    let obj = this.regs.getReg(inst.regs[0]);
                     let env = this.lexStack().getTop(level)
                     let val = env.getSlot(slot);
-                    mirBlock.push(new MirCopy(val, regs.acc));
-                    mirBlock.push(new MirInstinct(MirInstinctOp.DefinePrivateProperty, [obj, val]));
+                    this.mirBlock.push(new MirCopy(val, this.regs.acc));
+                    this.mirBlock.push(new MirInstinct(MirInstinctOp.DefinePrivateProperty, [obj, val]));
                     break;
                 }
                 case AbcOp.CALLRUNTIME_CALLINIT: {
-                    let this_ = regs.getReg(inst.regs[0]);
-                    regs.acc = mirBlock.push(new MirCallThis(regs.acc, this_, []));
+                    let this_ = this.regs.getReg(inst.regs[0]);
+                    this.regs.acc = this.mirBlock.push(new MirCallThis(this.regs.acc, this_, []));
                     break;
                 }
                 case AbcOp.CALLRUNTIME_DEFINESENDABLECLASS: {
@@ -942,13 +948,13 @@ export class Abc2Mir {
                     Asserts.todo("wide st sendable var");
                 }
                 case AbcOp.CALLRUNTIME_ISFALSE: {
-                    let acc = regs.acc;
-                    regs.acc = mirBlock.push(new MirInstinct(MirInstinctOp.IsFalse, [acc]));
+                    let acc = this.regs.acc;
+                    this.regs.acc = this.mirBlock.push(new MirInstinct(MirInstinctOp.IsFalse, [acc]));
                     break;
                 }
                 case AbcOp.CALLRUNTIME_ISTRUE: {
-                    let acc = regs.acc;
-                    regs.acc = mirBlock.push(new MirInstinct(MirInstinctOp.IsTrue, [acc]));
+                    let acc = this.regs.acc;
+                    this.regs.acc = this.mirBlock.push(new MirInstinct(MirInstinctOp.IsTrue, [acc]));
                     break;
                 }
                 case AbcOp.CALLRUNTIME_LDLAZYMODULEVAR:
@@ -956,7 +962,7 @@ export class Abc2Mir {
                 case AbcOp.CALLRUNTIME_LDLAZYSENDABLEMODULEVAR:
                 case AbcOp.CALLRUNTIME_WIDELDLAZYSENDABLEMODULEVAR: {
                     let index = inst.imms[0];
-                    regs.acc = this.funcBuilder.moduleBuilder().getOrInitImportVar(index);
+                    this.regs.acc = this.funcBuilder.moduleBuilder().getOrInitImportVar(index);
                     break;
                 }
                 // ----------------call runtime end----------------
@@ -980,220 +986,220 @@ export class Abc2Mir {
                     let target = inst.ids[0];
                     let to: AbcBlock = this.funcBuilder.abcFunc().blockOf(target);
                     let toLabel: MirLabel = this.funcBuilder.getLabel(to);
-                    mirBlock.push(new MirGoto(toLabel));
-                    DebugAsserts.assert(instIndex == abcBlock.insts.length - 1, "jump/branch must be last inst");
+                    this.mirBlock.push(new MirGoto(toLabel));
+                    DebugAsserts.assert(instIndex == this.abcBlock.insts.length - 1, "jump/branch must be last inst");
                     break;
                 }
                 case AbcOp.JEQ: {
                     let target = inst.ids[0];
                     let trueBlock = this.funcBuilder.abcFunc().blockOf(target);
-                    DebugAsserts.assert(blockIndex + 1 < this.funcBuilder.abcFunc().blocks.length, "jeq must have false block");
-                    let falseBlock = this.funcBuilder.abcFunc().blocks[blockIndex + 1];
-                    let acc = regs.acc;
-                    let val = regs.getReg(inst.regs[0]);
-                    let cond = mirBlock.push(new MirBin(MirBinOp.Eq, acc, val));
+                    DebugAsserts.assert(this.blockIndex + 1 < this.funcBuilder.abcFunc().blocks.length, "jeq must have false block");
+                    let falseBlock = this.funcBuilder.abcFunc().blocks[this.blockIndex + 1];
+                    let acc = this.regs.acc;
+                    let val = this.regs.getReg(inst.regs[0]);
+                    let cond = this.mirBlock.push(new MirBin(MirBinOp.Eq, acc, val));
                     let trueLabel = this.funcBuilder.getLabel(trueBlock);
                     let falseLabel = this.funcBuilder.getLabel(falseBlock);
-                    mirBlock.push(new MirCond(cond, trueLabel, falseLabel));
-                    DebugAsserts.assert(instIndex == abcBlock.insts.length - 1, "jump/branch must be last inst");
+                    this.mirBlock.push(new MirCond(cond, trueLabel, falseLabel));
+                    DebugAsserts.assert(instIndex == this.abcBlock.insts.length - 1, "jump/branch must be last inst");
                     break;
                 }
                 case AbcOp.JNE: {
                     let target = inst.ids[0];
                     let trueBlock = this.funcBuilder.abcFunc().blockOf(target);
-                    DebugAsserts.assert(blockIndex + 1 < this.funcBuilder.abcFunc().blocks.length, "jne must have false block");
-                    let falseBlock = this.funcBuilder.abcFunc().blocks[blockIndex + 1];
-                    let acc = regs.acc;
-                    let val = regs.getReg(inst.regs[0]);
-                    let cond = mirBlock.push(new MirBin(MirBinOp.NotEq, acc, val));
+                    DebugAsserts.assert(this.blockIndex + 1 < this.funcBuilder.abcFunc().blocks.length, "jne must have false block");
+                    let falseBlock = this.funcBuilder.abcFunc().blocks[this.blockIndex + 1];
+                    let acc = this.regs.acc;
+                    let val = this.regs.getReg(inst.regs[0]);
+                    let cond = this.mirBlock.push(new MirBin(MirBinOp.NotEq, acc, val));
                     let trueLabel = this.funcBuilder.getLabel(trueBlock);
                     let falseLabel = this.funcBuilder.getLabel(falseBlock);
-                    mirBlock.push(new MirCond(cond, trueLabel, falseLabel));
-                    DebugAsserts.assert(instIndex == abcBlock.insts.length - 1, "jump/branch must be last inst");
+                    this.mirBlock.push(new MirCond(cond, trueLabel, falseLabel));
+                    DebugAsserts.assert(instIndex == this.abcBlock.insts.length - 1, "jump/branch must be last inst");
                     break;
                 }
                 case AbcOp.JSTRICTEQ: {
                     let target = inst.ids[0];
                     let trueBlock = this.funcBuilder.abcFunc().blockOf(target);
-                    DebugAsserts.assert(blockIndex + 1 < this.funcBuilder.abcFunc().blocks.length, "jstricteq must have false block");
-                    let falseBlock = this.funcBuilder.abcFunc().blocks[blockIndex + 1];
-                    let acc = regs.acc;
-                    let val = regs.getReg(inst.regs[0]);
-                    let cond = mirBlock.push(new MirBin(MirBinOp.StrictEq, acc, val));
+                    DebugAsserts.assert(this.blockIndex + 1 < this.funcBuilder.abcFunc().blocks.length, "jstricteq must have false block");
+                    let falseBlock = this.funcBuilder.abcFunc().blocks[this.blockIndex + 1];
+                    let acc = this.regs.acc;
+                    let val = this.regs.getReg(inst.regs[0]);
+                    let cond = this.mirBlock.push(new MirBin(MirBinOp.StrictEq, acc, val));
                     let trueLabel = this.funcBuilder.getLabel(trueBlock);
                     let falseLabel = this.funcBuilder.getLabel(falseBlock);
-                    mirBlock.push(new MirCond(cond, trueLabel, falseLabel));
-                    DebugAsserts.assert(instIndex == abcBlock.insts.length - 1, "jump/branch must be last inst");
+                    this.mirBlock.push(new MirCond(cond, trueLabel, falseLabel));
+                    DebugAsserts.assert(instIndex == this.abcBlock.insts.length - 1, "jump/branch must be last inst");
                     break;
                 }
                 case AbcOp.JNSTRICTEQ: {
                     let target = inst.ids[0];
                     let trueBlock = this.funcBuilder.abcFunc().blockOf(target);
-                    DebugAsserts.assert(blockIndex + 1 < this.funcBuilder.abcFunc().blocks.length, "jstricteq must have false block");
-                    let falseBlock = this.funcBuilder.abcFunc().blocks[blockIndex + 1];
-                    let acc = regs.acc;
-                    let val = regs.getReg(inst.regs[0]);
-                    let cond = mirBlock.push(new MirBin(MirBinOp.StrictNotEq, acc, val));
+                    DebugAsserts.assert(this.blockIndex + 1 < this.funcBuilder.abcFunc().blocks.length, "jstricteq must have false block");
+                    let falseBlock = this.funcBuilder.abcFunc().blocks[this.blockIndex + 1];
+                    let acc = this.regs.acc;
+                    let val = this.regs.getReg(inst.regs[0]);
+                    let cond = this.mirBlock.push(new MirBin(MirBinOp.StrictNotEq, acc, val));
                     let trueLabel = this.funcBuilder.getLabel(trueBlock);
                     let falseLabel = this.funcBuilder.getLabel(falseBlock);
-                    mirBlock.push(new MirCond(cond, trueLabel, falseLabel));
-                    DebugAsserts.assert(instIndex == abcBlock.insts.length - 1, "jump/branch must be last inst");
+                    this.mirBlock.push(new MirCond(cond, trueLabel, falseLabel));
+                    DebugAsserts.assert(instIndex == this.abcBlock.insts.length - 1, "jump/branch must be last inst");
                     break;
                 }
                 case AbcOp.JNEZ: {
                     let target = inst.ids[0];
                     let trueBlock = this.funcBuilder.abcFunc().blockOf(target);
-                    DebugAsserts.assert(blockIndex + 1 < this.funcBuilder.abcFunc().blocks.length, "jnez must have false block");
-                    let falseBlock = this.funcBuilder.abcFunc().blocks[blockIndex + 1];
-                    let acc = regs.acc;
-                    let cond = mirBlock.push(new MirBin(MirBinOp.NotEq, acc, new MirNum(0)));
+                    DebugAsserts.assert(this.blockIndex + 1 < this.funcBuilder.abcFunc().blocks.length, "jnez must have false block");
+                    let falseBlock = this.funcBuilder.abcFunc().blocks[this.blockIndex + 1];
+                    let acc = this.regs.acc;
+                    let cond = this.mirBlock.push(new MirBin(MirBinOp.NotEq, acc, new MirNum(0)));
                     let trueLabel = this.funcBuilder.getLabel(trueBlock);
                     let falseLabel = this.funcBuilder.getLabel(falseBlock);
-                    mirBlock.push(new MirCond(cond, trueLabel, falseLabel));
-                    DebugAsserts.assert(instIndex == abcBlock.insts.length - 1, "jump/branch must be last inst");
+                    this.mirBlock.push(new MirCond(cond, trueLabel, falseLabel));
+                    DebugAsserts.assert(instIndex == this.abcBlock.insts.length - 1, "jump/branch must be last inst");
                     break;
                 }
                 case AbcOp.JEQZ: {
                     let target = inst.ids[0];
                     let trueBlock = this.funcBuilder.abcFunc().blockOf(target);
-                    DebugAsserts.assert(blockIndex + 1 < this.funcBuilder.abcFunc().blocks.length, "jeqz must have false block");
-                    let falseBlock = this.funcBuilder.abcFunc().blocks[blockIndex + 1];
-                    let acc = regs.acc;
-                    let cond = mirBlock.push(new MirBin(MirBinOp.Eq, acc, new MirNum(0)));
+                    DebugAsserts.assert(this.blockIndex + 1 < this.funcBuilder.abcFunc().blocks.length, "jeqz must have false block");
+                    let falseBlock = this.funcBuilder.abcFunc().blocks[this.blockIndex + 1];
+                    let acc = this.regs.acc;
+                    let cond = this.mirBlock.push(new MirBin(MirBinOp.Eq, acc, new MirNum(0)));
                     let trueLabel = this.funcBuilder.getLabel(trueBlock);
                     let falseLabel = this.funcBuilder.getLabel(falseBlock);
-                    mirBlock.push(new MirCond(cond, trueLabel, falseLabel));
-                    DebugAsserts.assert(instIndex == abcBlock.insts.length - 1, "jump/branch must be last inst");
+                    this.mirBlock.push(new MirCond(cond, trueLabel, falseLabel));
+                    DebugAsserts.assert(instIndex == this.abcBlock.insts.length - 1, "jump/branch must be last inst");
                     break;
                 }
                 case AbcOp.JSTRICTEQZ: {
                     let target = inst.ids[0];
                     let trueBlock = this.funcBuilder.abcFunc().blockOf(target);
-                    DebugAsserts.assert(blockIndex + 1 < this.funcBuilder.abcFunc().blocks.length, "jstricteqz must have false block");
-                    let falseBlock = this.funcBuilder.abcFunc().blocks[blockIndex + 1];
-                    let acc = regs.acc;
-                    let cond = mirBlock.push(new MirBin(MirBinOp.StrictEq, acc, new MirNum(0)));
+                    DebugAsserts.assert(this.blockIndex + 1 < this.funcBuilder.abcFunc().blocks.length, "jstricteqz must have false block");
+                    let falseBlock = this.funcBuilder.abcFunc().blocks[this.blockIndex + 1];
+                    let acc = this.regs.acc;
+                    let cond = this.mirBlock.push(new MirBin(MirBinOp.StrictEq, acc, new MirNum(0)));
                     let trueLabel = this.funcBuilder.getLabel(trueBlock);
                     let falseLabel = this.funcBuilder.getLabel(falseBlock);
-                    mirBlock.push(new MirCond(cond, trueLabel, falseLabel));
-                    DebugAsserts.assert(instIndex == abcBlock.insts.length - 1, "jump/branch must be last inst");
+                    this.mirBlock.push(new MirCond(cond, trueLabel, falseLabel));
+                    DebugAsserts.assert(instIndex == this.abcBlock.insts.length - 1, "jump/branch must be last inst");
                     break;
                 }
                 case AbcOp.JNSTRICTEQZ: {
                     let target = inst.ids[0];
                     let trueBlock = this.funcBuilder.abcFunc().blockOf(target);
-                    DebugAsserts.assert(blockIndex + 1 < this.funcBuilder.abcFunc().blocks.length, "jnstricteqz must have false block");
-                    let falseBlock = this.funcBuilder.abcFunc().blocks[blockIndex + 1];
-                    let acc = regs.acc;
-                    let cond = mirBlock.push(new MirBin(MirBinOp.StrictNotEq, acc, new MirNum(0)));
+                    DebugAsserts.assert(this.blockIndex + 1 < this.funcBuilder.abcFunc().blocks.length, "jnstricteqz must have false block");
+                    let falseBlock = this.funcBuilder.abcFunc().blocks[this.blockIndex + 1];
+                    let acc = this.regs.acc;
+                    let cond = this.mirBlock.push(new MirBin(MirBinOp.StrictNotEq, acc, new MirNum(0)));
                     let trueLabel = this.funcBuilder.getLabel(trueBlock);
                     let falseLabel = this.funcBuilder.getLabel(falseBlock);
-                    mirBlock.push(new MirCond(cond, trueLabel, falseLabel));
-                    DebugAsserts.assert(instIndex == abcBlock.insts.length - 1, "jump/branch must be last inst");
+                    this.mirBlock.push(new MirCond(cond, trueLabel, falseLabel));
+                    DebugAsserts.assert(instIndex == this.abcBlock.insts.length - 1, "jump/branch must be last inst");
                     break;
                 }
                 case AbcOp.JEQNULL: {
                     let target = inst.ids[0];
                     let trueBlock = this.funcBuilder.abcFunc().blockOf(target);
-                    DebugAsserts.assert(blockIndex + 1 < this.funcBuilder.abcFunc().blocks.length, "jeqnull must have false block");
-                    let falseBlock = this.funcBuilder.abcFunc().blocks[blockIndex + 1];
-                    let acc = regs.acc;
-                    let cond = mirBlock.push(new MirBin(MirBinOp.Eq, acc, MirMeta.NULL));
+                    DebugAsserts.assert(this.blockIndex + 1 < this.funcBuilder.abcFunc().blocks.length, "jeqnull must have false block");
+                    let falseBlock = this.funcBuilder.abcFunc().blocks[this.blockIndex + 1];
+                    let acc = this.regs.acc;
+                    let cond = this.mirBlock.push(new MirBin(MirBinOp.Eq, acc, MirMeta.NULL));
                     let trueLabel = this.funcBuilder.getLabel(trueBlock);
                     let falseLabel = this.funcBuilder.getLabel(falseBlock);
-                    mirBlock.push(new MirCond(cond, trueLabel, falseLabel));
-                    DebugAsserts.assert(instIndex == abcBlock.insts.length - 1, "jump/branch must be last inst");
+                    this.mirBlock.push(new MirCond(cond, trueLabel, falseLabel));
+                    DebugAsserts.assert(instIndex == this.abcBlock.insts.length - 1, "jump/branch must be last inst");
                     break;
                 }
                 case AbcOp.JNENULL: {
                     let target = inst.ids[0];
                     let trueBlock = this.funcBuilder.abcFunc().blockOf(target);
-                    DebugAsserts.assert(blockIndex + 1 < this.funcBuilder.abcFunc().blocks.length, "jnenull must have false block");
-                    let falseBlock = this.funcBuilder.abcFunc().blocks[blockIndex + 1];
-                    let acc = regs.acc;
-                    let cond = mirBlock.push(new MirBin(MirBinOp.NotEq, acc, MirMeta.NULL));
+                    DebugAsserts.assert(this.blockIndex + 1 < this.funcBuilder.abcFunc().blocks.length, "jnenull must have false block");
+                    let falseBlock = this.funcBuilder.abcFunc().blocks[this.blockIndex + 1];
+                    let acc = this.regs.acc;
+                    let cond = this.mirBlock.push(new MirBin(MirBinOp.NotEq, acc, MirMeta.NULL));
                     let trueLabel = this.funcBuilder.getLabel(trueBlock);
                     let falseLabel = this.funcBuilder.getLabel(falseBlock);
-                    mirBlock.push(new MirCond(cond, trueLabel, falseLabel));
-                    DebugAsserts.assert(instIndex == abcBlock.insts.length - 1, "jump/branch must be last inst");
+                    this.mirBlock.push(new MirCond(cond, trueLabel, falseLabel));
+                    DebugAsserts.assert(instIndex == this.abcBlock.insts.length - 1, "jump/branch must be last inst");
                     break;
                 }
                 case AbcOp.JSTRICTEQNULL: {
                     let target = inst.ids[0];
                     let trueBlock = this.funcBuilder.abcFunc().blockOf(target);
-                    DebugAsserts.assert(blockIndex + 1 < this.funcBuilder.abcFunc().blocks.length, "jstricteqnull must have false block");
-                    let falseBlock = this.funcBuilder.abcFunc().blocks[blockIndex + 1];
-                    let acc = regs.acc;
-                    let cond = mirBlock.push(new MirBin(MirBinOp.StrictEq, acc, MirMeta.NULL));
+                    DebugAsserts.assert(this.blockIndex + 1 < this.funcBuilder.abcFunc().blocks.length, "jstricteqnull must have false block");
+                    let falseBlock = this.funcBuilder.abcFunc().blocks[this.blockIndex + 1];
+                    let acc = this.regs.acc;
+                    let cond = this.mirBlock.push(new MirBin(MirBinOp.StrictEq, acc, MirMeta.NULL));
                     let trueLabel = this.funcBuilder.getLabel(trueBlock);
                     let falseLabel = this.funcBuilder.getLabel(falseBlock);
-                    mirBlock.push(new MirCond(cond, trueLabel, falseLabel));
-                    DebugAsserts.assert(instIndex == abcBlock.insts.length - 1, "jump/branch must be last inst");
+                    this.mirBlock.push(new MirCond(cond, trueLabel, falseLabel));
+                    DebugAsserts.assert(instIndex == this.abcBlock.insts.length - 1, "jump/branch must be last inst");
                     break;
                 }
                 case AbcOp.JNSTRICTEQNULL: {
                     let target = inst.ids[0];
                     let trueBlock = this.funcBuilder.abcFunc().blockOf(target);
-                    DebugAsserts.assert(blockIndex + 1 < this.funcBuilder.abcFunc().blocks.length, "jnstricteqnull must have false block");
-                    let falseBlock = this.funcBuilder.abcFunc().blocks[blockIndex + 1];
-                    let acc = regs.acc;
-                    let cond = mirBlock.push(new MirBin(MirBinOp.StrictNotEq, acc, MirMeta.NULL));
+                    DebugAsserts.assert(this.blockIndex + 1 < this.funcBuilder.abcFunc().blocks.length, "jnstricteqnull must have false block");
+                    let falseBlock = this.funcBuilder.abcFunc().blocks[this.blockIndex + 1];
+                    let acc = this.regs.acc;
+                    let cond = this.mirBlock.push(new MirBin(MirBinOp.StrictNotEq, acc, MirMeta.NULL));
                     let trueLabel = this.funcBuilder.getLabel(trueBlock);
                     let falseLabel = this.funcBuilder.getLabel(falseBlock);
-                    mirBlock.push(new MirCond(cond, trueLabel, falseLabel));
-                    DebugAsserts.assert(instIndex == abcBlock.insts.length - 1, "jump/branch must be last inst");
+                    this.mirBlock.push(new MirCond(cond, trueLabel, falseLabel));
+                    DebugAsserts.assert(instIndex == this.abcBlock.insts.length - 1, "jump/branch must be last inst");
                     break;
                 }
                 case AbcOp.JEQUNDEFINED: {
                     let target = inst.ids[0];
                     let trueBlock = this.funcBuilder.abcFunc().blockOf(target);
-                    DebugAsserts.assert(blockIndex + 1 < this.funcBuilder.abcFunc().blocks.length, "jequndefined must have false block");
-                    let falseBlock = this.funcBuilder.abcFunc().blocks[blockIndex + 1];
-                    let acc = regs.acc;
-                    let cond = mirBlock.push(new MirBin(MirBinOp.Eq, acc, MirMeta.UNDEFINED));
+                    DebugAsserts.assert(this.blockIndex + 1 < this.funcBuilder.abcFunc().blocks.length, "jequndefined must have false block");
+                    let falseBlock = this.funcBuilder.abcFunc().blocks[this.blockIndex + 1];
+                    let acc = this.regs.acc;
+                    let cond = this.mirBlock.push(new MirBin(MirBinOp.Eq, acc, MirMeta.UNDEFINED));
                     let trueLabel = this.funcBuilder.getLabel(trueBlock);
                     let falseLabel = this.funcBuilder.getLabel(falseBlock);
-                    mirBlock.push(new MirCond(cond, trueLabel, falseLabel));
-                    DebugAsserts.assert(instIndex == abcBlock.insts.length - 1, "jump/branch must be last inst");
+                    this.mirBlock.push(new MirCond(cond, trueLabel, falseLabel));
+                    DebugAsserts.assert(instIndex == this.abcBlock.insts.length - 1, "jump/branch must be last inst");
                     break;
                 }
                 case AbcOp.JNEUNDEFINED: {
                     let target = inst.ids[0];
                     let trueBlock = this.funcBuilder.abcFunc().blockOf(target);
-                    DebugAsserts.assert(blockIndex + 1 < this.funcBuilder.abcFunc().blocks.length, "jneundefined must have false block");
-                    let falseBlock = this.funcBuilder.abcFunc().blocks[blockIndex + 1];
-                    let acc = regs.acc;
-                    let cond = mirBlock.push(new MirBin(MirBinOp.NotEq, acc, MirMeta.UNDEFINED));
+                    DebugAsserts.assert(this.blockIndex + 1 < this.funcBuilder.abcFunc().blocks.length, "jneundefined must have false block");
+                    let falseBlock = this.funcBuilder.abcFunc().blocks[this.blockIndex + 1];
+                    let acc = this.regs.acc;
+                    let cond = this.mirBlock.push(new MirBin(MirBinOp.NotEq, acc, MirMeta.UNDEFINED));
                     let trueLabel = this.funcBuilder.getLabel(trueBlock);
                     let falseLabel = this.funcBuilder.getLabel(falseBlock);
-                    mirBlock.push(new MirCond(cond, trueLabel, falseLabel));
-                    DebugAsserts.assert(instIndex == abcBlock.insts.length - 1, "jump/branch must be last inst");
+                    this.mirBlock.push(new MirCond(cond, trueLabel, falseLabel));
+                    DebugAsserts.assert(instIndex == this.abcBlock.insts.length - 1, "jump/branch must be last inst");
                     break;
                 }
                 case AbcOp.JSTRICTEQUNDEFINED: {
                     let target = inst.ids[0];
                     let trueBlock = this.funcBuilder.abcFunc().blockOf(target);
-                    DebugAsserts.assert(blockIndex + 1 < this.funcBuilder.abcFunc().blocks.length, "jstrictequndefined must have false block");
-                    let falseBlock = this.funcBuilder.abcFunc().blocks[blockIndex + 1];
-                    let acc = regs.acc;
-                    let cond = mirBlock.push(new MirBin(MirBinOp.StrictEq, acc, MirMeta.UNDEFINED));
+                    DebugAsserts.assert(this.blockIndex + 1 < this.funcBuilder.abcFunc().blocks.length, "jstrictequndefined must have false block");
+                    let falseBlock = this.funcBuilder.abcFunc().blocks[this.blockIndex + 1];
+                    let acc = this.regs.acc;
+                    let cond = this.mirBlock.push(new MirBin(MirBinOp.StrictEq, acc, MirMeta.UNDEFINED));
                     let trueLabel = this.funcBuilder.getLabel(trueBlock);
                     let falseLabel = this.funcBuilder.getLabel(falseBlock);
-                    mirBlock.push(new MirCond(cond, trueLabel, falseLabel));
-                    DebugAsserts.assert(instIndex == abcBlock.insts.length - 1, "jump/branch must be last inst");
+                    this.mirBlock.push(new MirCond(cond, trueLabel, falseLabel));
+                    DebugAsserts.assert(instIndex == this.abcBlock.insts.length - 1, "jump/branch must be last inst");
                     break;
                 }
                 case AbcOp.JNSTRICTEQUNDEFINED: {
                     let target = inst.ids[0];
                     let trueBlock = this.funcBuilder.abcFunc().blockOf(target);
-                    DebugAsserts.assert(blockIndex + 1 < this.funcBuilder.abcFunc().blocks.length, "jnstrictequndefined must have false block");
-                    let falseBlock = this.funcBuilder.abcFunc().blocks[blockIndex + 1];
-                    let acc = regs.acc;
-                    let cond = mirBlock.push(new MirBin(MirBinOp.StrictNotEq, acc, MirMeta.UNDEFINED));
+                    DebugAsserts.assert(this.blockIndex + 1 < this.funcBuilder.abcFunc().blocks.length, "jnstrictequndefined must have false block");
+                    let falseBlock = this.funcBuilder.abcFunc().blocks[this.blockIndex + 1];
+                    let acc = this.regs.acc;
+                    let cond = this.mirBlock.push(new MirBin(MirBinOp.StrictNotEq, acc, MirMeta.UNDEFINED));
                     let trueLabel = this.funcBuilder.getLabel(trueBlock);
                     let falseLabel = this.funcBuilder.getLabel(falseBlock);
-                    mirBlock.push(new MirCond(cond, trueLabel, falseLabel));
-                    DebugAsserts.assert(instIndex == abcBlock.insts.length - 1, "jump/branch must be last inst");
+                    this.mirBlock.push(new MirCond(cond, trueLabel, falseLabel));
+                    DebugAsserts.assert(instIndex == this.abcBlock.insts.length - 1, "jump/branch must be last inst");
                     break;
                 }
                 // ----------------jump end----------------
@@ -1201,28 +1207,28 @@ export class Abc2Mir {
                 case AbcOp.DEFINEMETHOD: {
                     let methodId = inst.getMethod(0);
                     let method = this.funcBuilder.defFuncBySign(methodId, currentIndex);
-                    let mirFunc = mirBlock.push(new MirDefFunc(method, 0));
+                    let mirFunc = this.mirBlock.push(new MirDefFunc(method, 0));
                     // todo: set mirfunc.HomeObject
                     // arkBlock.push(new MirSet(mirFunc, new MirStr("HomeObject"), regs.acc));
-                    regs.acc = mirFunc;
+                    this.regs.acc = mirFunc;
                     this.funcBuilder.addSubFunc(mirFunc as MirDefFunc);
                     break;
                 }
                 case AbcOp.DEFINEFUNC: {
                     let methodId = inst.ids[0];
                     let func = this.funcBuilder.defFuncBySign(methodId, currentIndex);
-                    let mirFunc = mirBlock.push(new MirDefFunc(func, 0));
-                    regs.acc = mirFunc;
+                    let mirFunc = this.mirBlock.push(new MirDefFunc(func, 0));
+                    this.regs.acc = mirFunc;
                     this.funcBuilder.addSubFunc(mirFunc as MirDefFunc);
                     break;
                 }
                 case AbcOp.DEFINEGETTERSETTERBYVALUE: {
-                    let obj = regs.getReg(inst.regs[0]);
-                    let key = regs.getReg(inst.regs[1]);
-                    let getter = regs.getReg(inst.regs[2]);
-                    let setter = regs.getReg(inst.regs[3]);
-                    let mirAccessor = mirBlock.push(new MirAccessor(obj, key, getter, setter));
-                    regs.acc = mirAccessor;
+                    let obj = this.regs.getReg(inst.regs[0]);
+                    let key = this.regs.getReg(inst.regs[1]);
+                    let getter = this.regs.getReg(inst.regs[2]);
+                    let setter = this.regs.getReg(inst.regs[3]);
+                    let mirAccessor = this.mirBlock.push(new MirAccessor(obj, key, getter, setter));
+                    this.regs.acc = mirAccessor;
                     break;
                 }
                 // ----------------define func end----------------
@@ -1230,116 +1236,116 @@ export class Abc2Mir {
                 case AbcOp.DEFINECLASSWITHBUFFER: {
                     let clsBuilder = new ClassBuilder(this.funcBuilder, inst.imms[1], currentIndex);
                     let mirClass: MirClass = clsBuilder.parseLits(inst.getMethod(0), inst.getLitArray(1));
-                    let parentClass: MirDefClass = regs.getReg(inst.regs[0]) as MirDefClass;
+                    let parentClass: MirDefClass = this.regs.getReg(inst.regs[0]) as MirDefClass;
                     let mirDefClass: MirDefClass = new MirDefClass(mirClass, parentClass.mirClass);
-                    regs.acc = mirDefClass;
+                    this.regs.acc = mirDefClass;
                     this.funcBuilder.classDefines().add(mirDefClass);
-                    mirBlock.push(mirDefClass);
+                    this.mirBlock.push(mirDefClass);
                     break;
                 }
                 // ----------------define class end----------------
                 // ----------------call begin----------------
                 case AbcOp.CALLTHIS0: {
-                    let target = regs.acc;
-                    let this_ = regs.getReg(inst.regs[0]);
-                    regs.acc = mirBlock.push(new MirCallThis(target, this_, []));;
+                    let target = this.regs.acc;
+                    let this_ = this.regs.getReg(inst.regs[0]);
+                    this.regs.acc = this.mirBlock.push(new MirCallThis(target, this_, []));;
                     break;
                 }
                 case AbcOp.CALLTHIS1: {
-                    let target = regs.acc;
-                    let this_ = regs.getReg(inst.regs[0]);
-                    let arg = regs.getReg(inst.regs[1]);
-                    regs.acc = mirBlock.push(new MirCallThis(target, this_, [arg]));
+                    let target = this.regs.acc;
+                    let this_ = this.regs.getReg(inst.regs[0]);
+                    let arg = this.regs.getReg(inst.regs[1]);
+                    this.regs.acc = this.mirBlock.push(new MirCallThis(target, this_, [arg]));
                     break;
                 }
                 case AbcOp.CALLTHIS2: {
-                    let target = regs.acc;
-                    let this_ = regs.getReg(inst.regs[0]);
-                    let args = [regs.getReg(inst.regs[1]), regs.getReg(inst.regs[2])];
-                    regs.acc = mirBlock.push(new MirCallThis(target, this_, args));
+                    let target = this.regs.acc;
+                    let this_ = this.regs.getReg(inst.regs[0]);
+                    let args = [this.regs.getReg(inst.regs[1]), this.regs.getReg(inst.regs[2])];
+                    this.regs.acc = this.mirBlock.push(new MirCallThis(target, this_, args));
                     break;
                 }
                 case AbcOp.CALLTHIS3: {
-                    let target = regs.acc;
-                    let this_ = regs.getReg(inst.regs[0]);
-                    let args = [regs.getReg(inst.regs[1]), regs.getReg(inst.regs[2]), regs.getReg(inst.regs[3])];
-                    regs.acc = mirBlock.push(new MirCallThis(target, this_, args));;
+                    let target = this.regs.acc;
+                    let this_ = this.regs.getReg(inst.regs[0]);
+                    let args = [this.regs.getReg(inst.regs[1]), this.regs.getReg(inst.regs[2]), this.regs.getReg(inst.regs[3])];
+                    this.regs.acc = this.mirBlock.push(new MirCallThis(target, this_, args));;
                     break;
                 }
                 case AbcOp.APPLY: {
-                    let target = regs.acc;
-                    let this_ = regs.getReg(inst.regs[0]);
-                    let args = regs.getReg(inst.regs[1]);
-                    regs.acc = mirBlock.push(new MirApply(target, this_, args));
+                    let target = this.regs.acc;
+                    let this_ = this.regs.getReg(inst.regs[0]);
+                    let args = this.regs.getReg(inst.regs[1]);
+                    this.regs.acc = this.mirBlock.push(new MirApply(target, this_, args));
                     break;
                 }
                 case AbcOp.CALLTHISRANGE: {
-                    let target = regs.acc;
+                    let target = this.regs.acc;
                     let this_ = inst.regs[0];
                     let argNum = inst.imms[1];
                     let args: MirStmt[] = [];
                     for (let i = 1; i <= argNum; i++) {
-                        args.push(regs.getReg(this_ + i));
+                        args.push(this.regs.getReg(this_ + i));
                     }
-                    regs.acc = mirBlock.push(new MirCallThis(target, regs.getReg(this_), args));
+                    this.regs.acc = this.mirBlock.push(new MirCallThis(target, this.regs.getReg(this_), args));
                     break;
                 }
                 case AbcOp.WIDE_CALLTHISRANGE: {
-                    let target = regs.acc;
+                    let target = this.regs.acc;
                     let this_ = inst.regs[0];
                     let argNum = inst.imms[0];
                     let args: MirStmt[] = [];
                     for (let i = 1; i <= argNum; i++) {
-                        args.push(regs.getReg(this_ + i));
+                        args.push(this.regs.getReg(this_ + i));
                     }
-                    regs.acc = mirBlock.push(new MirCallThis(target, regs.getReg(this_), args));
+                    this.regs.acc = this.mirBlock.push(new MirCallThis(target, this.regs.getReg(this_), args));
                     break;
                 }
                 case AbcOp.CALLARG0: {
-                    let target = regs.acc;
-                    regs.acc = mirBlock.push(new MirCall(target, []));
+                    let target = this.regs.acc;
+                    this.regs.acc = this.mirBlock.push(new MirCall(target, []));
                     break;
                 }
                 case AbcOp.CALLARG1: {
-                    let target = regs.acc;
-                    let arg = regs.getReg(inst.regs[0]);
-                    regs.acc = mirBlock.push(new MirCall(target, [arg]));
+                    let target = this.regs.acc;
+                    let arg = this.regs.getReg(inst.regs[0]);
+                    this.regs.acc = this.mirBlock.push(new MirCall(target, [arg]));
                     break;
                 }
                 case AbcOp.CALLARGS2: {
-                    let target = regs.acc;
-                    let args = [regs.getReg(inst.regs[0]), regs.getReg(inst.regs[1])];
-                    regs.acc = mirBlock.push(new MirCall(target, args));
+                    let target = this.regs.acc;
+                    let args = [this.regs.getReg(inst.regs[0]), this.regs.getReg(inst.regs[1])];
+                    this.regs.acc = this.mirBlock.push(new MirCall(target, args));
                     break;
                 }
                 case AbcOp.CALLARGS3: {
-                    let target = regs.acc;
-                    let args = [regs.getReg(inst.regs[0]), regs.getReg(inst.regs[1]), regs.getReg(inst.regs[2])];
-                    regs.acc = mirBlock.push(new MirCall(target, args));
+                    let target = this.regs.acc;
+                    let args = [this.regs.getReg(inst.regs[0]), this.regs.getReg(inst.regs[1]), this.regs.getReg(inst.regs[2])];
+                    this.regs.acc = this.mirBlock.push(new MirCall(target, args));
                     break;
                 }
                 case AbcOp.CALLRANGE: {
-                    let target = regs.acc;
+                    let target = this.regs.acc;
                     let argStart = inst.regs[0];
                     let argNum = inst.imms[1];
                     let args: MirStmt[] = [];
                     for (let i = 0; i < argNum; i++) {
-                        let arg = regs.getReg(argStart + i);
+                        let arg = this.regs.getReg(argStart + i);
                         args.push(arg);
                     }
-                    regs.acc = mirBlock.push(new MirCall(target, args));
+                    this.regs.acc = this.mirBlock.push(new MirCall(target, args));
                     break;
                 }
                 case AbcOp.WIDE_CALLRANGE: {
-                    let target = regs.acc;
+                    let target = this.regs.acc;
                     let argStart = inst.regs[0];
                     let argNum = inst.imms[0];
                     let args: MirStmt[] = [];
                     for (let i = 0; i < argNum; i++) {
-                        let arg = regs.getReg(argStart + i);
+                        let arg = this.regs.getReg(argStart + i);
                         args.push(arg);
                     }
-                    regs.acc = mirBlock.push(new MirCall(target, args));
+                    this.regs.acc = this.mirBlock.push(new MirCall(target, args));
                     break;
                 }
                 case AbcOp.SUPERCALLTHISRANGE: {
@@ -1347,9 +1353,9 @@ export class Abc2Mir {
                     let argNum = inst.imms[1];
                     let args: MirStmt[] = [];
                     for (let i = 0; i < argNum; i++) {
-                        args.push(regs.getReg(argStart + i));
+                        args.push(this.regs.getReg(argStart + i));
                     }
-                    regs.acc = mirBlock.push(new MirInstinct(MirInstinctOp.SuperCallThis, args));
+                    this.regs.acc = this.mirBlock.push(new MirInstinct(MirInstinctOp.SuperCallThis, args));
                     break;
                 }
                 case AbcOp.WIDE_SUPERCALLTHISRANGE: {
@@ -1357,14 +1363,14 @@ export class Abc2Mir {
                     let argNum = inst.imms[0];
                     let args: MirStmt[] = [];
                     for (let i = 0; i < argNum; i++) {
-                        args.push(regs.getReg(argStart + i));
+                        args.push(this.regs.getReg(argStart + i));
                     }
-                    regs.acc = mirBlock.push(new MirInstinct(MirInstinctOp.SuperCallThis, args));
+                    this.regs.acc = this.mirBlock.push(new MirInstinct(MirInstinctOp.SuperCallThis, args));
                     break;
                 }
                 case AbcOp.SUPERCALLSPREAD: {
-                    let args = regs.getReg(inst.regs[0]);
-                    regs.acc = mirBlock.push(new MirInstinct(MirInstinctOp.SuperCall, [regs.acc, args]));
+                    let args = this.regs.getReg(inst.regs[0]);
+                    this.regs.acc = this.mirBlock.push(new MirInstinct(MirInstinctOp.SuperCall, [this.regs.acc, args]));
                     break;
                 }
                 case AbcOp.SUPERCALLARROWRANGE: {
@@ -1372,9 +1378,9 @@ export class Abc2Mir {
                     let argNum = inst.imms[1];
                     let args: MirStmt[] = [];
                     for (let i = 0; i < argNum; i++) {
-                        args.push(regs.getReg(argStart + i));
+                        args.push(this.regs.getReg(argStart + i));
                     }
-                    regs.acc = mirBlock.push(new MirInstinct(MirInstinctOp.SuperCall, [regs.acc, ...args]));
+                    this.regs.acc = this.mirBlock.push(new MirInstinct(MirInstinctOp.SuperCall, [this.regs.acc, ...args]));
                     break;
                 }
                 case AbcOp.WIDE_SUPERCALLARROWRANGE: {
@@ -1382,45 +1388,45 @@ export class Abc2Mir {
                     let argNum = inst.imms[0];
                     let args: MirStmt[] = [];
                     for (let i = 0; i < argNum; i++) {
-                        args.push(regs.getReg(argStart + i));
+                        args.push(this.regs.getReg(argStart + i));
                     }
-                    regs.acc = mirBlock.push(new MirInstinct(MirInstinctOp.SuperCall, [regs.acc, ...args]));
+                    this.regs.acc = this.mirBlock.push(new MirInstinct(MirInstinctOp.SuperCall, [this.regs.acc, ...args]));
                     break;
                 }
                 // ----------------call end----------------
                 // ----------------async begin----------------
                 case AbcOp.ASYNCFUNCTIONRESOLVE: {
-                    let asyncFunc = regs.getReg(inst.regs[0]);
-                    let value = regs.acc;
-                    regs.acc = mirBlock.push(new MirInstinct(MirInstinctOp.AsyncFunctionResolve, [asyncFunc, value]));
+                    let asyncFunc = this.regs.getReg(inst.regs[0]);
+                    let value = this.regs.acc;
+                    this.regs.acc = this.mirBlock.push(new MirInstinct(MirInstinctOp.AsyncFunctionResolve, [asyncFunc, value]));
                     break;
                 }
                 case AbcOp.ASYNCFUNCTIONREJECT: {
-                    let asyncFunc = regs.getReg(inst.regs[0]);
-                    let value = regs.acc;
-                    regs.acc = mirBlock.push(new MirInstinct(MirInstinctOp.AsyncFunctionReject, [asyncFunc, value]));
+                    let asyncFunc = this.regs.getReg(inst.regs[0]);
+                    let value = this.regs.acc;
+                    this.regs.acc = this.mirBlock.push(new MirInstinct(MirInstinctOp.AsyncFunctionReject, [asyncFunc, value]));
                     break;
                 }
                 case AbcOp.ASYNCGENERATORREJECT: {
-                    let generator = regs.getReg(inst.regs[0]);
-                    let error = regs.acc;
-                    regs.acc = mirBlock.push(new MirInstinct(MirInstinctOp.AsyncGeneratorReject, [generator, error]));
+                    let generator = this.regs.getReg(inst.regs[0]);
+                    let error = this.regs.acc;
+                    this.regs.acc = this.mirBlock.push(new MirInstinct(MirInstinctOp.AsyncGeneratorReject, [generator, error]));
                     break;
                 }
                 case AbcOp.ASYNCFUNCTIONENTER: {
-                    regs.acc = mirBlock.push(new MirInstinct(MirInstinctOp.AsyncFunctionEnter, []));
+                    this.regs.acc = this.mirBlock.push(new MirInstinct(MirInstinctOp.AsyncFunctionEnter, []));
                     break;
                 }
                 case AbcOp.ASYNCGENERATORRESOLVE: {
-                    let generator = regs.getReg(inst.regs[0]);
-                    let value = regs.getReg(inst.regs[1]);
-                    let done = regs.getReg(inst.regs[2]);
-                    regs.acc = mirBlock.push(new MirInstinct(MirInstinctOp.AsyncGeneratorResolve, [generator, value, done]));
+                    let generator = this.regs.getReg(inst.regs[0]);
+                    let value = this.regs.getReg(inst.regs[1]);
+                    let done = this.regs.getReg(inst.regs[2]);
+                    this.regs.acc = this.mirBlock.push(new MirInstinct(MirInstinctOp.AsyncGeneratorResolve, [generator, value, done]));
                     break;
                 }
                 case AbcOp.ASYNCFUNCTIONAWAITUNCAUGHT: {
-                    let func = regs.getReg(inst.regs[0]);
-                    regs.acc = mirBlock.push(new MirInstinct(MirInstinctOp.AwaitExpression, [func, regs.acc]));
+                    let func = this.regs.getReg(inst.regs[0]);
+                    this.regs.acc = this.mirBlock.push(new MirInstinct(MirInstinctOp.AwaitExpression, [func, this.regs.acc]));
                     break;
                 }
                 // ----------------async end----------------
@@ -1444,34 +1450,34 @@ export class Abc2Mir {
                 // ----------------throw if end----------------
                 // ----------------throw begin----------------
                 case AbcOp.THROW: {
-                    let value = regs.acc;
-                    mirBlock.push(new MirThrow(value));
+                    let value = this.regs.acc;
+                    this.mirBlock.push(new MirThrow(value));
                     break;
                 }
                 case AbcOp.THROW_NOTEXISTS: {
-                    mirBlock.push(new MirThrow(MirError.NOT_EXIST));
+                    this.mirBlock.push(new MirThrow(MirError.NOT_EXIST));
                     break;
                 }
                 case AbcOp.THROW_PATTERNNONCOERCIBLE: {
-                    mirBlock.push(new MirThrow(MirError.PATTERN_NON_COERCIBLE));
+                    this.mirBlock.push(new MirThrow(MirError.PATTERN_NON_COERCIBLE));
                     break;
                 }
                 case AbcOp.THROW_DELETESUPERPROPERTY: {
-                    mirBlock.push(new MirThrow(MirError.DELETE_SUPER_PROPERTY));
+                    this.mirBlock.push(new MirThrow(MirError.DELETE_SUPER_PROPERTY));
                     break;
                 }
                 case AbcOp.THROW_CONSTASSIGNMENT: {
-                    mirBlock.push(new MirThrow(MirError.CONST_ASSIGNMENT));
+                    this.mirBlock.push(new MirThrow(MirError.CONST_ASSIGNMENT));
                     break;
                 }
                 // ----------------throw end----------------
                 // ----------------return begin----------------
                 case AbcOp.RETURNUNDEFINED: {
-                    mirBlock.push(new MirRet(MirMeta.UNDEFINED));
+                    this.mirBlock.push(new MirRet(MirMeta.UNDEFINED));
                     break;
                 }
                 case AbcOp.RETURN: {
-                    mirBlock.push(new MirRet(regs.acc));
+                    this.mirBlock.push(new MirRet(this.regs.acc));
                     break;
                 }
                 // ----------------return end----------------
@@ -1480,6 +1486,6 @@ export class Abc2Mir {
                 }
             }
         }
-        return new BuildBlock(regs, mirBlock);
+        return new BuildBlock(this.regs, this.mirBlock);
     }
 }

@@ -6,7 +6,7 @@ import { MirCond, MirContext, MirDefFunc, MirGoto, MirLabel, MirRet, MirThrow, M
 import { ClassDefineArg } from "../../pass/mir/funcs/ClassDefine";
 import { ReachDefArg } from "../../pass/mir/funcs/ReachDef";
 import { MirFuncPassCtx, MirFuncPassMgr } from "../../pass/mir/FuncPass";
-import { Abc2Mir, BuildBlock } from "./Abc2Mir";
+import { Abc2Mir, BlockRegs, BuildBlock } from "./Abc2Mir";
 import { LexStack } from "./LexStack";
 import { ModuleBuilder } from "./ModuleBuilder";
 import { MirContextSymbol } from "../../model/mir/MirOp";
@@ -14,6 +14,7 @@ import { AbcModule } from "../../model/abc/AbcModule";
 import { DebugAsserts } from "../../utils/DebugAsserts";
 import Logger, { LOG_MODULE_TYPE } from '../../utils/logger';
 import { BuildECfg } from "../../pass/abc/BuildECfg";
+import { MirBlock } from "../../model/mir/MirBlock";
 
 const logger = Logger.getLogger(LOG_MODULE_TYPE.ABC2ARKIR, 'BuildMirCfg');
 
@@ -40,6 +41,7 @@ export class FuncBuilder {
     private classDefines_: ClassDefineArg = new ClassDefineArg();
     private funcDefines_: MirDefFunc[] = [];
     private mgr_: MirFuncPassMgr;
+    private errCounter: number = 0;
 
     constructor(moduleBuilder: ModuleBuilder, abcFunc: AbcFunc, defIndex: number, mgr: MirFuncPassMgr) {
         this.moduleBuilder_ = moduleBuilder;
@@ -125,12 +127,27 @@ export class FuncBuilder {
     }
 
     buildBlocks(): ReachDefArg {
+        if (this.abcFunc_.name.includes("MethodAffiliate&.fetchData")) {
+            let a = 1;
+        }
+
         let eMap = new BuildECfg().run(this.abcFunc_);
         let blockReg = new ReachDefArg();
 
         let visited = new Set<AbcBlock>();
         let vsStack = [this.abcFunc_.blockOf("entry")];
         let preTop = new Map<AbcBlock, number>();
+
+        let abcBlock2regs = new Map<AbcBlock, BlockRegs>();
+
+        let firstCatchBlocks = new Set<AbcBlock>();
+        for (let trap of this.abcFunc_.traps) {
+            // get the first block of the catch
+            let firstCatchBlock = trap.catches[0];
+            if (firstCatchBlock) {
+                firstCatchBlocks.add(firstCatchBlock);
+            }
+        }
 
         preTop.set(this.abcFunc_.blockOf("entry"), this.lexStack().currentTop());
 
@@ -144,15 +161,22 @@ export class FuncBuilder {
             visited.add(abcBlock);
             this.lexStack().resetTop(preTop.get(abcBlock)!);
 
-            let ret;
             let lexIndex = this.defIndex + abcBlock.index;
+            let transformer = new Abc2Mir(this, lexIndex, blockIndex, abcBlock);
+
+            // handle the entry block
             if (blockIndex === 0) {
-                let transformer = new Abc2Mir(this, lexIndex);
-                ret = transformer.setArg(abcBlock, this.mirFunc_.args);
-            } else {
-                let transformer = new Abc2Mir(this, lexIndex);
-                ret = transformer.abc2Mir(blockIndex, abcBlock);
+                transformer.setArg(this.mirFunc_.args);
             }
+
+            // handle the first catch block
+            if (firstCatchBlocks.has(abcBlock)) {
+                transformer.setError(`%${this.mirFunc_.id}%err${this.errCounter++}`);
+            }
+
+            let ret = transformer.abc2Mir();
+            abcBlock2regs.set(abcBlock, ret.regs);
+
             blockReg.addBlockReg(new BuildBlock(ret.regs, ret.block));
             this.mirFunc_.push(ret.block);
 
@@ -166,6 +190,18 @@ export class FuncBuilder {
                     vsStack.push(next);
                     preTop.set(next, this.lexStack().currentTop());
                 }
+            }
+        }
+
+        for (let [abcBlock, blockRegs] of abcBlock2regs) {
+            blockRegs.prevs = abcBlock.prevs.map((v) => abcBlock2regs.get(v)!);
+        }
+
+        for (let [tryBlock, catchBlock] of eMap) {
+            let catchRegs = abcBlock2regs.get(catchBlock)!;
+            let tryRegs = abcBlock2regs.get(tryBlock)!;
+            if (!catchRegs.prevs.includes(tryRegs)) {
+                catchRegs.prevs.push(tryRegs);
             }
         }
 

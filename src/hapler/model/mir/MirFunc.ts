@@ -74,6 +74,10 @@ export class MirFunc {
         return this.mirContexts_;
     }
 
+    get id(): number {
+        return this.id_;
+    }
+
     blockOf(label: string): MirBlock {
         return this.body.blockOf(label);
     }

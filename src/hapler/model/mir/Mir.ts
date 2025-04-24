@@ -278,7 +278,7 @@ export class MirError extends MirValue {
     static DELETE_SUPER_PROPERTY = new MirError("deleteSuperProperty");
     static CONST_ASSIGNMENT = new MirError("constAssignment");
 
-    private constructor(name: string) {
+    constructor(name: string) {
         super([]);
         this.name_ = name;
     }
