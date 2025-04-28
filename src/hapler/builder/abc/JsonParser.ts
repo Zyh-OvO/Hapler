@@ -143,9 +143,9 @@ export class JsonParser {
                     }
                     const parts = this.parseModuleTag(moduleTag);
                     if (parts.tag === "REGULAR_IMPORT") {
-                        imports_.push(new AbcImport(parts.localName, parts.importName!, parts.moduleRequest!));
+                        imports_.push(new AbcImport(parts.localName!, parts.importName!, parts.moduleRequest!));
                     } else if (parts.tag === "LOCAL_EXPORT") {
-                        exports_.push(new AbcExport(parts.localName, parts.exportName!));
+                        exports_.push(new AbcExport(parts.localName!, parts.exportName!));
                     }
                 }
 
@@ -157,7 +157,7 @@ export class JsonParser {
 
     private parseModuleTag(moduleTag: string): {
         tag: string;
-        localName: string;
+        localName?: string;
         importName?: string;
         exportName?: string;
         moduleRequest?: string;
@@ -168,18 +168,20 @@ export class JsonParser {
 
         let tag = "";
         let localName = "";
-        let nameType = "";
-        let name = "";
+        let importName = "";
+        let exportName = "";
         let moduleRequest = "";
 
         for (let part of parts) {
             part = part.trim();
             if (part.startsWith("local_name:")) {
                 localName = part.split(": ")[1].trim();
-            } else if (part.startsWith("import_name:") || part.startsWith("export_name:")) {
+            } else if (part.startsWith("import_name:")) {
                 const [key, value] = part.split(": ").map(s => s.trim());
-                nameType = key;
-                name = value;
+                importName = value;
+            } else if (part.startsWith("export_name:")) {
+                const [key, value] = part.split(": ").map(s => s.trim());
+                exportName = value;
             } else if (part.startsWith("module_request:")) {
                 moduleRequest = part.split(": ")[1].trim();
             } else if (!tag) {
@@ -187,14 +189,21 @@ export class JsonParser {
             }
         }
 
-        if (!tag || !localName || !nameType || !name) {
-            throw new Error(`Missing required fields in moduleTag: ${moduleTag}`);
-        }
-
         if (tag === "REGULAR_IMPORT") {
-            return { tag, localName, importName: name, moduleRequest };
+            if (!localName || !importName || !moduleRequest) {
+                throw new Error(`Invalid REGULAR_IMPORT tag: ${moduleTag}`);
+            }
+            return { tag, localName: localName, importName: importName, moduleRequest: moduleRequest };
         } else if (tag === "LOCAL_EXPORT") {
-            return { tag, localName, exportName: name };
+            if (!localName || !exportName) {
+                throw new Error(`Invalid LOCAL_EXPORT tag: ${moduleTag}`);
+            }
+            return { tag, localName: localName, exportName: exportName };
+        } else if (tag === "INDIRECT_EXPORT") {
+            if (!importName || !exportName || !moduleRequest) {
+                throw new Error(`Invalid INDIRECT_EXPORT tag: ${moduleTag}`);
+            }
+            return { tag, importName: importName, exportName: exportName, moduleRequest: moduleRequest };
         }
 
         throw new Error(`Unknown tag type: ${tag}`);
