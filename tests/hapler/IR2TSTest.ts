@@ -1,27 +1,37 @@
 import { AbcProj } from '../../src/hapler/model/abc/AbcProj';
-import * as path from 'path';
+import path from 'path';
+import fs from 'fs';
 import { AbcBuilder } from '../../src/hapler/builder/abc/AbcBuilder';
 import { AbcDotBuilder } from '../../src/hapler/builder/abc/DotBuilder';
 import { MirBuilder } from '../../src/hapler/builder/mir/MirBuilder';
 import { MirDotBuilder } from '../../src/hapler/builder/mir/DotBuilder';
-import Logger, { LOG_LEVEL, LOG_MODULE_TYPE } from '../../src/hapler/utils/logger';
+// import Logger, { LOG_LEVEL, LOG_MODULE_TYPE } from '../../src/hapler/utils/logger';
+import Logger, { LOG_LEVEL, LOG_MODULE_TYPE } from '../../src/utils/logger';
 import { Mir2Text } from '../../src/hapler/pass/mir/funcs/Mir2Text';
 import { ArkBuilder } from '../../src/hapler/builder/arkir/ArkBuilder';
 import { MirProj } from '../../src/hapler/model/mir/MirProj';
 import { Scene } from '../../src/Scene';
 import { ScenePrinter } from '../../src/save/PrinterBuilder';
+// import { scene2tree } from '../../evaluation/scene2tree';
+import { scene2tree } from '../../evaluation/scene2tree_2';
 
-const logPath = 'targets/log/Abc2ArkIR.log';
-const logger = Logger.getLogger(LOG_MODULE_TYPE.ABC2ARKIR, 'Abc2ArkIRTest');
-Logger.configure(logPath, LOG_LEVEL.DEBUG, LOG_LEVEL.DEBUG);
+// const logPath = 'targets/log/Abc2ArkIR.log';
+// const logger = Logger.getLogger(LOG_MODULE_TYPE.ABC2ARKIR, 'Abc2ArkIRTest');
+// Logger.configure(logPath, LOG_LEVEL.DEBUG, LOG_LEVEL.DEBUG);
 
+const logPath = 'out/ArkAnalyzer.log';
+const logger = Logger.getLogger(LOG_MODULE_TYPE.TOOL, 'InferArrayTest');
+Logger.configure(logPath, LOG_LEVEL.ERROR, LOG_LEVEL.ERROR);
+
+// 记录开始时间
+const startTime = performance.now();
 
 let abcBuilder: AbcBuilder = new AbcBuilder();
 
 // let abcProj: AbcProj = abcBuilder.build("./tests/hapler/input/apps/app_Calc_Demo.json");
 // let abcProj: AbcProj = abcBuilder.build("./tests/hapler/input/apps/app_Clock_Demo.json");
 // let abcProj: AbcProj = abcBuilder.build("./tests/hapler/input/apps/app_kikaInput.json");
-// let abcProj: AbcProj = abcBuilder.build("./tests/hapler/input/apps/app_Music_Demo.json");
+let abcProj: AbcProj = abcBuilder.build("./tests/hapler/input/apps/app_Music_Demo.json");
 // let abcProj: AbcProj = abcBuilder.build("./test/input/apps/app_AudioPicker.json");
 // let abcProj: AbcProj = abcBuilder.build("./test/input/apps/app_SettingsData.json");
 // let abcProj: AbcProj = abcBuilder.build("./test/input/apps/app_ScreenShot.json");
@@ -33,62 +43,44 @@ let abcBuilder: AbcBuilder = new AbcBuilder();
 // let abcProj: AbcProj = abcBuilder.build("./test/input/apps/app_SystemUI-SystemDialog.json");
 
 // let abcProj: AbcProj = abcBuilder.build("./tests/hapler/input/demos/demo_branch_loop.json");
-let abcProj: AbcProj = abcBuilder.build("./tests/hapler/input/apps/app_oh-bill.json");
-let outputDir = 'output/app_oh-bill';
+// let abcProj: AbcProj = abcBuilder.build("./tests/hapler/input/demos/demo_all2.json");
+let outputDir = 'output/app_Music_Demo';
 
-let abcDotBuilder = new AbcDotBuilder();
-abcDotBuilder.build(abcProj, `${outputDir}/abcdot`);
+// build abcDot
+// let abcDotBuilder = new AbcDotBuilder();
+// abcDotBuilder.build(abcProj, `${outputDir}/abcdot`);
 
 let mirBuilder: MirBuilder = new MirBuilder(abcProj);
 // mirBuilder.build();
 let mirProj: MirProj = mirBuilder.build();
-let mirDotBuilder = new MirDotBuilder();
-mirDotBuilder.build(mirProj, `${outputDir}/mirdot`);
+
+// build mirDot
+// let mirDotBuilder = new MirDotBuilder();
+// mirDotBuilder.build(mirProj, `${outputDir}/mirdot`);
 
 let arkBuilder: ArkBuilder = new ArkBuilder(mirProj);
 let scene: Scene = arkBuilder.build();
 
-let arkDotPrinter = new ScenePrinter(scene, `${outputDir}/arkdot`, { noMethodBody: false, pureTs: true });
-arkDotPrinter.dumpToDot();
+// let arkDotPrinter = new ScenePrinter(scene, `${outputDir}/arkdot`, { noMethodBody: false, pureTs: true });
+// arkDotPrinter.dumpToDot();
 
+// build ts
 let tsPrinter = new ScenePrinter(scene, `${outputDir}/ts`, { noMethodBody: false, pureTs: true });
 tsPrinter.dumpToTs();
+// tsPrinter.dumpToIR();
+// tsPrinter.dumpToJson();
 
-// for (let f of scene.getFiles()) {
-//     // if (f.getName().includes("loop")) {
-//     printer.printer.dumpToTs(f, path.join(`${outputDir}/ts`, f.getName() + '.ts'));
-//     // }
-// }
+// build tree
+let tree = scene2tree(scene);
+let treeFile = path.join(outputDir, 'tree.txt');
+fs.writeFileSync(treeFile, tree);
 
-debugger;
+// 记录结束时间
+const endTime = performance.now();
 
-for (let arkfile of scene.getFiles()) {
-    console.log("ArkFile:" + arkfile.getFileSignature().toString());
-    for (let arkclass of arkfile.getClasses()) {
-        console.log("ArkClass:" + arkclass.getSignature().toString());
-        for (let arkMethod of arkclass.getMethods()) {
-            console.log("ArkMethod:" + arkMethod.getSignature().toString());
-            // let body = arkMethod.getBody();
-            // if (body) {
-            //     for (let block of body.getCfg().getBlocks()) {
-            //         console.log("Block:");
-            //         console.log(block.toString());
-            //     }
-            // }
-        }
-    }
-    let defaultClass = arkfile.getDefaultClass();
-    console.log("DefaultClass:" + defaultClass.getSignature().toString());
-    for (let arkMethod of defaultClass.getMethods()) {
-        console.log("ArkMethod:" + arkMethod.getSignature().toString());
-        // let body = arkMethod.getBody();
-        // if (body) {
-        //     for (let block of body.getCfg().getBlocks()) {
-        //         console.log("Block:");
-        //         console.log(block.toString());
-        //     }
-        // }
-    }
-}
+// 计算耗时 (单位：毫秒)
+const duration = endTime - startTime;
+
+console.log(`代码块执行耗时: ${duration.toFixed(3)} 毫秒`);
 
 debugger;
