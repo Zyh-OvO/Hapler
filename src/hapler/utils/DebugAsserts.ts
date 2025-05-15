@@ -1,3 +1,7 @@
+import Logger, { LOG_MODULE_TYPE } from './logger';
+
+const logger = Logger.getLogger(LOG_MODULE_TYPE.ABC2ARKIR, 'DebugAsserts');
+
 export class DebugAsserts {
     static DEBUG = true;
     static assert(cond: boolean, msg: string) {
@@ -5,7 +9,8 @@ export class DebugAsserts {
             return
         }
         if (!cond) {
-            throw `assert failed, msg: ${msg}`
+            logger.error(`assert failed, stack: ${new Error().stack}`)
+            throw new Error(`assert failed, msg: ${msg}`);
         }
     }
 
@@ -14,7 +19,8 @@ export class DebugAsserts {
             return
         }
         if (cond) {
-            throw `assertNot failed, msg: ${msg}`
+            logger.error(`assert failed, stack: ${new Error().stack}`)
+            throw new Error(`assertNot failed, msg: ${msg}`)
         }
     }
 
@@ -23,6 +29,7 @@ export class DebugAsserts {
             return
         }
         if (!cond()) {
+            logger.error(`assert failed, stack: ${new Error().stack}`)
             throw new Error(`assert failed, msg: ${msg}`)
         }
     }
@@ -32,6 +39,7 @@ export class DebugAsserts {
             return
         }
         if (left !== right) {
+            logger.error(`assert failed, stack: ${new Error().stack}`)
             throw new Error(`assertEq failed, ${left} !== ${right}, msg: ${msg}`)
         }
     }
@@ -41,6 +49,7 @@ export class DebugAsserts {
             return
         }
         if (right === right) {
+            logger.error(`assert failed, stack: ${new Error().stack}`)
             throw new Error(`assertNe failed, ${left} === ${right}, msg: ${msg}`)
         }
     }

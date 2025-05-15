@@ -32,12 +32,12 @@ export class MirBuilder {
         let mgr = new MirFuncPassMgr([
             // // run reg pass
             // // reach def, mirreg -> phi -> copy
-            Mir2Text,
+            // Mir2Text,
             ReachDef,
-            Mir2Text,
+            // Mir2Text,
             // PhiElimination,
             PhiEliminationOneCopy,
-            CheckRegExist,
+            // CheckRegExist,
             RemoveGlobalThis,
             RemoveContext,
             // MergeMirBlocks,
@@ -45,7 +45,7 @@ export class MirBuilder {
             BoolElimination,
             ArraySpread,
             ObjectOperation,
-            Mir2Text,
+            // Mir2Text,
             ClassDefine,
             ClassPasses,
             // CopyPropagation,
@@ -53,7 +53,7 @@ export class MirBuilder {
             SimplifyCond,
             BlockNaming,
             LocalNaming,
-            Mir2Text,
+            // Mir2Text,
             // // general pass
             // ClassDefine,
         ]);

@@ -386,8 +386,8 @@ export class Abc2Mir {
                     break;
                 }
                 case AbcOp.LDOBJBYVALUE: {
-                    let obj = this.regs.acc;
-                    let key = this.regs.getReg(inst.regs[0]);
+                    let obj = this.regs.getReg(inst.regs[0]);
+                    let key = this.regs.acc;
                     let getObj = this.mirBlock.push(new MirGet(obj, key));
                     this.regs.acc = getObj;
                     break;
@@ -1215,7 +1215,7 @@ export class Abc2Mir {
                     break;
                 }
                 case AbcOp.DEFINEFUNC: {
-                    let methodId = inst.ids[0];
+                    let methodId = inst.getMethod(0);
                     let func = this.funcBuilder.defFuncBySign(methodId, currentIndex);
                     let mirFunc = this.mirBlock.push(new MirDefFunc(func, 0));
                     this.regs.acc = mirFunc;

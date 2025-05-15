@@ -34,6 +34,10 @@ export abstract class MirStmt extends Unit<MirStmt> implements Link<MirStmt> {
         return super.uses() as Iterable<MirStmt>;
     }
 
+    useList(): MirStmt[] {
+        return Array.from(super.uses()).map((v) => v! as MirStmt);
+    }
+
     userList() {
         return Array.from(super.users()).map((v) => v!.user as MirStmt);
     }

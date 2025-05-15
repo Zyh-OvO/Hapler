@@ -1,7 +1,7 @@
 import { Local } from "../../../core/base/Local";
 import { ArkThisRef } from "../../../core/base/Ref";
 import { ArkAssignStmt } from "../../../core/base/Stmt";
-import { ClassType, UnknownType } from "../../../core/base/Type";
+import { AnyType, ArrayType, ClassType, UnknownType } from "../../../core/base/Type";
 import { Value } from "../../../core/base/Value";
 import { DEFAULT_ARK_METHOD_NAME } from "../../../core/common/Const";
 import { BasicBlock } from "../../../core/graph/BasicBlock";
@@ -11,7 +11,7 @@ import { ArkBody } from "../../../core/model/ArkBody";
 import { ArkMethod } from "../../../core/model/ArkMethod";
 import { MethodSignature, MethodSubSignature } from "../../../core/model/ArkSignature";
 import { MethodParameter } from "../../../core/model/builder/ArkMethodBuilder";
-import { MirContext, MirLexVar, MirVar } from "../../model/mir/Mir";
+import { MirContext, MirLexVar, MirStmt, MirVar } from "../../model/mir/Mir";
 import { MirBlock } from "../../model/mir/MirBlock";
 import { MirMethodType } from "../../model/mir/MirClass";
 import { MirFunc } from "../../model/mir/MirFunc";
@@ -32,6 +32,7 @@ export class ArkMethodBuilder {
     // 一个MirVar只会对应一个Local
     mirVar2Local: Map<MirLocalType, Local> = new Map();
     value2Local: Map<Value, Local> = new Map();
+    mirStmt2Value: Map<MirStmt, Value> = new Map();
     localSet: Set<Local> = new Set();
     tmpVarSum: number = 0;
     private mirBlock2ArkBlock: Map<MirBlock, BasicBlock> = new Map();
@@ -60,7 +61,7 @@ export class ArkMethodBuilder {
             } else if (arg instanceof MirContext && arg.symbol === MirContextSymbol.RestArgs) {
                 para.setName(arg.name);
                 para.setDotDotDotToken(true);
-                para.setType(UnknownType.getInstance());
+                para.setType(new ArrayType(AnyType.getInstance(), 1));
             } else {
                 DebugAsserts.assert(false, "Unsupported arg type");
             }
@@ -82,10 +83,10 @@ export class ArkMethodBuilder {
             methodName = this.mirFunc.name.split('.').pop() || this.mirFunc.name;
         }
 
-        if(mirMethodType === MirMethodType.Getter) {
+        if (mirMethodType === MirMethodType.Getter) {
             methodName = `Get-${methodName}`;
         }
-        if(mirMethodType === MirMethodType.Setter) {
+        if (mirMethodType === MirMethodType.Setter) {
             methodName = `Set-${methodName}`;
         }
         // set method signature
@@ -107,8 +108,7 @@ export class ArkMethodBuilder {
 
     getOrInit(mirVar: MirLocalType): Local {
         if (!this.mirVar2Local.has(mirVar)) {
-            let localName = mirVar.name;
-            let local = new Local(localName);
+            let local = new Local(mirVar.name);
             this.addLocal(local);
             this.mirVar2Local.set(mirVar, local);
         }
@@ -128,6 +128,17 @@ export class ArkMethodBuilder {
 
     addLocal(local: Local) {
         this.localSet.add(local);
+    }
+
+    getValue(mirStmt: MirStmt) {
+        return this.mirStmt2Value.get(mirStmt);
+    }
+
+    setValue(mirStmt: MirStmt, value: Value) {
+        if (this.mirStmt2Value.has(mirStmt)) {
+            Asserts.unreachable("mirStmt has a value");
+        }
+        this.mirStmt2Value.set(mirStmt, value);
     }
 
     build(): ArkMethod {

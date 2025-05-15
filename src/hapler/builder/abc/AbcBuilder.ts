@@ -28,7 +28,7 @@ export class AbcBuilder {
             MergeAbcBlocks,
             InitLex,
             UpdateLex,
-            Abc2Text,
+            // Abc2Text,
             // BuildECfg,
         ]
 

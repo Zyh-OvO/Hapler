@@ -3,9 +3,12 @@ import { ArkClass, ClassCategory } from "../../../core/model/ArkClass";
 import { ExportInfo } from "../../../core/model/ArkExport";
 import { ArkFile, Language } from "../../../core/model/ArkFile";
 import { ImportInfo } from "../../../core/model/ArkImport";
+import { ArkMethod } from "../../../core/model/ArkMethod";
 import { FileSignature, ClassSignature } from "../../../core/model/ArkSignature";
+import { MirDefClass, MirDefFunc } from "../../model/mir/Mir";
 import { MirModule } from "../../model/mir/MirModule";
 import { ArkBuilder } from "./ArkBuilder";
+import { ArkClassBuilder } from "./ArkClassBuilder";
 import { ArkMethodBuilder } from "./ArkMethodBuilder";
 
 export class ArkFileBuilder {
@@ -13,6 +16,8 @@ export class ArkFileBuilder {
     mirModule: MirModule;
     defaultClass?: ArkClass;
     arkFile: ArkFile;
+    private mirDefFunc2ArkMethod: Map<MirDefFunc, ArkMethod> = new Map();
+    private mirDefClass2ArkClass: Map<MirDefClass, ArkClass> = new Map();
 
     constructor(arkBuilder: ArkBuilder, mirModule: MirModule) {
         this.arkBuilder = arkBuilder;
@@ -41,8 +46,26 @@ export class ArkFileBuilder {
         return this.defaultClass;
     }
 
-    addArkClass(arkClass: ArkClass) {
-        this.arkFile.addArkClass(arkClass);
+    addArkClass(mirDefClass: MirDefClass): ArkClass {
+        let arkClass = this.mirDefClass2ArkClass.get(mirDefClass);
+        if (!arkClass) {
+            let builder = new ArkClassBuilder(this, mirDefClass.mirClass);
+            arkClass = builder.build();
+            this.arkFile.addArkClass(arkClass);
+            this.mirDefClass2ArkClass.set(mirDefClass, arkClass);
+        }
+        return arkClass;
+    }
+
+    addDfltClassMethod(mirDefFunc: MirDefFunc): ArkMethod {
+        let arkMethod = this.mirDefFunc2ArkMethod.get(mirDefFunc);
+        if (!arkMethod) {
+            let builder = new ArkMethodBuilder(this, mirDefFunc.mirFunc, false);
+            arkMethod = builder.build();
+            this.getDefaultClass().addMethod(arkMethod);
+            this.mirDefFunc2ArkMethod.set(mirDefFunc, arkMethod);
+        }
+        return arkMethod;
     }
 
     addAnonymousClass(): ArkClass {

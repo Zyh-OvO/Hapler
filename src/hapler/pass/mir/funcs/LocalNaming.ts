@@ -1,4 +1,4 @@
-import { MirCopy, MirStmt, MirVar } from "../../../model/mir/Mir";
+import { MirCopy, MirDefClass, MirDefFunc, MirStmt, MirVar } from "../../../model/mir/Mir";
 import { MirFunc } from "../../../model/mir/MirFunc";
 import { MirFuncPass, MirFuncPassCtx } from "../FuncPass";
 
@@ -11,7 +11,7 @@ export class LocalNaming implements MirFuncPass {
         t.blocks.forEach(block => {
             for (let inst of block.stmts()) {
                 let ins = inst as MirStmt;
-                if (ins.cmpUserNum(1).eq()) {
+                if (ins.cmpUserNum(1).eq() && !(ins instanceof MirDefClass) && !(ins instanceof MirDefFunc)) {
                     block.detach(ins);
                 }
                 else if (ins.cmpUserNum(2).ge()) {

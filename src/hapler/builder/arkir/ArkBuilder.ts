@@ -1,6 +1,7 @@
 import { UNKNOWN_PROJECT_NAME } from "../../../core/common/Const";
 import { Scene } from "../../../Scene";
 import { MirProj } from "../../model/mir/MirProj";
+import { DebugAsserts } from "../../utils/DebugAsserts";
 import { ArkFileBuilder } from "./ArkFileBuilder";
 
 export class ArkBuilder {
