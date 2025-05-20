@@ -1,6 +1,8 @@
 import { ArkClass, ClassCategory } from "../../../core/model/ArkClass";
 import { ClassSignature } from "../../../core/model/ArkSignature";
+import { MirDefClass, MirGet, MirLexVar, MirMeta, MirStmt, MirStr, MirVar } from "../../model/mir/Mir";
 import { MirClass } from "../../model/mir/MirClass";
+import { DebugAsserts } from "../../utils/DebugAsserts";
 import { ArkFieldBuilder } from "./ArkFieldBuilder";
 import { ArkFileBuilder } from "./ArkFileBuilder";
 import { ArkMethodBuilder } from "./ArkMethodBuilder";
@@ -10,13 +12,36 @@ export class ArkClassBuilder {
     mirClass: MirClass;
     arkClass: ArkClass;
 
-    constructor(arkFileBuilder: ArkFileBuilder, mirClass: MirClass) {
-        this.mirClass = mirClass;
+    constructor(arkFileBuilder: ArkFileBuilder, mirDefClass: MirDefClass) {
+        this.mirClass = mirDefClass.mirClass;
         this.arkFileBuilder = arkFileBuilder;
         this.arkClass = new ArkClass();
         this.arkClass.setCategory(ClassCategory.CLASS);
         this.arkClass.setDeclaringArkFile(arkFileBuilder.arkFile);
-        this.arkClass.setSignature(new ClassSignature(this.mirClassName2ArkClassName(mirClass.name), arkFileBuilder.arkFile.getFileSignature()));
+        this.arkClass.setSignature(new ClassSignature(this.mirClassName2ArkClassName(this.mirClass.name), arkFileBuilder.arkFile.getFileSignature()));
+        this.addHeritageClassName(mirDefClass.parentClass());
+    }
+
+    private addHeritageClassName(mirStmt: MirStmt) {
+        let name = '';
+        if (mirStmt instanceof MirDefClass) {
+            name = this.mirClassName2ArkClassName(mirStmt.mirClass.name);
+        } else if (mirStmt === MirMeta.HOLE) {
+            // do nothing
+        } else if (mirStmt instanceof MirVar) {
+            name = mirStmt.name;
+        } else if (mirStmt instanceof MirLexVar) {
+            name = mirStmt.name;
+        } else if (mirStmt instanceof MirGet) {
+            if (mirStmt.key() instanceof MirStr) {
+                name = (mirStmt.key() as MirStr).value;
+            }
+        } else {
+            DebugAsserts.assert(false, `ArkClassBuilder:addHeritageClassName: unexpected mirStmt type ${mirStmt.constructor.name}`);
+        }
+        if (name) {
+            this.arkClass.addHeritageClassName(name);
+        }
     }
 
     private mirClassName2ArkClassName(mirClassName: string): string {

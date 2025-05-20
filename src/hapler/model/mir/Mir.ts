@@ -602,20 +602,18 @@ export class MirAccessor extends MirStmt {
 
 export class MirDefClass extends MirStmt {
     private mirClass_: MirClass;
-    private parentClass_: MirClass;
 
-    constructor(arkClass: MirClass, parent: MirClass) {
-        super([]);
+    constructor(arkClass: MirClass, parent: MirStmt) {
+        super([parent]);
         this.mirClass_ = arkClass;
-        this.parentClass_ = parent;
     }
 
     get mirClass(): MirClass {
         return this.mirClass_;
     }
 
-    get parentClass(): MirClass {
-        return this.parentClass_;
+    parentClass(): MirStmt {
+        return this.useAt(0);
     }
 
     format(fmt: MirFmt): string {

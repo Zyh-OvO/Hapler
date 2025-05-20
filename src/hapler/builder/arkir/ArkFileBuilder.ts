@@ -49,7 +49,7 @@ export class ArkFileBuilder {
     addArkClass(mirDefClass: MirDefClass): ArkClass {
         let arkClass = this.mirDefClass2ArkClass.get(mirDefClass);
         if (!arkClass) {
-            let builder = new ArkClassBuilder(this, mirDefClass.mirClass);
+            let builder = new ArkClassBuilder(this, mirDefClass);
             arkClass = builder.build();
             this.arkFile.addArkClass(arkClass);
             this.mirDefClass2ArkClass.set(mirDefClass, arkClass);
