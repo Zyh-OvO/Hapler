@@ -1,12 +1,12 @@
 import { AbcBlock } from "../../model/abc/AbcBlock";
 import { AbcFunc } from "../../model/abc/AbcFunc";
 import { AbcProj } from "../../model/abc/AbcProj";
-import { MirFunc } from "../../model/mir/MirFunc";
+import { MirFunc, MirTrap } from "../../model/mir/MirFunc";
 import { MirCond, MirContext, MirDefFunc, MirGoto, MirLabel, MirRet, MirThrow, MirValue, MirVar } from "../../model/mir/Mir";
 import { ClassDefineArg } from "../../pass/mir/funcs/ClassDefine";
 import { ReachDefArg } from "../../pass/mir/funcs/ReachDef";
 import { MirFuncPassCtx, MirFuncPassMgr } from "../../pass/mir/FuncPass";
-import { Abc2Mir, BlockRegs, BuildBlock } from "./Abc2Mir";
+import { Abc2Mir, BlockRegs, BuildBlockResult } from "./Abc2Mir";
 import { LexStack } from "./LexStack";
 import { ModuleBuilder } from "./ModuleBuilder";
 import { MirContextSymbol } from "../../model/mir/MirOp";
@@ -127,17 +127,14 @@ export class FuncBuilder {
     }
 
     buildBlocks(): ReachDefArg {
-        if (this.abcFunc_.name.includes("MethodAffiliate&.fetchData")) {
-            let a = 1;
-        }
-
         let eMap = new BuildECfg().run(this.abcFunc_);
-        let blockReg = new ReachDefArg();
+        let reachDefArg = new ReachDefArg();
 
         let visited = new Set<AbcBlock>();
         let vsStack = [this.abcFunc_.blockOf("entry")];
-        let preTop = new Map<AbcBlock, number>();
-
+        // save the block's entry lexIndex
+        let entryLexIndex = new Map<AbcBlock, number>();
+        // save the block's blockRegs
         let abcBlock2regs = new Map<AbcBlock, BlockRegs>();
 
         let firstCatchBlocks = new Set<AbcBlock>();
@@ -149,18 +146,17 @@ export class FuncBuilder {
             }
         }
 
-        preTop.set(this.abcFunc_.blockOf("entry"), this.lexStack().currentTop());
+        entryLexIndex.set(this.abcFunc_.blockOf("entry"), this.lexStack().currentTop());
 
         while (vsStack.length > 0) {
             let abcBlock = vsStack.pop()!;
-            let blockIndex = this.abcFunc_.blocks.indexOf(abcBlock);
             if (visited.has(abcBlock)) {
                 continue;
             }
-
             visited.add(abcBlock);
-            this.lexStack().resetTop(preTop.get(abcBlock)!);
+            this.lexStack().resetTop(entryLexIndex.get(abcBlock)!);
 
+            let blockIndex = this.abcFunc_.blocks.indexOf(abcBlock);
             let lexIndex = this.defIndex + abcBlock.index;
             let transformer = new Abc2Mir(this, lexIndex, blockIndex, abcBlock);
 
@@ -177,10 +173,11 @@ export class FuncBuilder {
             let ret = transformer.abc2Mir();
             abcBlock2regs.set(abcBlock, ret.regs);
 
-            blockReg.addBlockReg(new BuildBlock(ret.regs, ret.block));
+            reachDefArg.addBlockReg(new BuildBlockResult(ret.regs, ret.block));
             this.mirFunc_.push(ret.block);
 
             let allNexts = [...abcBlock.nexts];
+            // if the block is a try block, add the first catch block to the nexts
             if (eMap.has(abcBlock)) {
                 allNexts.push(eMap.get(abcBlock)!);
             }
@@ -188,7 +185,7 @@ export class FuncBuilder {
             for (let next of allNexts) {
                 if (!visited.has(next)) {
                     vsStack.push(next);
-                    preTop.set(next, this.lexStack().currentTop());
+                    entryLexIndex.set(next, this.lexStack().currentTop());
                 }
             }
         }
@@ -206,7 +203,8 @@ export class FuncBuilder {
         }
 
         this.buildCfg();
-        return blockReg;
+        this.buildTraps();
+        return reachDefArg;
     }
 
     defFuncBySign(sign: string, index: number): MirFunc {
@@ -240,6 +238,14 @@ export class FuncBuilder {
             let mirNexts = abcBlock.nexts.map((v) => this.mirFunc_.blockOf(v.label));
             mirBlock.prevs = mirPrevs;
             mirBlock.nexts = mirNexts;
+        }
+    }
+
+    private buildTraps() {
+        for (let trap of this.abcFunc_.traps) {
+            let tries = trap.tries.map((v) => this.mirFunc_.blockOf(v.label));
+            let catches = trap.catches.map((v) => this.mirFunc_.blockOf(v.label));
+            this.mirFunc_.addTrap(trap.exception, tries, catches);
         }
     }
 }

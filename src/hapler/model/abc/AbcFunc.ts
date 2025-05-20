@@ -6,7 +6,7 @@ import { AbcTrap } from "./AbcTrap";
 
 export class AbcBody implements CFG<AbcBlock> {
     private blocks_: AbcBlock[];
-    private traps_: Trap<AbcBlock>[];
+    private traps_: AbcTrap[];
 
     constructor() {
         this.blocks_ = []
@@ -16,16 +16,19 @@ export class AbcBody implements CFG<AbcBlock> {
     get entry(): AbcBlock {
         return this.blockOf("entry");
     }
+
     get exit(): AbcBlock {
         return this.blockOf("exit");
     }
-    get traps(): Trap<AbcBlock>[] {
+
+    get traps(): AbcTrap[] {
         return this.traps_;
     }
 
     get blocks(): AbcBlock[] {
         return this.blocks_
     }
+
     set blocks(blocks: AbcBlock[]) {
         this.blocks_ = blocks
     }
@@ -71,7 +74,7 @@ export class AbcFunc {
         return this.body.blocks
     }
 
-    get traps(): Trap<AbcBlock>[] {
+    get traps(): AbcTrap[] {
         return this.body.traps
     }
 

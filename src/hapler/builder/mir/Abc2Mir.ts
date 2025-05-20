@@ -73,7 +73,7 @@ export class BlockRegs {
     }
 }
 
-export class BuildBlock {
+export class BuildBlockResult {
     public regs: BlockRegs;
     public block: MirBlock;
     constructor(regs: BlockRegs, block: MirBlock) {
@@ -112,7 +112,7 @@ export class Abc2Mir {
         this.regs.acc = new MirError(errName);
     }
 
-    abc2Mir(): BuildBlock {
+    abc2Mir(): BuildBlockResult {
         // currentIndex表示的是当前词法环境的层级，最小为0，且每一层级可能有多个词法环境
         let currentIndex = this.defIndex;
         for (let [instIndex, inst] of this.abcBlock.insts.entries()) {
@@ -1236,8 +1236,8 @@ export class Abc2Mir {
                 case AbcOp.DEFINECLASSWITHBUFFER: {
                     let clsBuilder = new ClassBuilder(this.funcBuilder, inst.imms[1], currentIndex);
                     let mirClass: MirClass = clsBuilder.parseLits(inst.getMethod(0), inst.getLitArray(1));
-                    let parentClass: MirDefClass = this.regs.getReg(inst.regs[0]) as MirDefClass;
-                    let mirDefClass: MirDefClass = new MirDefClass(mirClass, parentClass.mirClass);
+                    let parentClass: MirStmt = this.regs.getReg(inst.regs[0]);
+                    let mirDefClass: MirDefClass = new MirDefClass(mirClass, parentClass);
                     this.regs.acc = mirDefClass;
                     this.funcBuilder.classDefines().add(mirDefClass);
                     this.mirBlock.push(mirDefClass);
@@ -1486,6 +1486,6 @@ export class Abc2Mir {
                 }
             }
         }
-        return new BuildBlock(this.regs, this.mirBlock);
+        return new BuildBlockResult(this.regs, this.mirBlock);
     }
 }

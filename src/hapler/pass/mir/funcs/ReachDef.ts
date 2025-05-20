@@ -1,4 +1,4 @@
-import { BlockRegs, BuildBlock } from "../../../builder/mir/Abc2Mir";
+import { BlockRegs, BuildBlockResult } from "../../../builder/mir/Abc2Mir";
 import { MirFunc } from "../../../model/mir/MirFunc";
 import { MirPhi, MirReg, MirStmt, MirVar } from "../../../model/mir/Mir";
 import { MirFuncArg, MirFuncPass, MirFuncPassCtx } from "../FuncPass";
@@ -10,17 +10,17 @@ import { MirBlock } from "../../../model/mir/MirBlock";
 const logger = Logger.getLogger(LOG_MODULE_TYPE.ABC2ARKIR, 'ReachDef');
 
 export class ReachDefArg implements MirFuncArg {
-    private blockReg_: BuildBlock[];
+    private blockReg_: BuildBlockResult[];
 
     constructor() {
         this.blockReg_ = [];
     }
 
-    addBlockReg(buildBlock: BuildBlock) {
+    addBlockReg(buildBlock: BuildBlockResult) {
         this.blockReg_.push(buildBlock);
     }
 
-    get blockReg(): BuildBlock[] {
+    get blockReg(): BuildBlockResult[] {
         return this.blockReg_;
     }
 }

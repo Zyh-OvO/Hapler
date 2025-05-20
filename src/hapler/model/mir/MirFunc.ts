@@ -6,25 +6,31 @@ import { MirContextSymbol } from "./MirOp";
 
 export class MirBody implements CFG<MirBlock> {
     private blocks_: MirBlock[];
+    private traps_: MirTrap[];
 
     constructor() {
         this.blocks_ = [];
+        this.traps_ = [];
     }
 
     get entry(): MirBlock {
         return this.blockOf("entry");
     }
+
     get exit(): MirBlock {
         return this.blockOf("exit");
     }
+
     get blocks(): MirBlock[] {
         return this.blocks_;
     }
+
+    get traps(): MirTrap[] {
+        return this.traps_;
+    }
+
     set blocks(blocks: MirBlock[]) {
         this.blocks_ = blocks;
-    }
-    get traps(): Trap<MirBlock>[] {
-        throw new Error("Method not implemented.");
     }
 
     push(block: MirBlock) {
@@ -33,6 +39,46 @@ export class MirBody implements CFG<MirBlock> {
 
     blockOf(label: string): MirBlock {
         return this.blocks_.find((v) => v.label === label)!;
+    }
+
+    addTrap(
+        exception: string,
+        tries: MirBlock[],
+        catches: MirBlock[]
+    ) {
+        let mirTrap: MirTrap = new MirTrap(
+            exception,
+            tries,
+            catches
+        );
+        this.traps_.push(mirTrap);
+    }
+}
+
+export class MirTrap implements Trap<MirBlock> {
+    private exception_: string;
+    private tries_: MirBlock[];
+    private catches_: MirBlock[];
+
+    constructor(
+        exception: string,
+        tries: MirBlock[],
+        catches: MirBlock[]
+    ) {
+        this.exception_ = exception;
+        this.tries_ = tries;
+        this.catches_ = catches;
+    }
+
+    get exception(): string {
+        return this.exception_;
+    }
+
+    get tries(): MirBlock[] {
+        return this.tries_;
+    }
+    get catches(): MirBlock[] {
+        return this.catches_;
     }
 }
 
@@ -57,6 +103,14 @@ export class MirFunc {
 
     push(block: MirBlock) {
         this.body.push(block);
+    }
+
+    addTrap(
+        exception: string,
+        tries: MirBlock[],
+        catches: MirBlock[]
+    ) {
+        this.body.addTrap(exception, tries, catches);
     }
 
     getOrInitCtx(ctxName: MirContextSymbol): MirContext {
