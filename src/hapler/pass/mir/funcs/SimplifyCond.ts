@@ -197,7 +197,9 @@ export class SimplifyCond implements MirFuncPass {
                 const right = operand.right();
                 switch (operand.op()) {
                     case MirBinOp.Eq: return new MirBin(MirBinOp.NotEq, left, right);
+                    case MirBinOp.StrictEq: return new MirBin(MirBinOp.StrictNotEq, left, right);
                     case MirBinOp.NotEq: return new MirBin(MirBinOp.Eq, left, right);
+                    case MirBinOp.StrictNotEq: return new MirBin(MirBinOp.StrictEq, left, right);
                     case MirBinOp.Less: return new MirBin(MirBinOp.GreaterEq, left, right);
                     case MirBinOp.LessEq: return new MirBin(MirBinOp.Greater, left, right);
                     case MirBinOp.Greater: return new MirBin(MirBinOp.LessEq, left, right);
