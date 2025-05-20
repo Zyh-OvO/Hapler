@@ -10,11 +10,13 @@ import { ClassDefine } from "../../pass/mir/funcs/ClassDefine";
 import { ClassPasses } from "../../pass/mir/funcs/ClassPasses";
 import { FindAllInstincts } from "../../pass/mir/funcs/FindAllInstincts";
 import { LocalNaming } from "../../pass/mir/funcs/LocalNaming";
+import { MergeMirBlocks } from "../../pass/mir/funcs/MergeMirBlocks";
 import { Mir2Text } from "../../pass/mir/funcs/Mir2Text";
 import { ObjectOperation } from "../../pass/mir/funcs/ObjectOperation";
 import { PhiEliminationOneCopy } from "../../pass/mir/funcs/PhiEliminationOneCopy";
 import { ReachDef } from "../../pass/mir/funcs/ReachDef";
 import { RemoveContext } from "../../pass/mir/funcs/RemoveContext";
+import { RemoveEmptyBlocks } from "../../pass/mir/funcs/RemoveEmptyBlocks";
 import { RemoveGlobalThis } from "../../pass/mir/funcs/RemoveGlobalThis";
 import { ReverseCond } from "../../pass/mir/funcs/ReverseCond";
 import { SimplifyCond } from "../../pass/mir/funcs/SimplifyCond";
@@ -38,6 +40,7 @@ export class MirBuilder {
             // PhiElimination,
             PhiEliminationOneCopy,
             // CheckRegExist,
+            RemoveEmptyBlocks,
             RemoveGlobalThis,
             RemoveContext,
             // MergeMirBlocks,
