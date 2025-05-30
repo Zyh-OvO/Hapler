@@ -1,16 +1,16 @@
 import path from "path";
 import fs from 'fs';
 import { expect, test } from 'vitest'
-import { AbcBuilder } from "../src/builder/abc/AbcBuilder";
-import { MirBuilder } from "../src/builder/mir/MirBuilder";
-import { AbcProj } from "../src/model/abc/AbcProj";
-import { MirProj } from "../src/model/mir/MirProj";
-import Logger, { LOG_LEVEL } from '../src/utils/logger';
-import { ArkBuilder } from "../src/builder/arkir/ArkBuilder";
-import { Scene } from "../src/model/arkir/Scene";
+import { AbcBuilder } from "../../src/hapler/builder/abc/AbcBuilder";
+import { MirBuilder } from "../../src/hapler/builder/mir/MirBuilder";
+import { AbcProj } from "../../src/hapler/model/abc/AbcProj";
+import { MirProj } from "../../src/hapler/model/mir/MirProj";
+import Logger, { LOG_LEVEL } from '../../src/hapler/utils/logger';
+import { ArkBuilder } from "../../src/hapler/builder/arkir/ArkBuilder";
+import { Scene } from "../../src/Scene";
 
 // json目录
-const jsonDir = "./test/input/apps";
+const jsonDir = "./tests/hapler/input/evaluation_apps/";
 
 // 读取目录下的所有json
 const getJsonFiles = (dir: string) => {
@@ -28,8 +28,10 @@ const getJsonFiles = (dir: string) => {
     }
 };
 
+console.log(getJsonFiles(jsonDir));
+
 const logPath = 'targets/log/Abc2MirTest.log';
-Logger.configure(logPath, LOG_LEVEL.DEBUG, LOG_LEVEL.DEBUG);
+Logger.configure(logPath, LOG_LEVEL.ERROR, LOG_LEVEL.ERROR);
 
 test.each(getJsonFiles(jsonDir))("Hapler: %s", (jsonFile) => {
     let abcBuilder: AbcBuilder = new AbcBuilder();
@@ -41,5 +43,7 @@ test.each(getJsonFiles(jsonDir))("Hapler: %s", (jsonFile) => {
     let mirProj: MirProj = mirBuilder.build();
 
     let arkBuilder: ArkBuilder = new ArkBuilder(mirProj);
+
     let scene: Scene = arkBuilder.build();
+    scene.inferTypes();
 });
