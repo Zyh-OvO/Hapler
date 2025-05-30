@@ -1,7 +1,7 @@
 import { AbcOp } from "../../model/abc/AbcOp";
 import { MirBinOp, MirContextSymbol, MirInstinctOp, MirUniOp } from "../../model/mir/MirOp";
 import { MirBlock } from "../../model/mir/MirBlock";
-import { MirAccessor, MirBin, MirCallThis, MirDefClass, MirCond, MirCopy, MirDefFunc, MirGet, MirGoto, MirInstinct, MirMeta, MirNum, MirReg, MirRet, MirSet, MirStmt, MirStr, MirObject, MirArray, MirUni, MirCall, MirGetSuper, MirNew, MirRegex, MirSetSuper, MirBigInt, MirThrow, MirError, MirLabel, MirApply } from "../../model/mir/Mir";
+import { MirAccessor, MirBin, MirCallThis, MirDefClass, MirCond, MirCopy, MirDefFunc, MirGet, MirGoto, MirInstinct, MirMeta, MirNum, MirReg, MirRet, MirSet, MirStmt, MirStr, MirObject, MirArray, MirUni, MirCall, MirGetSuper, MirNew, MirRegex, MirSetSuper, MirBigInt, MirThrow, MirError, MirLabel, MirApply, MirVar } from "../../model/mir/Mir";
 import { DebugAsserts } from "../../utils/DebugAsserts";
 import { LexStack } from "./LexStack";
 import { Asserts } from "../../utils/Asserts";
@@ -109,7 +109,7 @@ export class Abc2Mir {
     }
 
     setError(errName: string) {
-        this.regs.acc = new MirError(errName);
+        this.regs.acc = new MirVar(errName);
     }
 
     abc2Mir(): BuildBlockResult {

@@ -18,16 +18,18 @@ import { ScenePrinter } from '../../src/save/PrinterBuilder';
 import { Scene } from '../../src/Scene';
 import path from 'path';
 import fs from 'fs';
-import { scene2tree } from '../../evaluation/scene2tree_2';
+// import { scene2tree } from '../../evaluation/scene2tree_2';
 // import { scene2tree } from '../../evaluation/scene2tree';
 
 let config: SceneConfig = new SceneConfig();
 
 // app_Clock_Demo
-config.buildFromProjectDir("/home/abc2ArkIR/testset/ArkTSClock/entry/src/main/ets");
+// config.buildFromProjectDir("/home/abc2ArkIR/testset/ArkTSClock/entry/src/main/ets");
 
 // app_Music_Demo
 // config.buildFromProjectDir("/home/abc2ArkIR/testset/ArkTSDistributedMusicPlayer/entry/src/main/ets");
+
+config.buildFromProjectDir("/Users/zengyuhui/code/testset/ArkTSDistributedMusicPlayer/entry/src/main/ets");
 
 let scene = new Scene();
 scene.buildSceneFromProjectDir(config);
