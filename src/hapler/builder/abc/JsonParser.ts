@@ -184,6 +184,7 @@ export class JsonParser {
                 exportName = value;
             } else if (part.startsWith("module_request:")) {
                 moduleRequest = part.split(": ")[1].trim();
+                moduleRequest = moduleRequest.replace(":", ".");
             } else if (!tag) {
                 tag = part.trim();
             }
@@ -204,6 +205,10 @@ export class JsonParser {
                 throw new Error(`Invalid INDIRECT_EXPORT tag: ${moduleTag}`);
             }
             return { tag, importName: importName, exportName: exportName, moduleRequest: moduleRequest };
+        } else if (tag === "NAMESPACE_IMPORT") {
+            return { tag };
+        } else if (tag === "STAR_EXPORT") {
+            return { tag };
         }
 
         throw new Error(`Unknown tag type: ${tag}`);

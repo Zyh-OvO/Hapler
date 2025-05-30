@@ -12,8 +12,7 @@ import { ArkBuilder } from '../../src/hapler/builder/arkir/ArkBuilder';
 import { MirProj } from '../../src/hapler/model/mir/MirProj';
 import { Scene } from '../../src/Scene';
 import { ScenePrinter } from '../../src/save/PrinterBuilder';
-// import { scene2tree } from '../../evaluation/scene2tree';
-import { scene2tree } from '../../evaluation/scene2tree_2';
+import { SceneConfig, Sdk } from '../../src/Config';
 
 // const logPath = 'targets/log/Abc2ArkIR.log';
 // const logger = Logger.getLogger(LOG_MODULE_TYPE.ABC2ARKIR, 'Abc2ArkIRTest');
@@ -61,6 +60,33 @@ let mirProj: MirProj = mirBuilder.build();
 let arkBuilder: ArkBuilder = new ArkBuilder(mirProj);
 let scene: Scene = arkBuilder.build();
 
+const prjDir = "tests/resources/desugaring";
+let config: SceneConfig = new SceneConfig();
+config.buildFromProjectDir(prjDir);
+
+scene["options"] = config.getOptions();
+
+let sdk: Sdk = {
+    name: 'ohos',
+    path: 'D:/IDE/DevEco Studio/sdk/default/openharmony/ets',
+    moduleName: ''
+}
+
+if (!sdk.moduleName) {
+    scene["buildSdk"](sdk.name, sdk.path);
+    scene["projectSdkMap"].set(sdk.name, sdk);
+} else {
+    let moduleSdks = scene["moduleSdkMap"].get(sdk.moduleName);
+    if (moduleSdks) {
+        moduleSdks.push(sdk);
+    } else {
+        scene["moduleSdkMap"].set(sdk.moduleName, [sdk]);
+    }
+}
+
+
+scene.inferTypes();
+
 // let arkDotPrinter = new ScenePrinter(scene, `${outputDir}/arkdot`, { noMethodBody: false, pureTs: true });
 // arkDotPrinter.dumpToDot();
 
@@ -69,18 +95,5 @@ let tsPrinter = new ScenePrinter(scene, `${outputDir}/ts`, { noMethodBody: false
 tsPrinter.dumpToTs();
 // tsPrinter.dumpToIR();
 // tsPrinter.dumpToJson();
-
-// build tree
-let tree = scene2tree(scene);
-let treeFile = path.join(outputDir, 'tree.txt');
-fs.writeFileSync(treeFile, tree);
-
-// 记录结束时间
-const endTime = performance.now();
-
-// 计算耗时 (单位：毫秒)
-const duration = endTime - startTime;
-
-console.log(`代码块执行耗时: ${duration.toFixed(3)} 毫秒`);
 
 debugger;
