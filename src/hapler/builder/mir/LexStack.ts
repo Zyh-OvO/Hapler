@@ -5,7 +5,7 @@ import { getCallStack } from "../../utils/utils";
 export class LexEnv {
     func: number;// define func
     upper: number;// upper lex env index
-    private slots: MirStmt[];
+    private slots: MirLexVar[];
     constructor(func: number, upper: number, num: number, id: number) {
         this.func = func;
         this.upper = upper;
@@ -15,7 +15,7 @@ export class LexEnv {
         }
     }
 
-    getSlot(slot: number): MirStmt {
+    getSlot(slot: number): MirLexVar {
         DebugAsserts.assert(this.slots[slot] != undefined, `slot ${slot} is undefined`);
         return this.slots[slot]
     }
@@ -27,7 +27,7 @@ export class UnderflowLexEnv extends LexEnv {
         super(0, 0, 0, 0);
         this.level = level;
     }
-    getSlot(slot: number): MirStmt {
+    getSlot(slot: number): MirLexVar {
         return new MirLexVar(`$u$${this.level}$${slot}`);
     }
 }
