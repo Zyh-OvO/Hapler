@@ -53,15 +53,6 @@ export class BuildCfg implements Pass<AbcFunc> {
                     case AbcOp.THROW_PATTERNNONCOERCIBLE:
                     case AbcOp.THROW_DELETESUPERPROPERTY:
                     case AbcOp.THROW_CONSTASSIGNMENT: {
-                        block.link(exitBlock);
-                        for (let trap of func.traps) {
-                            if (trap.tries.includes(block)) {
-                                if (trap.catches.length > 0) {
-                                    block.link(trap.catches[0]);
-                                    break;
-                                }
-                            }
-                        }
                         break;
                     }
                     case AbcOp.TRYLDGLOBALBYNAME:
