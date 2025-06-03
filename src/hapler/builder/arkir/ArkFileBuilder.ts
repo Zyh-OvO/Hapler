@@ -16,7 +16,9 @@ export class ArkFileBuilder {
     mirModule: MirModule;
     defaultClass?: ArkClass;
     arkFile: ArkFile;
+    // record the ArkMethod corresponding to the independent MirDefFunc
     private mirDefFunc2ArkMethod: Map<MirDefFunc, ArkMethod> = new Map();
+    // record the ArkClass corresponding to the MirDefClass
     private mirDefClass2ArkClass: Map<MirDefClass, ArkClass> = new Map();
 
     constructor(arkBuilder: ArkBuilder, mirModule: MirModule) {
@@ -46,7 +48,7 @@ export class ArkFileBuilder {
         return this.defaultClass;
     }
 
-    addArkClass(mirDefClass: MirDefClass): ArkClass {
+    getOrInitArkClass(mirDefClass: MirDefClass): ArkClass {
         let arkClass = this.mirDefClass2ArkClass.get(mirDefClass);
         if (!arkClass) {
             let builder = new ArkClassBuilder(this, mirDefClass);
@@ -57,7 +59,7 @@ export class ArkFileBuilder {
         return arkClass;
     }
 
-    addDfltClassMethod(mirDefFunc: MirDefFunc): ArkMethod {
+    getOrInitDfltClassMethod(mirDefFunc: MirDefFunc): ArkMethod {
         let arkMethod = this.mirDefFunc2ArkMethod.get(mirDefFunc);
         if (!arkMethod) {
             let builder = new ArkMethodBuilder(this, mirDefFunc.mirFunc, false);
