@@ -34,5 +34,10 @@ export class RemoveEmptyBlocks implements MirFuncPass {
             }
         }
         t.body.blocks = t.blocks.filter((block) => !emptyBlocks.includes(block));
+
+        for (const trap of t.body.traps) {
+            trap.tries = trap.tries.filter(tryBlock => !emptyBlocks.includes(tryBlock));
+            trap.catches = trap.catches.filter(catchBlock => !emptyBlocks.includes(catchBlock));
+        }
     }
 }

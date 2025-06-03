@@ -50,6 +50,15 @@ export class MergeAbcBlocks implements Pass<AbcFunc> {
 
         func.body.blocks = func.blocks.filter((block) => block !== block2);
 
+        for (const trap of func.body.traps) {
+            if (trap.tries.includes(block2)) {
+                trap.tries = trap.tries.filter((block) => block !== block2);
+            }
+            if (trap.catches.includes(block2)) {
+                trap.catches = trap.catches.filter((block) => block !== block2);
+            }
+        }
+
         return block1;
     }
 

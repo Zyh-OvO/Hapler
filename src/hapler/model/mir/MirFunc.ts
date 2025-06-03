@@ -80,6 +80,12 @@ export class MirTrap implements Trap<MirBlock> {
     get catches(): MirBlock[] {
         return this.catches_;
     }
+    set tries(tries: MirBlock[]) {
+        this.tries_ = tries;
+    }
+    set catches(catches: MirBlock[]) {
+        this.catches_ = catches;
+    }
 }
 
 export class MirFunc {

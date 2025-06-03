@@ -8,15 +8,12 @@ export class MergeMirBlocks implements MirFuncPass {
         return "merge mir blocks";
     }
     run(t: MirFunc): void {
-        let i = 0;
-        while (i < t.blocks.length) {
-            let block = t.blocks[i];
+        for (const block of t.blocks) {
             if (!block.stmts().header() && block.nexts.length === 1 && block.label != "entry") {
                 let nextBlock = block.nexts[0] as MirBlock;
                 this.mergeBlocks(t, nextBlock, block);
                 continue;
             }
-            i++;
         }
     }
 

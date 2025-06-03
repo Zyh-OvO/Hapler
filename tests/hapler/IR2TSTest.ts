@@ -46,16 +46,16 @@ let abcProj: AbcProj = abcBuilder.build("./tests/hapler/input/apps/app_Music_Dem
 let outputDir = 'output/app_Music_Demo';
 
 // build abcDot
-// let abcDotBuilder = new AbcDotBuilder();
-// abcDotBuilder.build(abcProj, `${outputDir}/abcdot`);
+let abcDotBuilder = new AbcDotBuilder();
+abcDotBuilder.build(abcProj, `${outputDir}/abcdot`);
 
 let mirBuilder: MirBuilder = new MirBuilder(abcProj);
 // mirBuilder.build();
 let mirProj: MirProj = mirBuilder.build();
 
 // build mirDot
-// let mirDotBuilder = new MirDotBuilder();
-// mirDotBuilder.build(mirProj, `${outputDir}/mirdot`);
+let mirDotBuilder = new MirDotBuilder();
+mirDotBuilder.build(mirProj, `${outputDir}/mirdot`);
 
 let arkBuilder: ArkBuilder = new ArkBuilder(mirProj);
 let scene: Scene = arkBuilder.build();

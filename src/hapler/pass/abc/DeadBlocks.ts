@@ -14,5 +14,9 @@ export class DeadBlocks implements Pass<AbcFunc> {
             liveBlock.nexts = liveBlock.nexts.filter(next => !deadBlocks.includes(next));
             liveBlock.prevs = liveBlock.prevs.filter(prev => !deadBlocks.includes(prev));
         }
+        for (const trap of t.body.traps) {
+            trap.tries = trap.tries.filter(tryBlock => !deadBlocks.includes(tryBlock));
+            trap.catches = trap.catches.filter(catchBlock => !deadBlocks.includes(catchBlock));
+        }
     }
 }
