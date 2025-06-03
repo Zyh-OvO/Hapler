@@ -179,7 +179,7 @@ export class FuncBuilder {
             let allNexts = [...abcBlock.nexts];
             // if the block is a try block, add the first catch block to the nexts
             if (eMap.has(abcBlock)) {
-                allNexts.push(eMap.get(abcBlock)!);
+                allNexts.push(...eMap.get(abcBlock)!);
             }
 
             for (let next of allNexts) {
@@ -194,11 +194,13 @@ export class FuncBuilder {
             blockRegs.prevs = abcBlock.prevs.map((v) => abcBlock2regs.get(v)!);
         }
 
-        for (let [tryBlock, catchBlock] of eMap) {
-            let catchRegs = abcBlock2regs.get(catchBlock)!;
+        for (let [tryBlock, catchBlocks] of eMap) {
             let tryRegs = abcBlock2regs.get(tryBlock)!;
-            if (!catchRegs.prevs.includes(tryRegs)) {
-                catchRegs.prevs.push(tryRegs);
+            for (let catchBlock of catchBlocks) {
+                let catchRegs = abcBlock2regs.get(catchBlock)!;
+                if (!catchRegs.prevs.includes(tryRegs)) {
+                    catchRegs.prevs.push(tryRegs);
+                }
             }
         }
 
