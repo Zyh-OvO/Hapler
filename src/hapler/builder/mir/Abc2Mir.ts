@@ -859,7 +859,8 @@ export class Abc2Mir {
                     break;
                 }
                 case AbcOp.SUSPENDGENERATOR: {
-                    this.regs.acc = this.mirBlock.push(new MirInstinct(MirInstinctOp.GeneratorSuspend, [this.regs.acc]));
+                    let generator = this.regs.getReg(inst.regs[0]);
+                    this.regs.acc = this.mirBlock.push(new MirInstinct(MirInstinctOp.GeneratorSuspend, [generator, this.regs.acc]));
                     break;
                 }
                 // ----------------generator end----------------
