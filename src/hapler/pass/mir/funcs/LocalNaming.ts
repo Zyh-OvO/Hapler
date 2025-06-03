@@ -1,7 +1,13 @@
-import { MirCopy, MirDefClass, MirDefFunc, MirStmt, MirVar } from "../../../model/mir/Mir";
+import { MirCopy, MirDefClass, MirDefFunc, MirInstinct, MirStmt, MirVar } from "../../../model/mir/Mir";
 import { MirFunc } from "../../../model/mir/MirFunc";
 import { MirFuncPass, MirFuncPassCtx } from "../FuncPass";
 
+/*
+    * LocalNaming pass is used to detach in-function used statements
+    * and replace statements with more than 2 users with temporary variables.
+    * This helps in reducing the complexity of the function and makes it easier
+    * to analyze and optimize.
+*/
 export class LocalNaming implements MirFuncPass {
     private tmpNum: number = 0;
     get name(): string {
