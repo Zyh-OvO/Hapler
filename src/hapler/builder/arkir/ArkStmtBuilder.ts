@@ -1,12 +1,10 @@
-import { MirAccessor, MirApply, MirArray, MirBigInt, MirBin, MirCall, MirCallThis, MirCond, MirContext, MirCopy, MirDefClass, MirDefFunc, MirError, MirGet, MirGetSuper, MirGoto, MirNew, MirInstinct, MirLabel, MirLexVar, MirMeta, MirNum, MirObject, MirRegex, MirRet, MirSet, MirSetSuper, MirStmt, MirStr, MirThrow, MirUni, MirVar } from "../../model/mir/Mir";
+import { MirArray, MirBigInt, MirBin, MirCall, MirCond, MirContext, MirCopy, MirDefClass, MirDefFunc, MirError, MirGet, MirGetSuper, MirNew, MirInstinct, MirLexVar, MirMeta, MirNum, MirObject, MirRegex, MirRet, MirSet, MirSetSuper, MirStmt, MirStr, MirThrow, MirUni, MirVar } from "../../model/mir/Mir";
 import { DebugAsserts } from "../../utils/DebugAsserts";
 import { ArkBlockBuilder } from "./ArkBlockBuilder";
-import { ArkClassBuilder } from "./ArkClassBuilder";
 import { ArkFileBuilder } from "./ArkFileBuilder";
 import { ArkMethodBuilder } from "./ArkMethodBuilder";
 import Logger, { LOG_MODULE_TYPE } from '../../utils/logger';
 import { MirBinOp, MirContextSymbol, MirInstinctOp, MirUniOp } from "../../model/mir/MirOp";
-import { Asserts } from "../../utils/Asserts";
 import { Constant } from "../../../core/base/Constant";
 import { ArkConditionExpr, RelationalBinaryOperator, AbstractInvokeExpr, ArkInstanceInvokeExpr, ArkNewExpr, ArkStaticInvokeExpr, ArkUnopExpr, UnaryOperator, ArkTypeOfExpr, ArkNormalBinopExpr, ArkInstanceOfExpr, ArkNewArrayExpr, NormalBinaryOperator } from "../../../core/base/Expr";
 import { Local } from "../../../core/base/Local";
@@ -49,8 +47,7 @@ export class ArkStmtBuilder {
         else if (mirStmt instanceof MirCopy) {
             let source = mirStmt.from();
             let target = mirStmt.to();
-            DebugAsserts.assert((target instanceof MirVar || target instanceof MirLexVar), "copy to must be MirVar or MirLexVar");
-            let left = this.getMethodBuilder().getOrInit(target as MirVar | MirLexVar);
+            let left = this.getMethodBuilder().getOrInit(target);
             let right = this.expr(source);
             return new ArkAssignStmt(left, right);
         }
@@ -310,11 +307,11 @@ export class ArkStmtBuilder {
     }
 
     caseDefFunc(mirDefFunc: MirDefFunc): ArkMethod {
-        return this.getFileBuilder().addDfltClassMethod(mirDefFunc);
+        return this.getFileBuilder().getOrInitDfltClassMethod(mirDefFunc);
     }
 
     caseDefClass(mirDefClass: MirDefClass): ArkClass {
-        return this.getFileBuilder().addArkClass(mirDefClass);
+        return this.getFileBuilder().getOrInitArkClass(mirDefClass);
     }
 
     creatLocal(name?: string): Local {
@@ -341,15 +338,6 @@ export class ArkStmtBuilder {
     }
 
     expr(mirStmt: MirStmt): Value {
-        let value = this.getMethodBuilder().getValue(mirStmt)
-        if (!value) {
-            value = this.mirStmt2Value(mirStmt);
-            this.getMethodBuilder().setValue(mirStmt, value);
-        }
-        return value;
-    }
-
-    mirStmt2Value(mirStmt: MirStmt): Value {
         if (mirStmt instanceof MirDefClass) {
             let arkClass = this.caseDefClass(mirStmt);
             let local = this.creatLocal(arkClass.getName());

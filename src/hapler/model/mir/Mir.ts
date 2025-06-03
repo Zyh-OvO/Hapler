@@ -327,7 +327,7 @@ export class MirInstinct extends MirStmt {
 
 
 export class MirCopy extends MirStmt {
-    constructor(to: MirStmt, from: MirStmt) {
+    constructor(to: MirVar | MirLexVar, from: MirStmt) {
         super([to, from]);
     }
 
@@ -336,7 +336,7 @@ export class MirCopy extends MirStmt {
     }
 
     to() {
-        return this.useAt(0);
+        return this.useAt(0) as MirVar | MirLexVar;
     }
 
     from() {

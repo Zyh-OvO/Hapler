@@ -29,16 +29,16 @@ let config: SceneConfig = new SceneConfig();
 // app_Music_Demo
 // config.buildFromProjectDir("/home/abc2ArkIR/testset/ArkTSDistributedMusicPlayer/entry/src/main/ets");
 
-config.buildFromProjectDir("/Users/zengyuhui/code/testset/ArkTSDistributedMusicPlayer/entry/src/main/ets");
+config.buildFromProjectDir("/Users/zengyuhui/DevEcoStudioProjects/abc2arkir/entry/src/main/ets/case");
 
 let scene = new Scene();
 scene.buildSceneFromProjectDir(config);
 scene.inferTypes();
 
-// let outputDir = 'output/app_Music_Demo';
+let outputDir = 'output/abc2arkir';
 
-// let printer = new ScenePrinter(scene, `${outputDir}/origints`, { noMethodBody: false, pureTs: true });
+let printer = new ScenePrinter(scene, `${outputDir}/arkdot`, { noMethodBody: false, pureTs: true });
 // printer.dumpToTs();
-// printer.dumpToDot();
+printer.dumpToDot();
 
 debugger;

@@ -3,7 +3,6 @@ import { ArkThisRef } from "../../../core/base/Ref";
 import { ArkAssignStmt } from "../../../core/base/Stmt";
 import { AnyType, ArrayType, ClassType, UnknownType } from "../../../core/base/Type";
 import { Value } from "../../../core/base/Value";
-import { DEFAULT_ARK_METHOD_NAME } from "../../../core/common/Const";
 import { BasicBlock } from "../../../core/graph/BasicBlock";
 import { Cfg } from "../../../core/graph/Cfg";
 import { ModifierType } from "../../../core/model/ArkBaseModel";
@@ -29,12 +28,12 @@ export class ArkMethodBuilder {
     arkClassBuilder?: ArkClassBuilder;
     mirFunc: MirFunc;
     arkMethod: ArkMethod;
-    // 一个MirVar只会对应一个Local
-    mirVar2Local: Map<MirLocalType, Local> = new Map();
-    value2Local: Map<Value, Local> = new Map();
-    mirStmt2Value: Map<MirStmt, Value> = new Map();
-    localSet: Set<Local> = new Set();
-    tmpVarSum: number = 0;
+    // 一个MirVar只会对应一个Local（mir localnaming pass效果）
+    private mirVar2Local: Map<MirLocalType, Local> = new Map();
+    // 一个Value只会对应一个Local，三地址码要求不是所有的value都可以作为参数
+    private value2Local: Map<Value, Local> = new Map();
+    private localSet: Set<Local> = new Set();
+    private tmpVarSum: number = 0;
     private mirBlock2ArkBlock: Map<MirBlock, BasicBlock> = new Map();
 
     constructor(arkFileBuilder: ArkFileBuilder, mirFunc: MirFunc, isStatic: boolean, arkClassBuilder?: ArkClassBuilder, mirMethodType?: MirMethodType) {
@@ -128,17 +127,6 @@ export class ArkMethodBuilder {
 
     addLocal(local: Local) {
         this.localSet.add(local);
-    }
-
-    getValue(mirStmt: MirStmt) {
-        return this.mirStmt2Value.get(mirStmt);
-    }
-
-    setValue(mirStmt: MirStmt, value: Value) {
-        if (this.mirStmt2Value.has(mirStmt)) {
-            Asserts.unreachable("mirStmt has a value");
-        }
-        this.mirStmt2Value.set(mirStmt, value);
     }
 
     build(): ArkMethod {

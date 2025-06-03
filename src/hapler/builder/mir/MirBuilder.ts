@@ -39,7 +39,7 @@ export class MirBuilder {
             // Mir2Text,
             // PhiElimination,
             PhiEliminationOneCopy,
-            // CheckRegExist,
+            CheckRegExist,
             RemoveEmptyBlocks,
             RemoveGlobalThis,
             RemoveContext,
