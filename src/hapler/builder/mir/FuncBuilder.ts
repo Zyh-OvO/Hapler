@@ -235,9 +235,9 @@ export class FuncBuilder {
         }
         for (let abcBlock of this.abcFunc_.blocks) {
             logger.info(`buildCfg ${this.mirFunc_.name} ${abcBlock.label}`);
-            let mirBlock = this.mirFunc_.blockOf(abcBlock.label);
-            let mirPrevs = abcBlock.prevs.map((v) => this.mirFunc_.blockOf(v.label));
-            let mirNexts = abcBlock.nexts.map((v) => this.mirFunc_.blockOf(v.label));
+            let mirBlock = this.mirFunc_.blockOf(abcBlock.label)!;
+            let mirPrevs = abcBlock.prevs.map((v) => this.mirFunc_.blockOf(v.label)!);
+            let mirNexts = abcBlock.nexts.map((v) => this.mirFunc_.blockOf(v.label)!);
             mirBlock.prevs = mirPrevs;
             mirBlock.nexts = mirNexts;
         }
@@ -245,8 +245,18 @@ export class FuncBuilder {
 
     private buildTraps() {
         for (let trap of this.abcFunc_.traps) {
-            let tries = trap.tries.map((v) => this.mirFunc_.blockOf(v.label));
-            let catches = trap.catches.map((v) => this.mirFunc_.blockOf(v.label));
+            let tries: MirBlock[] = [];
+            for (let tryBlock of trap.tries) {
+                let mirBlock = this.mirFunc_.blockOf(tryBlock.label);
+                DebugAsserts.assert(mirBlock !== undefined, `Mir block for try ${tryBlock.label} not found`);
+                tries.push(mirBlock!);
+            }
+            let catches: MirBlock[] = [];
+            for (let catchBlock of trap.catches) {
+                let mirBlock = this.mirFunc_.blockOf(catchBlock.label);
+                DebugAsserts.assert(mirBlock !== undefined, `Mir block for catch ${catchBlock.label} not found`);
+                catches.push(mirBlock!);
+            }
             this.mirFunc_.addTrap(trap.exception, tries, catches);
         }
     }

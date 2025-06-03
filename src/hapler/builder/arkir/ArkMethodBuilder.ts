@@ -1,6 +1,7 @@
 import { Local } from "../../../core/base/Local";
 import { ArkThisRef } from "../../../core/base/Ref";
 import { ArkAssignStmt } from "../../../core/base/Stmt";
+import { Trap } from "../../../core/base/Trap";
 import { AnyType, ArrayType, ClassType, UnknownType } from "../../../core/base/Type";
 import { Value } from "../../../core/base/Value";
 import { BasicBlock } from "../../../core/graph/BasicBlock";
@@ -41,7 +42,7 @@ export class ArkMethodBuilder {
         this.arkClassBuilder = arkClassBuilder;
         this.mirFunc = mirFunc;
         this.arkMethod = new ArkMethod();
-        this.arkMethod.setBody(new ArkBody(new Set(), new Cfg()));
+        this.arkMethod.setBody(new ArkBody(new Set(), new Cfg(), undefined, mirFunc.traps.length > 0 ? [] : undefined));
         let classSig = this.getClassSignature();
         // set declaring class
         if (arkClassBuilder) {
@@ -140,12 +141,10 @@ export class ArkMethodBuilder {
                 this.arkMethod.getBody()?.getCfg().setStartingStmt(headThis);
             }
             this.mirBlock2ArkBlock.set(block, arkBlock);
-            // if (block.label === "exit") {
-            //     continue;
-            // }
             this.arkMethod.getBody()?.getCfg().addBlock(arkBlock);
         }
         this.buildCfg();
+        this.buildTraps();
         for (let local of this.localSet) {
             this.arkMethod.getBody()?.addLocal(local.getName(), local);
         }
@@ -154,23 +153,37 @@ export class ArkMethodBuilder {
 
     private buildCfg() {
         for (let mirBlock of this.mirFunc.blocks) {
-            // if (mirBlock.label === "exit") {
-            //     continue;
-            // }
             let arkBlock = this.mirBlock2ArkBlock.get(mirBlock)!;
             for (let prev of mirBlock.prevs) {
                 let preMirBlock = prev as MirBlock;
-                // if (preMirBlock.label === "exit") {
-                //     continue;
-                // }
                 arkBlock.addPredecessorBlock(this.mirBlock2ArkBlock.get(preMirBlock)!);
             }
             for (let next of mirBlock.nexts) {
                 let nextMirBlock = next as MirBlock;
-                // if (nextMirBlock.label === "exit") {
-                //     continue;
-                // }
                 arkBlock.addSuccessorBlock(this.mirBlock2ArkBlock.get(nextMirBlock)!);
+            }
+        }
+    }
+
+    private buildTraps() {
+        if (this.mirFunc.traps.length > 0) {
+            let traps = this.arkMethod.getBody()!.getTraps()!;
+            DebugAsserts.assert(traps !== undefined, "Traps should be initialized if there are traps in MirFunc");
+            for (let mirTrap of this.mirFunc.traps) {
+                let tryBlocks: BasicBlock[] = [];
+                for (let tryBlock of mirTrap.tries) {
+                    let arkTryBlock = this.mirBlock2ArkBlock.get(tryBlock);
+                    DebugAsserts.assert(arkTryBlock !== undefined, "Ark block should be found for try block");
+                    tryBlocks.push(arkTryBlock!);
+                }
+                let catchBlocks: BasicBlock[] = [];
+                for (let catchBlock of mirTrap.catches) {
+                    let arkCatchBlock = this.mirBlock2ArkBlock.get(catchBlock);
+                    DebugAsserts.assert(arkCatchBlock !== undefined, "Ark block should be found for catch block");
+                    catchBlocks.push(arkCatchBlock!);
+                }
+                let arkTrap = new Trap(tryBlocks, catchBlocks);
+                traps.push(arkTrap);
             }
         }
     }

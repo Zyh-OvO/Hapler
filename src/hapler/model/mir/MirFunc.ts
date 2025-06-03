@@ -14,11 +14,11 @@ export class MirBody implements CFG<MirBlock> {
     }
 
     get entry(): MirBlock {
-        return this.blockOf("entry");
+        return this.blockOf("entry")!;
     }
 
     get exit(): MirBlock {
-        return this.blockOf("exit");
+        return this.blockOf("exit")!;
     }
 
     get blocks(): MirBlock[] {
@@ -37,8 +37,8 @@ export class MirBody implements CFG<MirBlock> {
         this.blocks_.push(block);
     }
 
-    blockOf(label: string): MirBlock {
-        return this.blocks_.find((v) => v.label === label)!;
+    blockOf(label: string): MirBlock | undefined{
+        return this.blocks_.find((v) => v.label === label);
     }
 
     addTrap(
@@ -124,6 +124,10 @@ export class MirFunc {
         return this.body.blocks;
     }
 
+    get traps(): MirTrap[] {
+        return this.body.traps;
+    }
+
     get mirContexts(): Map<MirContextSymbol, MirContext> {
         return this.mirContexts_;
     }
@@ -132,7 +136,7 @@ export class MirFunc {
         return this.id_;
     }
 
-    blockOf(label: string): MirBlock {
+    blockOf(label: string): MirBlock | undefined {
         return this.body.blockOf(label);
     }
 
