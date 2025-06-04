@@ -236,6 +236,7 @@ export class FuncBuilder {
         for (let abcBlock of this.abcFunc_.blocks) {
             logger.info(`buildCfg ${this.mirFunc_.name} ${abcBlock.label}`);
             let mirBlock = this.mirFunc_.blockOf(abcBlock.label)!;
+            DebugAsserts.assert(mirBlock !== undefined, `Mir block for ${abcBlock.label} not found`);
             let mirPrevs = abcBlock.prevs.map((v) => this.mirFunc_.blockOf(v.label)!);
             let mirNexts = abcBlock.nexts.map((v) => this.mirFunc_.blockOf(v.label)!);
             mirBlock.prevs = mirPrevs;

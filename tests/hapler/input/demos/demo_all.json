@@ -2,7 +2,7 @@
     "functions": [
         {
             "body_presence": false,
-            "id": 1600,
+            "id": 1620,
             "instructions": [
                 {
                     "flag": 0,
@@ -199,7 +199,7 @@
         },
         {
             "body_presence": false,
-            "id": 1628,
+            "id": 1648,
             "instructions": [
                 {
                     "flag": 0,
@@ -304,7 +304,7 @@
         },
         {
             "body_presence": false,
-            "id": 2050,
+            "id": 2098,
             "instructions": [
                 {
                     "flag": 0,
@@ -655,7 +655,7 @@
         },
         {
             "body_presence": false,
-            "id": 1854,
+            "id": 1874,
             "instructions": [
                 {
                     "flag": 0,
@@ -1827,7 +1827,7 @@
         },
         {
             "body_presence": false,
-            "id": 1938,
+            "id": 1958,
             "instructions": [
                 {
                     "flag": 0,
@@ -2838,7 +2838,7 @@
         },
         {
             "body_presence": false,
-            "id": 1966,
+            "id": 1986,
             "instructions": [
                 {
                     "flag": 0,
@@ -4006,7 +4006,7 @@
         },
         {
             "body_presence": false,
-            "id": 1994,
+            "id": 2014,
             "instructions": [
                 {
                     "flag": 0,
@@ -5298,7 +5298,7 @@
         },
         {
             "body_presence": false,
-            "id": 2022,
+            "id": 2042,
             "instructions": [
                 {
                     "flag": 0,
@@ -6590,7 +6590,1763 @@
         },
         {
             "body_presence": false,
-            "id": 1910,
+            "id": 2070,
+            "instructions": [
+                {
+                    "flag": 0,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 68,
+                    "opstr": " v0, v10",
+                    "regs": [
+                        0,
+                        10
+                    ],
+                    "set_label": false,
+                    "toString": "mov v0, v10"
+                },
+                {
+                    "flag": 0,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 68,
+                    "opstr": " v1, v11",
+                    "regs": [
+                        1,
+                        11
+                    ],
+                    "set_label": false,
+                    "toString": "mov v1, v11"
+                },
+                {
+                    "flag": 0,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 68,
+                    "opstr": " v2, v12",
+                    "regs": [
+                        2,
+                        12
+                    ],
+                    "set_label": false,
+                    "toString": "mov v2, v12"
+                },
+                {
+                    "flag": 32,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 126,
+                    "opstr": "",
+                    "regs": [],
+                    "set_label": false,
+                    "toString": "asyncfunctionenter"
+                },
+                {
+                    "flag": 16,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 94,
+                    "opstr": " v5",
+                    "regs": [
+                        5
+                    ],
+                    "set_label": false,
+                    "toString": "sta v5"
+                },
+                {
+                    "flag": 2080,
+                    "ids": [
+                        "\"console\""
+                    ],
+                    "imms": [
+                        0
+                    ],
+                    "label": "try_begin_label_1",
+                    "opcode": 63,
+                    "opstr": " 0x0, \"console\"",
+                    "regs": [],
+                    "set_label": true,
+                    "toString": "try_begin_label_1: tryldglobalbyname 0x0, \"console\""
+                },
+                {
+                    "flag": 16,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 94,
+                    "opstr": " v7",
+                    "regs": [
+                        7
+                    ],
+                    "set_label": false,
+                    "toString": "sta v7"
+                },
+                {
+                    "flag": 32,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 93,
+                    "opstr": " v7",
+                    "regs": [
+                        7
+                    ],
+                    "set_label": false,
+                    "toString": "lda v7"
+                },
+                {
+                    "flag": 2096,
+                    "ids": [
+                        "\"log\""
+                    ],
+                    "imms": [
+                        1
+                    ],
+                    "label": "",
+                    "opcode": 66,
+                    "opstr": " 0x1, \"log\"",
+                    "regs": [],
+                    "set_label": false,
+                    "toString": "ldobjbyname 0x1, \"log\""
+                },
+                {
+                    "flag": 16,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 94,
+                    "opstr": " v6",
+                    "regs": [
+                        6
+                    ],
+                    "set_label": false,
+                    "toString": "sta v6"
+                },
+                {
+                    "flag": 2208,
+                    "ids": [
+                        "\"entry\""
+                    ],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 62,
+                    "opstr": " \"entry\"",
+                    "regs": [],
+                    "set_label": false,
+                    "toString": "lda.str \"entry\""
+                },
+                {
+                    "flag": 16,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 94,
+                    "opstr": " v8",
+                    "regs": [
+                        8
+                    ],
+                    "set_label": false,
+                    "toString": "sta v8"
+                },
+                {
+                    "flag": 32,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 93,
+                    "opstr": " v6",
+                    "regs": [
+                        6
+                    ],
+                    "set_label": false,
+                    "toString": "lda v6"
+                },
+                {
+                    "flag": 48,
+                    "ids": [],
+                    "imms": [
+                        3
+                    ],
+                    "label": "",
+                    "opcode": 46,
+                    "opstr": " v7, v8, 0x3",
+                    "regs": [
+                        7,
+                        8
+                    ],
+                    "set_label": false,
+                    "toString": "callthis1 0x3, v7, v8"
+                },
+                {
+                    "flag": 32,
+                    "ids": [],
+                    "imms": [
+                        0,
+                        0
+                    ],
+                    "label": "",
+                    "opcode": 60,
+                    "opstr": " 0x0, 0x0",
+                    "regs": [],
+                    "set_label": false,
+                    "toString": "ldlexvar 0x0, 0x0"
+                },
+                {
+                    "flag": 16,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 94,
+                    "opstr": " v6",
+                    "regs": [
+                        6
+                    ],
+                    "set_label": false,
+                    "toString": "sta v6"
+                },
+                {
+                    "flag": 32,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 2,
+                    "opstr": "",
+                    "regs": [],
+                    "set_label": false,
+                    "toString": "ldtrue"
+                },
+                {
+                    "flag": 16,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 94,
+                    "opstr": " v7",
+                    "regs": [
+                        7
+                    ],
+                    "set_label": false,
+                    "toString": "sta v7"
+                },
+                {
+                    "flag": 32,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 93,
+                    "opstr": " v6",
+                    "regs": [
+                        6
+                    ],
+                    "set_label": false,
+                    "toString": "lda v6"
+                },
+                {
+                    "flag": 48,
+                    "ids": [],
+                    "imms": [
+                        5
+                    ],
+                    "label": "",
+                    "opcode": 42,
+                    "opstr": " v7, 0x5",
+                    "regs": [
+                        7
+                    ],
+                    "set_label": false,
+                    "toString": "callarg1 0x5, v7"
+                },
+                {
+                    "flag": 48,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 145,
+                    "opstr": " v5",
+                    "regs": [
+                        5
+                    ],
+                    "set_label": false,
+                    "toString": "asyncfunctionawaituncaught v5"
+                },
+                {
+                    "flag": 48,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 144,
+                    "opstr": " v5",
+                    "regs": [
+                        5
+                    ],
+                    "set_label": false,
+                    "toString": "suspendgenerator v5"
+                },
+                {
+                    "flag": 32,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 93,
+                    "opstr": " v5",
+                    "regs": [
+                        5
+                    ],
+                    "set_label": false,
+                    "toString": "lda v5"
+                },
+                {
+                    "flag": 48,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 141,
+                    "opstr": "",
+                    "regs": [],
+                    "set_label": false,
+                    "toString": "resumegenerator"
+                },
+                {
+                    "flag": 16,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 94,
+                    "opstr": " v7",
+                    "regs": [
+                        7
+                    ],
+                    "set_label": false,
+                    "toString": "sta v7"
+                },
+                {
+                    "flag": 32,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 93,
+                    "opstr": " v5",
+                    "regs": [
+                        5
+                    ],
+                    "set_label": false,
+                    "toString": "lda v5"
+                },
+                {
+                    "flag": 48,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 142,
+                    "opstr": "",
+                    "regs": [],
+                    "set_label": false,
+                    "toString": "getresumemode"
+                },
+                {
+                    "flag": 16,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 94,
+                    "opstr": " v6",
+                    "regs": [
+                        6
+                    ],
+                    "set_label": false,
+                    "toString": "sta v6"
+                },
+                {
+                    "flag": 32,
+                    "ids": [],
+                    "imms": [
+                        1
+                    ],
+                    "label": "",
+                    "opcode": 95,
+                    "opstr": " 0x1",
+                    "regs": [],
+                    "set_label": false,
+                    "toString": "ldai 0x1"
+                },
+                {
+                    "flag": 48,
+                    "ids": [],
+                    "imms": [
+                        7
+                    ],
+                    "label": "",
+                    "opcode": 15,
+                    "opstr": " v6, 0x7",
+                    "regs": [
+                        6
+                    ],
+                    "set_label": false,
+                    "toString": "eq 0x7, v6"
+                },
+                {
+                    "flag": 19,
+                    "ids": [
+                        "jump_label_7"
+                    ],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 77,
+                    "opstr": " jump_label_7",
+                    "regs": [],
+                    "set_label": false,
+                    "toString": "jeqz jump_label_7"
+                },
+                {
+                    "flag": 32,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 93,
+                    "opstr": " v7",
+                    "regs": [
+                        7
+                    ],
+                    "set_label": false,
+                    "toString": "lda v7"
+                },
+                {
+                    "flag": 16,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 165,
+                    "opstr": "",
+                    "regs": [],
+                    "set_label": false,
+                    "toString": "throw"
+                },
+                {
+                    "flag": 32,
+                    "ids": [],
+                    "imms": [],
+                    "label": "jump_label_7",
+                    "opcode": 93,
+                    "opstr": " v7",
+                    "regs": [
+                        7
+                    ],
+                    "set_label": true,
+                    "toString": "jump_label_7: lda v7"
+                },
+                {
+                    "flag": 16,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 94,
+                    "opstr": " v4",
+                    "regs": [
+                        4
+                    ],
+                    "set_label": false,
+                    "toString": "sta v4"
+                },
+                {
+                    "flag": 2080,
+                    "ids": [
+                        "\"console\""
+                    ],
+                    "imms": [
+                        8
+                    ],
+                    "label": "",
+                    "opcode": 63,
+                    "opstr": " 0x8, \"console\"",
+                    "regs": [],
+                    "set_label": false,
+                    "toString": "tryldglobalbyname 0x8, \"console\""
+                },
+                {
+                    "flag": 16,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 94,
+                    "opstr": " v7",
+                    "regs": [
+                        7
+                    ],
+                    "set_label": false,
+                    "toString": "sta v7"
+                },
+                {
+                    "flag": 32,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 93,
+                    "opstr": " v7",
+                    "regs": [
+                        7
+                    ],
+                    "set_label": false,
+                    "toString": "lda v7"
+                },
+                {
+                    "flag": 2096,
+                    "ids": [
+                        "\"log\""
+                    ],
+                    "imms": [
+                        9
+                    ],
+                    "label": "",
+                    "opcode": 66,
+                    "opstr": " 0x9, \"log\"",
+                    "regs": [],
+                    "set_label": false,
+                    "toString": "ldobjbyname 0x9, \"log\""
+                },
+                {
+                    "flag": 16,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 94,
+                    "opstr": " v6",
+                    "regs": [
+                        6
+                    ],
+                    "set_label": false,
+                    "toString": "sta v6"
+                },
+                {
+                    "flag": 2208,
+                    "ids": [
+                        "\"1\""
+                    ],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 62,
+                    "opstr": " \"1\"",
+                    "regs": [],
+                    "set_label": false,
+                    "toString": "lda.str \"1\""
+                },
+                {
+                    "flag": 16,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 94,
+                    "opstr": " v8",
+                    "regs": [
+                        8
+                    ],
+                    "set_label": false,
+                    "toString": "sta v8"
+                },
+                {
+                    "flag": 32,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 93,
+                    "opstr": " v6",
+                    "regs": [
+                        6
+                    ],
+                    "set_label": false,
+                    "toString": "lda v6"
+                },
+                {
+                    "flag": 48,
+                    "ids": [],
+                    "imms": [
+                        11
+                    ],
+                    "label": "",
+                    "opcode": 46,
+                    "opstr": " v7, v8, 0xb",
+                    "regs": [
+                        7,
+                        8
+                    ],
+                    "set_label": false,
+                    "toString": "callthis1 0xb, v7, v8"
+                },
+                {
+                    "flag": 32,
+                    "ids": [],
+                    "imms": [
+                        0,
+                        0
+                    ],
+                    "label": "try_begin_label_0",
+                    "opcode": 60,
+                    "opstr": " 0x0, 0x0",
+                    "regs": [],
+                    "set_label": true,
+                    "toString": "try_begin_label_0: ldlexvar 0x0, 0x0"
+                },
+                {
+                    "flag": 16,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 94,
+                    "opstr": " v7",
+                    "regs": [
+                        7
+                    ],
+                    "set_label": false,
+                    "toString": "sta v7"
+                },
+                {
+                    "flag": 32,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 2,
+                    "opstr": "",
+                    "regs": [],
+                    "set_label": false,
+                    "toString": "ldtrue"
+                },
+                {
+                    "flag": 16,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 94,
+                    "opstr": " v8",
+                    "regs": [
+                        8
+                    ],
+                    "set_label": false,
+                    "toString": "sta v8"
+                },
+                {
+                    "flag": 32,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 93,
+                    "opstr": " v7",
+                    "regs": [
+                        7
+                    ],
+                    "set_label": false,
+                    "toString": "lda v7"
+                },
+                {
+                    "flag": 48,
+                    "ids": [],
+                    "imms": [
+                        13
+                    ],
+                    "label": "",
+                    "opcode": 42,
+                    "opstr": " v8, 0xd",
+                    "regs": [
+                        8
+                    ],
+                    "set_label": false,
+                    "toString": "callarg1 0xd, v8"
+                },
+                {
+                    "flag": 48,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 145,
+                    "opstr": " v5",
+                    "regs": [
+                        5
+                    ],
+                    "set_label": false,
+                    "toString": "asyncfunctionawaituncaught v5"
+                },
+                {
+                    "flag": 48,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 144,
+                    "opstr": " v5",
+                    "regs": [
+                        5
+                    ],
+                    "set_label": false,
+                    "toString": "suspendgenerator v5"
+                },
+                {
+                    "flag": 32,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 93,
+                    "opstr": " v5",
+                    "regs": [
+                        5
+                    ],
+                    "set_label": false,
+                    "toString": "lda v5"
+                },
+                {
+                    "flag": 48,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 141,
+                    "opstr": "",
+                    "regs": [],
+                    "set_label": false,
+                    "toString": "resumegenerator"
+                },
+                {
+                    "flag": 16,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 94,
+                    "opstr": " v8",
+                    "regs": [
+                        8
+                    ],
+                    "set_label": false,
+                    "toString": "sta v8"
+                },
+                {
+                    "flag": 32,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 93,
+                    "opstr": " v5",
+                    "regs": [
+                        5
+                    ],
+                    "set_label": false,
+                    "toString": "lda v5"
+                },
+                {
+                    "flag": 48,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 142,
+                    "opstr": "",
+                    "regs": [],
+                    "set_label": false,
+                    "toString": "getresumemode"
+                },
+                {
+                    "flag": 16,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 94,
+                    "opstr": " v7",
+                    "regs": [
+                        7
+                    ],
+                    "set_label": false,
+                    "toString": "sta v7"
+                },
+                {
+                    "flag": 32,
+                    "ids": [],
+                    "imms": [
+                        1
+                    ],
+                    "label": "",
+                    "opcode": 95,
+                    "opstr": " 0x1",
+                    "regs": [],
+                    "set_label": false,
+                    "toString": "ldai 0x1"
+                },
+                {
+                    "flag": 48,
+                    "ids": [],
+                    "imms": [
+                        15
+                    ],
+                    "label": "",
+                    "opcode": 15,
+                    "opstr": " v7, 0xf",
+                    "regs": [
+                        7
+                    ],
+                    "set_label": false,
+                    "toString": "eq 0xf, v7"
+                },
+                {
+                    "flag": 19,
+                    "ids": [
+                        "jump_label_8"
+                    ],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 77,
+                    "opstr": " jump_label_8",
+                    "regs": [],
+                    "set_label": false,
+                    "toString": "jeqz jump_label_8"
+                },
+                {
+                    "flag": 32,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 93,
+                    "opstr": " v8",
+                    "regs": [
+                        8
+                    ],
+                    "set_label": false,
+                    "toString": "lda v8"
+                },
+                {
+                    "flag": 16,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 165,
+                    "opstr": "",
+                    "regs": [],
+                    "set_label": false,
+                    "toString": "throw"
+                },
+                {
+                    "flag": 32,
+                    "ids": [],
+                    "imms": [],
+                    "label": "jump_label_8",
+                    "opcode": 93,
+                    "opstr": " v8",
+                    "regs": [
+                        8
+                    ],
+                    "set_label": true,
+                    "toString": "jump_label_8: lda v8"
+                },
+                {
+                    "flag": 16,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 94,
+                    "opstr": " v6",
+                    "regs": [
+                        6
+                    ],
+                    "set_label": false,
+                    "toString": "sta v6"
+                },
+                {
+                    "flag": 2080,
+                    "ids": [
+                        "\"console\""
+                    ],
+                    "imms": [
+                        16
+                    ],
+                    "label": "",
+                    "opcode": 63,
+                    "opstr": " 0x10, \"console\"",
+                    "regs": [],
+                    "set_label": false,
+                    "toString": "tryldglobalbyname 0x10, \"console\""
+                },
+                {
+                    "flag": 16,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 94,
+                    "opstr": " v8",
+                    "regs": [
+                        8
+                    ],
+                    "set_label": false,
+                    "toString": "sta v8"
+                },
+                {
+                    "flag": 32,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 93,
+                    "opstr": " v8",
+                    "regs": [
+                        8
+                    ],
+                    "set_label": false,
+                    "toString": "lda v8"
+                },
+                {
+                    "flag": 2096,
+                    "ids": [
+                        "\"log\""
+                    ],
+                    "imms": [
+                        17
+                    ],
+                    "label": "",
+                    "opcode": 66,
+                    "opstr": " 0x11, \"log\"",
+                    "regs": [],
+                    "set_label": false,
+                    "toString": "ldobjbyname 0x11, \"log\""
+                },
+                {
+                    "flag": 16,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 94,
+                    "opstr": " v7",
+                    "regs": [
+                        7
+                    ],
+                    "set_label": false,
+                    "toString": "sta v7"
+                },
+                {
+                    "flag": 2208,
+                    "ids": [
+                        "\"2\""
+                    ],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 62,
+                    "opstr": " \"2\"",
+                    "regs": [],
+                    "set_label": false,
+                    "toString": "lda.str \"2\""
+                },
+                {
+                    "flag": 16,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 94,
+                    "opstr": " v9",
+                    "regs": [
+                        9
+                    ],
+                    "set_label": false,
+                    "toString": "sta v9"
+                },
+                {
+                    "flag": 32,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 93,
+                    "opstr": " v7",
+                    "regs": [
+                        7
+                    ],
+                    "set_label": false,
+                    "toString": "lda v7"
+                },
+                {
+                    "flag": 48,
+                    "ids": [],
+                    "imms": [
+                        19
+                    ],
+                    "label": "",
+                    "opcode": 46,
+                    "opstr": " v8, v9, 0x13",
+                    "regs": [
+                        8,
+                        9
+                    ],
+                    "set_label": false,
+                    "toString": "callthis1 0x13, v8, v9"
+                },
+                {
+                    "flag": 1,
+                    "ids": [
+                        "handler_end_label_0_0"
+                    ],
+                    "imms": [],
+                    "label": "try_end_label_0",
+                    "opcode": 76,
+                    "opstr": " handler_end_label_0_0",
+                    "regs": [],
+                    "set_label": true,
+                    "toString": "try_end_label_0: jmp handler_end_label_0_0"
+                },
+                {
+                    "flag": 16,
+                    "ids": [],
+                    "imms": [],
+                    "label": "handler_begin_label_0_0",
+                    "opcode": 94,
+                    "opstr": " v6",
+                    "regs": [
+                        6
+                    ],
+                    "set_label": true,
+                    "toString": "handler_begin_label_0_0: sta v6"
+                },
+                {
+                    "flag": 2080,
+                    "ids": [
+                        "\"console\""
+                    ],
+                    "imms": [
+                        21
+                    ],
+                    "label": "",
+                    "opcode": 63,
+                    "opstr": " 0x15, \"console\"",
+                    "regs": [],
+                    "set_label": false,
+                    "toString": "tryldglobalbyname 0x15, \"console\""
+                },
+                {
+                    "flag": 16,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 94,
+                    "opstr": " v8",
+                    "regs": [
+                        8
+                    ],
+                    "set_label": false,
+                    "toString": "sta v8"
+                },
+                {
+                    "flag": 32,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 93,
+                    "opstr": " v8",
+                    "regs": [
+                        8
+                    ],
+                    "set_label": false,
+                    "toString": "lda v8"
+                },
+                {
+                    "flag": 2096,
+                    "ids": [
+                        "\"log\""
+                    ],
+                    "imms": [
+                        22
+                    ],
+                    "label": "",
+                    "opcode": 66,
+                    "opstr": " 0x16, \"log\"",
+                    "regs": [],
+                    "set_label": false,
+                    "toString": "ldobjbyname 0x16, \"log\""
+                },
+                {
+                    "flag": 16,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 94,
+                    "opstr": " v7",
+                    "regs": [
+                        7
+                    ],
+                    "set_label": false,
+                    "toString": "sta v7"
+                },
+                {
+                    "flag": 2208,
+                    "ids": [
+                        "\"error\""
+                    ],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 62,
+                    "opstr": " \"error\"",
+                    "regs": [],
+                    "set_label": false,
+                    "toString": "lda.str \"error\""
+                },
+                {
+                    "flag": 16,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 94,
+                    "opstr": " v9",
+                    "regs": [
+                        9
+                    ],
+                    "set_label": false,
+                    "toString": "sta v9"
+                },
+                {
+                    "flag": 32,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 93,
+                    "opstr": " v7",
+                    "regs": [
+                        7
+                    ],
+                    "set_label": false,
+                    "toString": "lda v7"
+                },
+                {
+                    "flag": 48,
+                    "ids": [],
+                    "imms": [
+                        24
+                    ],
+                    "label": "",
+                    "opcode": 46,
+                    "opstr": " v8, v9, 0x18",
+                    "regs": [
+                        8,
+                        9
+                    ],
+                    "set_label": false,
+                    "toString": "callthis1 0x18, v8, v9"
+                },
+                {
+                    "flag": 32,
+                    "ids": [],
+                    "imms": [
+                        0,
+                        0
+                    ],
+                    "label": "handler_end_label_0_0",
+                    "opcode": 60,
+                    "opstr": " 0x0, 0x0",
+                    "regs": [],
+                    "set_label": true,
+                    "toString": "handler_end_label_0_0: ldlexvar 0x0, 0x0"
+                },
+                {
+                    "flag": 16,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 94,
+                    "opstr": " v6",
+                    "regs": [
+                        6
+                    ],
+                    "set_label": false,
+                    "toString": "sta v6"
+                },
+                {
+                    "flag": 32,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 2,
+                    "opstr": "",
+                    "regs": [],
+                    "set_label": false,
+                    "toString": "ldtrue"
+                },
+                {
+                    "flag": 16,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 94,
+                    "opstr": " v7",
+                    "regs": [
+                        7
+                    ],
+                    "set_label": false,
+                    "toString": "sta v7"
+                },
+                {
+                    "flag": 32,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 93,
+                    "opstr": " v6",
+                    "regs": [
+                        6
+                    ],
+                    "set_label": false,
+                    "toString": "lda v6"
+                },
+                {
+                    "flag": 48,
+                    "ids": [],
+                    "imms": [
+                        26
+                    ],
+                    "label": "",
+                    "opcode": 42,
+                    "opstr": " v7, 0x1a",
+                    "regs": [
+                        7
+                    ],
+                    "set_label": false,
+                    "toString": "callarg1 0x1a, v7"
+                },
+                {
+                    "flag": 48,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 145,
+                    "opstr": " v5",
+                    "regs": [
+                        5
+                    ],
+                    "set_label": false,
+                    "toString": "asyncfunctionawaituncaught v5"
+                },
+                {
+                    "flag": 48,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 144,
+                    "opstr": " v5",
+                    "regs": [
+                        5
+                    ],
+                    "set_label": false,
+                    "toString": "suspendgenerator v5"
+                },
+                {
+                    "flag": 32,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 93,
+                    "opstr": " v5",
+                    "regs": [
+                        5
+                    ],
+                    "set_label": false,
+                    "toString": "lda v5"
+                },
+                {
+                    "flag": 48,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 141,
+                    "opstr": "",
+                    "regs": [],
+                    "set_label": false,
+                    "toString": "resumegenerator"
+                },
+                {
+                    "flag": 16,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 94,
+                    "opstr": " v7",
+                    "regs": [
+                        7
+                    ],
+                    "set_label": false,
+                    "toString": "sta v7"
+                },
+                {
+                    "flag": 32,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 93,
+                    "opstr": " v5",
+                    "regs": [
+                        5
+                    ],
+                    "set_label": false,
+                    "toString": "lda v5"
+                },
+                {
+                    "flag": 48,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 142,
+                    "opstr": "",
+                    "regs": [],
+                    "set_label": false,
+                    "toString": "getresumemode"
+                },
+                {
+                    "flag": 16,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 94,
+                    "opstr": " v6",
+                    "regs": [
+                        6
+                    ],
+                    "set_label": false,
+                    "toString": "sta v6"
+                },
+                {
+                    "flag": 32,
+                    "ids": [],
+                    "imms": [
+                        1
+                    ],
+                    "label": "",
+                    "opcode": 95,
+                    "opstr": " 0x1",
+                    "regs": [],
+                    "set_label": false,
+                    "toString": "ldai 0x1"
+                },
+                {
+                    "flag": 48,
+                    "ids": [],
+                    "imms": [
+                        28
+                    ],
+                    "label": "",
+                    "opcode": 15,
+                    "opstr": " v6, 0x1c",
+                    "regs": [
+                        6
+                    ],
+                    "set_label": false,
+                    "toString": "eq 0x1c, v6"
+                },
+                {
+                    "flag": 19,
+                    "ids": [
+                        "jump_label_9"
+                    ],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 77,
+                    "opstr": " jump_label_9",
+                    "regs": [],
+                    "set_label": false,
+                    "toString": "jeqz jump_label_9"
+                },
+                {
+                    "flag": 32,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 93,
+                    "opstr": " v7",
+                    "regs": [
+                        7
+                    ],
+                    "set_label": false,
+                    "toString": "lda v7"
+                },
+                {
+                    "flag": 16,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 165,
+                    "opstr": "",
+                    "regs": [],
+                    "set_label": false,
+                    "toString": "throw"
+                },
+                {
+                    "flag": 32,
+                    "ids": [],
+                    "imms": [],
+                    "label": "jump_label_9",
+                    "opcode": 93,
+                    "opstr": " v7",
+                    "regs": [
+                        7
+                    ],
+                    "set_label": true,
+                    "toString": "jump_label_9: lda v7"
+                },
+                {
+                    "flag": 16,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 94,
+                    "opstr": " v3",
+                    "regs": [
+                        3
+                    ],
+                    "set_label": false,
+                    "toString": "sta v3"
+                },
+                {
+                    "flag": 2080,
+                    "ids": [
+                        "\"console\""
+                    ],
+                    "imms": [
+                        29
+                    ],
+                    "label": "",
+                    "opcode": 63,
+                    "opstr": " 0x1d, \"console\"",
+                    "regs": [],
+                    "set_label": false,
+                    "toString": "tryldglobalbyname 0x1d, \"console\""
+                },
+                {
+                    "flag": 16,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 94,
+                    "opstr": " v7",
+                    "regs": [
+                        7
+                    ],
+                    "set_label": false,
+                    "toString": "sta v7"
+                },
+                {
+                    "flag": 32,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 93,
+                    "opstr": " v7",
+                    "regs": [
+                        7
+                    ],
+                    "set_label": false,
+                    "toString": "lda v7"
+                },
+                {
+                    "flag": 2096,
+                    "ids": [
+                        "\"log\""
+                    ],
+                    "imms": [
+                        30
+                    ],
+                    "label": "",
+                    "opcode": 66,
+                    "opstr": " 0x1e, \"log\"",
+                    "regs": [],
+                    "set_label": false,
+                    "toString": "ldobjbyname 0x1e, \"log\""
+                },
+                {
+                    "flag": 16,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 94,
+                    "opstr": " v6",
+                    "regs": [
+                        6
+                    ],
+                    "set_label": false,
+                    "toString": "sta v6"
+                },
+                {
+                    "flag": 2208,
+                    "ids": [
+                        "\"3\""
+                    ],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 62,
+                    "opstr": " \"3\"",
+                    "regs": [],
+                    "set_label": false,
+                    "toString": "lda.str \"3\""
+                },
+                {
+                    "flag": 16,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 94,
+                    "opstr": " v8",
+                    "regs": [
+                        8
+                    ],
+                    "set_label": false,
+                    "toString": "sta v8"
+                },
+                {
+                    "flag": 32,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 93,
+                    "opstr": " v6",
+                    "regs": [
+                        6
+                    ],
+                    "set_label": false,
+                    "toString": "lda v6"
+                },
+                {
+                    "flag": 48,
+                    "ids": [],
+                    "imms": [
+                        32
+                    ],
+                    "label": "",
+                    "opcode": 46,
+                    "opstr": " v7, v8, 0x20",
+                    "regs": [
+                        7,
+                        8
+                    ],
+                    "set_label": false,
+                    "toString": "callthis1 0x20, v7, v8"
+                },
+                {
+                    "flag": 2080,
+                    "ids": [
+                        "\"console\""
+                    ],
+                    "imms": [
+                        34
+                    ],
+                    "label": "",
+                    "opcode": 63,
+                    "opstr": " 0x22, \"console\"",
+                    "regs": [],
+                    "set_label": false,
+                    "toString": "tryldglobalbyname 0x22, \"console\""
+                },
+                {
+                    "flag": 16,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 94,
+                    "opstr": " v7",
+                    "regs": [
+                        7
+                    ],
+                    "set_label": false,
+                    "toString": "sta v7"
+                },
+                {
+                    "flag": 32,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 93,
+                    "opstr": " v7",
+                    "regs": [
+                        7
+                    ],
+                    "set_label": false,
+                    "toString": "lda v7"
+                },
+                {
+                    "flag": 2096,
+                    "ids": [
+                        "\"log\""
+                    ],
+                    "imms": [
+                        35
+                    ],
+                    "label": "",
+                    "opcode": 66,
+                    "opstr": " 0x23, \"log\"",
+                    "regs": [],
+                    "set_label": false,
+                    "toString": "ldobjbyname 0x23, \"log\""
+                },
+                {
+                    "flag": 16,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 94,
+                    "opstr": " v6",
+                    "regs": [
+                        6
+                    ],
+                    "set_label": false,
+                    "toString": "sta v6"
+                },
+                {
+                    "flag": 2208,
+                    "ids": [
+                        "\"exit\""
+                    ],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 62,
+                    "opstr": " \"exit\"",
+                    "regs": [],
+                    "set_label": false,
+                    "toString": "lda.str \"exit\""
+                },
+                {
+                    "flag": 16,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 94,
+                    "opstr": " v8",
+                    "regs": [
+                        8
+                    ],
+                    "set_label": false,
+                    "toString": "sta v8"
+                },
+                {
+                    "flag": 32,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 93,
+                    "opstr": " v6",
+                    "regs": [
+                        6
+                    ],
+                    "set_label": false,
+                    "toString": "lda v6"
+                },
+                {
+                    "flag": 48,
+                    "ids": [],
+                    "imms": [
+                        37
+                    ],
+                    "label": "",
+                    "opcode": 46,
+                    "opstr": " v7, v8, 0x25",
+                    "regs": [
+                        7,
+                        8
+                    ],
+                    "set_label": false,
+                    "toString": "callthis1 0x25, v7, v8"
+                },
+                {
+                    "flag": 32,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 0,
+                    "opstr": "",
+                    "regs": [],
+                    "set_label": false,
+                    "toString": "ldundefined"
+                },
+                {
+                    "flag": 48,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 149,
+                    "opstr": " v5",
+                    "regs": [
+                        5
+                    ],
+                    "set_label": false,
+                    "toString": "asyncfunctionresolve v5"
+                },
+                {
+                    "flag": 24,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 97,
+                    "opstr": "",
+                    "regs": [],
+                    "set_label": false,
+                    "toString": "return"
+                },
+                {
+                    "flag": 16,
+                    "ids": [],
+                    "imms": [],
+                    "label": "try_end_label_1",
+                    "opcode": 94,
+                    "opstr": " v6",
+                    "regs": [
+                        6
+                    ],
+                    "set_label": true,
+                    "toString": "try_end_label_1: sta v6"
+                },
+                {
+                    "flag": 48,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 150,
+                    "opstr": " v5",
+                    "regs": [
+                        5
+                    ],
+                    "set_label": false,
+                    "toString": "asyncfunctionreject v5"
+                },
+                {
+                    "flag": 24,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 97,
+                    "opstr": "",
+                    "regs": [],
+                    "set_label": false,
+                    "toString": "return"
+                },
+                {
+                    "flag": 0,
+                    "ids": [],
+                    "imms": [],
+                    "label": "handler_end_label_1_0",
+                    "opcode": 268,
+                    "opstr": "",
+                    "regs": [],
+                    "set_label": true,
+                    "toString": "handler_end_label_1_0: "
+                }
+            ],
+            "name": "&entry.src.main.ets.case.Async&.asyncResolve6",
+            "params_num": 3,
+            "regs_num": 10,
+            "sign": "&entry.src.main.ets.case.Async&.asyncResolve6:(any,any,any)",
+            "slots_num": 0,
+            "try_catch": [
+                {
+                    "catch_begin_label": "handler_begin_label_0_0",
+                    "catch_end_label": "handler_end_label_0_0",
+                    "exception_record": "",
+                    "try_begin_label": "try_begin_label_0",
+                    "try_end_label": "try_end_label_0"
+                },
+                {
+                    "catch_begin_label": "try_end_label_1",
+                    "catch_end_label": "handler_end_label_1_0",
+                    "exception_record": "",
+                    "try_begin_label": "try_begin_label_1",
+                    "try_end_label": "try_end_label_1"
+                }
+            ]
+        },
+        {
+            "body_presence": false,
+            "id": 1930,
             "instructions": [
                 {
                     "flag": 0,
@@ -7113,7 +8869,7 @@
         },
         {
             "body_presence": false,
-            "id": 1882,
+            "id": 1902,
             "instructions": [
                 {
                     "flag": 4128,
@@ -7136,27 +8892,13 @@
                     "imms": [],
                     "label": "",
                     "opcode": 68,
-                    "opstr": " v0, v7",
+                    "opstr": " v0, v8",
                     "regs": [
                         0,
-                        7
-                    ],
-                    "set_label": false,
-                    "toString": "mov v0, v7"
-                },
-                {
-                    "flag": 0,
-                    "ids": [],
-                    "imms": [],
-                    "label": "",
-                    "opcode": 68,
-                    "opstr": " v1, v8",
-                    "regs": [
-                        1,
                         8
                     ],
                     "set_label": false,
-                    "toString": "mov v1, v8"
+                    "toString": "mov v0, v8"
                 },
                 {
                     "flag": 0,
@@ -7164,13 +8906,27 @@
                     "imms": [],
                     "label": "",
                     "opcode": 68,
-                    "opstr": " v2, v9",
+                    "opstr": " v1, v9",
                     "regs": [
-                        2,
+                        1,
                         9
                     ],
                     "set_label": false,
-                    "toString": "mov v2, v9"
+                    "toString": "mov v1, v9"
+                },
+                {
+                    "flag": 0,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 68,
+                    "opstr": " v2, v10",
+                    "regs": [
+                        2,
+                        10
+                    ],
+                    "set_label": false,
+                    "toString": "mov v2, v10"
                 },
                 {
                     "flag": 288,
@@ -7204,7 +8960,7 @@
                 {
                     "flag": 288,
                     "ids": [
-                        "&entry.src.main.ets.case.Async&.asyncResolve5:(any,any,any)"
+                        "&entry.src.main.ets.case.Async&.asyncResolve6:(any,any,any)"
                     ],
                     "imms": [
                         1,
@@ -7212,10 +8968,10 @@
                     ],
                     "label": "",
                     "opcode": 51,
-                    "opstr": " 0x1, 0x0, &entry.src.main.ets.case.Async&.asyncResolve5:(any,any,any)",
+                    "opstr": " 0x1, 0x0, &entry.src.main.ets.case.Async&.asyncResolve6:(any,any,any)",
                     "regs": [],
                     "set_label": false,
-                    "toString": "definefunc 0x1, &entry.src.main.ets.case.Async&.asyncResolve5:(any,any,any), 0x0"
+                    "toString": "definefunc 0x1, &entry.src.main.ets.case.Async&.asyncResolve6:(any,any,any), 0x0"
                 },
                 {
                     "flag": 16,
@@ -7233,7 +8989,7 @@
                 {
                     "flag": 288,
                     "ids": [
-                        "&entry.src.main.ets.case.Async&.asyncResolve4:(any,any,any)"
+                        "&entry.src.main.ets.case.Async&.asyncResolve5:(any,any,any)"
                     ],
                     "imms": [
                         2,
@@ -7241,10 +8997,10 @@
                     ],
                     "label": "",
                     "opcode": 51,
-                    "opstr": " 0x2, 0x0, &entry.src.main.ets.case.Async&.asyncResolve4:(any,any,any)",
+                    "opstr": " 0x2, 0x0, &entry.src.main.ets.case.Async&.asyncResolve5:(any,any,any)",
                     "regs": [],
                     "set_label": false,
-                    "toString": "definefunc 0x2, &entry.src.main.ets.case.Async&.asyncResolve4:(any,any,any), 0x0"
+                    "toString": "definefunc 0x2, &entry.src.main.ets.case.Async&.asyncResolve5:(any,any,any), 0x0"
                 },
                 {
                     "flag": 16,
@@ -7262,7 +9018,7 @@
                 {
                     "flag": 288,
                     "ids": [
-                        "&entry.src.main.ets.case.Async&.asyncResolve3:(any,any,any)"
+                        "&entry.src.main.ets.case.Async&.asyncResolve4:(any,any,any)"
                     ],
                     "imms": [
                         3,
@@ -7270,10 +9026,10 @@
                     ],
                     "label": "",
                     "opcode": 51,
-                    "opstr": " 0x3, 0x0, &entry.src.main.ets.case.Async&.asyncResolve3:(any,any,any)",
+                    "opstr": " 0x3, 0x0, &entry.src.main.ets.case.Async&.asyncResolve4:(any,any,any)",
                     "regs": [],
                     "set_label": false,
-                    "toString": "definefunc 0x3, &entry.src.main.ets.case.Async&.asyncResolve3:(any,any,any), 0x0"
+                    "toString": "definefunc 0x3, &entry.src.main.ets.case.Async&.asyncResolve4:(any,any,any), 0x0"
                 },
                 {
                     "flag": 16,
@@ -7291,7 +9047,7 @@
                 {
                     "flag": 288,
                     "ids": [
-                        "&entry.src.main.ets.case.Async&.asyncResolve:(any,any,any)"
+                        "&entry.src.main.ets.case.Async&.asyncResolve3:(any,any,any)"
                     ],
                     "imms": [
                         4,
@@ -7299,10 +9055,39 @@
                     ],
                     "label": "",
                     "opcode": 51,
-                    "opstr": " 0x4, 0x0, &entry.src.main.ets.case.Async&.asyncResolve:(any,any,any)",
+                    "opstr": " 0x4, 0x0, &entry.src.main.ets.case.Async&.asyncResolve3:(any,any,any)",
                     "regs": [],
                     "set_label": false,
-                    "toString": "definefunc 0x4, &entry.src.main.ets.case.Async&.asyncResolve:(any,any,any), 0x0"
+                    "toString": "definefunc 0x4, &entry.src.main.ets.case.Async&.asyncResolve3:(any,any,any), 0x0"
+                },
+                {
+                    "flag": 16,
+                    "ids": [],
+                    "imms": [],
+                    "label": "",
+                    "opcode": 94,
+                    "opstr": " v6",
+                    "regs": [
+                        6
+                    ],
+                    "set_label": false,
+                    "toString": "sta v6"
+                },
+                {
+                    "flag": 288,
+                    "ids": [
+                        "&entry.src.main.ets.case.Async&.asyncResolve:(any,any,any)"
+                    ],
+                    "imms": [
+                        5,
+                        0
+                    ],
+                    "label": "",
+                    "opcode": 51,
+                    "opstr": " 0x5, 0x0, &entry.src.main.ets.case.Async&.asyncResolve:(any,any,any)",
+                    "regs": [],
+                    "set_label": false,
+                    "toString": "definefunc 0x5, &entry.src.main.ets.case.Async&.asyncResolve:(any,any,any), 0x0"
                 },
                 {
                     "flag": 16,
@@ -7323,15 +9108,15 @@
                         "&entry.src.main.ets.case.Async&.asyncResolve2:(any,any,any)"
                     ],
                     "imms": [
-                        5,
+                        6,
                         0
                     ],
                     "label": "",
                     "opcode": 51,
-                    "opstr": " 0x5, 0x0, &entry.src.main.ets.case.Async&.asyncResolve2:(any,any,any)",
+                    "opstr": " 0x6, 0x0, &entry.src.main.ets.case.Async&.asyncResolve2:(any,any,any)",
                     "regs": [],
                     "set_label": false,
-                    "toString": "definefunc 0x5, &entry.src.main.ets.case.Async&.asyncResolve2:(any,any,any), 0x0"
+                    "toString": "definefunc 0x6, &entry.src.main.ets.case.Async&.asyncResolve2:(any,any,any), 0x0"
                 },
                 {
                     "flag": 16,
@@ -7352,15 +9137,15 @@
                         "&entry.src.main.ets.case.Async&.asyncOperation:(any,any,any,any)"
                     ],
                     "imms": [
-                        6,
+                        7,
                         1
                     ],
                     "label": "",
                     "opcode": 51,
-                    "opstr": " 0x6, 0x1, &entry.src.main.ets.case.Async&.asyncOperation:(any,any,any,any)",
+                    "opstr": " 0x7, 0x1, &entry.src.main.ets.case.Async&.asyncOperation:(any,any,any,any)",
                     "regs": [],
                     "set_label": false,
-                    "toString": "definefunc 0x6, &entry.src.main.ets.case.Async&.asyncOperation:(any,any,any,any), 0x1"
+                    "toString": "definefunc 0x7, &entry.src.main.ets.case.Async&.asyncOperation:(any,any,any,any), 0x1"
                 },
                 {
                     "flag": 16,
@@ -7368,12 +9153,12 @@
                     "imms": [],
                     "label": "",
                     "opcode": 94,
-                    "opstr": " v6",
+                    "opstr": " v7",
                     "regs": [
-                        6
+                        7
                     ],
                     "set_label": false,
-                    "toString": "sta v6"
+                    "toString": "sta v7"
                 },
                 {
                     "flag": 32,
@@ -7381,12 +9166,12 @@
                     "imms": [],
                     "label": "",
                     "opcode": 93,
-                    "opstr": " v6",
+                    "opstr": " v7",
                     "regs": [
-                        6
+                        7
                     ],
                     "set_label": false,
-                    "toString": "lda v6"
+                    "toString": "lda v7"
                 },
                 {
                     "flag": 16,
@@ -7427,14 +9212,14 @@
             ],
             "name": "&entry.src.main.ets.case.Async&.func_main_0",
             "params_num": 3,
-            "regs_num": 7,
+            "regs_num": 8,
             "sign": "&entry.src.main.ets.case.Async&.func_main_0:(any,any,any)",
             "slots_num": 0,
             "try_catch": []
         },
         {
             "body_presence": false,
-            "id": 2239,
+            "id": 2287,
             "instructions": [
                 {
                     "flag": 0,
@@ -7652,7 +9437,7 @@
         },
         {
             "body_presence": false,
-            "id": 2294,
+            "id": 2342,
             "instructions": [
                 {
                     "flag": 0,
@@ -7823,7 +9608,7 @@
         },
         {
             "body_presence": false,
-            "id": 2266,
+            "id": 2314,
             "instructions": [
                 {
                     "flag": 0,
@@ -8929,7 +10714,7 @@
         },
         {
             "body_presence": false,
-            "id": 2350,
+            "id": 2398,
             "instructions": [
                 {
                     "flag": 0,
@@ -9100,7 +10885,7 @@
         },
         {
             "body_presence": false,
-            "id": 2322,
+            "id": 2370,
             "instructions": [
                 {
                     "flag": 4128,
@@ -9495,7 +11280,7 @@
         },
         {
             "body_presence": false,
-            "id": 2185,
+            "id": 2233,
             "instructions": [
                 {
                     "flag": 0,
@@ -9791,7 +11576,7 @@
         },
         {
             "body_presence": false,
-            "id": 2212,
+            "id": 2260,
             "instructions": [
                 {
                     "flag": 0,
@@ -10032,7 +11817,7 @@
         },
         {
             "body_presence": false,
-            "id": 2769,
+            "id": 2817,
             "instructions": [
                 {
                     "flag": 0,
@@ -10189,7 +11974,7 @@
         },
         {
             "body_presence": false,
-            "id": 2797,
+            "id": 2845,
             "instructions": [
                 {
                     "flag": 4128,
@@ -10419,7 +12204,7 @@
         },
         {
             "body_presence": false,
-            "id": 2825,
+            "id": 2873,
             "instructions": [
                 {
                     "flag": 0,
@@ -10565,7 +12350,7 @@
         },
         {
             "body_presence": false,
-            "id": 2852,
+            "id": 2900,
             "instructions": [
                 {
                     "flag": 0,
@@ -10765,7 +12550,7 @@
         },
         {
             "body_presence": false,
-            "id": 2604,
+            "id": 2652,
             "instructions": [
                 {
                     "flag": 0,
@@ -10843,7 +12628,7 @@
         },
         {
             "body_presence": false,
-            "id": 2577,
+            "id": 2625,
             "instructions": [
                 {
                     "flag": 0,
@@ -11191,7 +12976,7 @@
         },
         {
             "body_presence": false,
-            "id": 2632,
+            "id": 2680,
             "instructions": [
                 {
                     "flag": 4128,
@@ -11463,7 +13248,7 @@
         },
         {
             "body_presence": false,
-            "id": 2660,
+            "id": 2708,
             "instructions": [
                 {
                     "flag": 0,
@@ -12051,7 +13836,7 @@
         },
         {
             "body_presence": false,
-            "id": 2496,
+            "id": 2544,
             "instructions": [
                 {
                     "flag": 0,
@@ -12492,7 +14277,7 @@
         },
         {
             "body_presence": false,
-            "id": 2523,
+            "id": 2571,
             "instructions": [
                 {
                     "flag": 0,
@@ -12706,7 +14491,7 @@
         },
         {
             "body_presence": false,
-            "id": 2742,
+            "id": 2790,
             "instructions": [
                 {
                     "flag": 0,
@@ -12906,7 +14691,7 @@
         },
         {
             "body_presence": false,
-            "id": 2715,
+            "id": 2763,
             "instructions": [
                 {
                     "flag": 0,
@@ -13106,7 +14891,7 @@
         },
         {
             "body_presence": false,
-            "id": 2550,
+            "id": 2598,
             "instructions": [
                 {
                     "flag": 0,
@@ -13225,7 +15010,7 @@
         },
         {
             "body_presence": false,
-            "id": 2688,
+            "id": 2736,
             "instructions": [
                 {
                     "flag": 0,
@@ -13303,7 +15088,7 @@
         },
         {
             "body_presence": false,
-            "id": 2988,
+            "id": 3036,
             "instructions": [
                 {
                     "flag": 0,
@@ -13381,7 +15166,7 @@
         },
         {
             "body_presence": false,
-            "id": 3044,
+            "id": 3092,
             "instructions": [
                 {
                     "flag": 0,
@@ -13622,7 +15407,7 @@
         },
         {
             "body_presence": false,
-            "id": 3016,
+            "id": 3064,
             "instructions": [
                 {
                     "flag": 0,
@@ -14423,7 +16208,7 @@
         },
         {
             "body_presence": false,
-            "id": 3215,
+            "id": 3263,
             "instructions": [
                 {
                     "flag": 0,
@@ -14528,7 +16313,7 @@
         },
         {
             "body_presence": false,
-            "id": 3187,
+            "id": 3235,
             "instructions": [
                 {
                     "flag": 0,
@@ -14974,7 +16759,7 @@
         },
         {
             "body_presence": false,
-            "id": 3353,
+            "id": 3401,
             "instructions": [
                 {
                     "flag": 0,
@@ -15078,7 +16863,7 @@
         },
         {
             "body_presence": false,
-            "id": 3381,
+            "id": 3429,
             "instructions": [
                 {
                     "flag": 0,
@@ -15183,7 +16968,7 @@
         },
         {
             "body_presence": false,
-            "id": 3409,
+            "id": 3457,
             "instructions": [
                 {
                     "flag": 4128,
@@ -15331,7 +17116,7 @@
         },
         {
             "body_presence": false,
-            "id": 3609,
+            "id": 3657,
             "instructions": [
                 {
                     "flag": 4128,
@@ -15536,7 +17321,7 @@
         },
         {
             "body_presence": false,
-            "id": 3637,
+            "id": 3685,
             "instructions": [
                 {
                     "flag": 0,
@@ -16084,7 +17869,7 @@
         },
         {
             "body_presence": false,
-            "id": 3553,
+            "id": 3601,
             "instructions": [
                 {
                     "flag": 0,
@@ -17241,7 +19026,7 @@
         },
         {
             "body_presence": false,
-            "id": 3581,
+            "id": 3629,
             "instructions": [
                 {
                     "flag": 0,
@@ -17629,7 +19414,7 @@
         },
         {
             "body_presence": false,
-            "id": 3807,
+            "id": 3855,
             "instructions": [
                 {
                     "flag": 4128,
@@ -17802,7 +19587,7 @@
         },
         {
             "body_presence": false,
-            "id": 3779,
+            "id": 3827,
             "instructions": [
                 {
                     "flag": 0,
@@ -18621,7 +20406,7 @@
         },
         {
             "body_presence": false,
-            "id": 4222,
+            "id": 4270,
             "instructions": [
                 {
                     "flag": 0,
@@ -18767,7 +20552,7 @@
         },
         {
             "body_presence": false,
-            "id": 4032,
+            "id": 4080,
             "instructions": [
                 {
                     "flag": 0,
@@ -19055,7 +20840,7 @@
         },
         {
             "body_presence": false,
-            "id": 4086,
+            "id": 4134,
             "instructions": [
                 {
                     "flag": 0,
@@ -19514,7 +21299,7 @@
         },
         {
             "body_presence": false,
-            "id": 3951,
+            "id": 3999,
             "instructions": [
                 {
                     "flag": 0,
@@ -19864,7 +21649,7 @@
         },
         {
             "body_presence": false,
-            "id": 4168,
+            "id": 4216,
             "instructions": [
                 {
                     "flag": 0,
@@ -20190,7 +21975,7 @@
         },
         {
             "body_presence": false,
-            "id": 4195,
+            "id": 4243,
             "instructions": [
                 {
                     "flag": 0,
@@ -20625,7 +22410,7 @@
         },
         {
             "body_presence": false,
-            "id": 4113,
+            "id": 4161,
             "instructions": [
                 {
                     "flag": 0,
@@ -21799,7 +23584,7 @@
         },
         {
             "body_presence": false,
-            "id": 4005,
+            "id": 4053,
             "instructions": [
                 {
                     "flag": 0,
@@ -22245,7 +24030,7 @@
         },
         {
             "body_presence": false,
-            "id": 4059,
+            "id": 4107,
             "instructions": [
                 {
                     "flag": 0,
@@ -22364,7 +24149,7 @@
         },
         {
             "body_presence": false,
-            "id": 4141,
+            "id": 4189,
             "instructions": [
                 {
                     "flag": 0,
@@ -22796,7 +24581,7 @@
         },
         {
             "body_presence": false,
-            "id": 3978,
+            "id": 4026,
             "instructions": [
                 {
                     "flag": 0,
@@ -22915,7 +24700,7 @@
         },
         {
             "body_presence": false,
-            "id": 4383,
+            "id": 4431,
             "instructions": [
                 {
                     "flag": 0,
@@ -23020,7 +24805,7 @@
         },
         {
             "body_presence": false,
-            "id": 4355,
+            "id": 4403,
             "instructions": [
                 {
                     "flag": 0,
@@ -24071,7 +25856,7 @@
         },
         {
             "body_presence": false,
-            "id": 4574,
+            "id": 4622,
             "instructions": [
                 {
                     "flag": 0,
@@ -24366,7 +26151,7 @@
         },
         {
             "body_presence": false,
-            "id": 4546,
+            "id": 4594,
             "instructions": [
                 {
                     "flag": 4128,
@@ -24542,7 +26327,7 @@
         },
         {
             "body_presence": false,
-            "id": 4518,
+            "id": 4566,
             "instructions": [
                 {
                     "flag": 0,
@@ -27622,7 +29407,7 @@
         },
         {
             "body_presence": false,
-            "id": 4943,
+            "id": 4991,
             "instructions": [
                 {
                     "flag": 0,
@@ -28505,7 +30290,7 @@
         },
         {
             "body_presence": false,
-            "id": 4807,
+            "id": 4855,
             "instructions": [
                 {
                     "flag": 0,
@@ -28755,7 +30540,7 @@
         },
         {
             "body_presence": false,
-            "id": 4779,
+            "id": 4827,
             "instructions": [
                 {
                     "flag": 0,
@@ -28982,7 +30767,7 @@
         },
         {
             "body_presence": false,
-            "id": 4835,
+            "id": 4883,
             "instructions": [
                 {
                     "flag": 0,
@@ -29271,7 +31056,7 @@
         },
         {
             "body_presence": false,
-            "id": 4725,
+            "id": 4773,
             "instructions": [
                 {
                     "flag": 0,
@@ -30387,7 +32172,7 @@
         },
         {
             "body_presence": false,
-            "id": 4752,
+            "id": 4800,
             "instructions": [
                 {
                     "flag": 0,
@@ -30676,7 +32461,7 @@
         },
         {
             "body_presence": false,
-            "id": 4862,
+            "id": 4910,
             "instructions": [
                 {
                     "flag": 0,
@@ -30965,7 +32750,7 @@
         },
         {
             "body_presence": false,
-            "id": 4889,
+            "id": 4937,
             "instructions": [
                 {
                     "flag": 4128,
@@ -31461,7 +33246,7 @@
         },
         {
             "body_presence": false,
-            "id": 4916,
+            "id": 4964,
             "instructions": [
                 {
                     "flag": 0,
@@ -31750,7 +33535,7 @@
         },
         {
             "body_presence": false,
-            "id": 5190,
+            "id": 5238,
             "instructions": [
                 {
                     "flag": 0,
@@ -32000,7 +33785,7 @@
         },
         {
             "body_presence": false,
-            "id": 5162,
+            "id": 5210,
             "instructions": [
                 {
                     "flag": 0,
@@ -32227,7 +34012,7 @@
         },
         {
             "body_presence": false,
-            "id": 5106,
+            "id": 5154,
             "instructions": [
                 {
                     "flag": 0,
@@ -32585,7 +34370,7 @@
         },
         {
             "body_presence": false,
-            "id": 5134,
+            "id": 5182,
             "instructions": [
                 {
                     "flag": 0,
@@ -33092,7 +34877,7 @@
         },
         {
             "body_presence": false,
-            "id": 5600,
+            "id": 5648,
             "instructions": [
                 {
                     "flag": 0,
@@ -33541,7 +35326,7 @@
         },
         {
             "body_presence": false,
-            "id": 5628,
+            "id": 5676,
             "instructions": [
                 {
                     "flag": 0,
@@ -34640,7 +36425,7 @@
         },
         {
             "body_presence": false,
-            "id": 5544,
+            "id": 5592,
             "instructions": [
                 {
                     "flag": 0,
@@ -34809,7 +36594,7 @@
         },
         {
             "body_presence": false,
-            "id": 5683,
+            "id": 5731,
             "instructions": [
                 {
                     "flag": 0,
@@ -35062,7 +36847,7 @@
         },
         {
             "body_presence": false,
-            "id": 5572,
+            "id": 5620,
             "instructions": [
                 {
                     "flag": 0,
@@ -35138,7 +36923,7 @@
         },
         {
             "body_presence": false,
-            "id": 5327,
+            "id": 5375,
             "instructions": [
                 {
                     "flag": 0,
@@ -36300,7 +38085,7 @@
         },
         {
             "body_presence": false,
-            "id": 5517,
+            "id": 5565,
             "instructions": [
                 {
                     "flag": 0,
@@ -36895,7 +38680,7 @@
         },
         {
             "body_presence": false,
-            "id": 5408,
+            "id": 5456,
             "instructions": [
                 {
                     "flag": 4128,
@@ -38126,7 +39911,7 @@
         },
         {
             "body_presence": false,
-            "id": 5436,
+            "id": 5484,
             "instructions": [
                 {
                     "flag": 0,
@@ -38204,7 +39989,7 @@
         },
         {
             "body_presence": false,
-            "id": 5463,
+            "id": 5511,
             "instructions": [
                 {
                     "flag": 4128,
@@ -38825,7 +40610,7 @@
         },
         {
             "body_presence": false,
-            "id": 5354,
+            "id": 5402,
             "instructions": [
                 {
                     "flag": 0,
@@ -39026,7 +40811,7 @@
         },
         {
             "body_presence": false,
-            "id": 5710,
+            "id": 5758,
             "instructions": [
                 {
                     "flag": 0,
@@ -39279,7 +41064,7 @@
         },
         {
             "body_presence": false,
-            "id": 5381,
+            "id": 5429,
             "instructions": [
                 {
                     "flag": 0,
@@ -39450,7 +41235,7 @@
         },
         {
             "body_presence": false,
-            "id": 5656,
+            "id": 5704,
             "instructions": [
                 {
                     "flag": 0,
@@ -39743,7 +41528,7 @@
         },
         {
             "body_presence": false,
-            "id": 5490,
+            "id": 5538,
             "instructions": [
                 {
                     "flag": 0,
@@ -39834,182 +41619,182 @@
     ],
     "literals": [
         {
-            "id": "0 0x3cb8",
+            "id": "0 0x3d38",
             "type": "literal",
             "value": "{ 7 [ i32:3, string:\"Index\", i32:0, string:\"4newTarget\", i32:1, string:\"this\", i32:2, ]}"
         },
         {
-            "id": "1 0x3c78",
+            "id": "1 0x3cf8",
             "type": "literal",
             "value": "{ 12 [ string:\"bundleName\", string:\"com.example.abc2arkir\", string:\"moduleName\", string:\"entry\", string:\"pagePath\", string:\"pages/Index\", string:\"pageFullPath\", string:\"entry/src/main/ets/pages/Index\", string:\"integratedHsp\", string:\"false\", string:\"moduleType\", string:\"followWithHap\", ]}"
         },
         {
-            "id": "10 0x3958",
+            "id": "10 0x39d8",
             "type": "literal",
             "value": "{ 3 [ i32:1, string:\"g\", i32:0, ]}"
         },
         {
-            "id": "12 0x3913",
+            "id": "12 0x3993",
             "type": "literal",
             "value": "{ 2 [ i32:98, i32:99, ]}"
         },
         {
-            "id": "13 0x3ba3",
+            "id": "13 0x3c23",
             "type": "literal",
             "value": "{ 7 [ string:\"onBackup\", method:onBackup, method_affiliate:0, string:\"onRestore\", method:onRestore, method_affiliate:1, i32:2, ]}"
         },
         {
-            "id": "15 0x390a",
+            "id": "15 0x398a",
             "type": "literal",
             "value": "{ 1 [ i32:100, ]}"
         },
         {
-            "id": "17 0x38e4",
+            "id": "17 0x3964",
             "type": "literal",
             "value": "{ 3 [ i32:1, i32:2, i32:4, ]}"
         },
         {
-            "id": "18 0x3921",
+            "id": "18 0x39a1",
             "type": "literal",
             "value": "{ 3 [ i32:1, string:\"test1\", i32:0, ]}"
         },
         {
-            "id": "19 0x389b",
+            "id": "19 0x391b",
             "type": "literal",
             "value": "{ 5 [ i32:2, string:\"4newTarget\", i32:0, string:\"this\", i32:1, ]}"
         },
         {
-            "id": "2 0x3bf4",
+            "id": "2 0x3c74",
             "type": "literal",
             "value": "{ 4 [ string:\"anchor\", string:\"__container__\", string:\"align\", null_value:0, ]}"
         },
         {
-            "id": "20 0x3841",
+            "id": "20 0x38c1",
             "type": "literal",
             "value": "{ 1 [ string:\"play\", ]}"
         },
         {
-            "id": "22 0x3998",
+            "id": "22 0x3a18",
             "type": "literal",
             "value": "{ 2 [ string:\"swim\", string:\"study\", ]}"
         },
         {
-            "id": "23 0x38f7",
+            "id": "23 0x3977",
             "type": "literal",
             "value": "{ 3 [ i32:1, i32:2, i32:3, ]}"
         },
         {
-            "id": "25 0x3c1e",
+            "id": "25 0x3c9e",
             "type": "literal",
             "value": "{ 5 [ i32:2, string:\"4newTarget\", i32:0, string:\"this\", i32:1, ]}"
         },
         {
-            "id": "26 0x3789",
+            "id": "26 0x3809",
             "type": "literal",
             "value": "{ 19 [ string:\"hello\", method:hello, method_affiliate:1, string:\"fetchData\", method:fetchData, method_affiliate:0, string:\"privateMethod\", method:privateMethod, method_affiliate:0, string:\"greet\", method:greet, method_affiliate:2, string:\"overrideMethod\", method:#8936661237687579019#overrideMethod, method_affiliate:0, string:\"staticMethod\", method:staticMethod, method_affiliate:0, i32:5, ]}"
         },
         {
-            "id": "27 0x3833",
+            "id": "27 0x38b3",
             "type": "literal",
             "value": "{ 2 [ string:\"Tom\", i32:20, ]}"
         },
         {
-            "id": "28 0x36d5",
+            "id": "28 0x3755",
             "type": "literal",
             "value": "{ 7 [ string:\"hello\", method:hello, method_affiliate:0, string:\"greet\", method:greet, method_affiliate:1, i32:2, ]}"
         },
         {
-            "id": "3 0x3be2",
+            "id": "3 0x3c62",
             "type": "literal",
             "value": "{ 4 [ string:\"center\", null_value:0, string:\"middle\", null_value:0, ]}"
         },
         {
-            "id": "32 0x3636",
+            "id": "32 0x36b6",
             "type": "literal",
             "value": "{ 3 [ i32:1, i32:2, i32:3, ]}"
         },
         {
-            "id": "33 0x36c7",
+            "id": "33 0x3747",
             "type": "literal",
             "value": "{ 2 [ i32:1, i32:2, ]}"
         },
         {
-            "id": "35 0x3743",
+            "id": "35 0x37c3",
             "type": "literal",
             "value": "{ 3 [ i32:1, string:\"resolve\", i32:0, ]}"
         },
         {
-            "id": "36 0x3773",
+            "id": "36 0x37f3",
             "type": "literal",
             "value": "{ 4 [ string:\"overrideMethod\", method:overrideMethod, method_affiliate:0, i32:1, ]}"
         },
         {
-            "id": "38 0x3690",
+            "id": "38 0x3710",
             "type": "literal",
             "value": "{ 3 [ i32:1, string:\"asyncOperation\", i32:0, ]}"
         },
         {
-            "id": "39 0x3c09",
+            "id": "39 0x3c89",
             "type": "literal",
             "value": "{ 4 [ string:\"anchor\", string:\"__container__\", string:\"align\", null_value:0, ]}"
         },
         {
-            "id": "4 0x3b0c",
+            "id": "4 0x3b8c",
             "type": "literal",
             "value": "{ 19 [ string:\"onCreate\", method:onCreate, method_affiliate:2, string:\"onDestroy\", method:onDestroy, method_affiliate:0, string:\"onWindowStageCreate\", method:onWindowStageCreate, method_affiliate:1, string:\"onWindowStageDestroy\", method:onWindowStageDestroy, method_affiliate:0, string:\"onForeground\", method:onForeground, method_affiliate:0, string:\"onBackground\", method:onBackground, method_affiliate:0, i32:6, ]}"
         },
         {
-            "id": "40 0x3756",
+            "id": "40 0x37d6",
             "type": "literal",
             "value": "{ 5 [ i32:2, string:\"4newTarget\", i32:0, string:\"this\", i32:1, ]}"
         },
         {
-            "id": "41 0x3c3b",
+            "id": "41 0x3cbb",
             "type": "literal",
             "value": "{ 13 [ string:\"setInitiallyProvidedValue\", method:setInitiallyProvidedValue, method_affiliate:1, string:\"updateStateVars\", method:updateStateVars, method_affiliate:1, string:\"purgeVariableDependenciesOnElmtId\", method:purgeVariableDependenciesOnElmtId, method_affiliate:1, string:\"aboutToBeDeleted\", method:aboutToBeDeleted, method_affiliate:0, i32:4, ]}"
         },
         {
-            "id": "42 0x3812",
+            "id": "42 0x3892",
             "type": "literal",
             "value": "{ 4 [ string:\"prop1\", string:\"123132\", string:\"prop2\", i32:1111, ]}"
         },
         {
-            "id": "43 0x3649",
+            "id": "43 0x36c9",
             "type": "literal",
             "value": "{ 3 [ i32:6, string:\"123\", i32:7, ]}"
         },
         {
-            "id": "44 0x382a",
+            "id": "44 0x38aa",
             "type": "literal",
             "value": "{ 1 [ string:\"study\", ]}"
         },
         {
-            "id": "45 0x384a",
+            "id": "45 0x38ca",
             "type": "literal",
             "value": "{ 1 [ i32:0, ]}"
         },
         {
-            "id": "49 0x3aef",
+            "id": "49 0x3b6f",
             "type": "literal",
             "value": "{ 5 [ i32:2, string:\"4newTarget\", i32:0, string:\"this\", i32:1, ]}"
         },
         {
-            "id": "6 0x398f",
+            "id": "6 0x3a0f",
             "type": "literal",
             "value": "{ 1 [ i32:0, ]}"
         },
         {
-            "id": "7 0x39ee",
+            "id": "7 0x3a6e",
             "type": "literal",
             "value": "{ 3 [ i32:1, string:\"divideNumbers\", i32:0, ]}"
         },
         {
-            "id": "9 0x36f8",
+            "id": "9 0x3778",
             "type": "literal",
             "value": "{ 7 [ i32:3, string:\"Person\", i32:0, string:\"callThisTest\", i32:1, string:\"applyTest\", i32:2, ]}"
         },
         {
-            "id": "11 0x3934",
+            "id": "11 0x39b4",
             "modules": [
                 "\tMODULE_REQUEST_ARRAY: {\n\t}",
                 "\tModuleTag: LOCAL_EXPORT, local_name: test, export_name: test"
@@ -40019,7 +41804,7 @@
             "value": "{ 1 [\n\tMODULE_REQUEST_ARRAY: {\n\t};\n\tModuleTag: LOCAL_EXPORT, local_name: test, export_name: test;\n]}"
         },
         {
-            "id": "14 0x3853",
+            "id": "14 0x38d3",
             "modules": [
                 "\tMODULE_REQUEST_ARRAY: {\n\t}",
                 "\tModuleTag: LOCAL_EXPORT, local_name: regexTest, export_name: regexTest"
@@ -40029,7 +41814,7 @@
             "value": "{ 1 [\n\tMODULE_REQUEST_ARRAY: {\n\t};\n\tModuleTag: LOCAL_EXPORT, local_name: regexTest, export_name: regexTest;\n]}"
         },
         {
-            "id": "16 0x39a6",
+            "id": "16 0x3a26",
             "modules": [
                 "\tMODULE_REQUEST_ARRAY: {\n\t}",
                 "\tModuleTag: LOCAL_EXPORT, local_name: lexTest, export_name: lexTest"
@@ -40039,7 +41824,7 @@
             "value": "{ 1 [\n\tMODULE_REQUEST_ARRAY: {\n\t};\n\tModuleTag: LOCAL_EXPORT, local_name: lexTest, export_name: lexTest;\n]}"
         },
         {
-            "id": "21 0x3b63",
+            "id": "21 0x3be3",
             "modules": [
                 "\tMODULE_REQUEST_ARRAY: {\n\t\t0 : @ohos:hilog,\n\t\t1 : @ohos:application.BackupExtensionAbility,\n\t}",
                 "\tModuleTag: REGULAR_IMPORT, local_name: BackupExtensionAbility, import_name: default, module_request: @ohos:application.BackupExtensionAbility",
@@ -40051,7 +41836,7 @@
             "value": "{ 3 [\n\tMODULE_REQUEST_ARRAY: {\n\t\t0 : @ohos:hilog,\n\t\t1 : @ohos:application.BackupExtensionAbility,\n\t};\n\tModuleTag: REGULAR_IMPORT, local_name: BackupExtensionAbility, import_name: default, module_request: @ohos:application.BackupExtensionAbility;\n\tModuleTag: REGULAR_IMPORT, local_name: hilog, import_name: default, module_request: @ohos:hilog;\n\tModuleTag: LOCAL_EXPORT, local_name: EntryBackupAbility, export_name: default;\n]}"
         },
         {
-            "id": "24 0x37e0",
+            "id": "24 0x3860",
             "modules": [
                 "\tMODULE_REQUEST_ARRAY: {\n\t\t0 : @normalized:N&&&entry/src/main/ets/case/class_complex&,\n\t}",
                 "\tModuleTag: REGULAR_IMPORT, local_name: Person, import_name: Person, module_request: @normalized:N&&&entry/src/main/ets/case/class_complex&",
@@ -40062,7 +41847,7 @@
             "value": "{ 2 [\n\tMODULE_REQUEST_ARRAY: {\n\t\t0 : @normalized:N&&&entry/src/main/ets/case/class_complex&,\n\t};\n\tModuleTag: REGULAR_IMPORT, local_name: Person, import_name: Person, module_request: @normalized:N&&&entry/src/main/ets/case/class_complex&;\n\tModuleTag: LOCAL_EXPORT, local_name: objectTest, export_name: objectTest;\n]}"
         },
         {
-            "id": "29 0x39ca",
+            "id": "29 0x3a4a",
             "modules": [
                 "\tMODULE_REQUEST_ARRAY: {\n\t}",
                 "\tModuleTag: LOCAL_EXPORT, local_name: safeDivide, export_name: safeDivide"
@@ -40072,7 +41857,7 @@
             "value": "{ 1 [\n\tMODULE_REQUEST_ARRAY: {\n\t};\n\tModuleTag: LOCAL_EXPORT, local_name: safeDivide, export_name: safeDivide;\n]}"
         },
         {
-            "id": "30 0x371f",
+            "id": "30 0x379f",
             "modules": [
                 "\tMODULE_REQUEST_ARRAY: {\n\t}",
                 "\tModuleTag: LOCAL_EXPORT, local_name: MyClass, export_name: MyClass"
@@ -40082,7 +41867,7 @@
             "value": "{ 1 [\n\tMODULE_REQUEST_ARRAY: {\n\t};\n\tModuleTag: LOCAL_EXPORT, local_name: MyClass, export_name: MyClass;\n]}"
         },
         {
-            "id": "31 0x38b8",
+            "id": "31 0x3938",
             "modules": [
                 "\tMODULE_REQUEST_ARRAY: {\n\t}",
                 "\tModuleTag: LOCAL_EXPORT, local_name: stArraySpread, export_name: stArraySpread",
@@ -40093,7 +41878,7 @@
             "value": "{ 2 [\n\tMODULE_REQUEST_ARRAY: {\n\t};\n\tModuleTag: LOCAL_EXPORT, local_name: stArraySpread, export_name: stArraySpread;\n\tModuleTag: LOCAL_EXPORT, local_name: test2, export_name: test2;\n]}"
         },
         {
-            "id": "34 0x396b",
+            "id": "34 0x39eb",
             "modules": [
                 "\tMODULE_REQUEST_ARRAY: {\n\t}",
                 "\tModuleTag: LOCAL_EXPORT, local_name: Person, export_name: Person"
@@ -40103,7 +41888,7 @@
             "value": "{ 1 [\n\tMODULE_REQUEST_ARRAY: {\n\t};\n\tModuleTag: LOCAL_EXPORT, local_name: Person, export_name: Person;\n]}"
         },
         {
-            "id": "37 0x36a3",
+            "id": "37 0x3723",
             "modules": [
                 "\tMODULE_REQUEST_ARRAY: {\n\t}",
                 "\tModuleTag: LOCAL_EXPORT, local_name: callTest, export_name: callTest"
@@ -40113,7 +41898,7 @@
             "value": "{ 1 [\n\tMODULE_REQUEST_ARRAY: {\n\t};\n\tModuleTag: LOCAL_EXPORT, local_name: callTest, export_name: callTest;\n]}"
         },
         {
-            "id": "46 0x3877",
+            "id": "46 0x38f7",
             "modules": [
                 "\tMODULE_REQUEST_ARRAY: {\n\t}",
                 "\tModuleTag: LOCAL_EXPORT, local_name: retFuncTest, export_name: retFuncTest"
@@ -40123,7 +41908,7 @@
             "value": "{ 1 [\n\tMODULE_REQUEST_ARRAY: {\n\t};\n\tModuleTag: LOCAL_EXPORT, local_name: retFuncTest, export_name: retFuncTest;\n]}"
         },
         {
-            "id": "47 0x365c",
+            "id": "47 0x36dc",
             "modules": [
                 "\tMODULE_REQUEST_ARRAY: {\n\t}",
                 "\tModuleTag: LOCAL_EXPORT, local_name: asyncReject, export_name: asyncReject",
@@ -40135,7 +41920,7 @@
             "value": "{ 3 [\n\tMODULE_REQUEST_ARRAY: {\n\t};\n\tModuleTag: LOCAL_EXPORT, local_name: asyncReject, export_name: asyncReject;\n\tModuleTag: LOCAL_EXPORT, local_name: asyncResolve, export_name: asyncResolve;\n\tModuleTag: LOCAL_EXPORT, local_name: asyncResolve2, export_name: asyncResolve2;\n]}"
         },
         {
-            "id": "48 0x3bc6",
+            "id": "48 0x3c46",
             "modules": [
                 "\tMODULE_REQUEST_ARRAY: {\n\t}"
             ],
@@ -40144,7 +41929,7 @@
             "value": "{ 0 [\n\tMODULE_REQUEST_ARRAY: {\n\t};\n]}"
         },
         {
-            "id": "5 0x3a01",
+            "id": "5 0x3a81",
             "modules": [
                 "\tMODULE_REQUEST_ARRAY: {\n\t\t0 : @ohos:app.ability.UIAbility,\n\t\t1 : @ohos:hilog,\n\t\t2 : @normalized:N&&&entry/src/main/ets/case/StArraySpread&,\n\t\t3 : @normalized:N&&&entry/src/main/ets/case/Async&,\n\t\t4 : @normalized:N&&&entry/src/main/ets/case/MethodAffiliate&,\n\t\t5 : @normalized:N&&&entry/src/main/ets/case/Regex_BigInt&,\n\t\t6 : @normalized:N&&&entry/src/main/ets/case/Array&,\n\t\t7 : @normalized:N&&&entry/src/main/ets/case/Call&,\n\t\t8 : @normalized:N&&&entry/src/main/ets/case/Object&,\n\t\t9 : @normalized:N&&&entry/src/main/ets/case/branch_loop&,\n\t\t10 : @normalized:N&&&entry/src/main/ets/case/RetFunc&,\n\t\t11 : @normalized:N&&&entry/src/main/ets/case/lex&,\n\t\t12 : @normalized:N&&&entry/src/main/ets/case/trap&,\n\t}",
                 "\tModuleTag: REGULAR_IMPORT, local_name: MyClass, import_name: MyClass, module_request: @normalized:N&&&entry/src/main/ets/case/MethodAffiliate&",
@@ -40169,7 +41954,7 @@
             "value": "{ 16 [\n\tMODULE_REQUEST_ARRAY: {\n\t\t0 : @ohos:app.ability.UIAbility,\n\t\t1 : @ohos:hilog,\n\t\t2 : @normalized:N&&&entry/src/main/ets/case/StArraySpread&,\n\t\t3 : @normalized:N&&&entry/src/main/ets/case/Async&,\n\t\t4 : @normalized:N&&&entry/src/main/ets/case/MethodAffiliate&,\n\t\t5 : @normalized:N&&&entry/src/main/ets/case/Regex_BigInt&,\n\t\t6 : @normalized:N&&&entry/src/main/ets/case/Array&,\n\t\t7 : @normalized:N&&&entry/src/main/ets/case/Call&,\n\t\t8 : @normalized:N&&&entry/src/main/ets/case/Object&,\n\t\t9 : @normalized:N&&&entry/src/main/ets/case/branch_loop&,\n\t\t10 : @normalized:N&&&entry/src/main/ets/case/RetFunc&,\n\t\t11 : @normalized:N&&&entry/src/main/ets/case/lex&,\n\t\t12 : @normalized:N&&&entry/src/main/ets/case/trap&,\n\t};\n\tModuleTag: REGULAR_IMPORT, local_name: MyClass, import_name: MyClass, module_request: @normalized:N&&&entry/src/main/ets/case/MethodAffiliate&;\n\tModuleTag: REGULAR_IMPORT, local_name: UIAbility, import_name: default, module_request: @ohos:app.ability.UIAbility;\n\tModuleTag: REGULAR_IMPORT, local_name: arrayTest, import_name: arrayTest, module_request: @normalized:N&&&entry/src/main/ets/case/Array&;\n\tModuleTag: REGULAR_IMPORT, local_name: asyncReject, import_name: asyncReject, module_request: @normalized:N&&&entry/src/main/ets/case/Async&;\n\tModuleTag: REGULAR_IMPORT, local_name: asyncResolve, import_name: asyncResolve, module_request: @normalized:N&&&entry/src/main/ets/case/Async&;\n\tModuleTag: REGULAR_IMPORT, local_name: callTest, import_name: callTest, module_request: @normalized:N&&&entry/src/main/ets/case/Call&;\n\tModuleTag: REGULAR_IMPORT, local_name: hilog, import_name: default, module_request: @ohos:hilog;\n\tModuleTag: REGULAR_IMPORT, local_name: lexTest, import_name: lexTest, module_request: @normalized:N&&&entry/src/main/ets/case/lex&;\n\tModuleTag: REGULAR_IMPORT, local_name: objectTest, import_name: objectTest, module_request: @normalized:N&&&entry/src/main/ets/case/Object&;\n\tModuleTag: REGULAR_IMPORT, local_name: regexTest, import_name: regexTest, module_request: @normalized:N&&&entry/src/main/ets/case/Regex_BigInt&;\n\tModuleTag: REGULAR_IMPORT, local_name: retFuncTest, import_name: retFuncTest, module_request: @normalized:N&&&entry/src/main/ets/case/RetFunc&;\n\tModuleTag: REGULAR_IMPORT, local_name: safeDivide, import_name: safeDivide, module_request: @normalized:N&&&entry/src/main/ets/case/trap&;\n\tModuleTag: REGULAR_IMPORT, local_name: stArraySpread, import_name: stArraySpread, module_request: @normalized:N&&&entry/src/main/ets/case/StArraySpread&;\n\tModuleTag: REGULAR_IMPORT, local_name: test, import_name: test, module_request: @normalized:N&&&entry/src/main/ets/case/branch_loop&;\n\tModuleTag: REGULAR_IMPORT, local_name: test2, import_name: test2, module_request: @normalized:N&&&entry/src/main/ets/case/StArraySpread&;\n\tModuleTag: LOCAL_EXPORT, local_name: EntryAbility, export_name: default;\n]}"
         },
         {
-            "id": "8 0x3612",
+            "id": "8 0x3692",
             "modules": [
                 "\tMODULE_REQUEST_ARRAY: {\n\t}",
                 "\tModuleTag: LOCAL_EXPORT, local_name: arrayTest, export_name: arrayTest"
@@ -40457,10 +42242,10 @@
                 "hasTopLevelAwait": "0x0",
                 "isCommonjs": "0x0",
                 "isSharedModule": "0x0",
-                "moduleRecordIdx": "0x3612",
+                "moduleRecordIdx": "0x3692",
                 "pkgName@entry": "0x0"
             },
-            "id": 1492,
+            "id": 1512,
             "name": "&entry.src.main.ets.case.Array&",
             "params_num": 0,
             "source_file": ""
@@ -40472,10 +42257,10 @@
                 "hasTopLevelAwait": "0x0",
                 "isCommonjs": "0x0",
                 "isSharedModule": "0x0",
-                "moduleRecordIdx": "0x365c",
+                "moduleRecordIdx": "0x36dc",
                 "pkgName@entry": "0x0"
             },
-            "id": 1746,
+            "id": 1766,
             "name": "&entry.src.main.ets.case.Async&",
             "params_num": 0,
             "source_file": ""
@@ -40487,10 +42272,10 @@
                 "hasTopLevelAwait": "0x0",
                 "isCommonjs": "0x0",
                 "isSharedModule": "0x0",
-                "moduleRecordIdx": "0x36a3",
+                "moduleRecordIdx": "0x3723",
                 "pkgName@entry": "0x0"
             },
-            "id": 2078,
+            "id": 2126,
             "name": "&entry.src.main.ets.case.Call&",
             "params_num": 0,
             "source_file": ""
@@ -40502,10 +42287,10 @@
                 "hasTopLevelAwait": "0x0",
                 "isCommonjs": "0x0",
                 "isSharedModule": "0x0",
-                "moduleRecordIdx": "0x371f",
+                "moduleRecordIdx": "0x379f",
                 "pkgName@entry": "0x0"
             },
-            "id": 2378,
+            "id": 2426,
             "name": "&entry.src.main.ets.case.MethodAffiliate&",
             "params_num": 0,
             "source_file": ""
@@ -40517,10 +42302,10 @@
                 "hasTopLevelAwait": "0x0",
                 "isCommonjs": "0x0",
                 "isSharedModule": "0x0",
-                "moduleRecordIdx": "0x37e0",
+                "moduleRecordIdx": "0x3860",
                 "pkgName@entry": "0x0"
             },
-            "id": 2879,
+            "id": 2927,
             "name": "&entry.src.main.ets.case.Object&",
             "params_num": 0,
             "source_file": ""
@@ -40532,10 +42317,10 @@
                 "hasTopLevelAwait": "0x0",
                 "isCommonjs": "0x0",
                 "isSharedModule": "0x0",
-                "moduleRecordIdx": "0x3853",
+                "moduleRecordIdx": "0x38d3",
                 "pkgName@entry": "0x0"
             },
-            "id": 3072,
+            "id": 3120,
             "name": "&entry.src.main.ets.case.Regex_BigInt&",
             "params_num": 0,
             "source_file": ""
@@ -40547,10 +42332,10 @@
                 "hasTopLevelAwait": "0x0",
                 "isCommonjs": "0x0",
                 "isSharedModule": "0x0",
-                "moduleRecordIdx": "0x3877",
+                "moduleRecordIdx": "0x38f7",
                 "pkgName@entry": "0x0"
             },
-            "id": 3243,
+            "id": 3291,
             "name": "&entry.src.main.ets.case.RetFunc&",
             "params_num": 0,
             "source_file": ""
@@ -40562,10 +42347,10 @@
                 "hasTopLevelAwait": "0x0",
                 "isCommonjs": "0x0",
                 "isSharedModule": "0x0",
-                "moduleRecordIdx": "0x38b8",
+                "moduleRecordIdx": "0x3938",
                 "pkgName@entry": "0x0"
             },
-            "id": 3437,
+            "id": 3485,
             "name": "&entry.src.main.ets.case.StArraySpread&",
             "params_num": 0,
             "source_file": ""
@@ -40577,10 +42362,10 @@
                 "hasTopLevelAwait": "0x0",
                 "isCommonjs": "0x0",
                 "isSharedModule": "0x0",
-                "moduleRecordIdx": "0x3934",
+                "moduleRecordIdx": "0x39b4",
                 "pkgName@entry": "0x0"
             },
-            "id": 3665,
+            "id": 3713,
             "name": "&entry.src.main.ets.case.branch_loop&",
             "params_num": 0,
             "source_file": ""
@@ -40592,10 +42377,10 @@
                 "hasTopLevelAwait": "0x0",
                 "isCommonjs": "0x0",
                 "isSharedModule": "0x0",
-                "moduleRecordIdx": "0x396b",
+                "moduleRecordIdx": "0x39eb",
                 "pkgName@entry": "0x0"
             },
-            "id": 3835,
+            "id": 3883,
             "name": "&entry.src.main.ets.case.class_complex&",
             "params_num": 0,
             "source_file": ""
@@ -40607,10 +42392,10 @@
                 "hasTopLevelAwait": "0x0",
                 "isCommonjs": "0x0",
                 "isSharedModule": "0x0",
-                "moduleRecordIdx": "0x39a6",
+                "moduleRecordIdx": "0x3a26",
                 "pkgName@entry": "0x0"
             },
-            "id": 4249,
+            "id": 4297,
             "name": "&entry.src.main.ets.case.lex&",
             "params_num": 0,
             "source_file": ""
@@ -40622,10 +42407,10 @@
                 "hasTopLevelAwait": "0x0",
                 "isCommonjs": "0x0",
                 "isSharedModule": "0x0",
-                "moduleRecordIdx": "0x39ca",
+                "moduleRecordIdx": "0x3a4a",
                 "pkgName@entry": "0x0"
             },
-            "id": 4411,
+            "id": 4459,
             "name": "&entry.src.main.ets.case.trap&",
             "params_num": 0,
             "source_file": ""
@@ -40637,10 +42422,10 @@
                 "hasTopLevelAwait": "0x0",
                 "isCommonjs": "0x0",
                 "isSharedModule": "0x0",
-                "moduleRecordIdx": "0x3a01",
+                "moduleRecordIdx": "0x3a81",
                 "pkgName@entry": "0x0"
             },
-            "id": 4602,
+            "id": 4650,
             "name": "&entry.src.main.ets.entryability.EntryAbility&",
             "params_num": 0,
             "source_file": ""
@@ -40652,10 +42437,10 @@
                 "hasTopLevelAwait": "0x0",
                 "isCommonjs": "0x0",
                 "isSharedModule": "0x0",
-                "moduleRecordIdx": "0x3b63",
+                "moduleRecordIdx": "0x3be3",
                 "pkgName@entry": "0x0"
             },
-            "id": 4971,
+            "id": 5019,
             "name": "&entry.src.main.ets.entrybackupability.EntryBackupAbility&",
             "params_num": 0,
             "source_file": ""
@@ -40667,10 +42452,10 @@
                 "hasTopLevelAwait": "0x0",
                 "isCommonjs": "0x0",
                 "isSharedModule": "0x0",
-                "moduleRecordIdx": "0x3bc6",
+                "moduleRecordIdx": "0x3c46",
                 "pkgName@entry": "0x0"
             },
-            "id": 5218,
+            "id": 5266,
             "name": "&entry.src.main.ets.pages.Index&",
             "params_num": 0,
             "source_file": ""
@@ -40681,7 +42466,7 @@
             "field_list": {
                 "@native.ohos.app": "0x0"
             },
-            "id": 5737,
+            "id": 5785,
             "name": "@ohos.app",
             "params_num": 0,
             "source_file": ""
@@ -40692,7 +42477,7 @@
             "field_list": {
                 "@native.ohos.curves": "0x0"
             },
-            "id": 5772,
+            "id": 5820,
             "name": "@ohos.curves",
             "params_num": 0,
             "source_file": ""
@@ -40703,7 +42488,7 @@
             "field_list": {
                 "@native.ohos.matrix4": "0x0"
             },
-            "id": 5810,
+            "id": 5858,
             "name": "@ohos.matrix4",
             "params_num": 0,
             "source_file": ""
@@ -40714,7 +42499,7 @@
             "field_list": {
                 "@native.system.app": "0x0"
             },
-            "id": 5849,
+            "id": 5897,
             "name": "@system.app",
             "params_num": 0,
             "source_file": ""
@@ -40725,7 +42510,7 @@
             "field_list": {
                 "@native.system.curves": "0x0"
             },
-            "id": 5886,
+            "id": 5934,
             "name": "@system.curves",
             "params_num": 0,
             "source_file": ""
@@ -40736,7 +42521,7 @@
             "field_list": {
                 "@native.system.matrix4": "0x0"
             },
-            "id": 5926,
+            "id": 5974,
             "name": "@system.matrix4",
             "params_num": 0,
             "source_file": ""
@@ -40747,7 +42532,7 @@
             "field_list": {
                 "@native.system.router": "0x0"
             },
-            "id": 5967,
+            "id": 6015,
             "name": "@system.router",
             "params_num": 0,
             "source_file": ""
@@ -40756,7 +42541,7 @@
             "body_presence": false,
             "conflict": false,
             "field_list": {},
-            "id": 1656,
+            "id": 1676,
             "name": "_ESConcurrentModuleRequestsAnnotation",
             "params_num": 0,
             "source_file": ""
@@ -40765,7 +42550,7 @@
             "body_presence": false,
             "conflict": false,
             "field_list": {},
-            "id": 1708,
+            "id": 1728,
             "name": "_ESSlotNumberAnnotation",
             "params_num": 0,
             "source_file": ""

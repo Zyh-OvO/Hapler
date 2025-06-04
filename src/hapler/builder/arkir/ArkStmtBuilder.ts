@@ -1,4 +1,4 @@
-import { MirArray, MirBigInt, MirBin, MirCall, MirCond, MirContext, MirCopy, MirDefClass, MirDefFunc, MirError, MirGet, MirGetSuper, MirNew, MirInstinct, MirLexVar, MirMeta, MirNum, MirObject, MirRegex, MirRet, MirSet, MirSetSuper, MirStmt, MirStr, MirThrow, MirUni, MirVar } from "../../model/mir/Mir";
+import { MirArray, MirBigInt, MirBin, MirCall, MirCond, MirContext, MirCopy, MirDefClass, MirDefFunc, MirError, MirGet, MirGetSuper, MirNew, MirInstinct, MirLexVar, MirMeta, MirNum, MirObject, MirRegex, MirRet, MirSet, MirSetSuper, MirStmt, MirStr, MirThrow, MirUni, MirVar, MirAwait } from "../../model/mir/Mir";
 import { DebugAsserts } from "../../utils/DebugAsserts";
 import { ArkBlockBuilder } from "./ArkBlockBuilder";
 import { ArkFileBuilder } from "./ArkFileBuilder";
@@ -6,7 +6,7 @@ import { ArkMethodBuilder } from "./ArkMethodBuilder";
 import Logger, { LOG_MODULE_TYPE } from '../../utils/logger';
 import { MirBinOp, MirContextSymbol, MirInstinctOp, MirUniOp } from "../../model/mir/MirOp";
 import { Constant } from "../../../core/base/Constant";
-import { ArkConditionExpr, RelationalBinaryOperator, AbstractInvokeExpr, ArkInstanceInvokeExpr, ArkNewExpr, ArkStaticInvokeExpr, ArkUnopExpr, UnaryOperator, ArkTypeOfExpr, ArkNormalBinopExpr, ArkInstanceOfExpr, ArkNewArrayExpr, NormalBinaryOperator } from "../../../core/base/Expr";
+import { ArkConditionExpr, RelationalBinaryOperator, AbstractInvokeExpr, ArkInstanceInvokeExpr, ArkNewExpr, ArkStaticInvokeExpr, ArkUnopExpr, UnaryOperator, ArkTypeOfExpr, ArkNormalBinopExpr, ArkInstanceOfExpr, ArkNewArrayExpr, NormalBinaryOperator, ArkAwaitExpr } from "../../../core/base/Expr";
 import { Local } from "../../../core/base/Local";
 import { ArkInstanceFieldRef, AbstractRef, ArkArrayRef, ArkThisRef } from "../../../core/base/Ref";
 import { Stmt, ArkAssignStmt, ArkInvokeStmt, ArkIfStmt, ArkReturnStmt, ArkThrowStmt, ArkReturnVoidStmt } from "../../../core/base/Stmt";
@@ -87,6 +87,9 @@ export class ArkStmtBuilder {
         }
         else if (mirStmt instanceof MirThrow) {
             return new ArkThrowStmt(this.expr(mirStmt.error()));
+        }
+        else if (mirStmt instanceof MirAwait) {
+            return this.toAssignStmt(mirStmt);
         }
         return null as any;
     }
@@ -515,6 +518,10 @@ export class ArkStmtBuilder {
             }
 
             return arrLocal;
+        }
+        else if (mirStmt instanceof MirAwait) {
+            let expr = this.expr(mirStmt.promise());
+            return new ArkAwaitExpr(expr);
         }
         // else if (mirStmt instanceof MirAccessor) {
         //     Asserts.unreachable("MirAccessor is removed in mir");

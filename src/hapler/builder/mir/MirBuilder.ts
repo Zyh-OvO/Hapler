@@ -3,6 +3,7 @@ import { MirModule } from "../../model/mir/MirModule";
 import { MirProj } from "../../model/mir/MirProj";
 import { MirFuncPassMgr } from "../../pass/mir/FuncPass";
 import { ArraySpread } from "../../pass/mir/funcs/ArraySpread";
+import { AsyncMatching } from "../../pass/mir/funcs/AsyncMatching";
 import { BlockNaming } from "../../pass/mir/funcs/BlockNaming";
 import { BoolElimination } from "../../pass/mir/funcs/BoolElimination";
 import { CheckRegExist } from "../../pass/mir/funcs/CheckRegExist";
@@ -40,14 +41,13 @@ export class MirBuilder {
             // PhiElimination,
             PhiEliminationOneCopy,
             CheckRegExist,
-            RemoveEmptyBlocks,
             RemoveGlobalThis,
             RemoveContext,
-            // MergeMirBlocks,
             FindAllInstincts,
             BoolElimination,
             ArraySpread,
             ObjectOperation,
+            AsyncMatching,
             // Mir2Text,
             ClassDefine,
             ClassPasses,
@@ -56,6 +56,8 @@ export class MirBuilder {
             SimplifyCond,
             BlockNaming,
             LocalNaming,
+            RemoveEmptyBlocks,
+            MergeMirBlocks,
             // Mir2Text,
             // // general pass
             // ClassDefine,
