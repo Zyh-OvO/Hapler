@@ -2,10 +2,11 @@ import { AbcBody, AbcFunc } from "../../model/abc/AbcFunc";
 import { Pass } from "../../core/Pass";
 import { AbcBlock } from "../../model/abc/AbcBlock";
 import { AbcOp } from "../../model/abc/AbcOp";
+import { AbcTrap } from "../../model/abc/AbcTrap";
 
 export class MergeAbcBlocks implements Pass<AbcFunc> {
     get name(): string {
-        return "merge blocks";
+        return "merge abc blocks";
     }
 
     run(t: AbcFunc) {
@@ -62,15 +63,22 @@ export class MergeAbcBlocks implements Pass<AbcFunc> {
         return block1;
     }
 
-    private blockInTrap(block: AbcBlock, func: AbcFunc): { trap: any, section: 'try' | 'catch' } | undefined {
+    private blockInTrap(block: AbcBlock, func: AbcFunc): { trap: AbcTrap, section: string } | undefined {
+        let ret, blockCnt = -1;
         for (let trap of func.traps) {
             if (trap.tries.includes(block)) {
-                return { trap, section: 'try' };
+                if (!ret || trap.tries.length > blockCnt) {
+                    blockCnt = trap.tries.length;
+                    ret = { trap, section: 'try' };
+                }
             }
             if (trap.catches.includes(block)) {
-                return { trap, section: 'catch' };
+                if (!ret || trap.catches.length > blockCnt) {
+                    blockCnt = trap.catches.length;
+                    ret = { trap, section: 'catch' };
+                }
             }
         }
-        return undefined;
+        return ret;
     }
 }
