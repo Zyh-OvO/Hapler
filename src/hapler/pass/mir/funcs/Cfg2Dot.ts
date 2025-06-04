@@ -6,27 +6,15 @@ import { CacheFmt } from "./Mir2Text";
 
 export class Mir2Dot implements MirFuncPass<string> {
     get name(): string {
-        throw new Error("Method not implemented.");
+        return "transform MirFunc's Cfg to Dot";
     }
     run(t: MirFunc): string {
-        // bfs遍历CFG，生成DOT文件(subgraph)
-        let visited = new Set<MirBlock>();
-        let queue = [t.body.entry];
-
         let dot = `subgraph "cluster_${t.name}" {\n`;
         dot += `\tlabel="${t.name}";\n`;
 
-        while (queue.length > 0) {
-            let block = queue.shift()!;
-            if (visited.has(block)) {
-                continue;
-            }
-            visited.add(block);
-
-            for (let next of block.nexts) {
-                let to = next as MirBlock;
-                dot += `\t"${t.name}[${block.label}]" -> "${t.name}[${to.label}]";\n`;
-                queue.push(to);
+        for (const block of t.blocks) {
+            for (const next of block.nexts) {
+                dot += `\t"${t.name}[${block.label}]" -> "${t.name}[${next.label}]";\n`;
             }
         }
 
