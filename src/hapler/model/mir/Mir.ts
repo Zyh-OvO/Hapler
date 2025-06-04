@@ -38,7 +38,7 @@ export abstract class MirStmt extends Unit<MirStmt> implements Link<MirStmt> {
         return Array.from(super.uses()).map((v) => v! as MirStmt);
     }
 
-    userList() {
+    userList(): MirStmt[] {
         return Array.from(super.users()).map((v) => v!.user as MirStmt);
     }
 
@@ -747,6 +747,20 @@ export class MirThrow extends MirStmt {
     }
 
     error(): MirStmt {
+        return this.useAt(0);
+    }
+}
+
+export class MirAwait extends MirStmt {
+    constructor(promise: MirStmt) {
+        super([promise], false);
+    }
+
+    format(fmt: MirFmt): string {
+        return `await ${fmt.format(this.useAt(0))}`;
+    }
+
+    promise(): MirStmt {
         return this.useAt(0);
     }
 }

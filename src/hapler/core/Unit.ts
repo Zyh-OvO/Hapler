@@ -71,7 +71,7 @@ class UseBox<T extends Unit<T>> implements Use<T> {
         if (!this.next_) {
             return false;
         }
-        return this.next_ === this.prev_;
+        return this.next_ === this && this.prev_ === this;
     }
 
     setUse(use: T) {
