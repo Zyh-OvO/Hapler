@@ -2,19 +2,24 @@
   "supportFileExts": [
     ".ets",
     ".ts",
+    ".js",
     ".d.ets",
     ".d.ts"
   ],
   "enableLeadingComments": false,
+  "enableBuiltIn": true,
   "ignoreFileNames": [
     "oh_modules",
     "node_modules",
     "build-tools",
-    "hvigorfile.ts"
+    "hvigorfile.ts",
+    "hvigorfile.js",
+    "hvigor-wrapper.js"
   ],
   "sdkGlobalFolders": [
     "component",
-    "@internal"
+    "@internal",
+    "ohos-typescript"
   ],
   "tsconfig": "tsconfig.json"
 }

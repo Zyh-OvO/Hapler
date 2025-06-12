@@ -64,7 +64,7 @@ import {
     COMPONENT_CREATE_FUNCTION,
     COMPONENT_CUSTOMVIEW,
     COMPONENT_IF,
-    COMPONENT_POP_FUNCTION,
+    COMPONENT_POP_FUNCTION
 } from '../../core/common/EtsConst';
 import { INSTANCE_INIT_METHOD_NAME } from '../../core/common/Const';
 import { ArkAssignStmt } from '../../core/base/Stmt';
@@ -89,7 +89,7 @@ export interface TransformerContext {
 
     getPrinter(): ArkCodeBuffer;
 
-    transTemp2Code(temp: Local): string;
+    transTemp2Code(temp: Local, isLeftOp: boolean): string;
 
     isInBuilderMethod(): boolean;
 }
@@ -112,22 +112,60 @@ export class SourceTransformer {
         return clsPrinter.dump().trimStart();
     }
 
-    public instanceInvokeExprToString(invokeExpr: ArkInstanceInvokeExpr): string {
+    public instanceInvokeExprToString(invokeExpr: ArkInstanceInvokeExpr, isAttr: boolean): string {
         let methodName = invokeExpr.getMethodSignature().getMethodSubSignature().getMethodName();
         if (methodName === INSTANCE_INIT_METHOD_NAME) {
             return '';
         }
         let args: string[] = [];
-        invokeExpr.getArgs().forEach((v) => {
+        invokeExpr.getArgs().forEach(v => {
             args.push(this.valueToString(v));
         });
-        let genericCode = this.genericTypesToString(invokeExpr.getRealGenericTypes());
-
-        if (PrinterUtils.isComponentAttributeInvoke(invokeExpr) && this.context.isInBuilderMethod()) {
+        let genericCode = isAttr ? '' : this.genericTypesToString(invokeExpr.getRealGenericTypes());
+        if (isAttr && this.context.isInBuilderMethod()) {
             return `.${methodName}${genericCode}(${args.join(', ')})`;
         }
 
         return `${this.valueToString(invokeExpr.getBase())}.${methodName}${genericCode}(${args.join(', ')})`;
+    }
+
+    private transBuilderMethod(className: string, methodName: string, args: string[], invokeExpr: ArkStaticInvokeExpr, genericCode: string): string | null {
+        if (className === COMPONENT_CUSTOMVIEW) {
+            if (methodName === COMPONENT_CREATE_FUNCTION) {
+                // Anonymous @Builder method
+                if (args.length > 1) {
+                    // remove the substring '() =>' or '(x, y): type =>' at the beginning of args[1]
+                    const pattern = /^\([^)]*\)\s*:\s*\w*\s*=>\s*/;
+                    args[1] = args[1].replace(pattern, '');
+                }
+                return `${args.join(' ')}`;
+            }
+            if (methodName === COMPONENT_POP_FUNCTION) {
+                return '';
+            }
+        }
+
+        if (PrinterUtils.isComponentCreate(invokeExpr)) {
+            if (className === COMPONENT_IF) {
+                return `if (${args.join(', ')})`;
+            }
+            return `${className}${genericCode}(${args.join(', ')})`;
+        }
+
+        if (PrinterUtils.isComponentIfBranchInvoke(invokeExpr)) {
+            let arg0 = invokeExpr.getArg(0) as Constant;
+            if (arg0.getValue() === '0') {
+                return ``;
+            } else {
+                return '} else {';
+            }
+        }
+
+        if (PrinterUtils.isComponentPop(invokeExpr)) {
+            return '}';
+        }
+
+        return null;
     }
 
     public staticInvokeExprToString(invokeExpr: ArkStaticInvokeExpr): string {
@@ -141,46 +179,16 @@ export class SourceTransformer {
         let className = PrinterUtils.getStaticInvokeClassFullName(classSignature, this.context.getDeclaringArkNamespace());
         let methodName = methodSignature.getMethodSubSignature().getMethodName();
         let args: string[] = [];
-        invokeExpr.getArgs().forEach((v) => {
+        invokeExpr.getArgs().forEach(v => {
             args.push(this.valueToString(v));
         });
 
         let genericCode = this.genericTypesToString(invokeExpr.getRealGenericTypes());
 
         if (this.context.isInBuilderMethod()) {
-            if (className === COMPONENT_CUSTOMVIEW) {
-                if (methodName === COMPONENT_CREATE_FUNCTION) {
-                    // Anonymous @Builder method
-                    if (args.length > 1) {
-                        // remove the substring '() =>' or '(x, y): type =>' at the beginning of args[1]
-                        const pattern = /^\([^)]*\)\s*:\s*\w*\s*=>\s*/;
-                        args[1] = args[1].replace(pattern, '');
-                    }
-                    return `${args.join(' ')}`;
-                }
-                if (methodName === COMPONENT_POP_FUNCTION) {
-                    return '';
-                }
-            }
-
-            if (PrinterUtils.isComponentCreate(invokeExpr)) {
-                if (className === COMPONENT_IF) {
-                    return `if (${args.join(', ')})`;
-                }
-                return `${className}${genericCode}(${args.join(', ')})`;
-            }
-
-            if (PrinterUtils.isComponentIfBranchInvoke(invokeExpr)) {
-                let arg0 = invokeExpr.getArg(0) as Constant;
-                if (arg0.getValue() === '0') {
-                    return ``;
-                } else {
-                    return '} else {';
-                }
-            }
-
-            if (PrinterUtils.isComponentPop(invokeExpr)) {
-                return '}';
+            const res = this.transBuilderMethod(className, methodName, args, invokeExpr, genericCode);
+            if (res !== null) {
+                return res;
             }
         }
 
@@ -189,7 +197,7 @@ export class SourceTransformer {
         }
         return `${methodName}${genericCode}(${args.join(', ')})`;
     }
-    
+
     private genericTypesToString(types: Type[] | undefined): string {
         if (!types) {
             return '';
@@ -204,7 +212,7 @@ export class SourceTransformer {
 
     public typeArrayToString(types: Type[], split: string = ', '): string {
         let typesStr: string[] = [];
-        types.forEach((t) => {
+        types.forEach(t => {
             typesStr.push(this.typeToString(t));
         });
 
@@ -223,7 +231,8 @@ export class SourceTransformer {
 
     private exprToString(expr: AbstractExpr): string {
         if (expr instanceof ArkInstanceInvokeExpr) {
-            return `${this.instanceInvokeExprToString(expr)}`;
+            const isAttr = PrinterUtils.isComponentAttributeInvoke(expr);
+            return `${this.instanceInvokeExprToString(expr, isAttr)}`;
         }
 
         if (expr instanceof ArkStaticInvokeExpr) {
@@ -247,7 +256,7 @@ export class SourceTransformer {
             let op2: Value = expr.getOp2();
             let operator: string = expr.getOperator();
 
-            return `${this.valueToString(op1, operator)} ${operator} ${this.valueToString(op2, operator)}`;
+            return `${this.valueToString(op1, false, operator)} ${operator} ${this.valueToString(op2, false, operator)}`;
         }
 
         if (expr instanceof ArkTypeOfExpr) {
@@ -291,11 +300,7 @@ export class SourceTransformer {
 
         if (value instanceof ArkArrayRef) {
             let index = value.getIndex();
-            if (
-                index instanceof Constant &&
-                index.getType() instanceof StringType &&
-                PrinterUtils.isTemp(index.getValue())
-            ) {
+            if (index instanceof Constant && index.getType() instanceof StringType && PrinterUtils.isTemp(index.getValue())) {
                 return `${this.valueToString(value.getBase())}[${this.valueToString(new Local(index.getValue()))}]`;
             }
             return `${this.valueToString(value.getBase())}[${this.valueToString(value.getIndex())}]`;
@@ -310,7 +315,7 @@ export class SourceTransformer {
         return `${value}`;
     }
 
-    public valueToString(value: Value, operator?: string): string {
+    public valueToString(value: Value, isLeftOp: boolean = false, operator?: string): string {
         if (value instanceof AbstractExpr) {
             return this.exprToString(value);
         }
@@ -324,39 +329,39 @@ export class SourceTransformer {
         }
 
         if (value instanceof Local) {
-            if (PrinterUtils.isAnonymousMethod(value.getName())) {
-                let methodSignature = (value.getType() as FunctionType).getMethodSignature();
-                let anonymousMethod = this.context.getMethod(methodSignature);
-                if (anonymousMethod) {
-                    return this.anonymousMethodToString(anonymousMethod, this.context.getPrinter().getIndent());
-                }
-            }
-            if (PrinterUtils.isAnonymousClass(value.getName())) {
-                let clsSignature = (value.getType() as ClassType).getClassSignature();
-                let cls = this.context.getClass(clsSignature);
-                if (cls) {
-                    return this.anonymousClassToString(cls, this.context.getPrinter().getIndent());
-                }
-            }
-
-            if (
-                operator === NormalBinaryOperator.Division ||
-                operator === NormalBinaryOperator.Multiplication ||
-                operator === NormalBinaryOperator.Remainder
-            ) {
-                if (PrinterUtils.isTemp(value.getName())) {
-                    let stmt = value.getDeclaringStmt();
-                    if (stmt instanceof ArkAssignStmt && stmt.getRightOp() instanceof ArkNormalBinopExpr) {
-                        return `(${this.context.transTemp2Code(value)})`;
-                    }
-                }
-            }
-
-            return this.context.transTemp2Code(value);
+            return this.localToString(value, isLeftOp, operator);
         }
 
         logger.info(`valueToString ${value.constructor} not support.`);
         return `${value}`;
+    }
+
+    private localToString(value: Local, isLeftOp: boolean = false, operator?: string): string {
+        if (PrinterUtils.isAnonymousMethod(value.getName())) {
+            let methodSignature = (value.getType() as FunctionType).getMethodSignature();
+            let anonymousMethod = this.context.getMethod(methodSignature);
+            if (anonymousMethod) {
+                return this.anonymousMethodToString(anonymousMethod, this.context.getPrinter().getIndent());
+            }
+        }
+        if (PrinterUtils.isAnonymousClass(value.getName())) {
+            let clsSignature = (value.getType() as ClassType).getClassSignature();
+            let cls = this.context.getClass(clsSignature);
+            if (cls) {
+                return this.anonymousClassToString(cls, this.context.getPrinter().getIndent());
+            }
+        }
+
+        if (operator === NormalBinaryOperator.Division || operator === NormalBinaryOperator.Multiplication || operator === NormalBinaryOperator.Remainder) {
+            if (PrinterUtils.isTemp(value.getName())) {
+                let stmt = value.getDeclaringStmt();
+                if (stmt instanceof ArkAssignStmt && stmt.getRightOp() instanceof ArkNormalBinopExpr) {
+                    return `(${this.context.transTemp2Code(value, isLeftOp)})`;
+                }
+            }
+        }
+
+        return this.context.transTemp2Code(value, isLeftOp);
     }
 
     public literalObjectToString(type: ClassType): string {
@@ -523,7 +528,7 @@ export class SourceTransformer {
     private unclearReferenceType2string(type: UnclearReferenceType): string {
         let genericTypes = type.getGenericTypes();
         if (genericTypes.length > 0) {
-            return `${type.getName()}<${genericTypes.map((value)=>this.typeToString(value)).join(', ')}>`;
+            return `${type.getName()}<${genericTypes.map(value => this.typeToString(value)).join(', ')}>`;
         }
         return type.getName();
     }

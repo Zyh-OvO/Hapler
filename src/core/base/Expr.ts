@@ -19,7 +19,8 @@ import { MethodSignature } from '../model/ArkSignature';
 import { Local } from './Local';
 import {
     AliasType,
-    ArrayType, BigIntType,
+    ArrayType,
+    BigIntType,
     BooleanType,
     ClassType,
     FunctionType,
@@ -39,8 +40,9 @@ import { ArkMethod } from '../model/ArkMethod';
 import { UNKNOWN_FILE_NAME } from '../common/Const';
 import { IRInference } from '../common/IRInference';
 import { ImportInfo } from '../model/ArkImport';
-import { ArkClass } from '../model/ArkClass';
+import { ArkClass, ClassCategory } from '../model/ArkClass';
 import { ArkField } from '../model/ArkField';
+import { ModelUtils } from '../common/ModelUtils';
 
 /**
  * @category core/base/expr
@@ -60,7 +62,7 @@ export abstract class AbstractExpr implements Value {
 export abstract class AbstractInvokeExpr extends AbstractExpr {
     private methodSignature: MethodSignature;
     private args: Value[];
-    private realGenericTypes?: Type[];//新增
+    private realGenericTypes?: Type[]; //新增
 
     constructor(methodSignature: MethodSignature, args: Value[], realGenericTypes?: Type[]) {
         super();
@@ -216,7 +218,6 @@ export class ArkInstanceInvokeExpr extends AbstractInvokeExpr {
     public inferType(arkMethod: ArkMethod): AbstractInvokeExpr {
         return IRInference.inferInstanceInvokeExpr(this, arkMethod);
     }
-
 }
 
 export class ArkStaticInvokeExpr extends AbstractInvokeExpr {
@@ -243,7 +244,6 @@ export class ArkStaticInvokeExpr extends AbstractInvokeExpr {
     public inferType(arkMethod: ArkMethod): AbstractInvokeExpr {
         return IRInference.inferStaticInvokeExpr(this, arkMethod);
     }
-
 }
 
 /**
@@ -343,13 +343,37 @@ export class ArkNewExpr extends AbstractExpr {
         const classSignature = this.classType.getClassSignature();
         if (classSignature.getDeclaringFileSignature().getFileName() === UNKNOWN_FILE_NAME) {
             const className = classSignature.getClassName();
-            let type = TypeInference.inferUnclearRefName(className, arkMethod.getDeclaringArkClass());
+            let type: Type | null | undefined = ModelUtils.findDeclaredLocal(new Local(className), arkMethod, 1)?.getType();
+            if (TypeInference.isUnclearType(type)) {
+                type = TypeInference.inferUnclearRefName(className, arkMethod.getDeclaringArkClass());
+            }
+            if (type instanceof AliasType) {
+                const originalType = TypeInference.replaceAliasType(type);
+                if (originalType instanceof FunctionType) {
+                    type = originalType.getMethodSignature().getMethodSubSignature().getReturnType();
+                } else {
+                    type = originalType;
+                }
+            }
             if (type && type instanceof ClassType) {
-                let realGenericTypes = this.classType.getRealGenericTypes();
-                this.classType = realGenericTypes ? new ClassType(type.getClassSignature(), realGenericTypes) : type;
+                const instanceType = this.constructorSignature(type, arkMethod) ?? type;
+                this.classType.setClassSignature(instanceType.getClassSignature());
+                TypeInference.inferRealGenericTypes(this.classType.getRealGenericTypes(), arkMethod.getDeclaringArkClass());
             }
         }
         return this;
+    }
+
+    private constructorSignature(type: ClassType, arkMethod: ArkMethod): ClassType | undefined {
+        const classConstructor = arkMethod.getDeclaringArkFile().getScene().getClass(type.getClassSignature());
+        if (classConstructor?.getCategory() === ClassCategory.INTERFACE) {
+            const type = classConstructor.getMethodWithName('construct-signature')?.getReturnType();
+            if (type) {
+                const returnType = TypeInference.replaceAliasType(type);
+                return returnType instanceof ClassType ? returnType : undefined;
+            }
+        }
+        return undefined;
     }
 }
 
@@ -439,7 +463,6 @@ export class ArkDeleteExpr extends AbstractExpr {
     public toString(): string {
         return 'delete ' + this.field;
     }
-
 }
 
 export class ArkAwaitExpr extends AbstractExpr {
@@ -640,13 +663,13 @@ export abstract class AbstractBinopExpr extends AbstractExpr {
         return this.op1 + ' ' + this.operator + ' ' + this.op2;
     }
 
-    protected inferOpType(op: Value, arkMethod: ArkMethod) {
+    protected inferOpType(op: Value, arkMethod: ArkMethod): void {
         if (op instanceof AbstractExpr || op instanceof AbstractRef) {
             TypeInference.inferValueType(op, arkMethod);
         }
     }
 
-    protected setType() {
+    protected setType(): void {
         let op1Type = this.op1.getType();
         let op2Type = this.op2.getType();
         if (op1Type instanceof UnionType) {
@@ -697,24 +720,26 @@ export abstract class AbstractBinopExpr extends AbstractExpr {
             case '^':
             case '<<':
             case '>>':
+                if (op1Type === NumberType.getInstance() && op2Type === NumberType.getInstance()) {
+                    type = NumberType.getInstance();
+                }
                 if (op1Type === BigIntType.getInstance() && op2Type === BigIntType.getInstance()) {
                     type = BigIntType.getInstance();
                 }
+                break;
             case '>>>':
                 if (op1Type === NumberType.getInstance() && op2Type === NumberType.getInstance()) {
                     type = NumberType.getInstance();
                 }
                 break;
             case '??':
-                if (op1Type === UnknownType.getInstance() || op1Type === UndefinedType.getInstance()
-                    || op1Type === NullType.getInstance()) {
+                if (op1Type === UnknownType.getInstance() || op1Type === UndefinedType.getInstance() || op1Type === NullType.getInstance()) {
                     type = op2Type;
                 } else {
                     type = op1Type;
                 }
                 break;
             default:
-                ;
         }
         this.type = type;
     }
@@ -876,11 +901,12 @@ export class ArkCastExpr extends AbstractExpr {
     }
 
     public inferType(arkMethod: ArkMethod): AbstractExpr {
-        const type = TypeInference.inferUnclearedType(this.type, arkMethod.getDeclaringArkClass())
-            ?? this.op.getType();
-        if (!TypeInference.isUnclearType(type)) {
-            this.type = type;
-            IRInference.inferRightWithSdkType(type, this.op.getType(), arkMethod.getDeclaringArkClass());
+        if (TypeInference.isUnclearType(this.getType())) {
+            const type = TypeInference.inferUnclearedType(this.type, arkMethod.getDeclaringArkClass()) ?? this.op.getType();
+            if (type !== undefined && !TypeInference.isUnclearType(type)) {
+                this.type = type;
+                IRInference.inferRightWithSdkType(type, this.op.getType(), arkMethod.getDeclaringArkClass());
+            }
         }
         return this;
     }
@@ -944,7 +970,7 @@ export class ArkPhiExpr extends AbstractExpr {
 export enum UnaryOperator {
     Neg = '-',
     BitwiseNot = '~',
-    LogicalNot = '!'
+    LogicalNot = '!',
 }
 
 // unary operation expression
@@ -1045,10 +1071,14 @@ export class AliasTypeExpr extends AbstractExpr {
     public getType(): Type {
         function getTypeOfImportInfo(importInfo: ImportInfo): Type {
             const arkExport = importInfo.getLazyExportInfo()?.getArkExport();
-            if (arkExport) {
-                return TypeInference.parseArkExport2Type(arkExport) ?? UnknownType.getInstance();
+            const importClauseName = importInfo.getImportClauseName();
+            let type;
+            if (importClauseName.includes('.') && arkExport instanceof ArkClass) {
+                type = TypeInference.inferUnclearRefName(importClauseName, arkExport);
+            } else if (arkExport) {
+                type = TypeInference.parseArkExport2Type(arkExport);
             }
-            return UnknownType.getInstance();
+            return type ?? UnknownType.getInstance();
         }
 
         const operator = this.getOriginalObject();
@@ -1123,17 +1153,19 @@ export class AliasTypeExpr extends AbstractExpr {
                 const genericTypes = this.getRealGenericTypes()!.join(',');
                 res = res.replace('(', `<${genericTypes}>(`).replace(/\([^)]*\)/g, `(${genericTypes})`);
             }
-            return res
+            return res;
         }
         return `${typeOf}${typeObject.getName()}`;
     }
 
     public static isAliasTypeOriginalModel(object: any): object is AliasTypeOriginalModel {
-        return object instanceof Type ||
+        return (
+            object instanceof Type ||
             object instanceof ImportInfo ||
             object instanceof Local ||
             object instanceof ArkClass ||
             object instanceof ArkMethod ||
-            object instanceof ArkField;
+            object instanceof ArkField
+        );
     }
 }

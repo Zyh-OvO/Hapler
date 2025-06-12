@@ -537,8 +537,8 @@ export const Operator_Expect_IR = {
             operandOriginalPositions: [[17, 9, 17, 20], [17, 9, 17, 20]],
         },
         {
-            text: 'instanceinvoke %0.<@%unk/%unk: Point.constructor()>()',
-            operandOriginalPositions: [[17, 9, 17, 20], [17, 9, 17, 20]],
+            text: '%0 = instanceinvoke %0.<@%unk/%unk: Point.constructor()>()',
+            operandOriginalPositions: [[17, 9, 17, 20], [17, 9, 17, 20], [17, 9, 17, 20]],
         },
         {
             text: 'p = %0',
@@ -577,8 +577,12 @@ export const Operator_Expect_IR = {
             operandOriginalPositions: [[31, 1, 31, 9], [31, 1, 31, 9], [31, 7, 31, 9]],
         },
         {
-            text: 'isCat = cat instanceof Cat',
-            operandOriginalPositions: [[34, 5, 34, 10], [34, 13, 34, 31], [34, 13, 34, 16]],
+            text: '%6 = cat instanceof Cat',
+            operandOriginalPositions: [[34, 13, 34, 31], [34, 13, 34, 31], [34, 13, 34, 16]],
+        },
+        {
+            text: 'isCat = %6',
+            operandOriginalPositions: [[34, 5, 34, 10], [34, 13, 34, 31]],
         },
         {
             text: 'foo1 = <Foo>bar',
@@ -668,8 +672,8 @@ export const ExpressionStatements_Expect_IR = {
             operandOriginalPositions: [[32, 11, 32, 20], [32, 11, 32, 20]],
         },
         {
-            text: 'instanceinvoke %1.<@expression/ExpressionStatementsTest.ts: Foo.constructor()>()',
-            operandOriginalPositions: [[32, 11, 32, 20], [32, 11, 32, 20]],
+            text: '%1 = instanceinvoke %1.<@expression/ExpressionStatementsTest.ts: Foo.constructor()>()',
+            operandOriginalPositions: [[32, 11, 32, 20], [32, 11, 32, 20], [32, 11, 32, 20]],
         },
         {
             text: 'foo = %1',
@@ -728,8 +732,8 @@ export const ExpressionStatements_Expect_IR = {
             operandOriginalPositions: [[48, 1, 48, 10], [48, 1, 48, 10]],
         },
         {
-            text: 'instanceinvoke %12.<@expression/ExpressionStatementsTest.ts: Foo.constructor()>()',
-            operandOriginalPositions: [[48, 1, 48, 10], [48, 1, 48, 10]],
+            text: '%12 = instanceinvoke %12.<@expression/ExpressionStatementsTest.ts: Foo.constructor()>()',
+            operandOriginalPositions: [[48, 1, 48, 10], [48, 1, 48, 10], [48, 1, 48, 10]],
         },
         {
             text: 'return',
@@ -737,3 +741,85 @@ export const ExpressionStatements_Expect_IR = {
         },
     ],
 };
+
+export const PostfixAndPrefixUnaryExpression_Expected_IR = `class %dflt {
+  %dflt(): void {
+    label0:
+      this = this: @expression/PostfixAndPrefixUnaryExpression.ts: %dflt
+      return
+  }
+}
+class FieldModification {
+  static count: number
+
+  %instInit(): void {
+    label0:
+      this = this: @expression/PostfixAndPrefixUnaryExpression.ts: FieldModification
+      return
+  }
+
+  constructor(): @expression/PostfixAndPrefixUnaryExpression.ts: FieldModification {
+    label0:
+      this = this: @expression/PostfixAndPrefixUnaryExpression.ts: FieldModification
+      instanceinvoke this.<@expression/PostfixAndPrefixUnaryExpression.ts: FieldModification.%instInit()>()
+      return this
+  }
+
+  %statInit(): void {
+    label0:
+      this = this: @expression/PostfixAndPrefixUnaryExpression.ts: FieldModification
+      @expression/PostfixAndPrefixUnaryExpression.ts: FieldModification.[static]count = 0
+      return
+  }
+
+  static changeField(): number {
+    label0:
+      this = this: @expression/PostfixAndPrefixUnaryExpression.ts: FieldModification
+      %0 = @expression/PostfixAndPrefixUnaryExpression.ts: FieldModification.[static]count
+      %0 = %0 + 1
+      @expression/PostfixAndPrefixUnaryExpression.ts: FieldModification.[static]count = %0
+      %1 = @expression/PostfixAndPrefixUnaryExpression.ts: FieldModification.[static]count
+      %1 = %1 + 1
+      @expression/PostfixAndPrefixUnaryExpression.ts: FieldModification.[static]count = %1
+      %2 = @expression/PostfixAndPrefixUnaryExpression.ts: FieldModification.[static]count
+      %2 = %2 - 1
+      @expression/PostfixAndPrefixUnaryExpression.ts: FieldModification.[static]count = %2
+      %3 = @expression/PostfixAndPrefixUnaryExpression.ts: FieldModification.[static]count
+      %3 = %3 - 1
+      @expression/PostfixAndPrefixUnaryExpression.ts: FieldModification.[static]count = %3
+      %4 = @expression/PostfixAndPrefixUnaryExpression.ts: FieldModification.[static]count
+      return %4
+  }
+}
+class LocalModification {
+  %instInit(): void {
+    label0:
+      this = this: @expression/PostfixAndPrefixUnaryExpression.ts: LocalModification
+      return
+  }
+
+  %statInit(): void {
+    label0:
+      this = this: @expression/PostfixAndPrefixUnaryExpression.ts: LocalModification
+      return
+  }
+
+  constructor(): @expression/PostfixAndPrefixUnaryExpression.ts: LocalModification {
+    label0:
+      this = this: @expression/PostfixAndPrefixUnaryExpression.ts: LocalModification
+      instanceinvoke this.<@expression/PostfixAndPrefixUnaryExpression.ts: LocalModification.%instInit()>()
+      return this
+  }
+
+  changeLocal(): number {
+    label0:
+      this = this: @expression/PostfixAndPrefixUnaryExpression.ts: LocalModification
+      count = 0
+      count = count + 1
+      count = count + 1
+      count = count - 1
+      count = count - 1
+      return count
+  }
+}
+`;

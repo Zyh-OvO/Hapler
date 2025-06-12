@@ -47,9 +47,8 @@ export class PointerAnalysis extends AbstractAnalysis {
     private config: PointerAnalysisConfig;
 
     constructor(p: Pag, cg: CallGraph, s: Scene, config: PointerAnalysisConfig) {
-        super(s)
+        super(s, cg);
         this.pag = p;
-        this.cg = cg;
         this.ptd = new DiffPTData<NodeID, NodeID, IPtsCollection<NodeID>>(config.ptsCollectionCtor);
         this.pagBuilder = new PagBuilder(this.pag, this.cg, s, config.kLimit, config.analysisScale);
         this.cgBuilder = new CallGraphBuilder(this.cg, s);
@@ -96,7 +95,7 @@ export class PointerAnalysis extends AbstractAnalysis {
         return pta;
     }
 
-    protected init() {
+    protected init(): void {
         logger.warn(`========== Init Pointer Analysis ==========`);
         // start statistics
         this.ptaStat.startStat();
@@ -108,13 +107,13 @@ export class PointerAnalysis extends AbstractAnalysis {
         }
     }
 
-    public start() {
+    public start(): void {
         this.init();
         this.solveConstraint();
         this.postProcess();
     }
 
-    private postProcess() {
+    private postProcess(): void {
         this.ptaStat.endStat();
         this.pagBuilder.doStat();
         this.cg.printStat();
@@ -147,11 +146,11 @@ export class PointerAnalysis extends AbstractAnalysis {
         return [];
     }
 
-    public setEntries(fIds: FuncID[]) {
+    public setEntries(fIds: FuncID[]): void {
         this.entries = fIds;
     }
 
-    private solveConstraint() {
+    private solveConstraint(): void {
         this.worklist = [];
         logger.warn(`========== Pointer Analysis Start ==========`);
         this.initWorklist();
@@ -164,7 +163,7 @@ export class PointerAnalysis extends AbstractAnalysis {
             // do pointer transfer
             this.solveWorklist();
             // process dynamic call
-            if (this.config.analysisScale === PtaAnalysisScale.WholeProgram || this.ptaStat.iterTimes === 1 ) {
+            if (this.config.analysisScale === PtaAnalysisScale.WholeProgram || this.ptaStat.iterTimes === 1) {
                 reanalyzer = this.onTheFlyDynamicCallSolve();
             } else {
                 reanalyzer = false;
@@ -180,6 +179,7 @@ export class PointerAnalysis extends AbstractAnalysis {
      */
     private initWorklist(): boolean {
         let changed: boolean = false;
+        this.addToReanalyze(this.pagBuilder.getRetriggerNodes());
         for (let e of this.pag.getAddrEdges()) {
             this.ptaStat.numProcessedAddr++;
 
@@ -241,10 +241,10 @@ export class PointerAnalysis extends AbstractAnalysis {
         let intraProceduralFieldNodeMap = new Map();
 
         if (nodeValue instanceof Local) {
-            this.pagBuilder.getExportVariableMap(nodeValue).forEach((dst) => {
+            this.pagBuilder.getExportVariableMap(nodeValue).forEach(dst => {
                 let temp = this.pag.getNodesByBaseValue(dst) ?? new Map();
                 intraProceduralFieldNodeMap = this.mergeInstanceFieldMap(instanceFieldNodeMap, temp);
-            })
+            });
         }
 
         instanceFieldNodeMap!.forEach((nodeIDs, cid) => {
@@ -260,25 +260,25 @@ export class PointerAnalysis extends AbstractAnalysis {
 
                 this.handleFieldInEdges(fieldNode, diffPts!);
                 this.handleFieldOutEdges(fieldNode, diffPts!);
-            })
-        })
+            });
+        });
 
         // without cid check, because closure and export is under different cid
-        intraProceduralFieldNodeMap!.forEach((nodeIDs) => {
+        intraProceduralFieldNodeMap!.forEach(nodeIDs => {
             nodeIDs.forEach((nodeID: number) => {
                 // get abstract field node
                 let fieldNode = this.pag.getNode(nodeID) as PagNode;
 
                 this.handleFieldInEdges(fieldNode, diffPts!);
                 this.handleFieldOutEdges(fieldNode, diffPts!);
-            })
-        })
+            });
+        });
 
         return true;
     }
 
     private handleFieldInEdges(fieldNode: PagNode, diffPts: IPtsCollection<number>): void {
-        fieldNode.getIncomingEdge().forEach((edge) => {
+        fieldNode.getIncomingEdge().forEach(edge => {
             if (edge.getKind() !== PagEdgeKind.Write) {
                 return;
             }
@@ -293,19 +293,21 @@ export class PointerAnalysis extends AbstractAnalysis {
                 } else {
                     dstNode = this.pag.getOrClonePagFieldNode(fieldNode, pt);
                 }
-                if (dstNode && this.pag.addPagEdge(srcNode, dstNode!, PagEdgeKind.Copy)) {
-                    this.ptaStat.numRealWrite++;
+                if (!(dstNode && this.pag.addPagEdge(srcNode, dstNode!, PagEdgeKind.Copy))) {
+                    continue;
+                }
 
-                    if (this.ptd.resetElem(srcNode.getID())) {
-                        this.worklist.push(srcNode.getID());
-                    }
+                this.ptaStat.numRealWrite++;
+
+                if (this.ptd.resetElem(srcNode.getID())) {
+                    this.worklist.push(srcNode.getID());
                 }
             }
         });
     }
 
     private handleFieldOutEdges(fieldNode: PagNode, diffPts: IPtsCollection<number>): void {
-        fieldNode.getOutgoingEdges().forEach((edge) => {
+        fieldNode.getOutgoingEdges().forEach(edge => {
             if (edge.getKind() !== PagEdgeKind.Load) {
                 return;
             }
@@ -318,13 +320,15 @@ export class PointerAnalysis extends AbstractAnalysis {
                 } else {
                     srcNode = this.pag.getOrClonePagFieldNode(fieldNode, pt);
                 }
-                if (srcNode && this.pag.addPagEdge(srcNode!, dstNode, PagEdgeKind.Copy)) {
-                    this.ptaStat.numRealLoad++;
+                if (!(srcNode && this.pag.addPagEdge(srcNode!, dstNode, PagEdgeKind.Copy))) {
+                    continue;
+                }
 
-                    // TODO: if field is used before initialzed, newSrc node has no diff pts
-                    if (this.ptd.resetElem(srcNode.getID())) {
-                        this.worklist.push(srcNode.getID());
-                    }
+                this.ptaStat.numRealLoad++;
+
+                // TODO: if field is used before initialzed, newSrc node has no diff pts
+                if (this.ptd.resetElem(srcNode.getID())) {
+                    this.worklist.push(srcNode.getID());
                 }
             }
         });
@@ -343,7 +347,7 @@ export class PointerAnalysis extends AbstractAnalysis {
         return true;
     }
 
-    private handlePt(nodeID: NodeID) {
+    private handlePt(nodeID: NodeID): void {
         let realDiff = this.ptd.calculateDiff(nodeID, nodeID);
 
         if (realDiff.count() !== 0) {
@@ -392,7 +396,7 @@ export class PointerAnalysis extends AbstractAnalysis {
 
             changed = this.processDynCallSite(node, pts, processedCallSites) || changed;
             changed = this.processUnknownCallSite(node, pts) || changed;
-        })
+        });
         this.pagBuilder.resetUpdatedNodes();
         let srcNodes = this.pagBuilder.handleUnprocessedCallSites(processedCallSites);
         changed = this.addToReanalyze(srcNodes) || changed;
@@ -412,13 +416,13 @@ export class PointerAnalysis extends AbstractAnalysis {
         }
 
         logger.info(`[process dynamic callsite] node ${node.getID()}`);
-        dynCallSites.forEach((dynCallsite) => {
+        dynCallSites.forEach(dynCallsite => {
             for (let pt of pts) {
                 let srcNodes = this.pagBuilder.addDynamicCallEdge(dynCallsite, pt, node.getCid());
                 changed = this.addToReanalyze(srcNodes) || changed;
             }
             processedCallSites.add(dynCallsite);
-        })
+        });
 
         return changed;
     }
@@ -433,12 +437,12 @@ export class PointerAnalysis extends AbstractAnalysis {
         }
 
         logger.info(`[process unknown callsite] node ${node.getID()}`);
-        unknownCallSites.forEach((unknownCallSite) => {
+        unknownCallSites.forEach(unknownCallSite => {
             for (let pt of pts) {
                 let srcNodes = this.pagBuilder.addDynamicCallEdge(unknownCallSite, pt, node.getCid());
                 changed = this.addToReanalyze(srcNodes) || changed;
             }
-        })
+        });
 
         return changed;
     }
@@ -520,7 +524,7 @@ export class PointerAnalysis extends AbstractAnalysis {
         processedNodes.forEach(nodeID => {
             let valueNode = this.pag.getNode(nodeID) as PagNode;
             relatedAllNodes.add(valueNode.getValue());
-        })
+        });
 
         return relatedAllNodes;
     }
@@ -537,7 +541,7 @@ export class PointerAnalysis extends AbstractAnalysis {
     private addIncomingEdgesToWorkList(valueNode: PagNode, workListNodes: NodeID[], processedNodes: Set<NodeID>): void {
         let inCopyEdges = valueNode.getIncomingCopyEdges();
         let inThisEdges = valueNode.getIncomingThisEdges();
-        let combinedEdges = new Set([...inCopyEdges ?? [], ...inThisEdges ?? []]);
+        let combinedEdges = new Set([...(inCopyEdges ?? []), ...(inThisEdges ?? [])]);
         if (combinedEdges) {
             combinedEdges.forEach(edge => {
                 let srcID = edge.getSrcID();
@@ -551,7 +555,7 @@ export class PointerAnalysis extends AbstractAnalysis {
     private addOutgoingEdgesToWorkList(valueNode: PagNode, workListNodes: NodeID[], processedNodes: Set<NodeID>): void {
         let outCopyEdges = valueNode.getOutgoingCopyEdges();
         let outThisEdges = valueNode.getOutgoingThisEdges();
-        let combinedEdges = new Set([...outCopyEdges ?? [], ...outThisEdges ?? []]);
+        let combinedEdges = new Set([...(outCopyEdges ?? []), ...(outThisEdges ?? [])]);
         if (combinedEdges) {
             combinedEdges.forEach(edge => {
                 let dstID = edge.getDstID();
@@ -597,7 +601,7 @@ export class PointerAnalysis extends AbstractAnalysis {
             }
         }
 
-        // If find pts to original type, 
+        // If find pts to original type,
         // need add original type back since it is a correct type
         let diffSet = this.typeDiffMap.get(value);
         if (diffSet && findSameType) {
@@ -627,12 +631,10 @@ export class PointerAnalysis extends AbstractAnalysis {
 
     private dumpUnhandledFunctions(): void {
         const filePath = path.join(this.config.outputDirectory, 'PtaUnhandledFunctionList.txt');
-        fs.access(filePath, fs.constants.F_OK, (err) => {
+        fs.access(filePath, fs.constants.F_OK, err => {
             if (!err) {
-                fs.truncate(filePath, 0, (err) => {
-                    if (err) {
-                        logger.error('Error to truncate file ', err);
-                    }
+                fs.truncate(filePath, 0, err => {
+                    err && logger.error('Error to truncate file ', err);
                 });
             }
 
@@ -649,7 +651,7 @@ export class PointerAnalysis extends AbstractAnalysis {
                 }
             });
 
-            fs.writeFile(filePath, updatedContent, 'utf8', (err) => {
+            fs.writeFile(filePath, updatedContent, 'utf8', err => {
                 if (err) {
                     logger.error('Error to write file', err);
                 }
