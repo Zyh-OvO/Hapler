@@ -10,6 +10,7 @@ export class ArkBuilder {
     constructor(mirProj: MirProj) {
         this.mirProj = mirProj;
         this.scene = new Scene();
+        this.scene["projectName"] = UNKNOWN_PROJECT_NAME;
     }
 
     getProjectName(): string {

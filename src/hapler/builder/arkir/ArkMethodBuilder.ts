@@ -1,5 +1,5 @@
 import { Local } from "../../../core/base/Local";
-import { ArkThisRef } from "../../../core/base/Ref";
+import { ArkParameterRef, ArkThisRef } from "../../../core/base/Ref";
 import { ArkAssignStmt } from "../../../core/base/Stmt";
 import { Trap } from "../../../core/base/Trap";
 import { AnyType, ArrayType, ClassType, UnknownType } from "../../../core/base/Type";
@@ -43,6 +43,7 @@ export class ArkMethodBuilder {
         this.mirFunc = mirFunc;
         this.arkMethod = new ArkMethod();
         this.arkMethod.setBody(new ArkBody(new Set(), new Cfg(), undefined, mirFunc.traps.length > 0 ? [] : undefined));
+        this.arkMethod["body"]!["cfg"]["declaringMethod"] = this.arkMethod;
         let classSig = this.getClassSignature();
         // set declaring class
         if (arkClassBuilder) {
@@ -136,8 +137,22 @@ export class ArkMethodBuilder {
             let arkBlock = arkBlockBuilder.build();
             arkBlock.setId(index);
             if (index === 0) {
+                for (let i = 3; i < this.mirFunc.args.length; i++) {
+                    let arg = this.mirFunc.args[i];
+                    if (arg instanceof MirVar) {
+                        let local = this.getOrInit(arg);
+                        let argStmt = new ArkAssignStmt(local, new ArkParameterRef(i - 3, UnknownType.getInstance()));
+                        arkBlock.addStmt(argStmt);
+                    } else if (arg instanceof MirContext && arg.symbol === MirContextSymbol.RestArgs) {
+                        // let restLocal = this.getOrInit(arg);
+                        // let restArrayType = new ArrayType(AnyType.getInstance(), 1);
+                        // restLocal.setType(restArrayType);
+                        // let restStmt = new ArkAssignStmt(restLocal, new ArkThisRef(restArrayType));
+                        // arkBlock.addHead(restStmt);
+                    }
+                }
                 let headThis = new ArkAssignStmt(this.getOrInit(this.mirFunc.getOrInitCtx(MirContextSymbol.This)), new ArkThisRef(new ClassType(this.getClassSignature())));
-                arkBlock.addHead(headThis);
+                arkBlock.addStmt(headThis);
                 this.arkMethod.getBody()?.getCfg().setStartingStmt(headThis);
             }
             this.mirBlock2ArkBlock.set(block, arkBlock);

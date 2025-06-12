@@ -140,12 +140,12 @@ export class ArkStmtBuilder {
 
     makeArg(mirStmt: MirStmt): Value {
         let argExp = this.expr(mirStmt);
-        // if (argExp instanceof Local) {
-        //     return argExp;
-        // }
-        // let local = this.makeLocal(argExp);
-        // return local;
-        return argExp;
+        if (argExp instanceof Local) {
+            return argExp;
+        }
+        let local = this.makeLocal(argExp);
+        return local;
+        // return argExp;
     }
 
     caseCall(mirCall: MirCall): AbstractInvokeExpr {

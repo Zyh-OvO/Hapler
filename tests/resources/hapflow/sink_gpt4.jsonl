@@ -1,0 +1,632 @@
+[
+    {
+        "api_name": "shareIntent",
+        "module": "default.hms.ets.api.@hms.ai.insightIntent",
+        "class": "",
+        "namespace": "insightIntent",
+        "type": "Sink",
+        "reason": "该 API 用于执行分享操作，可能涉及发送数据或执行敏感操作，因此属于 Sink。",
+        "raw_response": "类型: Sink  \n原因: 该 API 用于执行分享操作，可能涉及发送数据或执行敏感操作，因此属于 Sink。",
+        "valid": "1"
+    },
+    {
+        "api_name": "setPostback",
+        "module": "default.hms.ets.api.@hms.core.appgalleryservice.attributionTestManager",
+        "class": "",
+        "namespace": "attributionTestManager",
+        "type": "Sink",
+        "reason": "设置归因回传信息，可能导致数据外发。",
+        "raw_response": "类型: Sink  \n原因: 设置归因回传信息，可能导致数据外发。",
+        "valid": "1"
+    },
+    {
+        "api_name": "call",
+        "module": "default.hms.ets.api.@hms.core.deviceCloudGateway.cloudFunction",
+        "class": "",
+        "namespace": "cloudFunction",
+        "type": "Sink",
+        "reason": "调用云端函数，可能执行敏感操作",
+        "raw_response": "类型: Sink  \n原因: 调用云端函数，可能执行敏感操作",
+        "valid": "1"
+    },
+    {
+        "api_name": "savePlayerRole",
+        "module": "default.hms.ets.api.@hms.core.gameservice.gameplayer",
+        "class": "",
+        "namespace": "gamePlayer",
+        "type": "Sink",
+        "reason": "接收并存储用户角色数据，属于敏感操作执行点。",
+        "raw_response": "类型: Sink  \n原因: 接收并存储用户角色数据，属于敏感操作执行点。",
+        "valid": "1"
+    },
+    {
+        "api_name": "saveData",
+        "module": "default.hms.ets.api.@hms.health.store",
+        "class": "",
+        "namespace": "healthStore",
+        "type": "Sink",
+        "reason": "将数据写入健康数据存储，属于敏感操作。",
+        "raw_response": "类型: Sink  \n原因: 将数据写入健康数据存储，属于敏感操作。",
+        "valid": "1"
+    },
+    {
+        "api_name": "signWithAuthKey",
+        "module": "default.hms.ets.api.@hms.security.soter",
+        "class": "",
+        "namespace": "soter",
+        "type": "Sink",
+        "reason": "使用敏感认证密钥进行签名操作，属于敏感行为。",
+        "raw_response": "类型: Sink  \n原因: 使用敏感认证密钥进行签名操作，属于敏感行为。",
+        "valid": "1"
+    },
+    {
+        "api_name": "sendMsg",
+        "module": "default.openharmony.ets.api.@internal.full.featureability",
+        "class": "FeatureAbility",
+        "namespace": "",
+        "type": "Sink",
+        "reason": "发送消息通常是敏感操作，涉及将数据发送到外部或其他系统，可能影响系统安全或用户隐私。",
+        "raw_response": "类型: Sink  \n原因: 发送消息通常是敏感操作，涉及将数据发送到外部或其他系统，可能影响系统安全或用户隐私。",
+        "valid": "1"
+    },
+    {
+        "api_name": "dirxml",
+        "module": "default.openharmony.ets.api.@internal.full.global",
+        "class": "console",
+        "namespace": "",
+        "type": "Sink",
+        "reason": "控制台输出操作，可能泄露敏感信息。",
+        "raw_response": "类型: Sink  \n原因: 控制台输出操作，可能泄露敏感信息。",
+        "valid": "1"
+    },
+    {
+        "api_name": "error",
+        "module": "default.openharmony.ets.api.@internal.full.global",
+        "class": "console",
+        "namespace": "",
+        "type": "Sink",
+        "reason": "控制台信息输出，可能泄露敏感数据",
+        "raw_response": "类型: Sink  \n原因: 控制台信息输出，可能泄露敏感数据",
+        "valid": "1"
+    },
+    {
+        "api_name": "group",
+        "module": "default.openharmony.ets.api.@internal.full.global",
+        "class": "console",
+        "namespace": "",
+        "type": "Sink",
+        "reason": "控制台信息输出，可能泄露敏感数据。",
+        "raw_response": "类型: Sink  \n原因: 控制台信息输出，可能泄露敏感数据。",
+        "valid": "1"
+    },
+    {
+        "api_name": "log",
+        "module": "default.openharmony.ets.api.@internal.full.global",
+        "class": "console",
+        "namespace": "",
+        "type": "Sink",
+        "reason": "该 API 用于输出日志信息，属于敏感操作的执行点。",
+        "raw_response": "类型: Sink  \n原因: 该 API 用于输出日志信息，属于敏感操作的执行点。",
+        "valid": "1"
+    },
+    {
+        "api_name": "traceHybridStack",
+        "module": "default.openharmony.ets.api.@internal.full.global",
+        "class": "console",
+        "namespace": "",
+        "type": "Sink",
+        "reason": "控制台信息定义可能涉及日志输出，属于敏感操作。",
+        "raw_response": "类型: Sink  \n原因: 控制台信息定义可能涉及日志输出，属于敏感操作。",
+        "valid": "1"
+    },
+    {
+        "api_name": "count",
+        "module": "default.openharmony.ets.api.@internal.full.index",
+        "class": "console",
+        "namespace": "",
+        "type": "Sink",
+        "reason": "控制台信息输出，可能泄露敏感数据",
+        "raw_response": "类型: Sink  \n原因: 控制台信息输出，可能泄露敏感数据",
+        "valid": "1"
+    },
+    {
+        "api_name": "dir",
+        "module": "default.openharmony.ets.api.@internal.full.index",
+        "class": "console",
+        "namespace": "",
+        "type": "Sink",
+        "reason": "控制台信息输出，可能导致信息泄露。",
+        "raw_response": "类型: Sink  \n原因: 控制台信息输出，可能导致信息泄露。",
+        "valid": "1"
+    },
+    {
+        "api_name": "log",
+        "module": "default.openharmony.ets.api.@internal.full.index",
+        "class": "console",
+        "namespace": "",
+        "type": "Sink",
+        "reason": "该 API 用于记录日志信息，属于敏感操作的执行点。",
+        "raw_response": "类型: Sink  \n原因: 该 API 用于记录日志信息，属于敏感操作的执行点。",
+        "valid": "1"
+    },
+    {
+        "api_name": "sendMsg",
+        "module": "default.openharmony.ets.api.@internal.full.index",
+        "class": "FeatureAbility",
+        "namespace": "",
+        "type": "Sink",
+        "reason": "该API涉及发送消息，通常会与网络操作或外部通讯相关，属于敏感操作点。",
+        "raw_response": "类型: Sink  \n原因: 该API涉及发送消息，通常会与网络操作或外部通讯相关，属于敏感操作点。",
+        "valid": "1"
+    },
+    {
+        "api_name": "trace",
+        "module": "default.openharmony.ets.api.@internal.full.index",
+        "class": "console",
+        "namespace": "",
+        "type": "Sink",
+        "reason": "控制台信息输出，可能泄露敏感数据",
+        "raw_response": "类型: Sink  \n原因: 控制台信息输出，可能泄露敏感数据",
+        "valid": "1"
+    },
+    {
+        "api_name": "sendAccessibilityEvent",
+        "module": "default.openharmony.ets.api.@ohos.accessibility",
+        "class": "",
+        "namespace": "accessibility",
+        "type": "Sink",
+        "reason": "向辅助功能系统发送事件，可能泄露敏感操作信息。",
+        "raw_response": "类型: Sink  \n原因: 向辅助功能系统发送事件，可能泄露敏感操作信息。",
+        "valid": "1"
+    },
+    {
+        "api_name": "sendEvent",
+        "module": "default.openharmony.ets.api.@ohos.accessibility",
+        "class": "",
+        "namespace": "accessibility",
+        "type": "Sink",
+        "reason": "发送事件通常是执行操作的敏感点，可能影响系统行为或与外部设备/服务交互，因此属于敏感操作。",
+        "raw_response": "类型: Sink  \n原因: 发送事件通常是执行操作的敏感点，可能影响系统行为或与外部设备/服务交互，因此属于敏感操作。",
+        "valid": "1"
+    },
+    {
+        "api_name": "showAd",
+        "module": "default.openharmony.ets.api.@ohos.advertising",
+        "class": "",
+        "namespace": "advertising",
+        "type": "Sink",
+        "reason": "展示广告属于敏感操作，可能泄露用户行为信息。",
+        "raw_response": "类型: Sink  \n原因: 展示广告属于敏感操作，可能泄露用户行为信息。",
+        "valid": "1"
+    },
+    {
+        "api_name": "showAlertDialog",
+        "module": "default.openharmony.ets.api.@ohos.arkui.UIContext",
+        "class": "UIContext",
+        "namespace": "",
+        "type": "Sink",
+        "reason": "触发界面弹窗，可能泄露信息或引导用户操作",
+        "raw_response": "类型: Sink  \n原因: 触发界面弹窗，可能泄露信息或引导用户操作",
+        "valid": "1"
+    },
+    {
+        "api_name": "showToast",
+        "module": "default.openharmony.ets.api.@ohos.arkui.UIContext",
+        "class": "PromptAction",
+        "namespace": "",
+        "type": "Sink",
+        "reason": "用户输入可能通过该 API 展示，涉及信息输出操作。",
+        "raw_response": "类型: Sink  \n原因: 用户输入可能通过该 API 展示，涉及信息输出操作。",
+        "valid": "1"
+    },
+    {
+        "api_name": "sppWrite",
+        "module": "default.openharmony.ets.api.@ohos.bluetooth",
+        "class": "",
+        "namespace": "bluetooth",
+        "type": "Sink",
+        "reason": "数据通过 socket 写出，属于敏感操作输出点。",
+        "raw_response": "类型: Sink  \n原因: 数据通过 socket 写出，属于敏感操作输出点。",
+        "valid": "1"
+    },
+    {
+        "api_name": "startAdvertising",
+        "module": "default.openharmony.ets.api.@ohos.bluetooth.ble",
+        "class": "",
+        "namespace": "ble",
+        "type": "Sink",
+        "reason": "启动 BLE 广播，可能泄露设备信息或被用于信息投放",
+        "raw_response": "类型: Sink  \n原因: 启动 BLE 广播，可能泄露设备信息或被用于信息投放",
+        "valid": "1"
+    },
+    {
+        "api_name": "sppWrite",
+        "module": "default.openharmony.ets.api.@ohos.bluetooth.socket",
+        "class": "",
+        "namespace": "socket",
+        "type": "Sink",
+        "reason": "该 API 执行通过套接字发送数据操作，属于敏感操作。",
+        "raw_response": "类型: Sink  \n原因: 该 API 执行通过套接字发送数据操作，属于敏感操作。",
+        "valid": "1"
+    },
+    {
+        "api_name": "sppWrite",
+        "module": "default.openharmony.ets.api.@ohos.bluetoothManager",
+        "class": "",
+        "namespace": "bluetoothManager",
+        "type": "Sink",
+        "reason": "该 API 执行通过套接字写入数据的操作，属于敏感操作，用于将数据发送到网络。",
+        "raw_response": "类型: Sink  \n原因: 该 API 执行通过套接字写入数据的操作，属于敏感操作，用于将数据发送到网络。",
+        "valid": "1"
+    },
+    {
+        "api_name": "publish",
+        "module": "default.openharmony.ets.api.@ohos.commonEvent",
+        "class": "",
+        "namespace": "commonEvent",
+        "type": "Sink",
+        "reason": "该 API 用于发布事件，可能涉及触发系统或应用内的敏感操作，如日志记录、系统状态变化等，属于敏感操作的执行点。",
+        "raw_response": "类型: Sink  \n原因: 该 API 用于发布事件，可能涉及触发系统或应用内的敏感操作，如日志记录、系统状态变化等，属于敏感操作的执行点。",
+        "valid": "1"
+    },
+    {
+        "api_name": "publish",
+        "module": "default.openharmony.ets.api.@ohos.commonEventManager",
+        "class": "",
+        "namespace": "commonEventManager",
+        "type": "Sink",
+        "reason": "该 API 触发了事件发布操作，属于敏感操作，可能导致泄漏或执行未经验证的数据。",
+        "raw_response": "类型: Sink  \n原因: 该 API 触发了事件发布操作，属于敏感操作，可能导致泄漏或执行未经验证的数据。",
+        "valid": "1"
+    },
+    {
+        "api_name": "write",
+        "module": "default.openharmony.ets.api.@ohos.connectedTag",
+        "class": "",
+        "namespace": "connectedTag",
+        "type": "Sink",
+        "reason": "将数据写入NFC标签，属于敏感输出操作。",
+        "raw_response": "类型: Sink  \n原因: 将数据写入NFC标签，属于敏感输出操作。",
+        "valid": "1"
+    },
+    {
+        "api_name": "writeNdefTag",
+        "module": "default.openharmony.ets.api.@ohos.connectedTag",
+        "class": "",
+        "namespace": "connectedTag",
+        "type": "Sink",
+        "reason": "写入 NDEF 标签是一个敏感操作，属于数据输出行为。",
+        "raw_response": "类型: Sink  \n原因: 写入 NDEF 标签是一个敏感操作，属于数据输出行为。",
+        "valid": "1"
+    },
+    {
+        "api_name": "insertData",
+        "module": "default.openharmony.ets.api.@ohos.data.unifiedDataChannel",
+        "class": "",
+        "namespace": "unifiedDataChannel",
+        "type": "Sink",
+        "reason": "将数据写入统一数据通道，属于敏感操作点",
+        "raw_response": "类型: Sink  \n原因: 将数据写入统一数据通道，属于敏感操作点",
+        "valid": "1"
+    },
+    {
+        "api_name": "emit",
+        "module": "default.openharmony.ets.api.@ohos.events.emitter",
+        "class": "",
+        "namespace": "emitter",
+        "type": "Sink",
+        "reason": "将数据发送到事件队列，可能触发敏感操作。",
+        "raw_response": "类型: Sink  \n原因: 将数据发送到事件队列，可能触发敏感操作。",
+        "valid": "1"
+    },
+    {
+        "api_name": "sendCommand",
+        "module": "default.openharmony.ets.api.@ohos.geoLocationManager",
+        "class": "",
+        "namespace": "geoLocationManager",
+        "type": "Sink",
+        "reason": "该 API 用于向位置子系统发送扩展命令，可能涉及敏感操作，如定位数据的处理或发布。",
+        "raw_response": "类型: Sink  \n原因: 该 API 用于向位置子系统发送扩展命令，可能涉及敏感操作，如定位数据的处理或发布。",
+        "valid": "1"
+    },
+    {
+        "api_name": "sendCommand",
+        "module": "default.openharmony.ets.api.@ohos.geolocation",
+        "class": "",
+        "namespace": "geolocation",
+        "type": "Sink",
+        "reason": "执行发送命令操作，可能会影响系统行为或敏感数据传输，是敏感操作点。",
+        "raw_response": "类型: Sink  \n原因: 执行发送命令操作，可能会影响系统行为或敏感数据传输，是敏感操作点。",
+        "valid": "1"
+    },
+    {
+        "api_name": "write",
+        "module": "default.openharmony.ets.api.@ohos.hiAppEvent",
+        "class": "",
+        "namespace": "hiAppEvent",
+        "type": "Sink",
+        "reason": "写入应用事件涉及记录或处理事件数据，可能触发敏感操作，如日志写入或其他内部处理，属于敏感操作的执行点。",
+        "raw_response": "类型: Sink  \n原因: 写入应用事件涉及记录或处理事件数据，可能触发敏感操作，如日志写入或其他内部处理，属于敏感操作的执行点。",
+        "valid": "1"
+    },
+    {
+        "api_name": "tracepoint",
+        "module": "default.openharmony.ets.api.@ohos.hiTraceChain",
+        "class": "",
+        "namespace": "hiTraceChain",
+        "type": "Sink",
+        "reason": "该 API 用于打印信息，属于敏感操作，可能泄露日志信息，符合 Sink 的定义。",
+        "raw_response": "类型: Sink  \n原因: 该 API 用于打印信息，属于敏感操作，可能泄露日志信息，符合 Sink 的定义。",
+        "valid": "1"
+    },
+    {
+        "api_name": "debug",
+        "module": "default.openharmony.ets.api.@ohos.hilog",
+        "class": "",
+        "namespace": "hilog",
+        "type": "Sink",
+        "reason": "输出调试日志属于敏感操作，可能泄露敏感信息。",
+        "raw_response": "类型: Sink  \n原因: 输出调试日志属于敏感操作，可能泄露敏感信息。",
+        "valid": "1"
+    },
+    {
+        "api_name": "error",
+        "module": "default.openharmony.ets.api.@ohos.hilog",
+        "class": "",
+        "namespace": "hilog",
+        "type": "Sink",
+        "reason": "该 API 用于输出错误级别日志，属于敏感操作，处理数据并输出。",
+        "raw_response": "类型: Sink  \n原因: 该 API 用于输出错误级别日志，属于敏感操作，处理数据并输出。",
+        "valid": "1"
+    },
+    {
+        "api_name": "fatal",
+        "module": "default.openharmony.ets.api.@ohos.hilog",
+        "class": "",
+        "namespace": "hilog",
+        "type": "Sink",
+        "reason": "输出日志，可能泄露敏感信息",
+        "raw_response": "类型: Sink  \n原因: 输出日志，可能泄露敏感信息",
+        "valid": "1"
+    },
+    {
+        "api_name": "info",
+        "module": "default.openharmony.ets.api.@ohos.hilog",
+        "class": "",
+        "namespace": "hilog",
+        "type": "Sink",
+        "reason": "该 API 输出日志，属于敏感操作，可能泄露信息或用于调试，属于 Sink。",
+        "raw_response": "类型: Sink  \n原因: 该 API 输出日志，属于敏感操作，可能泄露信息或用于调试，属于 Sink。",
+        "valid": "1"
+    },
+    {
+        "api_name": "warn",
+        "module": "default.openharmony.ets.api.@ohos.hilog",
+        "class": "",
+        "namespace": "hilog",
+        "type": "Sink",
+        "reason": "该 API 用于输出警告级别的日志，属于敏感操作。",
+        "raw_response": "类型: Sink  \n原因: 该 API 用于输出警告级别的日志，属于敏感操作。",
+        "valid": "1"
+    },
+    {
+        "api_name": "setEventParam",
+        "module": "default.openharmony.ets.api.@ohos.hiviewdfx.hiAppEvent",
+        "class": "",
+        "namespace": "hiAppEvent",
+        "type": "Sink",
+        "reason": "向系统事件注入数据，可能引发敏感操作或影响系统行为。",
+        "raw_response": "类型: Sink  \n原因: 向系统事件注入数据，可能引发敏感操作或影响系统行为。",
+        "valid": "1"
+    },
+    {
+        "api_name": "write",
+        "module": "default.openharmony.ets.api.@ohos.hiviewdfx.hiAppEvent",
+        "class": "",
+        "namespace": "hiAppEvent",
+        "type": "Sink",
+        "reason": "该 API 通过写入应用事件属于执行敏感操作，因此属于 Sink，可能涉及到系统行为或外部通信。",
+        "raw_response": "类型: Sink  \n原因: 该 API 通过写入应用事件属于执行敏感操作，因此属于 Sink，可能涉及到系统行为或外部通信。",
+        "valid": "1"
+    },
+    {
+        "api_name": "publish",
+        "module": "default.openharmony.ets.api.@ohos.notification",
+        "class": "",
+        "namespace": "notification",
+        "type": "Sink",
+        "reason": "向系统发布通知，属于敏感输出操作。",
+        "raw_response": "类型: Sink  \n原因: 向系统发布通知，属于敏感输出操作。",
+        "valid": "1"
+    },
+    {
+        "api_name": "publish",
+        "module": "default.openharmony.ets.api.@ohos.notificationManager",
+        "class": "",
+        "namespace": "notificationManager",
+        "type": "Sink",
+        "reason": "发布通知属于应用内的敏感操作，可能涉及到数据泄露或用户隐私信息展示。",
+        "raw_response": "类型: Sink  \n原因: 发布通知属于应用内的敏感操作，可能涉及到数据泄露或用户隐私信息展示。",
+        "valid": "1"
+    },
+    {
+        "api_name": "push",
+        "module": "default.openharmony.ets.api.@ohos.pluginComponent",
+        "class": "",
+        "namespace": "pluginComponentManager",
+        "type": "Sink",
+        "reason": "向插件推送数据，可能引发敏感操作执行。",
+        "raw_response": "类型: Sink  \n原因: 向插件推送数据，可能引发敏感操作执行。",
+        "valid": "1"
+    },
+    {
+        "api_name": "print",
+        "module": "default.openharmony.ets.api.@ohos.print",
+        "class": "",
+        "namespace": "print",
+        "type": "Sink",
+        "reason": "涉及打印任务，属于敏感输出操作。",
+        "raw_response": "类型: Sink  \n原因: 涉及打印任务，属于敏感输出操作。",
+        "valid": "1"
+    },
+    {
+        "api_name": "showToast",
+        "module": "default.openharmony.ets.api.@ohos.prompt",
+        "class": "",
+        "namespace": "prompt",
+        "type": "Sink",
+        "reason": "将信息展示给用户，属于潜在的信息泄露点。",
+        "raw_response": "类型: Sink  \n原因: 将信息展示给用户，属于潜在的信息泄露点。",
+        "valid": "1"
+    },
+    {
+        "api_name": "showToast",
+        "module": "default.openharmony.ets.api.@ohos.promptAction",
+        "class": "",
+        "namespace": "promptAction",
+        "type": "Sink",
+        "reason": "该 API 用于展示通知文本，属于信息输出行为。",
+        "raw_response": "类型: Sink  \n原因: 该 API 用于展示通知文本，属于信息输出行为。",
+        "valid": "1"
+    },
+    {
+        "api_name": "publishReminder",
+        "module": "default.openharmony.ets.api.@ohos.reminderAgent",
+        "class": "",
+        "namespace": "reminderAgent",
+        "type": "Sink",
+        "reason": "发布提醒属于一个敏感操作，可能涉及系统提醒或通知，属于执行敏感任务的操作点。",
+        "raw_response": "类型: Sink  \n原因: 发布提醒属于一个敏感操作，可能涉及系统提醒或通知，属于执行敏感任务的操作点。",
+        "valid": "1"
+    },
+    {
+        "api_name": "publishReminder",
+        "module": "default.openharmony.ets.api.@ohos.reminderAgentManager",
+        "class": "",
+        "namespace": "reminderAgentManager",
+        "type": "Sink",
+        "reason": "该API用于发布提醒，可能涉及到系统敏感操作，如定时任务的执行。",
+        "raw_response": "类型: Sink  \n原因: 该API用于发布提醒，可能涉及到系统敏感操作，如定时任务的执行。",
+        "valid": "1"
+    },
+    {
+        "api_name": "upload",
+        "module": "default.openharmony.ets.api.@ohos.request",
+        "class": "",
+        "namespace": "request",
+        "type": "Sink",
+        "reason": "上传任务涉及将数据发送到网络，属于敏感操作。",
+        "raw_response": "类型: Sink  \n原因: 上传任务涉及将数据发送到网络，属于敏感操作。",
+        "valid": "1"
+    },
+    {
+        "api_name": "uploadFile",
+        "module": "default.openharmony.ets.api.@ohos.request",
+        "class": "",
+        "namespace": "request",
+        "type": "Sink",
+        "reason": "涉及将数据上传，属于敏感操作执行点。",
+        "raw_response": "类型: Sink  \n原因: 涉及将数据上传，属于敏感操作执行点。",
+        "valid": "1"
+    },
+    {
+        "api_name": "sendMessage",
+        "module": "default.openharmony.ets.api.@ohos.telephony.sms",
+        "class": "",
+        "namespace": "sms",
+        "type": "Sink",
+        "reason": "该 API 执行的是发送短信操作，属于敏感操作，接收和发送数据可以影响系统的行为和信息泄露。",
+        "raw_response": "类型: Sink  \n原因: 该 API 执行的是发送短信操作，属于敏感操作，接收和发送数据可以影响系统的行为和信息泄露。",
+        "valid": "1"
+    },
+    {
+        "api_name": "sendShortMessage",
+        "module": "default.openharmony.ets.api.@ohos.telephony.sms",
+        "class": "",
+        "namespace": "sms",
+        "type": "Sink",
+        "reason": "该 API 发送 SMS 消息，属于敏感操作，需要谨慎处理数据，防止泄露或执行不安全的命令。",
+        "raw_response": "类型: Sink  \n原因: 该 API 发送 SMS 消息，属于敏感操作，需要谨慎处理数据，防止泄露或执行不安全的命令。",
+        "valid": "1"
+    },
+    {
+        "api_name": "bulkTransfer",
+        "module": "default.openharmony.ets.api.@ohos.usbManager",
+        "class": "",
+        "namespace": "usbManager",
+        "type": "Sink",
+        "reason": "向外部设备传输数据，属于敏感操作点。",
+        "raw_response": "类型: Sink  \n原因: 向外部设备传输数据，属于敏感操作点。",
+        "valid": "1"
+    },
+    {
+        "api_name": "controlTransfer",
+        "module": "default.openharmony.ets.api.@ohos.usbManager",
+        "class": "",
+        "namespace": "usbManager",
+        "type": "Sink",
+        "reason": "向USB设备发送控制命令，可能导致敏感操作执行。",
+        "raw_response": "类型: Sink  \n原因: 向USB设备发送控制命令，可能导致敏感操作执行。",
+        "valid": "1"
+    },
+    {
+        "api_name": "printf",
+        "module": "default.openharmony.ets.api.@ohos.util",
+        "class": "",
+        "namespace": "util",
+        "type": "Sink",
+        "reason": "`printf` 用于将数据格式化输出，属于敏感操作，可能泄露信息或导致信息暴露。",
+        "raw_response": "类型: Sink  \n原因: `printf` 用于将数据格式化输出，属于敏感操作，可能泄露信息或导致信息暴露。",
+        "valid": "1"
+    },
+    {
+        "api_name": "fetch",
+        "module": "default.openharmony.ets.api.@system.fetch",
+        "class": "default",
+        "namespace": "",
+        "type": "Sink",
+        "reason": "`fetch` 用于通过网络获取数据，属于潜在的敏感操作点，因为获取的数据可能会被直接用于后续的处理、输出或执行。",
+        "raw_response": "类型: Sink  \n原因: `fetch` 用于通过网络获取数据，属于潜在的敏感操作点，因为获取的数据可能会被直接用于后续的处理、输出或执行。",
+        "valid": "1"
+    },
+    {
+        "api_name": "writeArrayBuffer",
+        "module": "default.openharmony.ets.api.@system.file",
+        "class": "default",
+        "namespace": "",
+        "type": "Sink",
+        "reason": "`writeArrayBuffer` 用于将数据写入文件或系统，属于敏感操作，可能引发数据泄露或文件篡改。",
+        "raw_response": "类型: Sink  \n原因: `writeArrayBuffer` 用于将数据写入文件或系统，属于敏感操作，可能引发数据泄露或文件篡改。",
+        "valid": "1"
+    },
+    {
+        "api_name": "writeText",
+        "module": "default.openharmony.ets.api.@system.file",
+        "class": "default",
+        "namespace": "",
+        "type": "Sink",
+        "reason": "该 API 执行文件写入操作，属于敏感输出点。",
+        "raw_response": "类型: Sink  \n原因: 该 API 执行文件写入操作，属于敏感输出点。",
+        "valid": "1"
+    },
+    {
+        "api_name": "show",
+        "module": "default.openharmony.ets.api.@system.notification",
+        "class": "default",
+        "namespace": "",
+        "type": "Sink",
+        "reason": "该 API 触发系统通知，属于敏感输出操作。",
+        "raw_response": "类型: Sink  \n原因: 该 API 触发系统通知，属于敏感输出操作。",
+        "valid": "1"
+    },
+    {
+        "api_name": "upload",
+        "module": "default.openharmony.ets.api.@system.request",
+        "class": "default",
+        "namespace": "",
+        "type": "Sink",
+        "reason": "执行上传操作，可能将数据发送到外部系统。",
+        "raw_response": "类型: Sink  \n原因: 执行上传操作，可能将数据发送到外部系统。",
+        "valid": "1"
+    }
+]

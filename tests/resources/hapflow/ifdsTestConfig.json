@@ -1,0 +1,20 @@
+{
+    "targetProjectName": "TaintTest",    
+    "targetProjectDirectory": "/home/haonan/hdd/Data/OHApps250220/openharmony/FormAddMenuDemo",
+
+    "logPath": "out/ArkAnalyzer.log",
+    "logLevel": "INFO",
+    
+    "sdks": [
+    {
+      "name": "ohosSdk",
+      "path": "/home/haonan/hdd/sdk/default/openharmony/ets",
+      "moduleName": ""
+    },
+    {
+      "name": "hmsSdk",
+      "path": "/home/haonan/hdd/sdk/default/hms/ets",
+      "moduleName": ""
+    }
+  ]
+}

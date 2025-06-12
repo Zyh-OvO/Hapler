@@ -1,0 +1,1712 @@
+[
+    {
+        "api_name": "getAAID",
+        "module": "default.hms.ets.api.@hms.core.AAID",
+        "class": "",
+        "namespace": "AAID",
+        "type": "Source",
+        "reason": "AAID（广告ID）通常由设备生成并用于广告跟踪，可能涉及用户的隐私数据，因此被视为潜在的不可信数据来源。",
+        "raw_response": "类型: Source  \n原因: AAID（广告ID）通常由设备生成并用于广告跟踪，可能涉及用户的隐私数据，因此被视为潜在的不可信数据来源。",
+        "valid": "1"
+    },
+    {
+        "api_name": "getMinorsProtectionInfo",
+        "module": "default.hms.ets.api.@hms.core.account.minorsProtection",
+        "class": "",
+        "namespace": "minorsProtection",
+        "type": "Source",
+        "reason": "返回包含未成年保护及年龄段，属于敏感用户信息。",
+        "raw_response": "类型: Source  \n原因: 返回包含未成年保护及年龄段，属于敏感用户信息。",
+        "valid": "1"
+    },
+    {
+        "api_name": "chooseAddress",
+        "module": "default.hms.ets.api.@hms.core.account.shippingAddress",
+        "class": "",
+        "namespace": "shippingAddress",
+        "type": "Source",
+        "reason": "获取用户选择的地址信息，属于不可信输入来源。",
+        "raw_response": "类型: Source  \n原因: 获取用户选择的地址信息，属于不可信输入来源。",
+        "valid": "1"
+    },
+    {
+        "api_name": "getLocalPlayer",
+        "module": "default.hms.ets.api.@hms.core.gameservice.gameplayer",
+        "class": "",
+        "namespace": "gamePlayer",
+        "type": "Source",
+        "reason": "获取本地玩家信息，属于潜在隐私数据来源。",
+        "raw_response": "类型: Source  \n原因: 获取本地玩家信息，属于潜在隐私数据来源。",
+        "valid": "1"
+    },
+    {
+        "api_name": "queryPurchaseRecords",
+        "module": "default.hms.ets.api.@hms.core.iap",
+        "class": "",
+        "namespace": "iap",
+        "type": "Source",
+        "reason": "获取用户的消费记录，属于敏感隐私数据来源。",
+        "raw_response": "类型: Source  \n原因: 获取用户的消费记录，属于敏感隐私数据来源。",
+        "valid": "1"
+    },
+    {
+        "api_name": "queryPurchases",
+        "module": "default.hms.ets.api.@hms.core.iap",
+        "class": "",
+        "namespace": "iap",
+        "type": "Source",
+        "reason": "获取用户购买信息，属于隐私数据来源。",
+        "raw_response": "类型: Source  \n原因: 获取用户购买信息，属于隐私数据来源。",
+        "valid": "1"
+    },
+    {
+        "api_name": "getDrivingRoutes",
+        "module": "default.hms.ets.api.@hms.core.map.navi",
+        "class": "",
+        "namespace": "navi",
+        "type": "Source",
+        "reason": "获取用户可能输入的起点、终点及途经点位置数据",
+        "raw_response": "类型: Source  \n原因: 获取用户可能输入的起点、终点及途经点位置数据",
+        "valid": "1"
+    },
+    {
+        "api_name": "chooseLocation",
+        "module": "default.hms.ets.api.@hms.core.map.sceneMap",
+        "class": "",
+        "namespace": "sceneMap",
+        "type": "Source",
+        "reason": "用户选择的位置信息，属于不可信的输入来源，可能被恶意操控。",
+        "raw_response": "类型: Source  \n原因: 用户选择的位置信息，属于不可信的输入来源，可能被恶意操控。",
+        "valid": "1"
+    },
+    {
+        "api_name": "nearbySearch",
+        "module": "default.hms.ets.api.@hms.core.map.site",
+        "class": "",
+        "namespace": "site",
+        "type": "Source",
+        "reason": "获取附近设备或位置，可能涉及位置信息输入",
+        "raw_response": "类型: Source  \n原因: 获取附近设备或位置，可能涉及位置信息输入",
+        "valid": "1"
+    },
+    {
+        "api_name": "searchByText",
+        "module": "default.hms.ets.api.@hms.core.map.site",
+        "class": "",
+        "namespace": "site",
+        "type": "类型: Source",
+        "reason": "接收用户的关键词查询可能包含输入关键词，属于不可信数据来源不可信输入。",
+        "raw_response": "类型:类型: Source  \n原因: 用户提供 Source  \n原因: 接收用户的关键词查询可能包含输入关键词，属于不可信数据来源不可信输入。",
+        "valid": "1"
+    },
+    {
+        "api_name": "getToken",
+        "module": "default.hms.ets.api.@hms.core.push.pushService",
+        "class": "",
+        "namespace": "pushService",
+        "type": "Source",
+        "reason": "API 从推送服务获取令牌，可能涉及外部不可信的推送请求，令牌可以视为潜在的敏感信息。",
+        "raw_response": "类型: Source  \n原因: API 从推送服务获取令牌，可能涉及外部不可信的推送请求，令牌可以视为潜在的敏感信息。",
+        "valid": "1"
+    },
+    {
+        "api_name": "start",
+        "module": "default.hms.ets.api.@hms.core.scan.customScan",
+        "class": "",
+        "namespace": "customScan",
+        "type": "Source",
+        "reason": "扫描功能可能采集用户或环境数据，属于不可信输入来源。",
+        "raw_response": "类型: Source  \n原因: 扫描功能可能采集用户或环境数据，属于不可信输入来源。",
+        "valid": "1"
+    },
+    {
+        "api_name": "decode",
+        "module": "default.hms.ets.api.@hms.core.scan.detectBarcode",
+        "class": "",
+        "namespace": "detectBarcode",
+        "type": "Source",
+        "reason": "解码图像中条码，可能包含用户输入的敏感信息。",
+        "raw_response": "类型: Source  \n原因: 解码图像中条码，可能包含用户输入的敏感信息。",
+        "valid": "1"
+    },
+    {
+        "api_name": "decodeImage",
+        "module": "default.hms.ets.api.@hms.core.scan.detectBarcode",
+        "class": "",
+        "namespace": "detectBarcode",
+        "type": "Source",
+        "reason": "图像可能包含用户隐私或敏感信息，如条码或身份信息。",
+        "raw_response": "类型: Source  \n原因: 图像可能包含用户隐私或敏感信息，如条码或身份信息。",
+        "valid": "1"
+    },
+    {
+        "api_name": "startScan",
+        "module": "default.hms.ets.api.@hms.core.scan.scanBarcode",
+        "class": "",
+        "namespace": "scanBarcode",
+        "type": "Source",
+        "reason": "扫码结果可能包含用户或外部输入数据，属于不可信来源。",
+        "raw_response": "类型: Source  \n原因: 扫码结果可能包含用户或外部输入数据，属于不可信来源。",
+        "valid": "1"
+    },
+    {
+        "api_name": "readData",
+        "module": "default.hms.ets.api.@hms.health.store",
+        "class": "",
+        "namespace": "healthStore",
+        "type": "Source",
+        "reason": "健康数据存储的读取请求，可能涉及用户的健康数据，这些数据可以视为潜在的不可信输入源。",
+        "raw_response": "类型: Source  \n原因: 健康数据存储的读取请求，可能涉及用户的健康数据，这些数据可以视为潜在的不可信输入源。",
+        "valid": "1"
+    },
+    {
+        "api_name": "readDataSource",
+        "module": "default.hms.ets.api.@hms.health.store",
+        "class": "",
+        "namespace": "healthStore",
+        "type": "Source",
+        "reason": "该 API 操作的数据来源需要权限，可能涉及从外部（如设备或用户）获取敏感健康数据。",
+        "raw_response": "类型: Source  \n原因: 该 API 操作的数据来源需要权限，可能涉及从外部（如设备或用户）获取敏感健康数据。",
+        "valid": "1"
+    },
+    {
+        "api_name": "getSensorClient",
+        "module": "default.hms.ets.api.@hms.health.wearEngine",
+        "class": "",
+        "namespace": "wearEngine",
+        "type": "Source",
+        "reason": "获取传感器数据，属于潜在隐私信息输入来源。",
+        "raw_response": "类型: Source  \n原因: 获取传感器数据，属于潜在隐私信息输入来源。",
+        "valid": "1"
+    },
+    {
+        "api_name": "getDeviceToken",
+        "module": "default.hms.ets.api.@hms.security.deviceCertificate",
+        "class": "",
+        "namespace": "deviceCertificate",
+        "type": "Source",
+        "reason": "获取设备标识符，属于隐私数据来源。",
+        "raw_response": "类型: Source  \n原因: 获取设备标识符，属于隐私数据来源。",
+        "valid": "1"
+    },
+    {
+        "api_name": "getAnonymousId",
+        "module": "default.hms.ets.api.@hms.security.ifaa",
+        "class": "",
+        "namespace": "ifaa",
+        "type": "Source",
+        "reason": "获取设备标识符，属于隐私数据来源。",
+        "raw_response": "类型: Source  \n原因: 获取设备标识符，属于隐私数据来源。",
+        "valid": "1"
+    },
+    {
+        "api_name": "getVersionSync",
+        "module": "default.hms.ets.api.@hms.security.ifaa",
+        "class": "",
+        "namespace": "ifaa",
+        "type": "Source",
+        "reason": "返回匿名设备标识，属于潜在隐私信息来源。",
+        "raw_response": "类型: Source  \n原因: 返回匿名设备标识，属于潜在隐私信息来源。",
+        "valid": "1"
+    },
+    {
+        "api_name": "preAuth",
+        "module": "default.hms.ets.api.@hms.security.ifaa",
+        "class": "",
+        "namespace": "ifaa",
+        "type": "Source",
+        "reason": "获取认证请求参数，可能含敏感身份信息",
+        "raw_response": "类型: Source  \n原因: 获取认证请求参数，可能含敏感身份信息",
+        "valid": "1"
+    },
+    {
+        "api_name": "queryStatus",
+        "module": "default.hms.ets.api.@hms.security.ifaa",
+        "class": "",
+        "namespace": "ifaa",
+        "type": "Source",
+        "reason": "接收 userToken 属于潜在不可信输入",
+        "raw_response": "类型: Source  \n原因: 接收 userToken 属于潜在不可信输入",
+        "valid": "1"
+    },
+    {
+        "api_name": "queryStatusSync",
+        "module": "default.hms.ets.api.@hms.security.ifaa",
+        "class": "",
+        "namespace": "ifaa",
+        "type": "Source",
+        "reason": "接收用户令牌，属于潜在不可信输入来源",
+        "raw_response": "类型: Source  \n原因: 接收用户令牌，属于潜在不可信输入来源",
+        "valid": "1"
+    },
+    {
+        "api_name": "on",
+        "module": "default.hms.ets.api.@hms.security.securityAudit",
+        "class": "",
+        "namespace": "securityAudit",
+        "type": "Source",
+        "reason": "订阅审计事件，可能获取系统安全相关信息，属不可信来源。",
+        "raw_response": "类型: Source  \n原因: 订阅审计事件，可能获取系统安全相关信息，属不可信来源。",
+        "valid": "1"
+    },
+    {
+        "api_name": "getAuthKeySync",
+        "module": "default.hms.ets.api.@hms.security.soter",
+        "class": "",
+        "namespace": "soter",
+        "type": "Source",
+        "reason": "返回认证密钥，属于敏感信息输入来源。",
+        "raw_response": "类型: Source  \n原因: 返回认证密钥，属于敏感信息输入来源。",
+        "valid": "1"
+    },
+    {
+        "api_name": "findComponents",
+        "module": "default.openharmony.ets.api.@ohos.UiTest",
+        "class": "Driver",
+        "namespace": "",
+        "type": "Source",
+        "reason": "可访问屏幕UI组件，可能泄露用户界面信息。",
+        "raw_response": "类型: Source  \n原因: 可访问屏幕UI组件，可能泄露用户界面信息。",
+        "valid": "1"
+    },
+    {
+        "api_name": "getId",
+        "module": "default.openharmony.ets.api.@ohos.UiTest",
+        "class": "Component",
+        "namespace": "",
+        "type": "Source",
+        "reason": "返回组件ID，可能泄露应用内部标识信息。",
+        "raw_response": "类型: Source  \n原因: 返回组件ID，可能泄露应用内部标识信息。",
+        "valid": "1"
+    },
+    {
+        "api_name": "getText",
+        "module": "default.openharmony.ets.api.@ohos.UiTest",
+        "class": "UiComponent",
+        "namespace": "",
+        "type": "Source",
+        "reason": "可能返回用户在界面组件中输入的文本数据，属于不可信输入来源。",
+        "raw_response": "类型: Source  \n原因: 可能返回用户在界面组件中输入的文本数据，属于不可信输入来源。",
+        "valid": "1"
+    },
+    {
+        "api_name": "getWant",
+        "module": "default.openharmony.ets.api.@ohos.ability.featureAbility",
+        "class": "",
+        "namespace": "featureAbility",
+        "type": "Source",
+        "reason": "获取来源ability传入的数据，属于外部输入来源。",
+        "raw_response": "类型: Source  \n原因: 获取来源ability传入的数据，属于外部输入来源。",
+        "valid": "1"
+    },
+    {
+        "api_name": "acquireAccess",
+        "module": "default.openharmony.ets.api.@ohos.ability.screenLockFileManager",
+        "class": "",
+        "namespace": "screenLockFileManager",
+        "type": "Source",
+        "reason": "该API获取锁屏下调用者的数据访问权限，可能涉及不可信的外部数据。",
+        "raw_response": "类型: Source  \n原因: 该API获取锁屏下调用者的数据访问权限，可能涉及不可信的外部数据。",
+        "valid": "1"
+    },
+    {
+        "api_name": "loadModelFromFd",
+        "module": "default.openharmony.ets.api.@ohos.ai.mindSporeLite",
+        "class": "",
+        "namespace": "mindSporeLite",
+        "type": "Source",
+        "reason": "可能从文件中加载外部模型，存在不可信输入风险",
+        "raw_response": "类型: Source  \n原因: 可能从文件中加载外部模型，存在不可信输入风险",
+        "valid": "1"
+    },
+    {
+        "api_name": "onAcceptWant",
+        "module": "default.openharmony.ets.api.@ohos.app.ability.AbilityStage",
+        "class": "default",
+        "namespace": "",
+        "type": "Source",
+        "reason": "接收用户通过 want 传递的启动参数，属于外部输入来源。",
+        "raw_response": "类型: Source  \n原因: 接收用户通过 want 传递的启动参数，属于外部输入来源。",
+        "valid": "1"
+    },
+    {
+        "api_name": "onCreate",
+        "module": "default.openharmony.ets.api.@ohos.app.ability.UIAbility",
+        "class": "defult",
+        "namespace": "",
+        "type": "Source",
+        "reason": "生命周期函数中含有参数want，是敏感信息",
+        "raw_response": "类型: Source  \n原因: 生命周期函数中含有参数want，是敏感信息",
+        "valid": "1"
+    },
+    {
+        "api_name": "getRunningProcessInformation",
+        "module": "default.openharmony.ets.api.@ohos.app.ability.appManager",
+        "class": "",
+        "namespace": "appManager",
+        "type": "Source",
+        "reason": "获取系统运行进程信息，属于潜在敏感数据来源。",
+        "raw_response": "类型: Source  \n原因: 获取系统运行进程信息，属于潜在敏感数据来源。",
+        "valid": "1"
+    },
+    {
+        "api_name": "getFormsInfo",
+        "module": "default.openharmony.ets.api.@ohos.app.form.formProvider",
+        "class": "",
+        "namespace": "formProvider",
+        "type": "Source",
+        "reason": "获取当前应用内所有卡片信息，可能含用户配置数据，属不可信输入。",
+        "raw_response": "类型: Source  \n原因: 获取当前应用内所有卡片信息，可能含用户配置数据，属不可信输入。",
+        "valid": "1"
+    },
+    {
+        "api_name": "get",
+        "module": "default.openharmony.ets.api.@ohos.arkui.UIContext",
+        "class": "ComponentSnapshot",
+        "namespace": "",
+        "type": "Source",
+        "reason": "获取组件图像快照，可能包含用户界面敏感信息。",
+        "raw_response": "类型: Source  \n原因: 获取组件图像快照，可能包含用户界面敏感信息。",
+        "valid": "1"
+    },
+    {
+        "api_name": "getParams",
+        "module": "default.openharmony.ets.api.@ohos.arkui.UIContext",
+        "class": "Router",
+        "namespace": "",
+        "type": "Source",
+        "reason": "获取路由参数，可能包含用户输入等不可信数据",
+        "raw_response": "类型: Source  \n原因: 获取路由参数，可能包含用户输入等不可信数据",
+        "valid": "1"
+    },
+    {
+        "api_name": "getSync",
+        "module": "default.openharmony.ets.api.@ohos.arkui.UIContext",
+        "class": "ComponentSnapshot",
+        "namespace": "",
+        "type": "Source",
+        "reason": "获取组件图像数据，可能包含用户界面敏感信息",
+        "raw_response": "类型: Source  \n原因: 获取组件图像数据，可能包含用户界面敏感信息",
+        "valid": "1"
+    },
+    {
+        "api_name": "getLocalName",
+        "module": "default.openharmony.ets.api.@ohos.bluetooth",
+        "class": "",
+        "namespace": "bluetooth",
+        "type": "Source",
+        "reason": "设备蓝牙名称属于可能泄露隐私的本地敏感信息。",
+        "raw_response": "类型: Source  \n原因: 设备蓝牙名称属于可能泄露隐私的本地敏感信息。",
+        "valid": "1"
+    },
+    {
+        "api_name": "on",
+        "module": "default.openharmony.ets.api.@ohos.bluetooth",
+        "class": "",
+        "namespace": "bluetooth",
+        "type": "Source",
+        "reason": "该 API 用于订阅远程蓝牙设备的发现事件，返回的设备信息可能来自不可信的外部设备。",
+        "raw_response": "类型: Source  \n原因: 该 API 用于订阅远程蓝牙设备的发现事件，返回的设备信息可能来自不可信的外部设备。",
+        "valid": "1"
+    },
+    {
+        "api_name": "getState",
+        "module": "default.openharmony.ets.api.@ohos.bluetooth.access",
+        "class": "",
+        "namespace": "access",
+        "type": "Source",
+        "reason": "蓝牙状态属于设备隐私信息，来源不可信数据。",
+        "raw_response": "类型: Source  \n原因: 蓝牙状态属于设备隐私信息，来源不可信数据。",
+        "valid": "1"
+    },
+    {
+        "api_name": "on",
+        "module": "default.openharmony.ets.api.@ohos.bluetooth.ble",
+        "class": "",
+        "namespace": "ble",
+        "type": "Source",
+        "reason": "接收蓝牙设备扫描结果，属于外部不可信输入来源。",
+        "raw_response": "类型: Source  \n原因: 接收蓝牙设备扫描结果，属于外部不可信输入来源。",
+        "valid": "1"
+    },
+    {
+        "api_name": "getLocalName",
+        "module": "default.openharmony.ets.api.@ohos.bluetooth.connection",
+        "class": "",
+        "namespace": "connection",
+        "type": "Source",
+        "reason": "获取设备本地蓝牙名称，属于隐私信息来源。",
+        "raw_response": "类型: Source  \n原因: 获取设备本地蓝牙名称，属于隐私信息来源。",
+        "valid": "1"
+    },
+    {
+        "api_name": "getPairState",
+        "module": "default.openharmony.ets.api.@ohos.bluetooth.connection",
+        "class": "",
+        "namespace": "connection",
+        "type": "Source",
+        "reason": "设备配对状态属于潜在的隐私信息",
+        "raw_response": "类型: Source  \n原因: 设备配对状态属于潜在的隐私信息",
+        "valid": "1"
+    },
+    {
+        "api_name": "getRemoteDeviceName",
+        "module": "default.openharmony.ets.api.@ohos.bluetooth.connection",
+        "class": "",
+        "namespace": "connection",
+        "type": "Source",
+        "reason": "获取蓝牙设备名称，属于外部不可信输入。",
+        "raw_response": "类型: Source  \n原因: 获取蓝牙设备名称，属于外部不可信输入。",
+        "valid": "1"
+    },
+    {
+        "api_name": "on",
+        "module": "default.openharmony.ets.api.@ohos.bluetooth.connection",
+        "class": "",
+        "namespace": "connection",
+        "type": "Source",
+        "reason": "该 API 订阅了远程蓝牙设备发现事件，可能涉及不可信的设备信息。",
+        "raw_response": "类型: Source  \n原因: 该 API 订阅了远程蓝牙设备发现事件，可能涉及不可信的设备信息。",
+        "valid": "1"
+    },
+    {
+        "api_name": "sppAccept",
+        "module": "default.openharmony.ets.api.@ohos.bluetooth.socket",
+        "class": "",
+        "namespace": "socket",
+        "type": "Source",
+        "reason": "接收远程设备连接，属于外部不可信输入来源。",
+        "raw_response": "类型: Source  \n原因: 接收远程设备连接，属于外部不可信输入来源。",
+        "valid": "1"
+    },
+    {
+        "api_name": "getRemoteDeviceName",
+        "module": "default.openharmony.ets.api.@ohos.bluetoothManager",
+        "class": "",
+        "namespace": "bluetoothManager",
+        "type": "Source",
+        "reason": "获取蓝牙设备名称，属外部不可信输入",
+        "raw_response": "类型: Source  \n原因: 获取蓝牙设备名称，属外部不可信输入",
+        "valid": "1"
+    },
+    {
+        "api_name": "on",
+        "module": "default.openharmony.ets.api.@ohos.bluetoothManager",
+        "class": "",
+        "namespace": "bluetoothManager",
+        "type": "Source",
+        "reason": "该 API 订阅了一个事件，当从 socket 读取数据时触发，数据来源可能是不可信的外部网络。",
+        "raw_response": "类型: Source  \n原因: 该 API 订阅了一个事件，当从 socket 读取数据时触发，数据来源可能是不可信的外部网络。",
+        "valid": "1"
+    },
+    {
+        "api_name": "subscribe",
+        "module": "default.openharmony.ets.api.@ohos.commonEvent",
+        "class": "",
+        "namespace": "commonEvent",
+        "type": "Source",
+        "reason": "订阅系统公共事件，可能接收用户或系统生成的不可信数据",
+        "raw_response": "类型: Source  \n原因: 订阅系统公共事件，可能接收用户或系统生成的不可信数据",
+        "valid": "1"
+    },
+    {
+        "api_name": "subscribe",
+        "module": "default.openharmony.ets.api.@ohos.commonEventManager",
+        "class": "",
+        "namespace": "commonEventManager",
+        "type": "Source",
+        "reason": "订阅公共事件，可能接收用户生成的不可信数据",
+        "raw_response": "类型: Source  \n原因: 订阅公共事件，可能接收用户生成的不可信数据",
+        "valid": "1"
+    },
+    {
+        "api_name": "readNdefTag",
+        "module": "default.openharmony.ets.api.@ohos.connectedTag",
+        "class": "",
+        "namespace": "connectedTag",
+        "type": "Source",
+        "reason": "读取的 NDEF 数据可能来自外部设备或不可信的输入源，因此可以视为潜在的源头数据。",
+        "raw_response": "类型: Source  \n原因: 读取的 NDEF 数据可能来自外部设备或不可信的输入源，因此可以视为潜在的源头数据。",
+        "valid": "1"
+    },
+    {
+        "api_name": "queryContact",
+        "module": "default.openharmony.ets.api.@ohos.contact",
+        "class": "",
+        "namespace": "contact",
+        "type": "Source",
+        "reason": "该 API 查询联系人信息，输入的 `key` 可能来自用户或外部来源，因此可以视为不可信数据源。",
+        "raw_response": "类型: Source  \n原因: 该 API 查询联系人信息，输入的 `key` 可能来自用户或外部来源，因此可以视为不可信数据源。",
+        "valid": "1"
+    },
+    {
+        "api_name": "queryContacts",
+        "module": "default.openharmony.ets.api.@ohos.contact",
+        "class": "",
+        "namespace": "contact",
+        "type": "Source",
+        "reason": "查询联系人信息通常涉及访问用户的隐私数据，属于不可信的输入来源。",
+        "raw_response": "类型: Source  \n原因: 查询联系人信息通常涉及访问用户的隐私数据，属于不可信的输入来源。",
+        "valid": "1"
+    },
+    {
+        "api_name": "queryContactsByEmail",
+        "module": "default.openharmony.ets.api.@ohos.contact",
+        "class": "",
+        "namespace": "contact",
+        "type": "Source",
+        "reason": "可能通过email参数接收外部用户输入，属不可信来源。",
+        "raw_response": "类型: Source  \n原因: 可能通过email参数接收外部用户输入，属不可信来源。",
+        "valid": "1"
+    },
+    {
+        "api_name": "queryContactsByPhoneNumber",
+        "module": "default.openharmony.ets.api.@ohos.contact",
+        "class": "",
+        "namespace": "contact",
+        "type": "Source",
+        "reason": "该 API 查询的是联系人信息，电话号码是用户提供的输入，属于潜在的不可信数据来源。",
+        "raw_response": "类型: Source  \n原因: 该 API 查询的是联系人信息，电话号码是用户提供的输入，属于潜在的不可信数据来源。",
+        "valid": "1"
+    },
+    {
+        "api_name": "queryGroups",
+        "module": "default.openharmony.ets.api.@ohos.contact",
+        "class": "",
+        "namespace": "contact",
+        "type": "Source",
+        "reason": "返回联系人分组，属于用户隐私信息来源。",
+        "raw_response": "类型: Source  \n原因: 返回联系人分组，属于用户隐私信息来源。",
+        "valid": "1"
+    },
+    {
+        "api_name": "queryHolders",
+        "module": "default.openharmony.ets.api.@ohos.contact",
+        "class": "",
+        "namespace": "contact",
+        "type": "Source",
+        "reason": "获取联系人信息，属于用户隐私数据来源。",
+        "raw_response": "类型: Source  \n原因: 获取联系人信息，属于用户隐私数据来源。",
+        "valid": "1"
+    },
+    {
+        "api_name": "queryKey",
+        "module": "default.openharmony.ets.api.@ohos.contact",
+        "class": "",
+        "namespace": "contact",
+        "type": "Source",
+        "reason": "获取联系人信息，属于敏感用户数据来源。",
+        "raw_response": "类型: Source  \n原因: 获取联系人信息，属于敏感用户数据来源。",
+        "valid": "1"
+    },
+    {
+        "api_name": "selectContact",
+        "module": "default.openharmony.ets.api.@ohos.contact",
+        "class": "",
+        "namespace": "contact",
+        "type": "Source",
+        "reason": "用户选择的联系人信息属于不可信输入来源。",
+        "raw_response": "类型: Source  \n原因: 用户选择的联系人信息属于不可信输入来源。",
+        "valid": "1"
+    },
+    {
+        "api_name": "selectContacts",
+        "module": "default.openharmony.ets.api.@ohos.contact",
+        "class": "",
+        "namespace": "contact",
+        "type": "Source",
+        "reason": "该 API 选择联系人，用户的联系人数据可以视为外部不可信输入。",
+        "raw_response": "类型: Source  \n原因: 该 API 选择联系人，用户的联系人数据可以视为外部不可信输入。",
+        "valid": "1"
+    },
+    {
+        "api_name": "getStorageSync",
+        "module": "default.openharmony.ets.api.@ohos.data.storage",
+        "class": "",
+        "namespace": "storage",
+        "type": "**Source**",
+        "reason": "可能从本地存储中读取用户敏感数据，属于不可信输入来源。",
+        "raw_response": "类型: **Source**  \n原因: 可能从本地存储中读取用户敏感数据，属于不可信输入来源。",
+        "valid": "1"
+    },
+    {
+        "api_name": "getAllDisplay",
+        "module": "default.openharmony.ets.api.@ohos.display",
+        "class": "",
+        "namespace": "display",
+        "type": "Source",
+        "reason": "显示设备信息可能涉及用户隐私数据，如外接显示器使用情况。",
+        "raw_response": "类型: Source  \n原因: 显示设备信息可能涉及用户隐私数据，如外接显示器使用情况。",
+        "valid": "1"
+    },
+    {
+        "api_name": "getAllDisplayPhysicalResolution",
+        "module": "default.openharmony.ets.api.@ohos.display",
+        "class": "",
+        "namespace": "display",
+        "type": "Source",
+        "reason": "获取设备显示分辨率，属于隐私信息来源。",
+        "raw_response": "类型: Source  \n原因: 获取设备显示分辨率，属于隐私信息来源。",
+        "valid": "1"
+    },
+    {
+        "api_name": "getDLPPermissionInfo",
+        "module": "default.openharmony.ets.api.@ohos.dlpPermission",
+        "class": "",
+        "namespace": "dlpPermission",
+        "type": "Source",
+        "reason": "获取DLP文件权限信息，属于敏感隐私数据来源。",
+        "raw_response": "类型: Source  \n原因: 获取DLP文件权限信息，属于敏感隐私数据来源。",
+        "valid": "1"
+    },
+    {
+        "api_name": "getRetentionSandboxList",
+        "module": "default.openharmony.ets.api.@ohos.dlpPermission",
+        "class": "",
+        "namespace": "dlpPermission",
+        "type": "Source",
+        "reason": "获取与应用相关的DLP沙箱信息，属于潜在隐私数据来源。",
+        "raw_response": "类型: Source  \n原因: 获取与应用相关的DLP沙箱信息，属于潜在隐私数据来源。",
+        "valid": "1"
+    },
+    {
+        "api_name": "on",
+        "module": "default.openharmony.ets.api.@ohos.dlpPermission",
+        "class": "",
+        "namespace": "dlpPermission",
+        "type": "Source",
+        "reason": "订阅并接收DLP文件打开事件，可能涉及隐私信息输入。",
+        "raw_response": "类型: Source  \n原因: 订阅并接收DLP文件打开事件，可能涉及隐私信息输入。",
+        "valid": "1"
+    },
+    {
+        "api_name": "queryDevices",
+        "module": "default.openharmony.ets.api.@ohos.driver.deviceManager",
+        "class": "",
+        "namespace": "deviceManager",
+        "type": "Source",
+        "reason": "外部设备信息属于潜在的隐私数据来源",
+        "raw_response": "类型: Source  \n原因: 外部设备信息属于潜在的隐私数据来源",
+        "valid": "1"
+    },
+    {
+        "api_name": "createColorPicker",
+        "module": "default.openharmony.ets.api.@ohos.effectKit",
+        "class": "",
+        "namespace": "effectKit",
+        "type": "Source",
+        "reason": "可从图像中提取颜色，可能包含隐私信息",
+        "raw_response": "类型: Source  \n原因: 可从图像中提取颜色，可能包含隐私信息",
+        "valid": "1"
+    },
+    {
+        "api_name": "getAutoStartApps",
+        "module": "default.openharmony.ets.api.@ohos.enterprise.applicationManager",
+        "class": "",
+        "namespace": "applicationManager",
+        "type": "Source",
+        "reason": "获取系统中自动启动应用的信息，属于潜在的敏感数据来源。",
+        "raw_response": "类型: Source  \n原因: 获取系统中自动启动应用的信息，属于潜在的敏感数据来源。",
+        "valid": "1"
+    },
+    {
+        "api_name": "getDeviceInfo",
+        "module": "default.openharmony.ets.api.@ohos.enterprise.deviceInfo",
+        "class": "",
+        "namespace": "deviceInfo",
+        "type": "Source",
+        "reason": "获取设备信息，属于隐私数据来源。",
+        "raw_response": "类型: Source  \n原因: 获取设备信息，属于隐私数据来源。",
+        "valid": "1"
+    },
+    {
+        "api_name": "getValue",
+        "module": "default.openharmony.ets.api.@ohos.enterprise.deviceSettings",
+        "class": "",
+        "namespace": "deviceSettings",
+        "type": "Source",
+        "reason": "获取设备设置，可能涉及敏感配置信息。",
+        "raw_response": "类型: Source  \n原因: 获取设备设置，可能涉及敏感配置信息。",
+        "valid": "1"
+    },
+    {
+        "api_name": "getFirewallRules",
+        "module": "default.openharmony.ets.api.@ohos.enterprise.networkManager",
+        "class": "",
+        "namespace": "networkManager",
+        "type": "Source",
+        "reason": "返回系统防火墙规则，属于敏感系统信息来源。",
+        "raw_response": "类型: Source  \n原因: 返回系统防火墙规则，属于敏感系统信息来源。",
+        "valid": "1"
+    },
+    {
+        "api_name": "getIpAddressSync",
+        "module": "default.openharmony.ets.api.@ohos.enterprise.networkManager",
+        "class": "",
+        "namespace": "networkManager",
+        "type": "Source",
+        "reason": "获取设备网络信息，可能泄露隐私。",
+        "raw_response": "类型: Source  \n原因: 获取设备网络信息，可能泄露隐私。",
+        "valid": "1"
+    },
+    {
+        "api_name": "getAppClipboardPolicy",
+        "module": "default.openharmony.ets.api.@ohos.enterprise.securityManager",
+        "class": "",
+        "namespace": "securityManager",
+        "type": "Source",
+        "reason": "返回系统中应用的剪贴板策略，可能泄露隐私信息。",
+        "raw_response": "类型: Source  \n原因: 返回系统中应用的剪贴板策略，可能泄露隐私信息。",
+        "valid": "1"
+    },
+    {
+        "api_name": "getPasswordPolicy",
+        "module": "default.openharmony.ets.api.@ohos.enterprise.securityManager",
+        "class": "",
+        "namespace": "securityManager",
+        "type": "Source",
+        "reason": "设备密码策略属于敏感系统信息，可能被用于攻击分析。",
+        "raw_response": "类型: Source  \n原因: 设备密码策略属于敏感系统信息，可能被用于攻击分析。",
+        "valid": "1"
+    },
+    {
+        "api_name": "query",
+        "module": "default.openharmony.ets.api.@ohos.faultLogger",
+        "class": "",
+        "namespace": "FaultLogger",
+        "type": "Source",
+        "reason": "返回系统故障日志，可能包含敏感系统信息",
+        "raw_response": "类型: Source  \n原因: 返回系统故障日志，可能包含敏感系统信息",
+        "valid": "1"
+    },
+    {
+        "api_name": "querySelfFaultLog",
+        "module": "default.openharmony.ets.api.@ohos.faultLogger",
+        "class": "",
+        "namespace": "FaultLogger",
+        "type": "Source",
+        "reason": "返回应用自身故障日志，可能包含敏感信息",
+        "raw_response": "类型: Source  \n原因: 返回应用自身故障日志，可能包含敏感信息",
+        "valid": "1"
+    },
+    {
+        "api_name": "getSecurityLabelSync",
+        "module": "default.openharmony.ets.api.@ohos.file.securityLabel",
+        "class": "",
+        "namespace": "securityLabel",
+        "type": "Source",
+        "reason": "可能获取与文件路径相关的安全标签，属于潜在敏感信息来源。",
+        "raw_response": "类型: Source  \n原因: 可能获取与文件路径相关的安全标签，属于潜在敏感信息来源。",
+        "valid": "1"
+    },
+    {
+        "api_name": "getAddressesFromLocation",
+        "module": "default.openharmony.ets.api.@ohos.geoLocationManager",
+        "class": "",
+        "namespace": "geoLocationManager",
+        "type": "Source",
+        "reason": "从位置获取地址，涉及用户隐私数据。",
+        "raw_response": "类型: Source  \n原因: 从位置获取地址，涉及用户隐私数据。",
+        "valid": "1"
+    },
+    {
+        "api_name": "getCachedGnssLocationsSize",
+        "module": "default.openharmony.ets.api.@ohos.geoLocationManager",
+        "class": "",
+        "namespace": "geoLocationManager",
+        "type": "Source",
+        "reason": "获取GNSS缓存定位，属于隐私数据来源。",
+        "raw_response": "类型: Source  \n原因: 获取GNSS缓存定位，属于隐私数据来源。",
+        "valid": "1"
+    },
+    {
+        "api_name": "getCountryCode",
+        "module": "default.openharmony.ets.api.@ohos.geoLocationManager",
+        "class": "",
+        "namespace": "geoLocationManager",
+        "type": "Source",
+        "reason": "获取设备国家码，属于可能的隐私信息来源。",
+        "raw_response": "类型: Source  \n原因: 获取设备国家码，属于可能的隐私信息来源。",
+        "valid": "1"
+    },
+    {
+        "api_name": "getCurrentLocation",
+        "module": "default.openharmony.ets.api.@ohos.geoLocationManager",
+        "class": "",
+        "namespace": "geoLocationManager",
+        "type": "Source",
+        "reason": "获取当前位置，通常由用户设备提供，属于外部不可信输入来源。",
+        "raw_response": "类型: Source  \n原因: 获取当前位置，通常由用户设备提供，属于外部不可信输入来源。",
+        "valid": "1"
+    },
+    {
+        "api_name": "getLastLocation",
+        "module": "default.openharmony.ets.api.@ohos.geoLocationManager",
+        "class": "",
+        "namespace": "geoLocationManager",
+        "type": "Source",
+        "reason": "获取设备的最后已知位置，可能涉及用户的位置信息，属于不可信的输入来源。",
+        "raw_response": "类型: Source  \n原因: 获取设备的最后已知位置，可能涉及用户的位置信息，属于不可信的输入来源。",
+        "valid": "1"
+    },
+    {
+        "api_name": "on",
+        "module": "default.openharmony.ets.api.@ohos.geoLocationManager",
+        "class": "",
+        "namespace": "geoLocationManager",
+        "type": "Source",
+        "reason": "该 API 订阅位置变化，位置数据通常来自外部设备或传感器，属于不可信的数据源。",
+        "raw_response": "类型: Source  \n原因: 该 API 订阅位置变化，位置数据通常来自外部设备或传感器，属于不可信的数据源。",
+        "valid": "1"
+    },
+    {
+        "api_name": "getAddressesFromLocation",
+        "module": "default.openharmony.ets.api.@ohos.geolocation",
+        "class": "",
+        "namespace": "geolocation",
+        "type": "Source",
+        "reason": "从位置信息推断地址，属于隐私数据来源。",
+        "raw_response": "类型: Source  \n原因: 从位置信息推断地址，属于隐私数据来源。",
+        "valid": "1"
+    },
+    {
+        "api_name": "getCurrentLocation",
+        "module": "default.openharmony.ets.api.@ohos.geolocation",
+        "class": "",
+        "namespace": "geolocation",
+        "type": "Source",
+        "reason": "获取当前位置通常依赖于用户的设备位置权限，属于潜在的外部不可信输入来源。",
+        "raw_response": "类型: Source  \n原因: 获取当前位置通常依赖于用户的设备位置权限，属于潜在的外部不可信输入来源。",
+        "valid": "1"
+    },
+    {
+        "api_name": "getLastLocation",
+        "module": "default.openharmony.ets.api.@ohos.geolocation",
+        "class": "",
+        "namespace": "geolocation",
+        "type": "Source",
+        "reason": "获取用户设备的位置信息，属于隐私数据来源。",
+        "raw_response": "类型: Source  \n原因: 获取用户设备的位置信息，属于隐私数据来源。",
+        "valid": "1"
+    },
+    {
+        "api_name": "on",
+        "module": "default.openharmony.ets.api.@ohos.geolocation",
+        "class": "",
+        "namespace": "geolocation",
+        "type": "Source",
+        "reason": "接收位置变化数据，属于用户隐私信息来源",
+        "raw_response": "类型: Source  \n原因: 接收位置变化数据，属于用户隐私信息来源",
+        "valid": "1"
+    },
+    {
+        "api_name": "getUserProperty",
+        "module": "default.openharmony.ets.api.@ohos.hiviewdfx.hiAppEvent",
+        "class": "",
+        "namespace": "hiAppEvent",
+        "type": "Source",
+        "reason": "获取用户属性，属于潜在不可信输入来源。",
+        "raw_response": "类型: Source  \n原因: 获取用户属性，属于潜在不可信输入来源。",
+        "valid": "1"
+    },
+    {
+        "api_name": "getOAID",
+        "module": "default.openharmony.ets.api.@ohos.identifier.oaid",
+        "class": "",
+        "namespace": "identifier",
+        "type": "Source",
+        "reason": "获取设备唯一标识，属于隐私信息来源。",
+        "raw_response": "类型: Source  \n原因: 获取设备唯一标识，属于隐私信息来源。",
+        "valid": "1"
+    },
+    {
+        "api_name": "getSetting",
+        "module": "default.openharmony.ets.api.@ohos.inputMethod",
+        "class": "",
+        "namespace": "inputMethod",
+        "type": "Source",
+        "reason": "获取输入法设置信息，可能包含用户偏好等敏感数据。",
+        "raw_response": "类型: Source  \n原因: 获取输入法设置信息，可能包含用户偏好等敏感数据。",
+        "valid": "1"
+    },
+    {
+        "api_name": "getSystemInputMethodConfigAbility",
+        "module": "default.openharmony.ets.api.@ohos.inputMethod",
+        "class": "",
+        "namespace": "inputMethod",
+        "type": "Source",
+        "reason": "获取系统输入法配置信息，可能包含用户偏好或隐私配置。",
+        "raw_response": "类型: Source  \n原因: 获取系统输入法配置信息，可能包含用户偏好或隐私配置。",
+        "valid": "1"
+    },
+    {
+        "api_name": "pick",
+        "module": "default.openharmony.ets.api.@ohos.multimedia.cameraPicker",
+        "class": "",
+        "namespace": "cameraPicker",
+        "type": "Source",
+        "reason": "用户选择的照片或视频属于不可信输入来源。",
+        "raw_response": "类型: Source  \n原因: 用户选择的照片或视频属于不可信输入来源。",
+        "valid": "1"
+    },
+    {
+        "api_name": "getDevice",
+        "module": "default.openharmony.ets.api.@ohos.multimodalInput.inputDevice",
+        "class": "",
+        "namespace": "inputDevice",
+        "type": "Source",
+        "reason": "获取输入设备信息，可能包含硬件或用户相关数据。",
+        "raw_response": "类型: Source  \n原因: 获取输入设备信息，可能包含硬件或用户相关数据。",
+        "valid": "1"
+    },
+    {
+        "api_name": "getAllNets",
+        "module": "default.openharmony.ets.api.@ohos.net.connection",
+        "class": "",
+        "namespace": "connection",
+        "type": "Source",
+        "reason": "获取系统网络信息，属于潜在隐私数据来源。",
+        "raw_response": "类型: Source  \n原因: 获取系统网络信息，属于潜在隐私数据来源。",
+        "valid": "1"
+    },
+    {
+        "api_name": "getAllNetsSync",
+        "module": "default.openharmony.ets.api.@ohos.net.connection",
+        "class": "",
+        "namespace": "connection",
+        "type": "Source",
+        "reason": "获取活跃网络信息，属于潜在隐私数据来源。",
+        "raw_response": "类型: Source  \n原因: 获取活跃网络信息，属于潜在隐私数据来源。",
+        "valid": "1"
+    },
+    {
+        "api_name": "getDefaultHttpProxy",
+        "module": "default.openharmony.ets.api.@ohos.net.connection",
+        "class": "",
+        "namespace": "connection",
+        "type": "Source",
+        "reason": "返回系统网络代理配置，可能含隐私信息",
+        "raw_response": "类型: Source  \n原因: 返回系统网络代理配置，可能含隐私信息",
+        "valid": "1"
+    },
+    {
+        "api_name": "getAllRxBytes",
+        "module": "default.openharmony.ets.api.@ohos.net.statistics",
+        "class": "",
+        "namespace": "statistics",
+        "type": "Source",
+        "reason": "该 API 查询接收到的所有网络数据流量，可能包含外部不可信数据。",
+        "raw_response": "类型: Source  \n原因: 该 API 查询接收到的所有网络数据流量，可能包含外部不可信数据。",
+        "valid": "1"
+    },
+    {
+        "api_name": "getAllTxBytes",
+        "module": "default.openharmony.ets.api.@ohos.net.statistics",
+        "class": "",
+        "namespace": "statistics",
+        "type": "Source",
+        "reason": "获取网络流量数据，属于系统敏感信息来源。",
+        "raw_response": "类型: Source  \n原因: 获取网络流量数据，属于系统敏感信息来源。",
+        "valid": "1"
+    },
+    {
+        "api_name": "getCellularRxBytes",
+        "module": "default.openharmony.ets.api.@ohos.net.statistics",
+        "class": "",
+        "namespace": "statistics",
+        "type": "Source",
+        "reason": "获取蜂窝网络接收流量，涉及设备网络使用信息，属于隐私数据来源。",
+        "raw_response": "类型: Source  \n原因: 获取蜂窝网络接收流量，涉及设备网络使用信息，属于隐私数据来源。",
+        "valid": "1"
+    },
+    {
+        "api_name": "getIfaceRxBytes",
+        "module": "default.openharmony.ets.api.@ohos.net.statistics",
+        "class": "",
+        "namespace": "statistics",
+        "type": "Source",
+        "reason": "接收的网络流量数据可能揭示用户活动或隐私信息",
+        "raw_response": "类型: Source  \n原因: 接收的网络流量数据可能揭示用户活动或隐私信息",
+        "valid": "1"
+    },
+    {
+        "api_name": "getSockfdRxBytes",
+        "module": "default.openharmony.ets.api.@ohos.net.statistics",
+        "class": "",
+        "namespace": "statistics",
+        "type": "Source",
+        "reason": "获取网络接收数据量，属于外部环境输入信息。",
+        "raw_response": "类型: Source  \n原因: 获取网络接收数据量，属于外部环境输入信息。",
+        "valid": "1"
+    },
+    {
+        "api_name": "getUidRxBytes",
+        "module": "default.openharmony.ets.api.@ohos.net.statistics",
+        "class": "",
+        "namespace": "statistics",
+        "type": "Source",
+        "reason": "获取应用接收的数据流量，属于潜在隐私信息来源。",
+        "raw_response": "类型: Source  \n原因: 获取应用接收的数据流量，属于潜在隐私信息来源。",
+        "valid": "1"
+    },
+    {
+        "api_name": "getUidTxBytes",
+        "module": "default.openharmony.ets.api.@ohos.net.statistics",
+        "class": "",
+        "namespace": "statistics",
+        "type": "Source",
+        "reason": "该 API 查询的是指定应用发送的数据流量，可能包含不可信的外部网络数据。",
+        "raw_response": "类型: Source  \n原因: 该 API 查询的是指定应用发送的数据流量，可能包含不可信的外部网络数据。",
+        "valid": "1"
+    },
+    {
+        "api_name": "getNfcState",
+        "module": "default.openharmony.ets.api.@ohos.nfc.controller",
+        "class": "",
+        "namespace": "nfcController",
+        "type": "Source",
+        "reason": "获取设备NFC状态，属于可能的隐私信息。",
+        "raw_response": "类型: Source  \n原因: 获取设备NFC状态，属于可能的隐私信息。",
+        "valid": "1"
+    },
+    {
+        "api_name": "on",
+        "module": "default.openharmony.ets.api.@ohos.nfc.controller",
+        "class": "",
+        "namespace": "nfcController",
+        "type": "Source",
+        "reason": "注册监听NFC状态变化，可能暴露设备隐私信息",
+        "raw_response": "类型: Source  \n原因: 注册监听NFC状态变化，可能暴露设备隐私信息",
+        "valid": "1"
+    },
+    {
+        "api_name": "getMifareClassic",
+        "module": "default.openharmony.ets.api.@ohos.nfc.tag",
+        "class": "",
+        "namespace": "tag",
+        "type": "Source",
+        "reason": "获取来自实体NFC标签的不可信输入数据",
+        "raw_response": "类型: Source  \n原因: 获取来自实体NFC标签的不可信输入数据",
+        "valid": "1"
+    },
+    {
+        "api_name": "getNdefFormatable",
+        "module": "default.openharmony.ets.api.@ohos.nfc.tag",
+        "class": "",
+        "namespace": "tag",
+        "type": "Source",
+        "reason": "获取NFC标签信息，属于外部不可信输入来源。",
+        "raw_response": "类型: Source  \n原因: 获取NFC标签信息，属于外部不可信输入来源。",
+        "valid": "1"
+    },
+    {
+        "api_name": "getNfcATag",
+        "module": "default.openharmony.ets.api.@ohos.nfc.tag",
+        "class": "",
+        "namespace": "tag",
+        "type": "Source",
+        "reason": "读取NFC标签信息，来源可能包含外部不可信数据",
+        "raw_response": "类型: Source  \n原因: 读取NFC标签信息，来源可能包含外部不可信数据",
+        "valid": "1"
+    },
+    {
+        "api_name": "getNfcBTag",
+        "module": "default.openharmony.ets.api.@ohos.nfc.tag",
+        "class": "",
+        "namespace": "tag",
+        "type": "Source",
+        "reason": "读取外部NFC标签信息，属于不可信输入来源。",
+        "raw_response": "类型: Source  \n原因: 读取外部NFC标签信息，属于不可信输入来源。",
+        "valid": "1"
+    },
+    {
+        "api_name": "on",
+        "module": "default.openharmony.ets.api.@ohos.nfc.tag",
+        "class": "",
+        "namespace": "tag",
+        "type": "Source",
+        "reason": "回调中可能包含来自 NFC 标签的不可信数据",
+        "raw_response": "类型: Source  \n原因: 回调中可能包含来自 NFC 标签的不可信数据",
+        "valid": "1"
+    },
+    {
+        "api_name": "getActiveNotifications",
+        "module": "default.openharmony.ets.api.@ohos.notificationManager",
+        "class": "",
+        "namespace": "notificationManager",
+        "type": "Source",
+        "reason": "获取系统通知，可能包含用户隐私信息。",
+        "raw_response": "类型: Source  \n原因: 获取系统通知，可能包含用户隐私信息。",
+        "valid": "1"
+    },
+    {
+        "api_name": "createUriData",
+        "module": "default.openharmony.ets.api.@ohos.pasteboard",
+        "class": "",
+        "namespace": "pasteboard",
+        "type": "Source",
+        "reason": "生成包含剪贴板 URI 数据的对象，属于潜在不可信输入来源。",
+        "raw_response": "类型: Source  \n原因: 生成包含剪贴板 URI 数据的对象，属于潜在不可信输入来源。",
+        "valid": "1"
+    },
+    {
+        "api_name": "getData",
+        "module": "default.openharmony.ets.api.@ohos.pasteboard",
+        "class": "SystemPasteboard",
+        "namespace": "pasteboard",
+        "type": "Source",
+        "reason": "该 API 返回剪贴板内容对象，剪贴板内容通常来源于用户输入，因此可以视为潜在的不可信输入来源。",
+        "raw_response": "类型: Source  \n原因: 该 API 返回剪贴板内容对象，剪贴板内容通常来源于用户输入，因此可以视为潜在的不可信输入来源。",
+        "valid": "1"
+    },
+    {
+        "api_name": "getEnvironmentVar",
+        "module": "default.openharmony.ets.api.@ohos.process",
+        "class": "",
+        "namespace": "process",
+        "type": "Source",
+        "reason": "该 API 返回系统环境变量值，可能包含来自外部的用户输入或其他不可信的数据。",
+        "raw_response": "类型: Source  \n原因: 该 API 返回系统环境变量值，可能包含来自外部的用户输入或其他不可信的数据。",
+        "valid": "1"
+    },
+    {
+        "api_name": "getTask",
+        "module": "default.openharmony.ets.api.@ohos.request",
+        "class": "",
+        "namespace": "request.agent",
+        "type": "Source",
+        "reason": "接收外部传入的 task ID 和 token，可能来源于用户输入。",
+        "raw_response": "类型: Source  \n原因: 接收外部传入的 task ID 和 token，可能来源于用户输入。",
+        "valid": "1"
+    },
+    {
+        "api_name": "search",
+        "module": "default.openharmony.ets.api.@ohos.request",
+        "class": "",
+        "namespace": "request.agent",
+        "type": "Source",
+        "reason": "可能返回系统任务信息，属于潜在隐私数据来源。",
+        "raw_response": "类型: Source  \n原因: 可能返回系统任务信息，属于潜在隐私数据来源。",
+        "valid": "1"
+    },
+    {
+        "api_name": "getState",
+        "module": "default.openharmony.ets.api.@ohos.router",
+        "class": "",
+        "namespace": "router",
+        "type": "Source",
+        "reason": "获取页面状态，可能包含用户行为等不可信信息。",
+        "raw_response": "类型: Source  \n原因: 获取页面状态，可能包含用户行为等不可信信息。",
+        "valid": "1"
+    },
+    {
+        "api_name": "preQuerySync",
+        "module": "default.openharmony.ets.api.@ohos.security.asset",
+        "class": "",
+        "namespace": "asset",
+        "type": "Source",
+        "reason": "返回用于用户认证的 challenge，属于潜在隐私数据。",
+        "raw_response": "类型: Source  \n原因: 返回用于用户认证的 challenge，属于潜在隐私数据。",
+        "valid": "1"
+    },
+    {
+        "api_name": "querySync",
+        "module": "default.openharmony.ets.api.@ohos.security.asset",
+        "class": "",
+        "namespace": "asset",
+        "type": "**Source**",
+        "reason": "从系统中查询资源，可能包含用户数据或隐私信息。",
+        "raw_response": "类型: **Source**  \n原因: 从系统中查询资源，可能包含用户数据或隐私信息。",
+        "valid": "1"
+    },
+    {
+        "api_name": "getUserTrustedCertificate",
+        "module": "default.openharmony.ets.api.@ohos.security.certManager",
+        "class": "",
+        "namespace": "certificateManager",
+        "type": "Source",
+        "reason": "获取用户受信任的证书信息，属于敏感数据来源。",
+        "raw_response": "类型: Source  \n原因: 获取用户受信任的证书信息，属于敏感数据来源。",
+        "valid": "1"
+    },
+    {
+        "api_name": "getAltitude",
+        "module": "default.openharmony.ets.api.@ohos.sensor",
+        "class": "",
+        "namespace": "sensor",
+        "type": "Source",
+        "reason": "基于设备环境传感器获取的位置信息，属于潜在隐私数据。",
+        "raw_response": "类型: Source  \n原因: 基于设备环境传感器获取的位置信息，属于潜在隐私数据。",
+        "valid": "1"
+    },
+    {
+        "api_name": "getGeomagneticInfo",
+        "module": "default.openharmony.ets.api.@ohos.sensor",
+        "class": "",
+        "namespace": "sensor",
+        "type": "Source",
+        "reason": "使用位置参数，属于潜在隐私输入来源。",
+        "raw_response": "类型: Source  \n原因: 使用位置参数，属于潜在隐私输入来源。",
+        "valid": "1"
+    },
+    {
+        "api_name": "getSensorList",
+        "module": "default.openharmony.ets.api.@ohos.sensor",
+        "class": "",
+        "namespace": "sensor",
+        "type": "Source",
+        "reason": "传感器信息可能包含隐私数据，如位置或生理状态",
+        "raw_response": "类型: Source  \n原因: 传感器信息可能包含隐私数据，如位置或生理状态",
+        "valid": "1"
+    },
+    {
+        "api_name": "getSensorListSync",
+        "module": "default.openharmony.ets.api.@ohos.sensor",
+        "class": "",
+        "namespace": "sensor",
+        "type": "Source",
+        "reason": "获取设备传感器信息，属于潜在隐私数据来源。",
+        "raw_response": "类型: Source  \n原因: 获取设备传感器信息，属于潜在隐私数据来源。",
+        "valid": "1"
+    },
+    {
+        "api_name": "on",
+        "module": "default.openharmony.ets.api.@ohos.sensor",
+        "class": "",
+        "namespace": "sensor",
+        "type": "Source",
+        "reason": "加速度传感器数据通常来自设备的传感器，属于不可信的外部输入。",
+        "raw_response": "类型: Source  \n原因: 加速度传感器数据通常来自设备的传感器，属于不可信的外部输入。",
+        "valid": "1"
+    },
+    {
+        "api_name": "once",
+        "module": "default.openharmony.ets.api.@ohos.sensor",
+        "class": "",
+        "namespace": "sensor",
+        "type": "Source",
+        "reason": "读取气压传感器，属于可能泄露位置信息的用户隐私数据。",
+        "raw_response": "类型: Source  \n原因: 读取气压传感器，属于可能泄露位置信息的用户隐私数据。",
+        "valid": "1"
+    },
+    {
+        "api_name": "getUriSync",
+        "module": "default.openharmony.ets.api.@ohos.settings",
+        "class": "",
+        "namespace": "settings",
+        "type": "Source",
+        "reason": "返回系统设置数据的 URI，可能涉及隐私信息。",
+        "raw_response": "类型: Source  \n原因: 返回系统设置数据的 URI，可能涉及隐私信息。",
+        "valid": "1"
+    },
+    {
+        "api_name": "getValue",
+        "module": "default.openharmony.ets.api.@ohos.settings",
+        "class": "",
+        "namespace": "settings",
+        "type": "Source",
+        "reason": "从数据库读取，可能含外部不可信输入。",
+        "raw_response": "类型: Source  \n原因: 从数据库读取，可能含外部不可信输入。",
+        "valid": "1"
+    },
+    {
+        "api_name": "getValueSync",
+        "module": "default.openharmony.ets.api.@ohos.settings",
+        "class": "",
+        "namespace": "settings",
+        "type": "Source",
+        "reason": "该 API 从系统设置中获取数据，设置数据可能包含来自不可信的外部输入，属于潜在的外部数据来源。",
+        "raw_response": "类型: Source  \n原因: 该 API 从系统设置中获取数据，设置数据可能包含来自不可信的外部输入，属于潜在的外部数据来源。",
+        "valid": "1"
+    },
+    {
+        "api_name": "on",
+        "module": "default.openharmony.ets.api.@ohos.stationary",
+        "class": "",
+        "namespace": "stationary",
+        "type": "Source",
+        "reason": "订阅设备状态，可能获取用户行为或隐私信息",
+        "raw_response": "类型: Source  \n原因: 订阅设备状态，可能获取用户行为或隐私信息",
+        "valid": "1"
+    },
+    {
+        "api_name": "getCallStateSync",
+        "module": "default.openharmony.ets.api.@ohos.telephony.call",
+        "class": "",
+        "namespace": "call",
+        "type": "Source",
+        "reason": "获取用户通话状态，属于隐私信息来源。",
+        "raw_response": "类型: Source  \n原因: 获取用户通话状态，属于隐私信息来源。",
+        "valid": "1"
+    },
+    {
+        "api_name": "getCellularDataFlowType",
+        "module": "default.openharmony.ets.api.@ohos.telephony.data",
+        "class": "",
+        "namespace": "data",
+        "type": "Source",
+        "reason": "返回蜂窝数据流类型，属于系统状态信息，可能泄露隐私。",
+        "raw_response": "类型: Source  \n原因: 返回蜂窝数据流类型，属于系统状态信息，可能泄露隐私。",
+        "valid": "1"
+    },
+    {
+        "api_name": "getCellularDataState",
+        "module": "default.openharmony.ets.api.@ohos.telephony.data",
+        "class": "",
+        "namespace": "data",
+        "type": "Source",
+        "reason": "获取用户蜂窝数据连接状态，属于隐私信息来源。",
+        "raw_response": "类型: Source  \n原因: 获取用户蜂窝数据连接状态，属于隐私信息来源。",
+        "valid": "1"
+    },
+    {
+        "api_name": "getDefaultCellularDataSlotId",
+        "module": "default.openharmony.ets.api.@ohos.telephony.data",
+        "class": "",
+        "namespace": "data",
+        "type": "Source",
+        "reason": "获取设备蜂窝数据卡信息，属于隐私数据来源。",
+        "raw_response": "类型: Source  \n原因: 获取设备蜂窝数据卡信息，属于隐私数据来源。",
+        "valid": "1"
+    },
+    {
+        "api_name": "getDefaultCellularDataSlotIdSync",
+        "module": "default.openharmony.ets.api.@ohos.telephony.data",
+        "class": "",
+        "namespace": "data",
+        "type": "Source",
+        "reason": "获取设备蜂窝数据卡信息，属于隐私数据来源。",
+        "raw_response": "类型: Source  \n原因: 获取设备蜂窝数据卡信息，属于隐私数据来源。",
+        "valid": "1"
+    },
+    {
+        "api_name": "on",
+        "module": "default.openharmony.ets.api.@ohos.telephony.observer",
+        "class": "",
+        "namespace": "observer",
+        "type": "Source",
+        "reason": "信号强度信息属于设备隐私数据，来源不可信。",
+        "raw_response": "类型: Source  \n原因: 信号强度信息属于设备隐私数据，来源不可信。",
+        "valid": "1"
+    },
+    {
+        "api_name": "getNetworkState",
+        "module": "default.openharmony.ets.api.@ohos.telephony.radio",
+        "class": "",
+        "namespace": "radio",
+        "type": "Source",
+        "reason": "获取设备网络状态，属于潜在隐私信息来源。",
+        "raw_response": "类型: Source  \n原因: 获取设备网络状态，属于潜在隐私信息来源。",
+        "valid": "1"
+    },
+    {
+        "api_name": "getOperatorName",
+        "module": "default.openharmony.ets.api.@ohos.telephony.radio",
+        "class": "",
+        "namespace": "radio",
+        "type": "Source",
+        "reason": "获取SIM卡运营商信息，属于用户隐私数据来源。",
+        "raw_response": "类型: Source  \n原因: 获取SIM卡运营商信息，属于用户隐私数据来源。",
+        "valid": "1"
+    },
+    {
+        "api_name": "getPrimarySlotId",
+        "module": "default.openharmony.ets.api.@ohos.telephony.radio",
+        "class": "",
+        "namespace": "radio",
+        "type": "Source",
+        "reason": "返回SIM卡槽信息，属于设备隐私数据来源。",
+        "raw_response": "类型: Source  \n原因: 返回SIM卡槽信息，属于设备隐私数据来源。",
+        "valid": "1"
+    },
+    {
+        "api_name": "getSignalInformation",
+        "module": "default.openharmony.ets.api.@ohos.telephony.radio",
+        "class": "",
+        "namespace": "radio",
+        "type": "Source",
+        "reason": "获取SIM卡信号信息，属于设备隐私数据来源。",
+        "raw_response": "类型: Source  \n原因: 获取SIM卡信号信息，属于设备隐私数据来源。",
+        "valid": "1"
+    },
+    {
+        "api_name": "getActiveSimAccountInfoList",
+        "module": "default.openharmony.ets.api.@ohos.telephony.sim",
+        "class": "",
+        "namespace": "sim",
+        "type": "Source",
+        "reason": "获取SIM卡账户信息，可能涉及敏感的用户设备信息，属于外部不可信数据源。",
+        "raw_response": "类型: Source  \n原因: 获取SIM卡账户信息，可能涉及敏感的用户设备信息，属于外部不可信数据源。",
+        "valid": "1"
+    },
+    {
+        "api_name": "getCardType",
+        "module": "default.openharmony.ets.api.@ohos.telephony.sim",
+        "class": "",
+        "namespace": "sim",
+        "type": "Source",
+        "reason": "读取SIM卡类型，属于可能泄露隐私的用户设备信息。",
+        "raw_response": "类型: Source  \n原因: 读取SIM卡类型，属于可能泄露隐私的用户设备信息。",
+        "valid": "1"
+    },
+    {
+        "api_name": "getCardTypeSync",
+        "module": "default.openharmony.ets.api.@ohos.telephony.sim",
+        "class": "",
+        "namespace": "sim",
+        "type": "Source",
+        "reason": "读取SIM卡信息，属于设备隐私数据来源。",
+        "raw_response": "类型: Source  \n原因: 读取SIM卡信息，属于设备隐私数据来源。",
+        "valid": "1"
+    },
+    {
+        "api_name": "getOpKey",
+        "module": "default.openharmony.ets.api.@ohos.telephony.sim",
+        "class": "",
+        "namespace": "sim",
+        "type": "Source",
+        "reason": "获取SIM卡运营商信息，属于潜在隐私数据来源。",
+        "raw_response": "类型: Source  \n原因: 获取SIM卡运营商信息，属于潜在隐私数据来源。",
+        "valid": "1"
+    },
+    {
+        "api_name": "getOpKeySync",
+        "module": "default.openharmony.ets.api.@ohos.telephony.sim",
+        "class": "",
+        "namespace": "sim",
+        "type": "Source",
+        "reason": "读取SIM卡运营商信息，属于敏感隐私数据来源。",
+        "raw_response": "类型: Source  \n原因: 读取SIM卡运营商信息，属于敏感隐私数据来源。",
+        "valid": "1"
+    },
+    {
+        "api_name": "getSimAccountInfo",
+        "module": "default.openharmony.ets.api.@ohos.telephony.sim",
+        "class": "",
+        "namespace": "sim",
+        "type": "Source",
+        "reason": "读取SIM卡账户信息，属于隐私数据来源。",
+        "raw_response": "类型: Source  \n原因: 读取SIM卡账户信息，属于隐私数据来源。",
+        "valid": "1"
+    },
+    {
+        "api_name": "getSimSpn",
+        "module": "default.openharmony.ets.api.@ohos.telephony.sim",
+        "class": "",
+        "namespace": "sim",
+        "type": "Source",
+        "reason": "读取SIM卡服务提供商名称，属于用户隐私信息来源。",
+        "raw_response": "类型: Source  \n原因: 读取SIM卡服务提供商名称，属于用户隐私信息来源。",
+        "valid": "1"
+    },
+    {
+        "api_name": "getSimState",
+        "module": "default.openharmony.ets.api.@ohos.telephony.sim",
+        "class": "",
+        "namespace": "sim",
+        "type": "Source",
+        "reason": "获取SIM卡状态，属于潜在的隐私信息来源。",
+        "raw_response": "类型: Source  \n原因: 获取SIM卡状态，属于潜在的隐私信息来源。",
+        "valid": "1"
+    },
+    {
+        "api_name": "isSimActive",
+        "module": "default.openharmony.ets.api.@ohos.telephony.sim",
+        "class": "",
+        "namespace": "sim",
+        "type": "Source",
+        "reason": "涉及SIM卡状态，属于设备隐私信息来源。",
+        "raw_response": "类型: Source  \n原因: 涉及SIM卡状态，属于设备隐私信息来源。",
+        "valid": "1"
+    },
+    {
+        "api_name": "getDevices",
+        "module": "default.openharmony.ets.api.@ohos.usb",
+        "class": "",
+        "namespace": "usb",
+        "type": "Source",
+        "reason": "获取外接USB设备信息，属于潜在隐私来源。",
+        "raw_response": "类型: Source  \n原因: 获取外接USB设备信息，属于潜在隐私来源。",
+        "valid": "1"
+    },
+    {
+        "api_name": "getRawDescriptor",
+        "module": "default.openharmony.ets.api.@ohos.usbManager",
+        "class": "",
+        "namespace": "usbManager",
+        "type": "Source",
+        "reason": "可能包含来自USB设备的不可信外部数据",
+        "raw_response": "类型: Source  \n原因: 可能包含来自USB设备的不可信外部数据",
+        "valid": "1"
+    },
+    {
+        "api_name": "getEnrolledState",
+        "module": "default.openharmony.ets.api.@ohos.userIAM.userAuth",
+        "class": "",
+        "namespace": "userAuth",
+        "type": "Source",
+        "reason": "可能暴露用户的生物识别或认证状态，属于隐私信息来源。",
+        "raw_response": "类型: Source  \n原因: 可能暴露用户的生物识别或认证状态，属于隐私信息来源。",
+        "valid": "1"
+    },
+    {
+        "api_name": "getUserAuthInstance",
+        "module": "default.openharmony.ets.api.@ohos.userIAM.userAuth",
+        "class": "",
+        "namespace": "userAuth",
+        "type": "Source",
+        "reason": "获取用户认证实例，可能涉及用户身份等敏感信息输入。",
+        "raw_response": "类型: Source  \n原因: 获取用户认证实例，可能涉及用户身份等敏感信息输入。",
+        "valid": "1"
+    },
+    {
+        "api_name": "getCookie",
+        "module": "default.openharmony.ets.api.@ohos.web.webview",
+        "class": "WebCookieManager",
+        "namespace": "webview",
+        "type": "Source",
+        "reason": "获取cookie, 属于用户隐私",
+        "raw_response": "类型: Source  \n原因: 获取cookie, 属于用户隐私",
+        "valid": "1"
+    },
+    {
+        "api_name": "getP2pPeerDevices",
+        "module": "default.openharmony.ets.api.@ohos.wifi",
+        "class": "",
+        "namespace": "wifi",
+        "type": "Source",
+        "reason": "获取外部设备信息，来源不可信",
+        "raw_response": "类型: Source  \n原因: 获取外部设备信息，来源不可信",
+        "valid": "1"
+    },
+    {
+        "api_name": "on",
+        "module": "default.openharmony.ets.api.@ohos.wifi",
+        "class": "",
+        "namespace": "wifi",
+        "type": "Source",
+        "reason": "接收系统Wi-Fi连接变更事件，属于潜在隐私信息来源。",
+        "raw_response": "类型: Source  \n原因: 接收系统Wi-Fi连接变更事件，属于潜在隐私信息来源。",
+        "valid": "1"
+    },
+    {
+        "api_name": "getCountryCode",
+        "module": "default.openharmony.ets.api.@ohos.wifiManager",
+        "class": "",
+        "namespace": "wifiManager",
+        "type": "Source",
+        "reason": "设备区域信息，可能构成隐私数据来源",
+        "raw_response": "类型: Source  \n原因: 设备区域信息，可能构成隐私数据来源",
+        "valid": "1"
+    },
+    {
+        "api_name": "getIpv6Info",
+        "module": "default.openharmony.ets.api.@ohos.wifiManager",
+        "class": "",
+        "namespace": "wifiManager",
+        "type": "Source",
+        "reason": "包含设备网络配置，属于敏感隐私信息来源。",
+        "raw_response": "类型: Source  \n原因: 包含设备网络配置，属于敏感隐私信息来源。",
+        "valid": "1"
+    },
+    {
+        "api_name": "getLinkedInfo",
+        "module": "default.openharmony.ets.api.@ohos.wifiManager",
+        "class": "",
+        "namespace": "wifiManager",
+        "type": "Source",
+        "reason": "获取Wi-Fi连接信息，属于隐私数据来源。",
+        "raw_response": "类型: Source  \n原因: 获取Wi-Fi连接信息，属于隐私数据来源。",
+        "valid": "1"
+    },
+    {
+        "api_name": "getP2pPeerDevices",
+        "module": "default.openharmony.ets.api.@ohos.wifiManager",
+        "class": "",
+        "namespace": "wifiManager",
+        "type": "Source",
+        "reason": "获取附近设备信息，属于可能的隐私数据来源。",
+        "raw_response": "类型: Source  \n原因: 获取附近设备信息，属于可能的隐私数据来源。",
+        "valid": "1"
+    },
+    {
+        "api_name": "on",
+        "module": "default.openharmony.ets.api.@ohos.wifiManager",
+        "class": "",
+        "namespace": "wifiManager",
+        "type": "Source",
+        "reason": "获取本地P2P设备变更信息，属于潜在隐私来源。",
+        "raw_response": "类型: Source  \n原因: 获取本地P2P设备变更信息，属于潜在隐私来源。",
+        "valid": "1"
+    },
+    {
+        "api_name": "getLocale",
+        "module": "default.openharmony.ets.api.@system.configuration",
+        "class": "default",
+        "namespace": "",
+        "type": "Source",
+        "reason": "返回设备语言设置信息，属于隐私数据来源。",
+        "raw_response": "类型: Source  \n原因: 返回设备语言设置信息，属于隐私数据来源。",
+        "valid": "1"
+    },
+    {
+        "api_name": "getLocation",
+        "module": "default.openharmony.ets.api.@system.geolocation",
+        "class": "default",
+        "namespace": "",
+        "type": "Source",
+        "reason": "获取用户位置信息，属于隐私数据来源。",
+        "raw_response": "类型: Source  \n原因: 获取用户位置信息，属于隐私数据来源。",
+        "valid": "1"
+    },
+    {
+        "api_name": "getLocationType",
+        "module": "default.openharmony.ets.api.@system.geolocation",
+        "class": "default",
+        "namespace": "",
+        "type": "Source",
+        "reason": "该 API 通过获取设备位置类型，可能涉及到用户的位置信息，因此属于不可信输入来源。",
+        "raw_response": "类型: Source  \n原因: 该 API 通过获取设备位置类型，可能涉及到用户的位置信息，因此属于不可信输入来源。",
+        "valid": "1"
+    },
+    {
+        "api_name": "getFocusElement",
+        "module": "default.openharmony.ets.api.application.AccessibilityExtensionContext",
+        "class": "default",
+        "namespace": "",
+        "type": "Source",
+        "reason": "获取当前聚焦的无障碍元素，可能包含用户交互信息。",
+        "raw_response": "类型: Source  \n原因: 获取当前聚焦的无障碍元素，可能包含用户交互信息。",
+        "valid": "1"
+    },
+    {
+        "api_name": "getWindowRootElement",
+        "module": "default.openharmony.ets.api.application.AccessibilityExtensionContext",
+        "class": "default",
+        "namespace": "",
+        "type": "Source",
+        "reason": "可访问窗口根元素，可能暴露界面或隐私信息",
+        "raw_response": "类型: Source  \n原因: 可访问窗口根元素，可能暴露界面或隐私信息",
+        "valid": "1"
+    },
+    {
+        "api_name": "getWindows",
+        "module": "default.openharmony.ets.api.application.AccessibilityExtensionContext",
+        "class": "default",
+        "namespace": "",
+        "type": "Source",
+        "reason": "返回屏幕窗口信息，可能包含用户界面内容，属于潜在隐私数据来源。",
+        "raw_response": "类型: Source  \n原因: 返回屏幕窗口信息，可能包含用户界面内容，属于潜在隐私数据来源。",
+        "valid": "1"
+    },
+    {
+        "api_name": "getUniqueId",
+        "module": "default.openharmony.ets.api.arkui.FrameNode",
+        "class": "FrameNode",
+        "namespace": "",
+        "type": "Source",
+        "reason": "返回设备唯一标识，属于隐私信息来源。",
+        "raw_response": "类型: Source  \n原因: 返回设备唯一标识，属于隐私信息来源。",
+        "valid": "1"
+    }
+]

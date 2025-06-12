@@ -13,6 +13,11 @@ import { MirProj } from '../../src/hapler/model/mir/MirProj';
 import { Scene } from '../../src/Scene';
 import { ScenePrinter } from '../../src/save/PrinterBuilder';
 import { SceneConfig, Sdk } from '../../src/Config';
+import { DummyMainCreater } from '../../src/core/common/DummyMainCreater';
+import { PointerAnalysisConfig } from '../../src/callgraph/pointerAnalysis/PointerAnalysisConfig';
+import { PointerAnalysis } from '../../src/callgraph/pointerAnalysis/PointerAnalysis';
+import { TaintAnalysisChecker } from '../../src/HapFlow/TaintAnalysis';
+import { TaintAnalysisSolver } from '../../src/HapFlow/TaintAnalysisSolver';
 
 // const logPath = 'targets/log/Abc2ArkIR.log';
 // const logger = Logger.getLogger(LOG_MODULE_TYPE.ABC2ARKIR, 'Abc2ArkIRTest');
@@ -30,7 +35,7 @@ let abcBuilder: AbcBuilder = new AbcBuilder();
 // let abcProj: AbcProj = abcBuilder.build("./tests/hapler/input/apps/app_Calc_Demo.json");
 // let abcProj: AbcProj = abcBuilder.build("./tests/hapler/input/apps/app_Clock_Demo.json");
 // let abcProj: AbcProj = abcBuilder.build("./tests/hapler/input/apps/app_kikaInput.json");
-let abcProj: AbcProj = abcBuilder.build("./tests/hapler/input/apps/app_Music_Demo.json");
+ let abcProj: AbcProj = abcBuilder.build("D:/Elouan/Research/ArkAnything/abc2ArkIR/tests/resources/hapler/test/jsons/modules_all.json");
 // let abcProj: AbcProj = abcBuilder.build("./test/input/apps/app_AudioPicker.json");
 // let abcProj: AbcProj = abcBuilder.build("./test/input/apps/app_SettingsData.json");
 // let abcProj: AbcProj = abcBuilder.build("./test/input/apps/app_ScreenShot.json");
@@ -43,7 +48,8 @@ let abcProj: AbcProj = abcBuilder.build("./tests/hapler/input/apps/app_Music_Dem
 
 // let abcProj: AbcProj = abcBuilder.build("./tests/hapler/input/demos/demo_branch_loop.json");
 // let abcProj: AbcProj = abcBuilder.build("./tests/hapler/input/demos/demo_all2.json");
-let outputDir = 'output/app_Music_Demo';
+
+let outputDir = 'output/this_abc_have_60_tp_all';
 
 // build abcDot
 let abcDotBuilder = new AbcDotBuilder();
@@ -68,7 +74,7 @@ scene["options"] = config.getOptions();
 
 let sdk: Sdk = {
     name: 'ohos',
-    path: 'D:/IDE/DevEco Studio/sdk/default/openharmony/ets',
+    path: 'C:/Program Files/Huawei/DevEco Studio/sdk/default/openharmony/ets',
     moduleName: ''
 }
 
@@ -97,3 +103,22 @@ tsPrinter.dumpToTs();
 // tsPrinter.dumpToJson();
 
 debugger;
+
+//
+const creater = new DummyMainCreater(scene);
+creater.createDummyMain();
+let entry = creater.getDummyMain();
+
+let ptaConfig = PointerAnalysisConfig.create(1, "./out");
+let pta : PointerAnalysis | undefined = PointerAnalysis.pointerAnalysisForWholeProject(scene, ptaConfig);
+// let pta = undefined
+
+const problem = new TaintAnalysisChecker([...entry.getCfg()!.getBlocks()][0].getStmts()[entry.getParameters().length], entry, pta);
+problem.addSinksFromJson("tests/resources/HapFlow/sink_gpt4.jsonl");
+problem.addSourcesFromJson("tests/resources/HapFlow/source_gpt4.jsonl");
+const solver = new TaintAnalysisSolver(problem, scene, pta);
+solver.solve();
+const o = problem.getOutcome()
+logger.info('====== Taint Analysis Done');
+debugger
+//
