@@ -49,7 +49,7 @@ import {
     AliasClassSignature,
     BaseSignature,
     ClassSignature,
-    FieldSignature,
+    FieldSignature, FileSignature,
     MethodSignature,
     MethodSubSignature
 } from '../model/ArkSignature';
@@ -70,7 +70,7 @@ import { Constant } from '../base/Constant';
 import {
     ANONYMOUS_CLASS_PREFIX,
     CALL_SIGNATURE_NAME,
-    DEFAULT_ARK_CLASS_NAME,
+    DEFAULT_ARK_CLASS_NAME, LEXICAL_ENV_NAME_PREFIX,
     NAME_DELIMITER,
     NAME_PREFIX,
     UNKNOWN_CLASS_NAME
@@ -136,6 +136,10 @@ export class IRInference {
     }
 
     public static inferStaticInvokeExpr(expr: ArkStaticInvokeExpr, arkMethod: ArkMethod): AbstractInvokeExpr {
+        const fileSignature = expr.getMethodSignature().getDeclaringClassSignature().getDeclaringFileSignature();
+        if (fileSignature !== FileSignature.DEFAULT && fileSignature !== Builtin.BUILT_IN_CLASSES_FILE_SIGNATURE) {
+            return expr;
+        }
         const arkClass = arkMethod.getDeclaringArkClass();
         const methodName = expr.getMethodSignature().getMethodSubSignature().getMethodName();
         expr.getArgs().forEach(arg => TypeInference.inferValueType(arg, arkMethod));
@@ -329,7 +333,7 @@ export class IRInference {
         return null;
     }
 
-    private static inferArgs(expr: AbstractInvokeExpr, arkMethod: ArkMethod): void {
+    public static inferArgs(expr: AbstractInvokeExpr, arkMethod: ArkMethod): void {
         const scene = arkMethod.getDeclaringArkFile().getScene();
         const parameters = expr.getMethodSignature().getMethodSubSignature().getParameters();
         let realTypes: Type[] = [];
@@ -366,10 +370,11 @@ export class IRInference {
         } else if (paramType instanceof GenericType || paramType instanceof AnyType) {
             realTypes.push(argType);
         } else if (paramType instanceof FunctionType && argType instanceof FunctionType) {
-            if (paramType.getMethodSignature().getParamLength() > 0 && paramType.getMethodSignature().getType() instanceof GenericType) {
+            const returnType = paramType.getMethodSignature().getType();
+            if (paramType.getMethodSignature().getParamLength() > 0 && returnType instanceof GenericType) {
                 const paramMethod = scene.getMethod(expr.getMethodSignature());
                 const argMethod = scene.getMethod(argType.getMethodSignature());
-                if (paramMethod && paramMethod.getGenericTypes() && argMethod) {
+                if (argMethod && paramMethod?.getGenericTypes()?.find(t => t === returnType)) {
                     TypeInference.inferTypeInMethod(argMethod);
                 }
             }
@@ -493,7 +498,7 @@ export class IRInference {
             const methodSignature = method.matchMethodSignature(expr.getArgs());
             TypeInference.inferSignatureReturnType(methodSignature, method);
             expr.setMethodSignature(this.replaceMethodSignature(expr.getMethodSignature(), methodSignature));
-            expr.setRealGenericTypes(IRInference.getRealTypes(method, declaredClass, baseType));
+            expr.setRealGenericTypes(IRInference.getRealTypes(expr, declaredClass, baseType, method));
             if (method.isStatic() && expr instanceof ArkInstanceInvokeExpr) {
                 return new ArkStaticInvokeExpr(methodSignature, expr.getArgs(), expr.getRealGenericTypes());
             }
@@ -531,9 +536,21 @@ export class IRInference {
         return null;
     }
 
-    private static getRealTypes(method: ArkMethod, declaredClass: ArkClass | null, baseType: ClassType): Type[] | undefined {
+    private static getRealTypes(expr: AbstractInvokeExpr, declaredClass: ArkClass | null, baseType: ClassType, method: ArkMethod): Type[] | undefined {
         let realTypes;
-        if (declaredClass?.hasComponentDecorator()) {
+        const tmp: Type[] = [];
+        if (method.getGenericTypes()) {
+            expr.getMethodSignature().getMethodSubSignature().getParameters()
+                .filter(p => !p.getName().startsWith(LEXICAL_ENV_NAME_PREFIX))
+                .forEach((p, i) => {
+                    if (TypeInference.checkType(p.getType(), t => t instanceof GenericType)) {
+                        tmp.push(expr.getArg(i).getType());
+                    }
+                });
+        }
+        if (tmp.length > 0) {
+            realTypes = tmp;
+        } else if (declaredClass?.hasComponentDecorator()) {
             realTypes = [new ClassType(declaredClass?.getSignature())];
         } else {
             realTypes = baseType.getRealGenericTypes() ?? declaredClass?.getRealTypes();
@@ -670,9 +687,11 @@ export class IRInference {
                 if (type instanceof FunctionType) {
                     this.assignAnonMethod(scene.getMethod(type.getMethodSignature()), property);
                 }
-                anonField.setSignature(
-                    new FieldSignature(anonField.getName(), property.getDeclaringArkClass().getSignature(), new FunctionType(property.getSignature()))
-                );
+                if (type instanceof UnknownType) {
+                    anonField.setSignature(
+                        new FieldSignature(anonField.getName(), property.getDeclaringArkClass().getSignature(), new FunctionType(property.getSignature()))
+                    );
+                }
             }
         }
         for (const anonMethod of anon.getMethods()) {

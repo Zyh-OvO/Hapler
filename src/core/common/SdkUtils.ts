@@ -57,9 +57,20 @@ export class SdkUtils {
         }
     }
 
-    public static fetchBuiltInFiles(): string[] {
-        const filePath = path.resolve(this.BUILT_IN_PATH, this.esVersionMap.get(this.esVersion) ?? '');
-        this.BUILT_IN_SDK.path = path.resolve(this.BUILT_IN_PATH);
+    public static fetchBuiltInFiles(builtInPath: string): string[] {
+        if (!builtInPath) {
+            try {
+                // If arkanalyzer is used as dependency by other project, the base directory should be the module path.
+                const moduleRoot = path.dirname(path.dirname(require.resolve('arkanalyzer')));
+                builtInPath = path.join(moduleRoot, this.BUILT_IN_PATH);
+                logger.debug(`arkanalyzer is used as dependency, so using builtin sdk file in ${builtInPath}.`);
+            } catch {
+                builtInPath = path.resolve(this.BUILT_IN_PATH);
+                logger.debug(`use builtin sdk file in ${builtInPath}.`);
+            }
+            this.BUILT_IN_SDK.path = builtInPath;
+        }
+        const filePath = path.resolve(builtInPath, this.esVersionMap.get(this.esVersion) ?? '');
         if (!fs.existsSync(filePath)) {
             logger.error(`built in directory ${filePath} is not exist, please check!`);
             return [];
@@ -97,12 +108,18 @@ export class SdkUtils {
         return this.sdkImportMap.get(from);
     }
 
+    private static isGlobalPath(file: ArkFile): boolean {
+        return !!file.getScene().getOptions().sdkGlobalFolders?.find(x => {
+            if (path.isAbsolute(x)) {
+                return file.getFilePath().startsWith(x);
+            } else {
+                return file.getFilePath().includes(path.sep + x + path.sep);
+            }
+        });
+    }
+
     public static loadGlobalAPI(file: ArkFile, globalMap: Map<string, ArkExport>): void {
-        const isGlobalPath = file
-            .getScene()
-            .getOptions()
-            .sdkGlobalFolders?.find(x => file.getFilePath().includes(path.sep + x + path.sep));
-        if (!isGlobalPath) {
+        if (!this.isGlobalPath(file)) {
             return;
         }
         file.getClasses().forEach(cls => {
@@ -115,14 +132,15 @@ export class SdkUtils {
                     .forEach(mtd => this.loadAPI(mtd, globalMap));
             }
         });
+        file.getDefaultClass().getDefaultArkMethod()
+            ?.getBody()
+            ?.getAliasTypeMap()
+            ?.forEach(a => this.loadAPI(a[0], globalMap, true));
+        file.getNamespaces().forEach(ns => this.loadAPI(ns, globalMap));
     }
 
     public static mergeGlobalAPI(file: ArkFile, globalMap: Map<string, ArkExport>): void {
-        const isGlobalPath = file
-            .getScene()
-            .getOptions()
-            .sdkGlobalFolders?.find(x => file.getFilePath().includes(path.sep + x + path.sep));
-        if (!isGlobalPath) {
+        if (!this.isGlobalPath(file)) {
             return;
         }
         file.getClasses().forEach(cls => {
@@ -145,11 +163,7 @@ export class SdkUtils {
     }
 
     public static postInferredSdk(file: ArkFile, globalMap: Map<string, ArkExport>): void {
-        const isGlobalPath = file
-            .getScene()
-            .getOptions()
-            .sdkGlobalFolders?.find(x => file.getFilePath().includes(path.sep + x + path.sep));
-        if (!isGlobalPath) {
+        if (!this.isGlobalPath(file)) {
             return;
         }
         const defaultArkMethod = file.getDefaultClass().getDefaultArkMethod();
@@ -162,10 +176,6 @@ export class SdkUtils {
                     this.loadGlobalLocal(local, defaultArkMethod, globalMap);
                 }
             });
-        defaultArkMethod
-            ?.getBody()
-            ?.getAliasTypeMap()
-            ?.forEach(a => this.loadAPI(a[0], globalMap, true));
     }
 
     private static loadClass(globalMap: Map<string, ArkExport>, cls: ArkClass): void {
@@ -194,7 +204,7 @@ export class SdkUtils {
             const attr = globalMap.get(name + COMPONENT_ATTRIBUTE);
             if (attr instanceof ArkClass && instance instanceof ArkClass) {
                 this.copyMembers(instance, attr);
-                this.loadAPI(attr, globalMap, true);
+                globalMap.set(name, attr);
                 return;
             }
         }
