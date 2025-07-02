@@ -67,13 +67,13 @@ export class MergeAbcBlocks implements Pass<AbcFunc> {
         let ret, blockCnt = -1;
         for (let trap of func.traps) {
             if (trap.tries.includes(block)) {
-                if (!ret || trap.tries.length > blockCnt) {
+                if (!ret || trap.tries.length < blockCnt) {
                     blockCnt = trap.tries.length;
                     ret = { trap, section: 'try' };
                 }
             }
             if (trap.catches.includes(block)) {
-                if (!ret || trap.catches.length > blockCnt) {
+                if (!ret || trap.catches.length < blockCnt) {
                     blockCnt = trap.catches.length;
                     ret = { trap, section: 'catch' };
                 }
