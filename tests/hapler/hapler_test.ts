@@ -9,6 +9,9 @@ import { ArkBuilder } from '../../src/hapler/builder/arkir/ArkBuilder';
 import { MirProj } from '../../src/hapler/model/mir/MirProj';
 import { Scene } from '../../src/Scene';
 import { ScenePrinter } from '../../src/save/PrinterBuilder';
+import {
+    SceneValidator,
+} from '../../src/pass/validators/SceneValidator';
 
 const logPath = 'out/ArkAnalyzer.log';
 const logger = Logger.getLogger(LOG_MODULE_TYPE.TOOL, 'InferArrayTest');
@@ -25,9 +28,9 @@ let abcBuilder: AbcBuilder = new AbcBuilder();
 // let abcProj: AbcProj = abcBuilder.build("./tests/hapler/input/evaluation_apps/Swiper.json");
 // let abcProj: AbcProj = abcBuilder.build("./tests/hapler/input/evaluation_apps/VideoPlayer.json");
 // let abcProj: AbcProj = abcBuilder.build("./tests/hapler/input/demos/demo_all2.json");
-let abcProj: AbcProj = abcBuilder.build("./tests/hapler/input/demos/demo_all.json");
+let abcProj: AbcProj = abcBuilder.build("./tests/hapler/input/demos/demo.json");
 
-let outputDir = 'output/demo_all';
+let outputDir = 'output/demo';
 
 // build abcDot
 let abcDotBuilder = new AbcDotBuilder();
@@ -43,12 +46,17 @@ mirDotBuilder.build(mirProj, `${outputDir}/mirdot`);
 let arkBuilder: ArkBuilder = new ArkBuilder(mirProj);
 let scene: Scene = arkBuilder.build();
 
+let mgr = new SceneValidator();
+let summary = mgr.validate(scene);
+logger.info('summary', scene.getProjectName());
+summary.dump2log();
+
 let arkDotPrinter = new ScenePrinter(scene, `${outputDir}/arkdot`, { noMethodBody: false, pureTs: true });
 arkDotPrinter.dumpToDot();
 
 // build ts
-let tsPrinter = new ScenePrinter(scene, `${outputDir}/ts`, { noMethodBody: false, pureTs: true });
-tsPrinter.dumpToTs();
+// let tsPrinter = new ScenePrinter(scene, `${outputDir}/ts`, { noMethodBody: false, pureTs: true });
+// tsPrinter.dumpToTs();
 // tsPrinter.dumpToIR();
 // tsPrinter.dumpToJson();
 
