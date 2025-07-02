@@ -74,13 +74,13 @@ export enum MirInstinctOp {
     AsyncFunctionResolve,
     AsyncFunctionReject,
     AwaitExpression,
-    GetAsyncIter,
     NotifyConcurrentResult,
     // iter operation
     ForInNext,
     ForInIter,
     ForOfIter,
     ForOfClose,
+    GetAsyncIter,
     CreateIterResultObject,
     // generator
     CreateAsyncGeneratorObj,
