@@ -6,7 +6,9 @@ import { MirInstinctOp } from "../../../model/mir/MirOp";
 import { DebugAsserts } from "../../../utils/DebugAsserts";
 import { MirFuncPass, MirFuncPassCtx } from "../FuncPass";
 import { InstinctSet } from "./FindAllInstincts";
+import Logger, { LOG_MODULE_TYPE } from '../../../utils/logger';
 
+const logger = Logger.getLogger(LOG_MODULE_TYPE.ABC2ARKIR, 'AsyncMatching');
 export class AsyncMatching implements MirFuncPass {
     get name(): string {
         return "match async-await pattern";
@@ -27,6 +29,11 @@ export class AsyncMatching implements MirFuncPass {
         let resolves: MirInstinct[] = instincts.get(MirInstinctOp.AsyncFunctionResolve);
         let rejects: MirInstinct[] = instincts.get(MirInstinctOp.AsyncFunctionReject);
 
+        if (asyncEnters.length === 0) {
+            return;
+        }
+
+        logger.info(`AsyncMatching: step1`);
         // remove the trap corresponding to the catch containing only the basic block in which AsyncFunctionReject is located
         for (const reject of rejects) {
             let block = reject.block!;
@@ -42,6 +49,7 @@ export class AsyncMatching implements MirFuncPass {
             t.traps.splice(t.traps.indexOf(asyncTrap!), 1);
         }
 
+        logger.info(`AsyncMatching: step2`);
         // remove the block in which AsyncGeneratorReject is located
         for (const reject of rejects) {
             let block = reject.block!;
@@ -49,6 +57,7 @@ export class AsyncMatching implements MirFuncPass {
             this.removeBlock(t, block);
         }
 
+        logger.info(`AsyncMatching: step3`);
         // remove the successor block of AwaitExpression containing throw
         for (const awaitStmt of awaits) {
             let block = awaitStmt.block!;
@@ -65,6 +74,7 @@ export class AsyncMatching implements MirFuncPass {
             this.removeBlock(t, throwBlock!);
         }
 
+        logger.info(`AsyncMatching: step4`);
         // remove GeneratorSuspend, GeneratorResume, GetResumeMode
         let items = [...generatorSuspends, ...generatorResumes, ...getResumeModes];
         for (const item of items) {
@@ -73,6 +83,7 @@ export class AsyncMatching implements MirFuncPass {
             this.backTrackRemove(item);
         }
 
+        logger.info(`AsyncMatching: step5`);
         // replace AsyncFunctionResolve with its second argument and remove AsyncFunctionResolve
         for (const resolve of resolves) {
             resolve.replaceUsers(resolve.args()[1]);
@@ -81,6 +92,7 @@ export class AsyncMatching implements MirFuncPass {
             block.remove(resolve);
         }
 
+        logger.info(`AsyncMatching: step6`);
         // replace AwaitExpression with its second argument and remove AwaitExpression
         for (const awaitStmt of awaits) {
             let mirAwait = new MirAwait(awaitStmt.args()[1]);
@@ -91,6 +103,7 @@ export class AsyncMatching implements MirFuncPass {
             awaitStmt.remove();
         }
 
+        logger.info(`AsyncMatching: step7`);
         // remove AsyncFunctionEnter
         for (const asyncEnter of asyncEnters) {
             let block = asyncEnter.block!;
