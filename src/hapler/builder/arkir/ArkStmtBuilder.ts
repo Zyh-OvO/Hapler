@@ -216,6 +216,7 @@ export class ArkStmtBuilder {
         // build instInit method
         let instInitMethod = new ArkMethod();
         instInitMethod.setBody(new ArkBody(new Set(), new Cfg()));
+        instInitMethod.setDeclaringArkClass(arkClass);
         instInitMethod.setImplementationSignature(new MethodSignature(arkClass.getSignature(), new MethodSubSignature(INSTANCE_INIT_METHOD_NAME, [], UnknownType.getInstance())));
         arkClass.addMethod(instInitMethod);
         let block1 = new BasicBlock();
@@ -242,6 +243,7 @@ export class ArkStmtBuilder {
         // build constructor
         let constructorMethod = new ArkMethod();
         constructorMethod.setBody(new ArkBody(new Set(), new Cfg()));
+        constructorMethod.setDeclaringArkClass(arkClass);
         constructorMethod.setImplementationSignature(new MethodSignature(arkClass.getSignature(), new MethodSubSignature("constructor", [], UnknownType.getInstance())));
         arkClass.addMethod(constructorMethod);
         let block2 = new BasicBlock();
