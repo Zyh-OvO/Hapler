@@ -5,7 +5,7 @@ import { MirContextSymbol } from "../mir/MirOp";
 import { Constant } from "../../../core/base/Constant";
 import { StringType, UnknownType } from "../../../core/base/Type";
 import { UNKNOWN_PROJECT_NAME } from "../../../core/common/Const";
-import { ArkClass } from "../../../core/model/ArkClass";
+import { ArkClass, ClassCategory } from "../../../core/model/ArkClass";
 import { ArkFile, Language } from "../../../core/model/ArkFile";
 import { ArkMethod } from "../../../core/model/ArkMethod";
 import { FileSignature, ClassSignature, MethodSignature, MethodSubSignature } from "../../../core/model/ArkSignature";
@@ -37,6 +37,7 @@ export class ArkInstinct {
             file.setFileSignature(new FileSignature(UNKNOWN_PROJECT_NAME, ArkInstinct.fileName));
             let cls = new ArkClass();
             cls.setSignature(new ClassSignature(ArkInstinct.clsName, file.getFileSignature()));
+            cls.setCategory(ClassCategory.CLASS);
             file.addArkClass(cls);
             ArkInstinct.intance = new ArkInstinct(file, cls);
         }
