@@ -33,7 +33,7 @@ export class AsyncMatching implements MirFuncPass {
             return;
         }
 
-        logger.info(`AsyncMatching: step1`);
+        logger.info(`AsyncMatching: remove trap`);
         // remove the trap corresponding to the catch containing only the basic block in which AsyncFunctionReject is located
         for (const reject of rejects) {
             let block = reject.block!;
@@ -49,7 +49,7 @@ export class AsyncMatching implements MirFuncPass {
             t.traps.splice(t.traps.indexOf(asyncTrap!), 1);
         }
 
-        logger.info(`AsyncMatching: step2`);
+        logger.info(`AsyncMatching: remove AsyncGeneratorReject's block`);
         // remove the block in which AsyncGeneratorReject is located
         for (const reject of rejects) {
             let block = reject.block!;
@@ -57,7 +57,7 @@ export class AsyncMatching implements MirFuncPass {
             this.removeBlock(t, block);
         }
 
-        logger.info(`AsyncMatching: step3`);
+        logger.info(`AsyncMatching: remove the successor block of AwaitExpression containing throw`);
         // remove the successor block of AwaitExpression containing throw
         for (const awaitStmt of awaits) {
             let block = awaitStmt.block!;
@@ -74,7 +74,7 @@ export class AsyncMatching implements MirFuncPass {
             this.removeBlock(t, throwBlock!);
         }
 
-        logger.info(`AsyncMatching: step4`);
+        logger.info(`AsyncMatching: remove GeneratorSuspend, GeneratorResume, GetResumeMode`);
         // remove GeneratorSuspend, GeneratorResume, GetResumeMode
         let items = [...generatorSuspends, ...generatorResumes, ...getResumeModes];
         for (const item of items) {
@@ -83,7 +83,7 @@ export class AsyncMatching implements MirFuncPass {
             this.backTrackRemove(item);
         }
 
-        logger.info(`AsyncMatching: step5`);
+        logger.info(`AsyncMatching: replace AsyncFunctionResolve`);
         // replace AsyncFunctionResolve with its second argument and remove AsyncFunctionResolve
         for (const resolve of resolves) {
             resolve.replaceUsers(resolve.args()[1]);
@@ -92,7 +92,7 @@ export class AsyncMatching implements MirFuncPass {
             block.remove(resolve);
         }
 
-        logger.info(`AsyncMatching: step6`);
+        logger.info(`AsyncMatching: replace AwaitExpression`);
         // replace AwaitExpression with its second argument and remove AwaitExpression
         for (const awaitStmt of awaits) {
             let mirAwait = new MirAwait(awaitStmt.args()[1]);
@@ -103,7 +103,7 @@ export class AsyncMatching implements MirFuncPass {
             awaitStmt.remove();
         }
 
-        logger.info(`AsyncMatching: step7`);
+        logger.info(`AsyncMatching: remove AsyncFunctionEnter`);
         // remove AsyncFunctionEnter
         for (const asyncEnter of asyncEnters) {
             let block = asyncEnter.block!;
