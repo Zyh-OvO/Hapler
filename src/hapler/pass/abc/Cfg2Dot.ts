@@ -7,6 +7,7 @@ export class Abc2Dot implements Pass<AbcFunc, void, string> {
     get name(): string {
         return "transform AbcFunc's Cfg to Dot";
     }
+
     run(t: AbcFunc): string {
         let dot = `subgraph "cluster_${t.name}" {\n`;
         dot += `\tlabel="${t.name}";\n`;
@@ -34,6 +35,33 @@ export class Abc2Dot implements Pass<AbcFunc, void, string> {
         }
 
         dot += "}\n";
-        return dot;
+
+        let trapSubGraphDot = `subgraph "cluster_trap" {\n`;
+        trapSubGraphDot += `\tlabel="traps";\n`;
+        trapSubGraphDot += `\tnode [shape=box];\n`;
+
+        // node
+        for (let i = 0; i < t.traps.length; i++) {
+            let label = `trap${i}`;
+            let tryLabel = "try: ";
+            for (const tryBlock of t.traps[i].tries) {
+                tryLabel += tryBlock.label + "\n";
+            }
+            let catchLabel = "catch: ";
+            for (const catchBlock of t.traps[i].catches) {
+                catchLabel += catchBlock.label + "\n";
+            }
+            label += `\n${tryLabel}\n${catchLabel}`;
+            trapSubGraphDot += `\t"trap${i}" [label="${label}"];\n`;
+        }
+
+        // edge
+        for (let i = 0; i < t.traps.length - 1; i++) {
+            trapSubGraphDot += `\t"trap${i}" -> "trap${i + 1}" [style=invis];\n`;
+        }
+
+        trapSubGraphDot += "}\n";
+
+        return dot + trapSubGraphDot;
     }
 }
