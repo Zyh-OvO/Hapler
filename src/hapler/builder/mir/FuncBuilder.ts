@@ -198,6 +198,7 @@ export class FuncBuilder {
             let tryRegs = abcBlock2regs.get(tryBlock)!;
             for (let catchBlock of catchBlocks) {
                 let catchRegs = abcBlock2regs.get(catchBlock)!;
+                DebugAsserts.assert(catchRegs !== undefined, `Catch block ${catchBlock.label} not found in abcBlock2regs`);
                 if (!catchRegs.prevs.includes(tryRegs)) {
                     catchRegs.prevs.push(tryRegs);
                 }

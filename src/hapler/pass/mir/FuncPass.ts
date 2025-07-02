@@ -1,6 +1,9 @@
 import { AnyKey, AnyMap } from "../../core/AnyMap";
 import { Pass } from "../../core/Pass";
 import { MirFunc } from "../../model/mir/MirFunc";
+import Logger, { LOG_MODULE_TYPE } from '../../utils/logger';
+
+const logger = Logger.getLogger(LOG_MODULE_TYPE.ABC2ARKIR, 'FuncPass');
 
 export class MirFuncPassMgr {
     private passes_: AnyKey<MirFuncPass<any>>[] = [];
@@ -28,7 +31,9 @@ export class MirFuncPassCtx {
     run(t: MirFunc) {
         for (let Ptype of this.mgr_.passes) {
             let pass = new Ptype();
+            logger.info(`enter pass ${Ptype.name}`)
             pass.run(t, this);
+            logger.info(`exit pass ${Ptype.name}`);
         }
     }
 };

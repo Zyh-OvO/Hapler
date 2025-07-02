@@ -5,6 +5,9 @@ import { MirBlock } from "./MirBlock";
 import { MirClass } from "./MirClass";
 import { MirFunc } from "./MirFunc";
 import { DebugAsserts } from "../../utils/DebugAsserts";
+import Logger, { LOG_MODULE_TYPE } from '../../utils/logger';
+
+const logger = Logger.getLogger(LOG_MODULE_TYPE.ABC2ARKIR, 'MIR');
 
 const nodeId = function () {
     let count = 1;
@@ -15,7 +18,7 @@ export abstract class MirStmt extends Unit<MirStmt> implements Link<MirStmt> {
     id_: number;
     prev: Link<MirStmt>;
     next: Link<MirStmt>;
-    block?: MirBlock;
+    private block_?: MirBlock;
     isJmp: boolean;
     constructor(uses: MirStmt[], isJmp = false) {
         super(uses);
@@ -44,6 +47,15 @@ export abstract class MirStmt extends Unit<MirStmt> implements Link<MirStmt> {
 
     id(): number {
         return this.id_;
+    }
+
+    get block(): MirBlock | undefined {
+        return this.block_;
+    }
+
+    set block(block: MirBlock | undefined) {
+        this.block_ = block;
+        logger.info(`set block ${block ? block.label : "undefined"} for stmt ${this.id_}`);
     }
 }
 

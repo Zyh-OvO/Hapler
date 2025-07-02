@@ -1,6 +1,7 @@
 import { AbcBlock } from "../../model/abc/AbcBlock";
 import { AbcFunc } from "../../model/abc/AbcFunc";
 import { Pass } from "../../core/Pass";
+import { DebugAsserts } from "../../utils/DebugAsserts";
 
 export class Abc2Dot implements Pass<AbcFunc, void, string> {
     get name(): string {
@@ -14,6 +15,14 @@ export class Abc2Dot implements Pass<AbcFunc, void, string> {
             for (const next of block.nexts) {
                 dot += `\t"${t.name}[${block.label}]" -> "${t.name}[${next.label}]";\n`;
             }
+        }
+
+        for (const trap of t.traps) {
+            let tryBlock = trap.tries[0];
+            DebugAsserts.assert(tryBlock !== undefined, `Trap must have at least one try block`);
+            let catchBlock = trap.catches[0];
+            DebugAsserts.assert(catchBlock !== undefined, `Trap must have at least one catch block`);
+            dot += `\t"${t.name}[${tryBlock.label}]" -> "${t.name}[${catchBlock.label}]" [style=dashed, color=red];\n`;
         }
 
         for (let block of t.blocks) {
