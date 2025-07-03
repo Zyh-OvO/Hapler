@@ -249,12 +249,6 @@ export class Abc2Mir {
                     this.regs.acc = this.mirBlock.push(new MirInstinct(MirInstinctOp.CreateObjectWithExcludedKeys, [obj, ...excludes]));
                     break;
                 }
-                case AbcOp.CREATEITERRESULTOBJ: {
-                    let val = this.regs.getReg(inst.regs[0]);
-                    let done = this.regs.getReg(inst.regs[1]);
-                    this.regs.acc = this.mirBlock.push(new MirInstinct(MirInstinctOp.CreateIterResultObject, [val, done]));
-                    break;
-                }
                 case AbcOp.CREATEGENERATOROBJ: {
                     let funcObj = this.regs.getReg(inst.regs[0]);
                     this.regs.acc = this.mirBlock.push(new MirInstinct(MirInstinctOp.CreateGeneratorObj, [funcObj]));
@@ -820,7 +814,8 @@ export class Abc2Mir {
                 // ----------------uni end----------------
                 // ----------------iter begin----------------
                 case AbcOp.GETNEXTPROPNAME: {
-                    this.regs.acc = this.mirBlock.push(new MirInstinct(MirInstinctOp.ForInNext, [this.regs.acc]));
+                    let iter = this.regs.getReg(inst.regs[0]);
+                    this.regs.acc = this.mirBlock.push(new MirInstinct(MirInstinctOp.ForInNext, [iter]));
                     break;
                 }
                 case AbcOp.GETPROPITERATOR: {
@@ -836,16 +831,22 @@ export class Abc2Mir {
                     this.regs.acc = this.mirBlock.push(new MirInstinct(MirInstinctOp.ForOfClose, [arg]));
                     break;
                 }
+                case AbcOp.GETASYNCITERATOR: {
+                    this.regs.acc = this.mirBlock.push(new MirInstinct(MirInstinctOp.GetAsyncIter, [this.regs.acc]));
+                    break;
+                }
+                case AbcOp.CREATEITERRESULTOBJ: {
+                    let val = this.regs.getReg(inst.regs[0]);
+                    let done = this.regs.getReg(inst.regs[1]);
+                    this.regs.acc = this.mirBlock.push(new MirInstinct(MirInstinctOp.CreateIterResultObject, [val, done]));
+                    break;
+                }
                 // ----------------iter end----------------
                 // ----------------module namespace begin----------------
                 case AbcOp.GETMODULENAMESPACE:
                 case AbcOp.WIDE_GETMODULENAMESPACE: {
                     let index = new MirNum(inst.imms[0]);
                     this.regs.acc = this.mirBlock.push(new MirInstinct(MirInstinctOp.GetModuleNamespace, [index]));
-                    break;
-                }
-                case AbcOp.GETASYNCITERATOR: {
-                    this.regs.acc = this.mirBlock.push(new MirInstinct(MirInstinctOp.GetAsyncIter, [this.regs.acc]));
                     break;
                 }
                 // ----------------module namespace end----------------
