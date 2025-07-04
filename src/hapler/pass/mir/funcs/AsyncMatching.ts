@@ -49,8 +49,8 @@ export class AsyncMatching implements MirFuncPass {
             t.traps.splice(t.traps.indexOf(asyncTrap!), 1);
         }
 
-        logger.info(`AsyncMatching: remove AsyncGeneratorReject's block`);
-        // remove the block in which AsyncGeneratorReject is located
+        logger.info(`AsyncMatching: remove AsyncFunctionReject's block`);
+        // remove the block in which AsyncFunctionReject is located
         for (const reject of rejects) {
             let block = reject.block!;
             DebugAsserts.assert(block !== undefined, `AsyncFunctionReject must have a block`);
@@ -74,12 +74,12 @@ export class AsyncMatching implements MirFuncPass {
             this.removeBlock(t, throwBlock!);
         }
 
-        logger.info(`AsyncMatching: remove GeneratorSuspend, GeneratorResume, GetResumeMode`);
-        // remove GeneratorSuspend, GeneratorResume, GetResumeMode
-        let items = [...generatorSuspends, ...generatorResumes, ...getResumeModes];
+        logger.info(`AsyncMatching: remove GeneratorSuspend, GetResumeMode`);
+        // remove GeneratorSuspend, GetResumeMode
+        let items = [...generatorSuspends, ...getResumeModes];
         for (const item of items) {
             let block = item.block!;
-            DebugAsserts.assert(block !== undefined, `GeneratorSuspend must have a block`);
+            DebugAsserts.assert(block !== undefined, `GeneratorSuspend/GetResumeMode must have a block`);
             this.backTrackRemove(item);
         }
 
@@ -101,6 +101,15 @@ export class AsyncMatching implements MirFuncPass {
             DebugAsserts.assert(block !== undefined, `AwaitExpression must have a block`);
             block.replaceStmt(awaitStmt, mirAwait);
             awaitStmt.remove();
+        }
+
+        logger.info(`AsyncMatching: replace GeneratorResume`);
+        // replace GeneratorResume with MirAwait and remove GeneratorResume
+        for (const resume of generatorResumes) {
+            let corrAwait = resume.prev as MirStmt;
+            DebugAsserts.assert(corrAwait instanceof MirAwait, `GeneratorResume's previous mirStmt must be MirAwait`);
+            resume.replaceUsers(corrAwait);
+            this.backTrackRemove(resume);
         }
 
         logger.info(`AsyncMatching: remove AsyncFunctionEnter`);
