@@ -832,7 +832,7 @@ export class Abc2Mir {
                     break;
                 }
                 case AbcOp.GETASYNCITERATOR: {
-                    this.regs.acc = this.mirBlock.push(new MirInstinct(MirInstinctOp.GetAsyncIter, [this.regs.acc]));
+                    this.regs.acc = this.mirBlock.push(new MirInstinct(MirInstinctOp.AsyncForOfIter, [this.regs.acc]));
                     break;
                 }
                 case AbcOp.CREATEITERRESULTOBJ: {

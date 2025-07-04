@@ -80,7 +80,7 @@ export enum MirInstinctOp {
     ForInIter,
     ForOfIter,
     ForOfClose,
-    GetAsyncIter,
+    AsyncForOfIter,
     CreateIterResultObject,
     // generator
     CreateAsyncGeneratorObj,
