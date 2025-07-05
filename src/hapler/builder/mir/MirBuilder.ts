@@ -10,6 +10,7 @@ import { CheckRegExist } from "../../pass/mir/funcs/CheckRegExist";
 import { ClassDefine } from "../../pass/mir/funcs/ClassDefine";
 import { ClassPasses } from "../../pass/mir/funcs/ClassPasses";
 import { FindAllInstincts } from "../../pass/mir/funcs/FindAllInstincts";
+import { IteratorMatching } from "../../pass/mir/funcs/IteratorMatching";
 import { LocalNaming } from "../../pass/mir/funcs/LocalNaming";
 import { MergeMirBlocks } from "../../pass/mir/funcs/MergeMirBlocks";
 import { Mir2Text } from "../../pass/mir/funcs/Mir2Text";
@@ -18,6 +19,7 @@ import { PhiEliminationOneCopy } from "../../pass/mir/funcs/PhiEliminationOneCop
 import { ReachDef } from "../../pass/mir/funcs/ReachDef";
 import { RemoveContext } from "../../pass/mir/funcs/RemoveContext";
 import { RemoveEmptyBlocks } from "../../pass/mir/funcs/RemoveEmptyBlocks";
+import { RemoveEmptyTraps } from "../../pass/mir/funcs/RemoveEmptyTraps";
 import { RemoveGlobalThis } from "../../pass/mir/funcs/RemoveGlobalThis";
 import { ReverseCond } from "../../pass/mir/funcs/ReverseCond";
 import { SimplifyCond } from "../../pass/mir/funcs/SimplifyCond";
@@ -48,6 +50,7 @@ export class MirBuilder {
             ArraySpread,
             ObjectOperation,
             AsyncMatching,
+            IteratorMatching,
             // Mir2Text,
             ClassDefine,
             ClassPasses,
@@ -58,6 +61,7 @@ export class MirBuilder {
             LocalNaming,
             RemoveEmptyBlocks,
             MergeMirBlocks,
+            RemoveEmptyTraps,
             // Mir2Text,
             // // general pass
             // ClassDefine,
