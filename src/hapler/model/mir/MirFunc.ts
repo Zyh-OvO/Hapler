@@ -25,19 +25,23 @@ export class MirBody implements CFG<MirBlock> {
         return this.blocks_;
     }
 
+    set blocks(blocks: MirBlock[]) {
+        this.blocks_ = blocks;
+    }
+
     get traps(): MirTrap[] {
         return this.traps_;
     }
 
-    set blocks(blocks: MirBlock[]) {
-        this.blocks_ = blocks;
+    set traps(traps: MirTrap[]) {
+        this.traps_ = traps;
     }
 
     push(block: MirBlock) {
         this.blocks_.push(block);
     }
 
-    blockOf(label: string): MirBlock | undefined{
+    blockOf(label: string): MirBlock | undefined {
         return this.blocks_.find((v) => v.label === label);
     }
 
