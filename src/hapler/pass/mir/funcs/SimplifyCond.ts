@@ -9,28 +9,27 @@ export class SimplifyCond implements MirFuncPass {
     }
 
     run(t: MirFunc, ctx: MirFuncPassCtx): void {
-        let conds: MirCond[] = [];
+        let mirConds: MirCond[] = [];
 
         for (let block of t.blocks) {
             let lastStmt = block.last();
             if (lastStmt instanceof MirCond) {
-                conds.push(lastStmt);
+                mirConds.push(lastStmt);
             }
         }
 
-        let changed = true;
-        while (changed) { // Repeat until no more changes are made in a pass
-            changed = false;
+        for (let mirCond of mirConds) {
+            let cond = mirCond.cond();
+            let simplified = this.simplifyStmt(cond);
 
-            for (let mirCond of conds) {
-                let cond = mirCond.cond();
-                let simplified = this.simplifyStmt(cond);
-
-                if (simplified !== cond) {
-                    changed = true;
+            if (simplified !== cond) {
+                mirCond.replaceUse(0, simplified); // Replace the condition in the MirCond
+                if (cond.hasNoUser()) {
+                    cond.delete(true); // Remove the original condition if it has no users
                 }
             }
         }
+
     }
 
     /**
@@ -49,33 +48,38 @@ export class SimplifyCond implements MirFuncPass {
         let simplifiedStmt: MirStmt = stmt; // Start with the current statement
 
         if (stmt instanceof MirBin) {
-            this.simplifyStmt(stmt.left());
-            this.simplifyStmt(stmt.right());
-
+            let left = stmt.left();
+            let simplifiedLeft = this.simplifyStmt(left);
+            if (simplifiedLeft !== left) {
+                stmt.replaceUse(0, simplifiedLeft); // Replace left operand
+                if (left.hasNoUser()) {
+                    left.delete(true); // Remove the original condition if it has no users
+                }
+            }
+            let right = stmt.right();
+            let simplifiedRight = this.simplifyStmt(right);
+            if (simplifiedRight !== right) {
+                stmt.replaceUse(1, simplifiedRight); // Replace right operand
+                if (right.hasNoUser()) {
+                    right.delete(true); // Remove the original condition if it has no users
+                }
+            }
             // Now try to simplify the binary expression itself.
             simplifiedStmt = this.simplifyBinExpr(stmt);
 
         } else if (stmt instanceof MirUni) {
-            this.simplifyStmt(stmt.rand());
+            let rand = stmt.rand();
+            let simplifiedRand = this.simplifyStmt(rand);
+            if (simplifiedRand !== rand) {
+                stmt.replaceUse(0, simplifiedRand); // Replace the operand
+                if (rand.hasNoUser()) {
+                    rand.delete(true); // Remove the original condition if it has no users
+                }
+            }
 
             // Now try to simplify the unary expression itself.
             simplifiedStmt = this.simplifyUniExpr(stmt);
         }
-
-        // If the simplification resulted in a *different* statement object
-        // (e.g., `x && true` -> `x`, or `!true` -> `false`),
-        // we must replace all uses of the original `stmt` with the new `simplifiedStmt`.
-        if (simplifiedStmt !== stmt) {
-            // This assumes MirStmt has a method to replace all its uses.
-            // If not, this method needs to be implemented in MirStmt.
-            // It should iterate through stmt.userList() and call user.replaceUse(stmt, simplifiedStmt)
-            // while correctly handling the user list modification during iteration.
-            stmt.replaceUsers(simplifiedStmt);
-            stmt.remove();
-
-            // Optional: Mark the original stmt as dead/unused if needed for later cleanup.
-        }
-
         return simplifiedStmt; // Return the final simplified statement
     }
 
