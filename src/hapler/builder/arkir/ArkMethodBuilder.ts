@@ -43,7 +43,6 @@ export class ArkMethodBuilder {
         this.mirFunc = mirFunc;
         this.arkMethod = new ArkMethod();
         this.arkMethod.setBody(new ArkBody(new Set(), new Cfg(), undefined, mirFunc.traps.length > 0 ? [] : undefined));
-        this.arkMethod["body"]!["cfg"]["declaringMethod"] = this.arkMethod;
         let classSig = this.getClassSignature();
         // set declaring class
         if (arkClassBuilder) {
@@ -178,6 +177,7 @@ export class ArkMethodBuilder {
                 arkBlock.addSuccessorBlock(this.mirBlock2ArkBlock.get(nextMirBlock)!);
             }
         }
+        this.arkMethod.getBody()?.getCfg().setDeclaringMethod(this.arkMethod);
     }
 
     private buildTraps() {

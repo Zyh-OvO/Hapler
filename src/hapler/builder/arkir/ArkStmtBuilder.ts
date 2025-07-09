@@ -239,6 +239,7 @@ export class ArkStmtBuilder {
         block1.addStmt(retStmt1);
 
         instInitMethod.getBody()!.getCfg().addBlock(block1);
+        instInitMethod.getBody()!.getCfg().setDeclaringMethod(instInitMethod);
 
         // build constructor
         let constructorMethod = new ArkMethod();
@@ -263,6 +264,7 @@ export class ArkStmtBuilder {
         block2.addStmt(retStmt2);
 
         constructorMethod.getBody()!.getCfg().addBlock(block2);
+        constructorMethod.getBody()!.getCfg().setDeclaringMethod(constructorMethod);
 
         return this.caseNewClass(new ClassType(arkClass.getSignature()), mirStmt.values());
     }
