@@ -220,6 +220,7 @@ export class ArkStmtBuilder {
         instInitMethod.setImplementationSignature(new MethodSignature(arkClass.getSignature(), new MethodSubSignature(INSTANCE_INIT_METHOD_NAME, [], UnknownType.getInstance())));
         arkClass.addMethod(instInitMethod);
         let block1 = new BasicBlock();
+        block1.setId(0);
 
         let classType = new ClassType(arkClass.getSignature());
         let thisLocal1 = this.creatLocal("this");
@@ -248,6 +249,7 @@ export class ArkStmtBuilder {
         constructorMethod.setImplementationSignature(new MethodSignature(arkClass.getSignature(), new MethodSubSignature("constructor", [], UnknownType.getInstance())));
         arkClass.addMethod(constructorMethod);
         let block2 = new BasicBlock();
+        block2.setId(0);
 
         let thisLocal2 = this.creatLocal("this");
         thisLocal2.setType(classType);
