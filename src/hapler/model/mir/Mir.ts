@@ -49,6 +49,22 @@ export abstract class MirStmt extends Unit<MirStmt> implements Link<MirStmt> {
         return this.id_;
     }
 
+    delete(rec: boolean = false): void {
+        const uses = this.uses();
+        if (this.block_) {
+            this.block_.remove(this);
+        } else {
+            this.remove();
+        }
+        if (rec) {
+            for (const use of uses) {
+                if (use.hasNoUser()) {
+                    use.delete(rec);
+                }
+            }
+        }
+    }
+
     get block(): MirBlock | undefined {
         return this.block_;
     }

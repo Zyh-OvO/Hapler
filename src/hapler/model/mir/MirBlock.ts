@@ -90,7 +90,7 @@ export class MirBlock implements Block {
         stmt.block = undefined;
     }
 
-    removeRec(stmt: MirStmt) {
+    private removeRec(stmt: MirStmt) {
         this.stmts_.remove(stmt);
         stmt.remove();
         stmt.block = undefined;
