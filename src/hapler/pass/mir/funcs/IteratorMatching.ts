@@ -1,4 +1,4 @@
-import { MirAwait, MirCall, MirGet, MirInstinct, MirObject, MirStmt, MirStr } from "../../../model/mir/Mir";
+import { MirAwait, MirCall, MirCond, MirGet, MirInstinct, MirObject, MirStmt, MirStr } from "../../../model/mir/Mir";
 import { MirBlock } from "../../../model/mir/MirBlock";
 import { MirFunc, MirTrap } from "../../../model/mir/MirFunc";
 import { MirInstinctOp } from "../../../model/mir/MirOp";
@@ -19,56 +19,65 @@ export class IteratorMatching implements MirFuncPass {
         DebugAsserts.assert(instincts !== undefined, `must have instincts ctx parameter`);
 
         // process for-in iterator
-        this.processForInIterators(t, instincts.get(MirInstinctOp.ForInIter));
-        this.replaceInstinctWithCall(instincts.get(MirInstinctOp.ForInNext), "next");
+        this.processForIn(t, instincts.get(MirInstinctOp.ForInIter), instincts.get(MirInstinctOp.ForInNext));
         // process for-of iterators
-        this.processForOfIterators(t, instincts.get(MirInstinctOp.ForOfIter));
+        this.processForOf(t, instincts.get(MirInstinctOp.ForOfIter));
         // process async for-of iterators
         this.processAsyncForOfIterators(t, instincts.get(MirInstinctOp.AsyncForOfIter));
         // Process other related instincts
         this.processCreateIterResult(instincts.get(MirInstinctOp.CreateIterResultObject));
     }
 
-    /**
-     * Processes for-in iterators: removes their trap and replaces the instinct.
-     */
-    private processForInIterators(func: MirFunc, iters: MirInstinct[]): void {
+    private processForIn(func: MirFunc, iters: MirInstinct[], nexts: MirInstinct[]): void {
         for (const iter of iters) {
-            const block = iter.block!;
+            const block = iter.block;
             DebugAsserts.assert(block !== undefined, `ForInIter must have a block`);
 
-            const matchingTraps = func.traps.filter(trap => trap.tries.length === 1 && trap.tries[0] === block);
-            DebugAsserts.assert(matchingTraps.length === 1, `ForInIter must have a trap`);
-
-            const trap = matchingTraps[0];
+            const trap = this.findOne(func.traps, t => t.tries.length === 1 && t.tries[0] === block, `ForInIter must have a trap`);
             this.removeTrapAndCatches(func, trap);
 
-            // Replace the instinct with a standard method call
             this.replaceInstinctWithCall([iter], "Symbol.iterator");
         }
+        this.replaceInstinctWithCall(nexts, "next");
+    }
+
+    private processForOf(func: MirFunc, iters: MirInstinct[]): void {
+        // process for-of iterators
+        this.processForOfLoops(func, iters);
+        // process destruction iterators
+        this.processDestruction(func, iters);
+        // Replace the instinct with a standard method call
+        this.replaceInstinctWithCall(iters, "Symbol.iterator");
     }
 
     /**
      * Processes for-of iterators: removes traps and replaces the instinct.
      */
-    private processForOfIterators(func: MirFunc, iters: MirInstinct[]): void {
+    private processForOfLoops(func: MirFunc, iters: MirInstinct[]): void {
         for (const iter of iters) {
-            // Remove trap associated with the predecessor block
             this.removeTrapForIteratorPredecessor(func, iter, "ForOfIter");
 
-            // Find the '.value' access chain: iter.next().value
-            const nextGet = this.findUniqueUserOfType(iter, MirGet, u => this.isKey(u, "next"));
-            DebugAsserts.assert(nextGet !== undefined, `ForOfIter must have a 'next' get`);
-            const nextCall = this.findUniqueUserOfType(nextGet!, MirCall, u => u.callee() === nextGet);
-            DebugAsserts.assert(nextCall !== undefined, `ForOfIter's 'next' get must have a call`);
-            const valueGet = this.findUniqueUserOfType(nextCall!, MirGet, u => this.isKey(u, "value"));
-            DebugAsserts.assert(valueGet !== undefined, `ForOfIter's next call must have a 'value' get`);
+            const nextCalls = this.findMethodCalls(iter, "next");
+            for (const nextCall of nextCalls) {
+                const valueGets = this.findUsersOfType(nextCall, MirGet, u => this.isKey(u, "value"));
+                for (const valueGet of valueGets) {
+                    this.removeTrapForValueGetSuccessor(func, valueGet, "ForOfIter");
+                }
+            }
+        }
+    }
 
-            // Remove trap associated with the successor of the '.value' get block
-            this.removeTrapForValueGetSuccessor(func, valueGet!, "ForOfIter");
+    /**
+     * Processes iterator patterns used in destructuring assignments by removing associated traps.
+     */
+    private processDestruction(func: MirFunc, iters: MirInstinct[]): void {
+        for (const iter of iters) {
+            const nextCalls = this.findMethodCalls(iter, "next");
+            const returnCalls = this.findMethodCalls(iter, "return");
 
-            // Replace the instinct with a standard method call
-            this.replaceInstinctWithCall([iter], "Symbol.iterator");
+            for (const call of [...returnCalls, ...nextCalls]) {
+                this.removeTrapForCallPredecessor(func, call, "ForOfIterDestructuring");
+            }
         }
     }
 
@@ -77,23 +86,19 @@ export class IteratorMatching implements MirFuncPass {
      */
     private processAsyncForOfIterators(func: MirFunc, iters: MirInstinct[]): void {
         for (const iter of iters) {
-            // Remove trap associated with the predecessor block
             this.removeTrapForIteratorPredecessor(func, iter, "AsyncForOfIter");
 
-            // Find the '.value' access chain: (await iter.next()).value
-            const nextGet = this.findUniqueUserOfType(iter, MirGet, u => this.isKey(u, "next"));
-            DebugAsserts.assert(nextGet !== undefined, `AsyncForOfIter must have a 'next' get`);
-            const nextCall = this.findUniqueUserOfType(nextGet!, MirCall, u => u.callee() === nextGet);
-            DebugAsserts.assert(nextCall !== undefined, `AsyncForOfIter's 'next' get must have a call`);
-            const nextCallAwait = this.findUniqueUserOfType(nextCall!, MirAwait, u => u.promise() === nextCall);
-            DebugAsserts.assert(nextCallAwait !== undefined, `AsyncForOfIter's next call must have an await`);
-            const valueGet = this.findUniqueUserOfType(nextCallAwait!, MirGet, u => this.isKey(u, "value"));
-            DebugAsserts.assert(valueGet !== undefined, `AsyncForOfIter's await must have a 'value' get`);
+            const nextCalls = this.findMethodCalls(iter, "next");
+            for (const nextCall of nextCalls) {
+                const awaits = this.findUsersOfType(nextCall, MirAwait, u => u.promise() === nextCall);
+                for (const awaitedResult of awaits) {
+                    const valueGets = this.findUsersOfType(awaitedResult, MirGet, u => this.isKey(u, "value"));
+                    for (const valueGet of valueGets) {
+                        this.removeTrapForValueGetSuccessor(func, valueGet, "AsyncForOfIter");
+                    }
+                }
+            }
 
-            // Remove trap associated with the successor of the '.value' get block
-            this.removeTrapForValueGetSuccessor(func, valueGet!, "AsyncForOfIter");
-
-            // Replace the instinct with a standard method call
             this.replaceInstinctWithCall([iter], "Symbol.asyncIterator");
         }
     }
@@ -132,32 +137,61 @@ export class IteratorMatching implements MirFuncPass {
         }
     }
 
+    // --- Trap Removal Helpers ---
+
     private removeTrapForIteratorPredecessor(func: MirFunc, iter: MirInstinct, iterType: string): void {
         const block = iter.block!;
         DebugAsserts.assert(block !== undefined, `${iterType} must have a block`);
-        DebugAsserts.assert(block.prevs.length === 1, `${iterType} must have exactly one predecessor`);
-        const prevBlock = block.prevs[0];
-        DebugAsserts.assert(prevBlock.nexts.length === 1, `${iterType}'s predecessor must have exactly one successor`);
 
-        const matchingTraps = func.traps.filter(trap => trap.tries.length === 1 && trap.tries[0] === prevBlock);
-        DebugAsserts.assert(matchingTraps.length === 1, `ForInIter must have a trap`);
+        let stmts = Array.from(block.stmts());
+        // Pattern: block contains only the iterator instinct and the subsequent 'next' property access.
+        if (stmts.length === 2 &&
+            stmts[0] === iter &&
+            stmts[1] instanceof MirGet &&
+            stmts[1].obj() === iter &&
+            this.isKey(stmts[1], "next")
+        ) {
+            DebugAsserts.assert(block.prevs.length === 1, `${iterType} must have exactly one predecessor`);
+            const prevBlock = block.prevs[0];
+            DebugAsserts.assert(prevBlock.nexts.length === 1, `${iterType}'s predecessor must have exactly one successor`);
 
-        const trap = matchingTraps[0];
-        this.removeTrapAndCatches(func, trap);
+            const trap = this.findOne(func.traps, t => t.tries.length === 1 && t.tries[0] === prevBlock, `${iterType} must have a trap`);
+            this.removeTrapAndCatches(func, trap);
+        }
     }
 
     private removeTrapForValueGetSuccessor(func: MirFunc, getValueStmt: MirGet, iterType: string): void {
         const block = getValueStmt.block!;
         DebugAsserts.assert(block !== undefined, `${iterType}'s value get must have a block`);
-        DebugAsserts.assert(block.nexts.length === 1, `${iterType}'s value get block must have one successor`);
-        const nextBlock = block.nexts[0];
-        DebugAsserts.assert(nextBlock.prevs.length === 1, `${iterType}'s successor must have exactly one predecessor`);
 
-        const matchingTraps = func.traps.filter(trap => trap.tries.length >= 1 && trap.tries[0] === nextBlock);
-        DebugAsserts.assert(matchingTraps.length === 1, `ForInIter must have a trap`);
+        let stmts = Array.from(block.stmts());
+        // Pattern: block contains only the '.value' access statement.
+        if (stmts.length === 1 && stmts[0] === getValueStmt) {
+            DebugAsserts.assert(block.nexts.length === 1, `${iterType}'s value get block must have one successor`);
+            const nextBlock = block.nexts[0];
+            DebugAsserts.assert(nextBlock.prevs.length === 1, `${iterType}'s successor must have exactly one predecessor`);
 
-        const trap = matchingTraps[0];
-        this.removeTrapAndCatches(func, trap);
+            const trap = this.findOne(func.traps, t => t.tries.length >= 1 && t.tries[0] === nextBlock, `${iterType} must have a trap`);
+            this.removeTrapAndCatches(func, trap);
+        }
+    }
+
+    private removeTrapForCallPredecessor(func: MirFunc, callStmt: MirCall, iterType: string): void {
+        const block = callStmt.block!;
+        DebugAsserts.assert(block !== undefined, `${iterType}'s call must have a block`);
+
+        let stmts = Array.from(block.stmts());
+        // Pattern: call is the first statement in its block, which has a single predecessor ending in a condition.
+        if (stmts[0] === callStmt && block.prevs.length === 1) {
+            const prevBlock = block.prevs[0];
+            let prevStmts = Array.from(prevBlock.stmts());
+            if (prevStmts[prevStmts.length - 1] instanceof MirCond) {
+                const matchingTraps = func.traps.filter(trap => trap.tries.length >= 1 && trap.tries[0] === prevBlock);
+                for (const trap of matchingTraps) {
+                    this.removeTrapAndCatches(func, trap);
+                }
+            }
+        }
     }
 
     private removeTrapAndCatches(func: MirFunc, trap: MirTrap): void {
@@ -208,23 +242,44 @@ export class IteratorMatching implements MirFuncPass {
         }
     }
 
-    private findUniqueUserOfType<T extends MirStmt>(
+    // --- Utility Helpers ---
+
+    /**
+     * Finds all direct users of a statement that are of a specific type and match a predicate.
+     */
+    private findUsersOfType<T extends MirStmt>(
         stmt: MirStmt,
         type: new (...args: any[]) => T,
         predicate: (user: T) => boolean = () => true
-    ): T | undefined {
-        let foundUser: T | undefined;
-        for (const user of stmt.userList()) {
-            if (user instanceof type && predicate(user)) {
-                DebugAsserts.assert(!foundUser, `Expected a unique user but found multiple for ${stmt}`);
-                foundUser = user;
-            }
-        }
-        return foundUser;
+    ): T[] {
+        return stmt.userList().filter(user => user instanceof type && predicate(user as T)) as T[];
     }
 
+    /**
+     * Finds and returns a single element from an array that matches a predicate.
+     * Asserts that exactly one such element exists.
+     */
+    private findOne<T>(items: readonly T[], predicate: (item: T) => boolean, errorMessage: string): T {
+        const results = items.filter(predicate);
+        DebugAsserts.assert(results.length === 1, errorMessage);
+        return results[0];
+    }
+
+    /**
+     * Checks if a MirGet statement accesses a property with the given key string.
+     */
     private isKey(get: MirGet, key: string): boolean {
         const k = get.key();
         return k instanceof MirStr && k.value === key;
+    }
+
+    /**
+     * Finds method calls on a given statement object (e.g., finds `next()` calls on an iterator `stmt`).
+     */
+    private findMethodCalls(stmt: MirStmt, methodName: string): MirCall[] {
+        const gets = this.findUsersOfType(stmt, MirGet, u => this.isKey(u, methodName));
+        return gets.flatMap(get =>
+            this.findUsersOfType(get, MirCall, u => u.callee() === get)
+        );
     }
 }

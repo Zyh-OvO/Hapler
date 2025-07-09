@@ -50,21 +50,18 @@ export class MirBuilder {
             ArraySpread,
             ObjectOperation,
             AsyncMatching,
-            // IteratorMatching,
+            IteratorMatching,
             // Mir2Text,
             ClassDefine,
             ClassPasses,
-            // CopyPropagation,
             ReverseCond,
             SimplifyCond,
             BlockNaming,
-            // LocalNaming,
-            // RemoveEmptyBlocks,
-            // MergeMirBlocks,
-            // RemoveEmptyTraps,
+            LocalNaming,
+            RemoveEmptyBlocks,
+            MergeMirBlocks,
+            RemoveEmptyTraps,
             // Mir2Text,
-            // // general pass
-            // ClassDefine,
         ]);
         for (let [key, module] of this.abcProj.modules) {
             proj.addModule(this.buildModule(key, mgr));
