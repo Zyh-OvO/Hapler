@@ -55,13 +55,19 @@ export class IteratorMatching implements MirFuncPass {
      */
     private processForOfLoops(func: MirFunc, iters: MirInstinct[]): void {
         for (const iter of iters) {
-            this.removeTrapForIteratorPredecessor(func, iter, "ForOfIter");
+            let block = iter.block!;
+            DebugAsserts.assert(block !== undefined, `ForOfIter must have a block`);
+            DebugAsserts.assert(block.nexts.length === 1, `ForOfIter block must have exactly one successor`);
+            let nextBlock = block.nexts[0];
+            if (nextBlock.prevs.length === 2) {
+                this.removeTrapForIteratorPredecessor(func, iter, "ForOfIter");
 
-            const nextCalls = this.findMethodCalls(iter, "next");
-            for (const nextCall of nextCalls) {
-                const valueGets = this.findUsersOfType(nextCall, MirGet, u => this.isKey(u, "value"));
-                for (const valueGet of valueGets) {
-                    this.removeTrapForValueGetSuccessor(func, valueGet, "ForOfIter");
+                const nextCalls = this.findMethodCalls(iter, "next");
+                for (const nextCall of nextCalls) {
+                    const valueGets = this.findUsersOfType(nextCall, MirGet, u => this.isKey(u, "value"));
+                    for (const valueGet of valueGets) {
+                        this.removeTrapForValueGetSuccessor(func, valueGet, "ForOfIter");
+                    }
                 }
             }
         }
@@ -72,11 +78,18 @@ export class IteratorMatching implements MirFuncPass {
      */
     private processDestruction(func: MirFunc, iters: MirInstinct[]): void {
         for (const iter of iters) {
-            const nextCalls = this.findMethodCalls(iter, "next");
-            const returnCalls = this.findMethodCalls(iter, "return");
+            let block = iter.block!;
+            DebugAsserts.assert(block !== undefined, `ForOfIter must have a block`);
+            DebugAsserts.assert(block.nexts.length === 1, `ForOfIter block must have exactly one successor`);
+            let nextBlock = block.nexts[0];
 
-            for (const call of [...returnCalls, ...nextCalls]) {
-                this.removeTrapForCallPredecessor(func, call, "ForOfIterDestructuring");
+            if (nextBlock.prevs.length === 1) {
+                const nextCalls = this.findMethodCalls(iter, "next");
+                const returnCalls = this.findMethodCalls(iter, "return");
+
+                for (const call of [...returnCalls, ...nextCalls]) {
+                    this.removeTrapForCallPredecessor(func, call, "ForOfIterDestructuring");
+                }
             }
         }
     }
@@ -145,19 +158,18 @@ export class IteratorMatching implements MirFuncPass {
 
         let stmts = Array.from(block.stmts());
         // Pattern: block contains only the iterator instinct and the subsequent 'next' property access.
-        if (stmts.length === 2 &&
-            stmts[0] === iter &&
-            stmts[1] instanceof MirGet &&
-            stmts[1].obj() === iter &&
-            this.isKey(stmts[1], "next")
-        ) {
-            DebugAsserts.assert(block.prevs.length === 1, `${iterType} must have exactly one predecessor`);
-            const prevBlock = block.prevs[0];
-            DebugAsserts.assert(prevBlock.nexts.length === 1, `${iterType}'s predecessor must have exactly one successor`);
+        DebugAsserts.assert(stmts.length === 2, `${iterType} block must have exactly two statements`);
+        DebugAsserts.assert(stmts[0] === iter, `${iterType} must be the first statement`);
+        DebugAsserts.assert(stmts[1] instanceof MirGet, `${iterType} must have a MirGet as the second statement`);
+        DebugAsserts.assert((stmts[1] as MirGet).obj() === iter, `${iterType} must access the iterator itself`);
+        DebugAsserts.assert(this.isKey(stmts[1] as MirGet, "next"), `${iterType} must access the 'next' property`);
 
-            const trap = this.findOne(func.traps, t => t.tries.length === 1 && t.tries[0] === prevBlock, `${iterType} must have a trap`);
-            this.removeTrapAndCatches(func, trap);
-        }
+        DebugAsserts.assert(block.prevs.length === 1, `${iterType} must have exactly one predecessor`);
+        const prevBlock = block.prevs[0];
+        DebugAsserts.assert(prevBlock.nexts.length === 1, `${iterType}'s predecessor must have exactly one successor`);
+
+        const trap = this.findOne(func.traps, t => t.tries.length === 1 && t.tries[0] === prevBlock, `${iterType} must have a trap`);
+        this.removeTrapAndCatches(func, trap);
     }
 
     private removeTrapForValueGetSuccessor(func: MirFunc, getValueStmt: MirGet, iterType: string): void {
@@ -166,14 +178,15 @@ export class IteratorMatching implements MirFuncPass {
 
         let stmts = Array.from(block.stmts());
         // Pattern: block contains only the '.value' access statement.
-        if (stmts.length === 1 && stmts[0] === getValueStmt) {
-            DebugAsserts.assert(block.nexts.length === 1, `${iterType}'s value get block must have one successor`);
-            const nextBlock = block.nexts[0];
-            DebugAsserts.assert(nextBlock.prevs.length === 1, `${iterType}'s successor must have exactly one predecessor`);
+        DebugAsserts.assert(stmts.length === 1, `${iterType}'s value get block must have exactly one statement`);
+        DebugAsserts.assert(stmts[0] === getValueStmt, `${iterType}'s value get must be the only statement in its block`);
 
-            const trap = this.findOne(func.traps, t => t.tries.length >= 1 && t.tries[0] === nextBlock, `${iterType} must have a trap`);
-            this.removeTrapAndCatches(func, trap);
-        }
+        DebugAsserts.assert(block.nexts.length === 1, `${iterType}'s value get block must have one successor`);
+        const nextBlock = block.nexts[0];
+        DebugAsserts.assert(nextBlock.prevs.length === 1, `${iterType}'s successor must have exactly one predecessor`);
+
+        const trap = this.findOne(func.traps, t => t.tries.length >= 1 && t.tries[0] === nextBlock, `${iterType} must have a trap`);
+        this.removeTrapAndCatches(func, trap);
     }
 
     private removeTrapForCallPredecessor(func: MirFunc, callStmt: MirCall, iterType: string): void {
@@ -182,15 +195,15 @@ export class IteratorMatching implements MirFuncPass {
 
         let stmts = Array.from(block.stmts());
         // Pattern: call is the first statement in its block, which has a single predecessor ending in a condition.
-        if (stmts[0] === callStmt && block.prevs.length === 1) {
-            const prevBlock = block.prevs[0];
-            let prevStmts = Array.from(prevBlock.stmts());
-            if (prevStmts[prevStmts.length - 1] instanceof MirCond) {
-                const matchingTraps = func.traps.filter(trap => trap.tries.length >= 1 && trap.tries[0] === prevBlock);
-                for (const trap of matchingTraps) {
-                    this.removeTrapAndCatches(func, trap);
-                }
-            }
+        DebugAsserts.assert(stmts[0] === callStmt, `${iterType}'s call must be the first statement in its block`);
+        DebugAsserts.assert(block.prevs.length === 1, `${iterType}'s call block must have exactly one predecessor`);
+
+        const prevBlock = block.prevs[0];
+        let prevStmts = Array.from(prevBlock.stmts());
+        DebugAsserts.assert(prevStmts[prevStmts.length - 1] instanceof MirCond, `${iterType}'s predecessor must end with a condition statement`);
+        const matchingTraps = func.traps.filter(trap => trap.tries.length >= 1 && trap.tries[0] === prevBlock);
+        for (const trap of matchingTraps) {
+            this.removeTrapAndCatches(func, trap);
         }
     }
 
