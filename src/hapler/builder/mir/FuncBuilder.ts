@@ -12,11 +12,11 @@ import { ModuleBuilder } from "./ModuleBuilder";
 import { MirContextSymbol } from "../../model/mir/MirOp";
 import { AbcModule } from "../../model/abc/AbcModule";
 import { DebugAsserts } from "../../utils/DebugAsserts";
-import Logger, { LOG_MODULE_TYPE } from '../../utils/logger';
+import Logger, { LOG_MODULE_TYPE } from '../../../utils/logger';
 import { BuildECfg } from "../../pass/abc/BuildECfg";
 import { MirBlock } from "../../model/mir/MirBlock";
 
-const logger = Logger.getLogger(LOG_MODULE_TYPE.ABC2ARKIR, 'BuildMirCfg');
+const logger = Logger.getLogger(LOG_MODULE_TYPE.HAPLER, 'BuildMirCfg');
 
 class FuncLabels {
     private Block2Label: Map<string, MirLabel>;

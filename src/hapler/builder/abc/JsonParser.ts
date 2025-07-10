@@ -5,11 +5,11 @@ import { AbcInst } from '../../model/abc/AbcInst';
 import { AbcOp, ArkOpHelper } from '../../model/abc/AbcOp';
 import { AbcBlock } from '../../model/abc/AbcBlock';
 import { AbcFlags } from '../../model/abc/AbcFlags';
-import Logger, { LOG_MODULE_TYPE } from '../../utils/logger';
+import Logger, { LOG_MODULE_TYPE } from '../../../utils/logger';
 import { AbcExport, AbcImport, AbcModule } from '../../model/abc/AbcModule';
 import { DebugAsserts } from '../../utils/DebugAsserts';
 
-const logger = Logger.getLogger(LOG_MODULE_TYPE.ABC2ARKIR, 'JsonParser');
+const logger = Logger.getLogger(LOG_MODULE_TYPE.HAPLER, 'JsonParser');
 
 export class JsonParser {
     jsdata: any;

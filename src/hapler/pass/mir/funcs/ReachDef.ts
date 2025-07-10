@@ -4,10 +4,10 @@ import { MirPhi, MirReg, MirStmt, MirVar } from "../../../model/mir/Mir";
 import { MirFuncArg, MirFuncPass, MirFuncPassCtx } from "../FuncPass";
 import { DebugAsserts } from "../../../utils/DebugAsserts";
 import { PhiSet } from "./PhiElimination";
-import Logger, { LOG_MODULE_TYPE } from '../../../utils/logger';
+import Logger, { LOG_MODULE_TYPE } from '../../../../utils/logger';
 import { MirBlock } from "../../../model/mir/MirBlock";
 
-const logger = Logger.getLogger(LOG_MODULE_TYPE.ABC2ARKIR, 'ReachDef');
+const logger = Logger.getLogger(LOG_MODULE_TYPE.HAPLER, 'ReachDef');
 
 export class ReachDefArg implements MirFuncArg {
     private blockReg_: BuildBlockResult[];

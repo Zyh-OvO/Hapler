@@ -6,9 +6,9 @@ import { MirInstinctOp } from "../../../model/mir/MirOp";
 import { DebugAsserts } from "../../../utils/DebugAsserts";
 import { MirFuncPass, MirFuncPassCtx } from "../FuncPass";
 import { InstinctSet } from "./FindAllInstincts";
-import Logger, { LOG_MODULE_TYPE } from '../../../utils/logger';
+import Logger, { LOG_MODULE_TYPE } from '../../../../utils/logger';
 
-const logger = Logger.getLogger(LOG_MODULE_TYPE.ABC2ARKIR, 'AsyncMatching');
+const logger = Logger.getLogger(LOG_MODULE_TYPE.HAPLER, 'AsyncMatching');
 export class AsyncMatching implements MirFuncPass {
     get name(): string {
         return "match async-await pattern";

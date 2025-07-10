@@ -10,9 +10,9 @@ import { MirClass } from "../../model/mir/MirClass";
 import { FuncBuilder } from "./FuncBuilder";
 import { ClassBuilder } from "./ClassBuilder";
 import { AbcLitType } from "../../model/abc/AbcInst";
-import Logger, { LOG_MODULE_TYPE } from '../../utils/logger';
+import Logger, { LOG_MODULE_TYPE } from '../../../utils/logger';
 
-const logger = Logger.getLogger(LOG_MODULE_TYPE.ABC2ARKIR, 'Abc2Mir');
+const logger = Logger.getLogger(LOG_MODULE_TYPE.HAPLER, 'Abc2Mir');
 
 // ark vm regs:
 // acc regs para

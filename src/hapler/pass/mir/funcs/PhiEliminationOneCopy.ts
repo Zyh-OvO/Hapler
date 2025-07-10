@@ -2,10 +2,10 @@ import { MirFunc } from "../../../model/mir/MirFunc";
 import { MirCopy, MirPhi, MirStmt, MirVar } from "../../../model/mir/Mir";
 import { DebugAsserts } from "../../../utils/DebugAsserts";
 import { MirFuncArg, MirFuncPass, MirFuncPassCtx } from "../FuncPass";
-import Logger, { LOG_MODULE_TYPE } from '../../../utils/logger';
+import Logger, { LOG_MODULE_TYPE } from '../../../../utils/logger';
 import { PhiSet } from "./PhiElimination";
 
-const logger = Logger.getLogger(LOG_MODULE_TYPE.ABC2ARKIR, 'PhiElimination');
+const logger = Logger.getLogger(LOG_MODULE_TYPE.HAPLER, 'PhiElimination');
 
 export class PhiEliminationOneCopy implements MirFuncPass {
     private counter: number = 0;

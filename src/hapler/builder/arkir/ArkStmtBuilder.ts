@@ -3,7 +3,7 @@ import { DebugAsserts } from "../../utils/DebugAsserts";
 import { ArkBlockBuilder } from "./ArkBlockBuilder";
 import { ArkFileBuilder } from "./ArkFileBuilder";
 import { ArkMethodBuilder } from "./ArkMethodBuilder";
-import Logger, { LOG_MODULE_TYPE } from '../../utils/logger';
+import Logger, { LOG_MODULE_TYPE } from '../../../utils/logger';
 import { MirBinOp, MirContextSymbol, MirInstinctOp, MirUniOp } from "../../model/mir/MirOp";
 import { Constant } from "../../../core/base/Constant";
 import { ArkConditionExpr, RelationalBinaryOperator, AbstractInvokeExpr, ArkInstanceInvokeExpr, ArkNewExpr, ArkStaticInvokeExpr, ArkUnopExpr, UnaryOperator, ArkTypeOfExpr, ArkNormalBinopExpr, ArkInstanceOfExpr, ArkNewArrayExpr, NormalBinaryOperator, ArkAwaitExpr } from "../../../core/base/Expr";
@@ -23,7 +23,7 @@ import { FieldSignature, ClassSignature, FileSignature, MethodSignature, MethodS
 import { ArkInstinct } from "../../model/arkir/ArkInstinct";
 import { ArkClass } from "../../../core/model/ArkClass";
 
-const logger = Logger.getLogger(LOG_MODULE_TYPE.ABC2ARKIR, 'ArkStmtBuilder');
+const logger = Logger.getLogger(LOG_MODULE_TYPE.HAPLER, 'ArkStmtBuilder');
 
 export class ArkStmtBuilder {
     arkBlockBuilder: ArkBlockBuilder;

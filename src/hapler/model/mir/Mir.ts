@@ -5,9 +5,9 @@ import { MirBlock } from "./MirBlock";
 import { MirClass } from "./MirClass";
 import { MirFunc } from "./MirFunc";
 import { DebugAsserts } from "../../utils/DebugAsserts";
-import Logger, { LOG_MODULE_TYPE } from '../../utils/logger';
+import Logger, { LOG_MODULE_TYPE } from '../../../utils/logger';
 
-const logger = Logger.getLogger(LOG_MODULE_TYPE.ABC2ARKIR, 'MIR');
+const logger = Logger.getLogger(LOG_MODULE_TYPE.HAPLER, 'MIR');
 
 const nodeId = function () {
     let count = 1;

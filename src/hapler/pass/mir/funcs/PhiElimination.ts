@@ -2,9 +2,9 @@ import { MirFunc } from "../../../model/mir/MirFunc";
 import { MirCopy, MirPhi, MirVar } from "../../../model/mir/Mir";
 import { DebugAsserts } from "../../../utils/DebugAsserts";
 import { MirFuncArg, MirFuncPass, MirFuncPassCtx } from "../FuncPass";
-import Logger, { LOG_MODULE_TYPE } from '../../../utils/logger';
+import Logger, { LOG_MODULE_TYPE } from '../../../../utils/logger';
 
-const logger = Logger.getLogger(LOG_MODULE_TYPE.ABC2ARKIR, 'PhiElimination');
+const logger = Logger.getLogger(LOG_MODULE_TYPE.HAPLER, 'PhiElimination');
 
 export class PhiSet implements MirFuncArg {
     private phis_: Set<MirPhi>;

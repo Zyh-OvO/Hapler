@@ -1,9 +1,9 @@
 import { AbcFunc } from "../../model/abc/AbcFunc";
 import { Pass } from "../../core/Pass";
 
-import Logger, { LOG_MODULE_TYPE } from '../../utils/logger';
+import Logger, { LOG_MODULE_TYPE } from '../../../utils/logger';
 
-const logger = Logger.getLogger(LOG_MODULE_TYPE.ABC2ARKIR, 'abc2Text');
+const logger = Logger.getLogger(LOG_MODULE_TYPE.HAPLER, 'abc2Text');
 
 export class Abc2Text implements Pass<AbcFunc, void, string[]> {
     get name(): string {

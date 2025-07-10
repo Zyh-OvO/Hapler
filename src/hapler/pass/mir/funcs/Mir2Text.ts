@@ -1,9 +1,9 @@
 import { MirFunc } from "../../../model/mir/MirFunc";
 import { MirFmt, MirStmt } from "../../../model/mir/Mir";
 import { MirFuncPass } from "../FuncPass";
-import Logger, { LOG_MODULE_TYPE } from '../../../utils/logger';
+import Logger, { LOG_MODULE_TYPE } from '../../../../utils/logger';
 
-const logger = Logger.getLogger(LOG_MODULE_TYPE.ABC2ARKIR, 'Mir2Text');
+const logger = Logger.getLogger(LOG_MODULE_TYPE.HAPLER, 'Mir2Text');
 
 export class CacheFmt implements MirFmt {
     nodes: Set<MirStmt> = new Set();

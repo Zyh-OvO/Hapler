@@ -1,6 +1,6 @@
-import Logger, { LOG_MODULE_TYPE } from './logger';
+import Logger, { LOG_MODULE_TYPE } from '../../utils/logger';
 
-const logger = Logger.getLogger(LOG_MODULE_TYPE.ABC2ARKIR, 'Asserts');
+const logger = Logger.getLogger(LOG_MODULE_TYPE.HAPLER, 'Asserts');
 
 export class Asserts {
     static assert(cond: boolean, msg: string) {

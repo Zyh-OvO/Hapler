@@ -1,9 +1,9 @@
 import { AnyKey, AnyMap } from "../../core/AnyMap";
 import { Pass } from "../../core/Pass";
 import { MirFunc } from "../../model/mir/MirFunc";
-import Logger, { LOG_MODULE_TYPE } from '../../utils/logger';
+import Logger, { LOG_MODULE_TYPE } from '../../../utils/logger';
 
-const logger = Logger.getLogger(LOG_MODULE_TYPE.ABC2ARKIR, 'FuncPass');
+const logger = Logger.getLogger(LOG_MODULE_TYPE.HAPLER, 'FuncPass');
 
 export class MirFuncPassMgr {
     private passes_: AnyKey<MirFuncPass<any>>[] = [];

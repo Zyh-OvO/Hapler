@@ -1,6 +1,6 @@
 import { Asserts } from "../../utils/Asserts";
 import { MirContext, MirMeta } from "../mir/Mir";
-import Logger, { LOG_MODULE_TYPE } from '../../utils/logger';
+import Logger, { LOG_MODULE_TYPE } from '../../../utils/logger';
 import { MirContextSymbol } from "../mir/MirOp";
 import { Constant } from "../../../core/base/Constant";
 import { StringType, UnknownType } from "../../../core/base/Type";
@@ -11,7 +11,7 @@ import { ArkMethod } from "../../../core/model/ArkMethod";
 import { FileSignature, ClassSignature, MethodSignature, MethodSubSignature } from "../../../core/model/ArkSignature";
 import { Scene } from "../../../Scene";
 
-const logger = Logger.getLogger(LOG_MODULE_TYPE.ABC2ARKIR, 'ArkInstinct');
+const logger = Logger.getLogger(LOG_MODULE_TYPE.HAPLER, 'ArkInstinct');
 
 export class ArkInstinct {
     public static readonly fileName: string = "Ark";

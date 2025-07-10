@@ -13,9 +13,9 @@ import {
     SceneValidator,
 } from '../../src/pass/validators/SceneValidator';
 
-const logPath = 'out/ArkAnalyzer.log';
-const logger = Logger.getLogger(LOG_MODULE_TYPE.TOOL, 'InferArrayTest');
+const logPath = 'targets/log/Hapler.log';
 Logger.configure(logPath, LOG_LEVEL.INFO, LOG_LEVEL.INFO);
+const logger = Logger.getLogger(LOG_MODULE_TYPE.HAPLER, 'HaplerTest');
 
 let abcBuilder: AbcBuilder = new AbcBuilder();
 

@@ -6,8 +6,8 @@ import { DebugAsserts } from "../../../utils/DebugAsserts";
 import { MirFuncPass, MirFuncPassCtx } from "../FuncPass";
 import { InstinctSet } from "./FindAllInstincts";
 
-import Logger, { LOG_MODULE_TYPE } from '../../../utils/logger';
-const logger = Logger.getLogger(LOG_MODULE_TYPE.ABC2ARKIR, 'IteratorMatching');
+import Logger, { LOG_MODULE_TYPE } from '../../../../utils/logger';
+const logger = Logger.getLogger(LOG_MODULE_TYPE.HAPLER, 'IteratorMatching');
 
 export class IteratorMatching implements MirFuncPass {
     get name(): string {
