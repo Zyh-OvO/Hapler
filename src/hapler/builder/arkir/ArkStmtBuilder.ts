@@ -49,7 +49,9 @@ export class ArkStmtBuilder {
             let target = mirStmt.to();
             let left = this.getMethodBuilder().getOrInit(target);
             let right = this.expr(source);
-            return new ArkAssignStmt(left, right);
+            let assStmt = new ArkAssignStmt(left, right);
+            left.setDeclaringStmt(assStmt);
+            return assStmt;
         }
         else if (mirStmt instanceof MirRet) {
             let retValue = this.expr(mirStmt.value());
@@ -57,7 +59,9 @@ export class ArkStmtBuilder {
                 return new ArkReturnStmt(retValue);
             }
             let local = this.creatLocal();
-            this.arkBlockBuilder.push(new ArkAssignStmt(local, retValue));
+            let assStmt = new ArkAssignStmt(local, retValue);
+            local.setDeclaringStmt(assStmt);
+            this.arkBlockBuilder.push(assStmt);
             return new ArkReturnStmt(local);
         }
         else if (mirStmt instanceof MirCond) {
@@ -103,7 +107,9 @@ export class ArkStmtBuilder {
     private toAssignStmt(mirStmt: MirStmt): ArkAssignStmt {
         let mirValue = this.expr(mirStmt);
         let tmpVar = this.creatLocal();
-        return new ArkAssignStmt(tmpVar, mirValue);
+        let assStmt = new ArkAssignStmt(tmpVar, mirValue);
+        tmpVar.setDeclaringStmt(assStmt);
+        return assStmt;
     }
 
     getMethodSignature(methodName: string = UNKNOWN_METHOD_NAME): MethodSignature {
@@ -233,6 +239,7 @@ export class ArkStmtBuilder {
         thisLocal1.setType(classType);
         let thisRef1 = new ArkThisRef(classType);
         let thisStmt1 = new ArkAssignStmt(thisLocal1, thisRef1);
+        thisLocal1.setDeclaringStmt(thisStmt1);
         block1.addStmt(thisStmt1);
         instInitMethod.getBody()!.getCfg().setStartingStmt(thisStmt1);
 
@@ -261,6 +268,7 @@ export class ArkStmtBuilder {
         thisLocal2.setType(classType);
         let thisRef2 = new ArkThisRef(classType);
         let thisStmt2 = new ArkAssignStmt(thisLocal2, thisRef2);
+        thisLocal2.setDeclaringStmt(thisStmt2);
         block2.addStmt(thisStmt2);
         constructorMethod.getBody()!.getCfg().setStartingStmt(thisStmt2);
 
@@ -342,12 +350,16 @@ export class ArkStmtBuilder {
         }
         else if (value instanceof Constant) {
             local = this.creatLocal(name);
-            this.arkBlockBuilder.push(new ArkAssignStmt(local, value));
+            let assStmt = new ArkAssignStmt(local, value);
+            local.setDeclaringStmt(assStmt);
+            this.arkBlockBuilder.push(assStmt);
         }
         else {
             local = this.creatLocal(name);
             this.getMethodBuilder().setValueLocal(value, local);
-            this.arkBlockBuilder.push(new ArkAssignStmt(local, value));
+            let assStmt = new ArkAssignStmt(local, value);
+            local.setDeclaringStmt(assStmt);
+            this.arkBlockBuilder.push(assStmt);
         }
         return local;
     }

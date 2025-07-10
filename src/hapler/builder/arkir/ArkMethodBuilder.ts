@@ -141,6 +141,7 @@ export class ArkMethodBuilder {
                     if (arg instanceof MirVar) {
                         let local = this.getOrInit(arg);
                         let argStmt = new ArkAssignStmt(local, new ArkParameterRef(i - 3, UnknownType.getInstance()));
+                        local.setDeclaringStmt(argStmt);
                         arkBlock.addStmt(argStmt);
                     } else if (arg instanceof MirContext && arg.symbol === MirContextSymbol.RestArgs) {
                         // let restLocal = this.getOrInit(arg);
@@ -150,7 +151,9 @@ export class ArkMethodBuilder {
                         // arkBlock.addHead(restStmt);
                     }
                 }
-                let headThis = new ArkAssignStmt(this.getOrInit(this.mirFunc.getOrInitCtx(MirContextSymbol.This)), new ArkThisRef(new ClassType(this.getClassSignature())));
+                let local = this.getOrInit(this.mirFunc.getOrInitCtx(MirContextSymbol.This));
+                let headThis = new ArkAssignStmt(local, new ArkThisRef(new ClassType(this.getClassSignature())));
+                local.setDeclaringStmt(headThis);
                 arkBlock.addStmt(headThis);
                 this.arkMethod.getBody()?.getCfg().setStartingStmt(headThis);
             }
