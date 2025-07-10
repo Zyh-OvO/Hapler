@@ -52,7 +52,13 @@ export class ArkStmtBuilder {
             return new ArkAssignStmt(left, right);
         }
         else if (mirStmt instanceof MirRet) {
-            return new ArkReturnStmt(this.expr(mirStmt.value()));
+            let retValue = this.expr(mirStmt.value());
+            if (retValue instanceof Local || retValue instanceof Constant) {
+                return new ArkReturnStmt(retValue);
+            }
+            let local = this.creatLocal();
+            this.arkBlockBuilder.push(new ArkAssignStmt(local, retValue));
+            return new ArkReturnStmt(local);
         }
         else if (mirStmt instanceof MirCond) {
             let cond = this.caseCond(mirStmt.cond());
