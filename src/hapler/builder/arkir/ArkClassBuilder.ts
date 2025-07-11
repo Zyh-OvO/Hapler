@@ -1,23 +1,32 @@
+import { UnknownType } from "../../../core/base/Type";
 import { ArkClass, ClassCategory } from "../../../core/model/ArkClass";
-import { ClassSignature } from "../../../core/model/ArkSignature";
-import { MirDefClass, MirGet, MirLexVar, MirMeta, MirStmt, MirStr, MirVar } from "../../model/mir/Mir";
+import { ArkField, FieldCategory } from "../../../core/model/ArkField";
+import { ClassSignature, FieldSignature } from "../../../core/model/ArkSignature";
+import { MirDefClass, MirGet, MirLexVar, MirMeta, MirObject, MirStmt, MirStr, MirVar } from "../../model/mir/Mir";
 import { MirClass } from "../../model/mir/MirClass";
 import { DebugAsserts } from "../../utils/DebugAsserts";
-import { ArkFieldBuilder } from "./ArkFieldBuilder";
+import { ArkFieldBuilder, ArkObjFieldBuilder } from "./ArkFieldBuilder";
 import { ArkFileBuilder } from "./ArkFileBuilder";
-import { ArkMethodBuilder } from "./ArkMethodBuilder";
+import { ArkACConstructorBuilder, ArkInstInitMethodBuilder, ArkMethodBuilder } from "./ArkMethodBuilder";
 
-export class ArkClassBuilder {
+export abstract class AbstractArkClassBuilder {
     arkFileBuilder: ArkFileBuilder;
-    mirClass: MirClass;
     arkClass: ArkClass;
 
-    constructor(arkFileBuilder: ArkFileBuilder, mirDefClass: MirDefClass) {
-        this.mirClass = mirDefClass.mirClass;
+    constructor(arkFileBuilder: ArkFileBuilder) {
         this.arkFileBuilder = arkFileBuilder;
         this.arkClass = new ArkClass();
-        this.arkClass.setCategory(ClassCategory.CLASS);
         this.arkClass.setDeclaringArkFile(arkFileBuilder.arkFile);
+    }
+}
+
+export class ArkClassBuilder extends AbstractArkClassBuilder {
+    private mirClass: MirClass;
+
+    constructor(arkFileBuilder: ArkFileBuilder, mirDefClass: MirDefClass) {
+        super(arkFileBuilder);
+        this.mirClass = mirDefClass.mirClass;
+        this.arkClass.setCategory(ClassCategory.CLASS);
         this.arkClass.setSignature(new ClassSignature(this.mirClassName2ArkClassName(this.mirClass.name), arkFileBuilder.arkFile.getFileSignature()));
         this.addHeritageClassName(mirDefClass.parentClass());
     }
@@ -49,6 +58,15 @@ export class ArkClassBuilder {
     }
 
     build(): ArkClass {
+        for (let instField of this.mirClass.instFields) {
+            let builder = new ArkFieldBuilder(this.arkFileBuilder, this, instField, false);
+            this.arkClass.addField(builder.build());
+        }
+        for (let statField of this.mirClass.statFields) {
+            let builder = new ArkFieldBuilder(this.arkFileBuilder, this, statField, true);
+            this.arkClass.addField(builder.build());
+        }
+
         let builder = new ArkMethodBuilder(this.arkFileBuilder, this.mirClass.ctor, false, this);
         this.arkClass.addMethod(builder.build());
         for (let instMethod of this.mirClass.instMethods) {
@@ -59,14 +77,27 @@ export class ArkClassBuilder {
             let builder = new ArkMethodBuilder(this.arkFileBuilder, statMethod.func, true, this, statMethod.methodType);
             this.arkClass.addMethod(builder.build());
         }
-        for (let instField of this.mirClass.instFields) {
-            let builder = new ArkFieldBuilder(this.arkFileBuilder, instField, this, false);
+        return this.arkClass;
+    }
+}
+
+export class ArkObjClassBuilder extends AbstractArkClassBuilder {
+    mirObject: MirObject;
+
+    constructor(arkFileBuilder: ArkFileBuilder, mirObject: MirObject) {
+        super(arkFileBuilder);
+        this.mirObject = mirObject;
+        this.arkClass.setCategory(ClassCategory.OBJECT);
+        this.arkClass.setSignature(new ClassSignature(`%AC${arkFileBuilder.arkFile.getAnonymousClassNumber()}`, arkFileBuilder.arkFile.getFileSignature()));
+    }
+
+    build(): ArkClass {
+        for (let propName of this.mirObject.keys()) {
+            let builder = new ArkObjFieldBuilder(this.arkFileBuilder, this, propName);
             this.arkClass.addField(builder.build());
         }
-        for (let statField of this.mirClass.statFields) {
-            let builder = new ArkFieldBuilder(this.arkFileBuilder, statField, this, true);
-            this.arkClass.addField(builder.build());
-        }
+        this.arkClass.addMethod(new ArkInstInitMethodBuilder(this.arkFileBuilder, false, this).build());
+        this.arkClass.addMethod(new ArkACConstructorBuilder(this.arkFileBuilder, false, this).build());
         return this.arkClass;
     }
 }

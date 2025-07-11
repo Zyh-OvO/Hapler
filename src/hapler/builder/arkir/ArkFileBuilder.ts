@@ -5,10 +5,10 @@ import { ArkFile, Language } from "../../../core/model/ArkFile";
 import { ImportInfo } from "../../../core/model/ArkImport";
 import { ArkMethod } from "../../../core/model/ArkMethod";
 import { FileSignature, ClassSignature } from "../../../core/model/ArkSignature";
-import { MirDefClass, MirDefFunc } from "../../model/mir/Mir";
+import { MirDefClass, MirDefFunc, MirObject } from "../../model/mir/Mir";
 import { MirModule } from "../../model/mir/MirModule";
 import { ArkBuilder } from "./ArkBuilder";
-import { ArkClassBuilder } from "./ArkClassBuilder";
+import { ArkClassBuilder, ArkObjClassBuilder } from "./ArkClassBuilder";
 import { ArkMethodBuilder } from "./ArkMethodBuilder";
 
 export class ArkFileBuilder {
@@ -70,11 +70,9 @@ export class ArkFileBuilder {
         return arkMethod;
     }
 
-    addAnonymousClass(): ArkClass {
-        let arkClass = new ArkClass();
-        arkClass.setCategory(ClassCategory.OBJECT);
-        arkClass.setDeclaringArkFile(this.arkFile);
-        arkClass.setSignature(new ClassSignature(`%AC${this.arkFile.getAnonymousClassNumber()}`, this.arkFile.getFileSignature()));
+    buildAnonymousClass(mirObject: MirObject): ArkClass {
+        let objClassBuilder = new ArkObjClassBuilder(this, mirObject);
+        let arkClass = objClassBuilder.build();
         this.arkFile.addArkClass(arkClass);
         return arkClass;
     }
