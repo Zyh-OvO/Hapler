@@ -258,7 +258,7 @@ export class ArkStmtBuilder {
     }
 
     caseDefFunc(mirDefFunc: MirDefFunc): ArkMethod {
-        return this.getFileBuilder().getOrInitDfltClassMethod(mirDefFunc);
+        return this.getMethodBuilder().getOrInitArkMethod(mirDefFunc);
     }
 
     caseDefClass(mirDefClass: MirDefClass): ArkClass {

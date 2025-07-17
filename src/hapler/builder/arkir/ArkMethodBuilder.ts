@@ -14,7 +14,7 @@ import { ArkMethod } from "../../../core/model/ArkMethod";
 import { MethodSignature, MethodSubSignature } from "../../../core/model/ArkSignature";
 import { MethodParameter } from "../../../core/model/builder/ArkMethodBuilder";
 import { ClassNames } from "../../model/mir/Consts";
-import { MirContext, MirLexVar, MirStmt, MirVar } from "../../model/mir/Mir";
+import { MirContext, MirDefFunc, MirLexVar, MirStmt, MirVar } from "../../model/mir/Mir";
 import { MirBlock } from "../../model/mir/MirBlock";
 import { MirMethodType } from "../../model/mir/MirClass";
 import { MirFunc } from "../../model/mir/MirFunc";
@@ -78,6 +78,22 @@ export abstract class AbstractArkMethodBuilder {
         return this.mirVar2Local.get(mirVar)!;
     }
 
+    getOrInitArkMethod(mirDefFunc: MirDefFunc): ArkMethod {
+        let arkMethod = this.arkFileBuilder.mirDefFunc2ArkMethod.get(mirDefFunc);
+        if (!arkMethod) {
+            const builder = new ArkMethodBuilder(this.arkFileBuilder, mirDefFunc.mirFunc, false, this.arkClassBuilder);
+            arkMethod = builder.build();
+
+            const targetClass = this.arkClassBuilder
+                ? this.arkClassBuilder.arkClass
+                : this.arkFileBuilder.getDefaultClass();
+
+            targetClass.addMethod(arkMethod);
+            this.arkFileBuilder.mirDefFunc2ArkMethod.set(mirDefFunc, arkMethod);
+        }
+        return arkMethod;
+    }
+
     setValueLocal(value: Value, local: Local) {
         if (this.value2Local.has(value)) {
             Asserts.unreachable("Value has been set local");
@@ -99,7 +115,7 @@ export class ArkMethodBuilder extends AbstractArkMethodBuilder {
 
     private mirBlock2ArkBlock: Map<MirBlock, BasicBlock> = new Map();
 
-    constructor(arkFileBuilder: ArkFileBuilder, mirFunc: MirFunc, isStatic: boolean, arkClassBuilder?: ArkClassBuilder, mirMethodType?: MirMethodType) {
+    constructor(arkFileBuilder: ArkFileBuilder, mirFunc: MirFunc, isStatic: boolean, arkClassBuilder?: AbstractArkClassBuilder, mirMethodType?: MirMethodType) {
         super(arkFileBuilder, isStatic, ArkMethodBuilder.buildMethodName(mirFunc, mirMethodType), ArkMethodBuilder.buildMethodParas(mirFunc), arkClassBuilder);
         this.mirFunc = mirFunc;
         this.arkMethod.setBody(new ArkBody(new Set(), new Cfg(), undefined, mirFunc.traps.length > 0 ? [] : undefined));
