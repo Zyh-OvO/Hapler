@@ -416,7 +416,9 @@ export class ArkStmtBuilder {
             }
         }
         else if (mirStmt instanceof MirCall) {
-            return this.caseCall(mirStmt);
+            let invokeExpr =  this.caseCall(mirStmt);
+            let local = this.makeLocal(invokeExpr);
+            return local;
         }
         else if (mirStmt instanceof MirGetSuper) {
             let super_ = this.getMethodBuilder().getOrInitCtx(MirContextSymbol.Super);
