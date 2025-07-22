@@ -4328,7 +4328,22 @@
                     {
                       "_": "CallStmt",
                       "expr": {
-                        "_": "StaticCallExpr",
+                        "_": "InstanceCallExpr",
+                        "instance": {
+                          "_": "Local",
+                          "name": "this",
+                          "type": {
+                            "_": "ClassType",
+                            "signature": {
+                              "name": "Circle",
+                              "declaringFile": {
+                                "projectName": "save",
+                                "fileName": "sample.ts"
+                              },
+                              "declaringNamespace": null
+                            }
+                          }
+                        },
                         "method": {
                           "declaringClass": {
                             "name": "Shape",
@@ -4338,10 +4353,18 @@
                             },
                             "declaringNamespace": null
                           },
-                          "name": "super",
+                          "name": "constructor",
                           "parameters": [],
                           "returnType": {
-                            "_": "UnknownType"
+                            "_": "ClassType",
+                            "signature":{
+                              "name": "Shape",
+                              "declaringFile": {
+                                "projectName": "save",
+                                "fileName": "sample.ts"
+                              },
+                              "declaringNamespace": null
+                            }
                           }
                         },
                         "args": []
@@ -4574,7 +4597,7 @@
                               "name": "Math",
                               "declaringFile": {
                                 "projectName": "built-in",
-                                "fileName": "node_modules/ohos-typescript/lib/lib.es5.d.ts"
+                                "fileName": "lib.es5.d.ts"
                               },
                               "declaringNamespace": null
                             }
@@ -4585,7 +4608,7 @@
                             "name": "Math",
                             "declaringFile": {
                               "projectName": "built-in",
-                              "fileName": "node_modules/ohos-typescript/lib/lib.es5.d.ts"
+                              "fileName": "lib.es5.d.ts"
                             },
                             "declaringNamespace": null
                           },
@@ -4870,7 +4893,7 @@
                               "name": "Math",
                               "declaringFile": {
                                 "projectName": "built-in",
-                                "fileName": "node_modules/ohos-typescript/lib/lib.es5.d.ts"
+                                "fileName": "lib.es5.d.ts"
                               },
                               "declaringNamespace": null
                             }
@@ -4881,7 +4904,7 @@
                             "name": "Math",
                             "declaringFile": {
                               "projectName": "built-in",
-                              "fileName": "node_modules/ohos-typescript/lib/lib.es5.d.ts"
+                              "fileName": "lib.es5.d.ts"
                             },
                             "declaringNamespace": null
                           },

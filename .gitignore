@@ -22,3 +22,4 @@ targets/
 docs/api_docs/
 arkanalyzer/master
 tests/resources/hapler/test
+lib/
