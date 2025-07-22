@@ -7,12 +7,12 @@ export class ClassPasses implements MirFuncPass<void> {
     name = "ClassPasses";
 
     run(func: MirFunc, ctx: MirFuncPassCtx): void {
-        for(let mirClass of func.classes) {
+        for(let mirDefClass of func.classes) {
             let mirClassPassMgr = new MirClassPassMgr([
                 FieldInfer
             ]);
             let ctx = new MirClassPassCtx(mirClassPassMgr);
-            ctx.run(mirClass);
+            ctx.run(mirDefClass.mirClass);
         }
     }
 

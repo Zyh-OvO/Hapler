@@ -1,8 +1,8 @@
 import { CFG, Trap } from "../../core/CFG";
 import { MirBlock as MirBlock } from "./MirBlock";
-import { MirContext, MirLabel, MirValue } from "./Mir";
-import { MirClass } from "./MirClass";
+import { MirContext, MirDefClass, MirDefFunc, MirLabel, MirLexVar, MirValue } from "./Mir";
 import { MirContextSymbol } from "./MirOp";
+import { LexEnv } from "../../builder/mir/LexStack";
 
 export class MirBody implements CFG<MirBlock> {
     private blocks_: MirBlock[];
@@ -94,25 +94,35 @@ export class MirTrap implements Trap<MirBlock> {
 
 export class MirFunc {
     private id_: number = 0;
-    args: MirValue[] = [];
-    parent?: MirFunc;
-    name: string;
-    body: MirBody;
+    private args_: MirValue[];
+    private parent_?: MirFunc;
+    private name_: string;
+    private body_: MirBody;
     // defined classes in func
-    classes: MirClass[] = [];
+    private classes_: MirDefClass[] = [];
     // defined functions in func
-    subFuncs: MirFunc[] = [];
+    private subFuncs_: MirDefFunc[] = [];
     private mirContexts_: Map<MirContextSymbol, MirContext> = new Map();
     private str2Label_: Map<string, MirLabel> = new Map();
+    private lexEnvs_: LexEnv[] = [];
+    // variables defined by external functions used in this function
+    private closures_: Set<MirLexVar> = new Set();
+    // global variables used in this function
+    private globals_: Set<MirLexVar> = new Set();
 
     constructor(name: string, id_: number) {
         this.id_ = id_;
-        this.name = name;
-        this.body = new MirBody();
+        this.name_ = name;
+        this.body_ = new MirBody();
+        this.args_ = [
+            this.getOrInitCtx(MirContextSymbol.FunctionObject),
+            this.getOrInitCtx(MirContextSymbol.NewTarget),
+            this.getOrInitCtx(MirContextSymbol.This)
+        ];
     }
 
     push(block: MirBlock) {
-        this.body.push(block);
+        this.body_.push(block);
     }
 
     addTrap(
@@ -120,7 +130,7 @@ export class MirFunc {
         tries: MirBlock[],
         catches: MirBlock[]
     ) {
-        this.body.addTrap(exception, tries, catches);
+        this.body_.addTrap(exception, tries, catches);
     }
 
     getOrInitCtx(ctxName: MirContextSymbol): MirContext {
@@ -131,11 +141,19 @@ export class MirFunc {
     }
 
     get blocks(): MirBlock[] {
-        return this.body.blocks;
+        return this.body_.blocks;
+    }
+
+    set blocks(blocks: MirBlock[]) {
+        this.body_.blocks = blocks;
     }
 
     get traps(): MirTrap[] {
-        return this.body.traps;
+        return this.body_.traps;
+    }
+
+    set traps(traps: MirTrap[]) {
+        this.body_.traps = traps;
     }
 
     get mirContexts(): Map<MirContextSymbol, MirContext> {
@@ -146,8 +164,48 @@ export class MirFunc {
         return this.id_;
     }
 
+    get parent(): MirFunc | undefined {
+        return this.parent_;
+    }
+
+    set parent(parent: MirFunc) {
+        this.parent_ = parent;
+    }
+
+    get lexEnvs(): LexEnv[] {
+        return this.lexEnvs_;
+    }
+
+    get args(): MirValue[] {
+        return this.args_;
+    }
+
+    get name(): string {
+        return this.name_;
+    }
+
+    set name(name: string) {
+        this.name_ = name;
+    }
+
+    get classes(): MirDefClass[] {
+        return this.classes_;
+    }
+
+    get subFuncs(): MirDefFunc[] {
+        return this.subFuncs_;
+    }
+
+    get closures(): Set<MirLexVar> {
+        return this.closures_;
+    }
+
+    get globals(): Set<MirLexVar> {
+        return this.globals_;
+    }
+
     blockOf(label: string): MirBlock | undefined {
-        return this.body.blockOf(label);
+        return this.body_.blockOf(label);
     }
 
     labelOf(label: string): MirLabel | undefined {
@@ -156,5 +214,17 @@ export class MirFunc {
 
     addLabel(label: string, mirLabel: MirLabel) {
         this.str2Label_.set(label, mirLabel);
+    }
+
+    addLexEnv(env: LexEnv) {
+        this.lexEnvs_.push(env);
+    }
+
+    addClosure(closure: MirLexVar) {
+        this.closures_.add(closure);
+    }
+
+    addGlobal(global: MirLexVar) {
+        this.globals_.add(global);
     }
 }

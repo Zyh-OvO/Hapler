@@ -11,6 +11,7 @@ import { FuncBuilder } from "./FuncBuilder";
 import { ClassBuilder } from "./ClassBuilder";
 import { AbcLitType } from "../../model/abc/AbcInst";
 import Logger, { LOG_MODULE_TYPE } from '../../../utils/logger';
+import { MirFunc } from "../../model/mir/MirFunc";
 
 const logger = Logger.getLogger(LOG_MODULE_TYPE.HAPLER, 'Abc2Mir');
 
@@ -124,7 +125,7 @@ export class Abc2Mir {
                 case AbcOp.WIDE_NEWLEXENVWITHNAME: {
                     // num of slots in lexenv
                     let num = inst.imms[0];
-                    this.lexStack().addEnv(this.funcBuilder.id(), num);
+                    this.lexStack().addEnv(this.funcBuilder.mirFunc(), num);
                     currentIndex += 1;
                     this.regs.acc = MirMeta.LEXENV;
                     break;
@@ -1207,21 +1208,23 @@ export class Abc2Mir {
                 // ----------------jump end----------------
                 // ----------------define func begin----------------
                 case AbcOp.DEFINEMETHOD: {
-                    let methodId = inst.getMethod(0);
-                    let method = this.funcBuilder.defFuncBySign(methodId, currentIndex);
-                    let mirFunc = this.mirBlock.push(new MirDefFunc(method, 0));
+                    let methodSign: string = inst.getMethod(0);
+                    let method: MirFunc = this.funcBuilder.defFuncBySign(methodSign, currentIndex);
+                    let mirDefFunc: MirDefFunc = this.mirBlock.push(new MirDefFunc(method, 0)) as MirDefFunc;
                     // todo: set mirfunc.HomeObject
                     // arkBlock.push(new MirSet(mirFunc, new MirStr("HomeObject"), regs.acc));
-                    this.regs.acc = mirFunc;
-                    this.funcBuilder.addSubFunc(mirFunc as MirDefFunc);
+                    this.regs.acc = mirDefFunc;
+                    this.funcBuilder.addSubFunc(mirDefFunc);
+                    method.parent = this.funcBuilder.mirFunc();
                     break;
                 }
                 case AbcOp.DEFINEFUNC: {
-                    let methodId = inst.getMethod(0);
-                    let func = this.funcBuilder.defFuncBySign(methodId, currentIndex);
-                    let mirFunc = this.mirBlock.push(new MirDefFunc(func, 0));
-                    this.regs.acc = mirFunc;
-                    this.funcBuilder.addSubFunc(mirFunc as MirDefFunc);
+                    let methodSign = inst.getMethod(0);
+                    let func: MirFunc = this.funcBuilder.defFuncBySign(methodSign, currentIndex);
+                    let defFunc: MirDefFunc = this.mirBlock.push(new MirDefFunc(func, 0)) as MirDefFunc;
+                    this.regs.acc = defFunc;
+                    this.funcBuilder.addSubFunc(defFunc);
+                    func.parent = this.funcBuilder.mirFunc();
                     break;
                 }
                 case AbcOp.DEFINEGETTERSETTERBYVALUE: {
@@ -1240,9 +1243,9 @@ export class Abc2Mir {
                     let mirClass: MirClass = clsBuilder.parseLits(inst.getMethod(0), inst.getLitArray(1));
                     let parentClass: MirStmt = this.regs.getReg(inst.regs[0]);
                     let mirDefClass: MirDefClass = new MirDefClass(mirClass, parentClass);
-                    this.regs.acc = mirDefClass;
+                    this.regs.acc = this.mirBlock.push(mirDefClass);
                     this.funcBuilder.classDefines().add(mirDefClass);
-                    this.mirBlock.push(mirDefClass);
+                    mirClass.ctor.parent = this.funcBuilder.mirFunc();
                     break;
                 }
                 // ----------------define class end----------------

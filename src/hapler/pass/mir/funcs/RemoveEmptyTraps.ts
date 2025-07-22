@@ -10,11 +10,11 @@ export class RemoveEmptyTraps implements MirFuncPass {
     }
     run(t: MirFunc): void {
         let emptyTraps = [];
-        for (let trap of t.body.traps) {
+        for (let trap of t.traps) {
             if (trap.tries.length === 0 && trap.catches.length === 0) {
                 emptyTraps.push(trap);
             }
         }
-        t.body.traps = t.body.traps.filter((trap) => !emptyTraps.includes(trap));
+        t.traps = t.traps.filter((trap) => !emptyTraps.includes(trap));
     }
 }

@@ -50,9 +50,9 @@ export class MergeMirBlocks implements MirFuncPass {
             );
         }
 
-        func.body.blocks = func.blocks.filter((block) => block !== block2);
+        func.blocks = func.blocks.filter((block) => block !== block2);
 
-        for (const trap of func.body.traps) {
+        for (const trap of func.traps) {
             if (trap.tries.includes(block2)) {
                 trap.tries = trap.tries.filter((block) => block !== block2);
             }

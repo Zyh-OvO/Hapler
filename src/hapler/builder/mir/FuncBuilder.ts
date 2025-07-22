@@ -49,7 +49,6 @@ export class FuncBuilder {
         this.defIndex = defIndex;
         this.mgr_ = mgr;
         this.mirFunc_ = new MirFunc(abcFunc.name, abcFunc.id);
-        this.mirFunc_.args = [this.getOrInitCtx(MirContextSymbol.FunctionObject), this.getOrInitCtx(MirContextSymbol.NewTarget), this.getOrInitCtx(MirContextSymbol.This)];
         for (let block of abcFunc.blocks) {
             this.mirFunc_.addLabel(block.label, new MirLabel(block.label));
         }
@@ -115,11 +114,11 @@ export class FuncBuilder {
         }
         let blockReg = this.buildBlocks();
         for (let cls of this.classDefines_.classDefines) {
-            this.mirFunc_.classes.push(cls.mirClass);
+            this.mirFunc_.classes.push(cls);
         }
 
         for (let func of this.funcDefines_) {
-            this.mirFunc_.subFuncs.push(func.mirFunc);
+            this.mirFunc_.subFuncs.push(func);
         }
 
         let passCtx = new MirFuncPassCtx(this.mgr_);
