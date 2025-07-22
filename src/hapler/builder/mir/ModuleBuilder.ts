@@ -2,13 +2,13 @@ import { AbcProj } from "../../model/abc/AbcProj";
 import { MirModule } from "../../model/mir/MirModule";
 import { FuncBuilder } from "./FuncBuilder";
 import { LexStack } from "./LexStack";
-import { AbcImport, AbcModule } from "../../model/abc/AbcModule";
-import { MirRet, MirVar } from "../../model/mir/Mir";
+import { AbcModule } from "../../model/abc/AbcModule";
+import { MirLexVar, MirRet, MirVar } from "../../model/mir/Mir";
 import { DebugAsserts } from "../../utils/DebugAsserts";
 import { Asserts } from "../../utils/Asserts";
 import { MirFuncPassMgr } from "../../pass/mir/FuncPass";
-import exp from "constants";
 import { MirFunc } from "../../model/mir/MirFunc";
+import { VisitMirFunc } from "../../common/mir/VisitMirFunc";
 
 export class ModuleBuilder {
     abcProj_: AbcProj;
@@ -85,7 +85,6 @@ export class ModuleBuilder {
         DebugAsserts.assert(entryFunc !== undefined, `entryFunc ${name} not found`);
         let builder = new FuncBuilder(this, entryFunc, 0, mgr);
         let entry = builder.build();
-        this.removeEntryReturn(entry);
         let mirModule = new MirModule(this.abcModule_.name, entry);
         for (let import_ of this.importVars_) {
             mirModule.addImport(import_);
@@ -93,6 +92,9 @@ export class ModuleBuilder {
         for (let export_ of this.exportVars_) {
             mirModule.addExport(export_);
         }
+
+        this.removeEntryReturn(entry);
+        this.handleGlobalAndClosure(mirModule);
         return mirModule;
     }
 
@@ -103,6 +105,44 @@ export class ModuleBuilder {
                 if (stmt instanceof MirRet) {
                     block.remove(stmt);
                 }
+            }
+        }
+    }
+
+    private handleGlobalAndClosure(mirModule: MirModule) {
+        let entryFunc = mirModule.entry;
+        for (const mirDefFunc of entryFunc.subFuncs) {
+            this.findGlobalAndClosure(mirDefFunc.mirFunc, entryFunc);
+        }
+        for (const mirDefClass of entryFunc.classes) {
+            this.findGlobalAndClosure(mirDefClass.mirClass.ctor, entryFunc);
+            for (const method of mirDefClass.mirClass.instMethods) {
+                this.findGlobalAndClosure(method.func, entryFunc);
+            }
+            for (const method of mirDefClass.mirClass.statMethods) {
+                this.findGlobalAndClosure(method.func, entryFunc);
+            }
+        }
+    }
+
+    private findGlobalAndClosure(mirFunc: MirFunc, entry: MirFunc) {
+        VisitMirFunc.visitAll(mirFunc, (mirStmt) => {
+            if (mirStmt instanceof MirLexVar && mirStmt.defFunc !== mirFunc) {
+                mirStmt.defFunc === entry ?
+                    mirFunc.addGlobal(mirStmt) :
+                    mirFunc.addClosure(mirStmt);
+            }
+        })
+        for (const subDefFunc of mirFunc.subFuncs) {
+            this.findGlobalAndClosure(subDefFunc.mirFunc, entry);
+        }
+        for (const mirDefClass of mirFunc.classes) {
+            this.findGlobalAndClosure(mirDefClass.mirClass.ctor, entry);
+            for (const method of mirDefClass.mirClass.instMethods) {
+                this.findGlobalAndClosure(method.func, entry);
+            }
+            for (const method of mirDefClass.mirClass.statMethods) {
+                this.findGlobalAndClosure(method.func, entry);
             }
         }
     }
