@@ -2,35 +2,38 @@ import { MirStmt } from "../../model/mir/Mir";
 import { MirFunc } from "../../model/mir/MirFunc";
 
 export class VisitMirFunc {
-    func: MirFunc;
-    visitedStmts: Set<MirStmt> = new Set();
+    private func: MirFunc;
+    private onvisit: (a: MirStmt) => void;
+    private visitedStmts: Set<MirStmt> = new Set();
 
-    constructor(func: MirFunc) {
+    private constructor(func: MirFunc, onvisit: (a: MirStmt) => void) {
         this.func = func;
+        this.onvisit = onvisit;
     }
 
     static visitAll(func: MirFunc, onvisit: (a: MirStmt) => void) {
-        let visitor = new VisitMirFunc(func);
-        visitor.visit(onvisit);
+        const visitor = new VisitMirFunc(func, onvisit);
+        visitor.traverse();
     }
-    
-    visit(onvisit: (a: MirStmt) => void) {
+
+    private traverse() {
         for (const block of this.func.blocks) {
-            for (let inst of block.stmts()) {
-                let instStmt = inst as MirStmt;
-                this.visitedStmts.add(instStmt);
-                for (let mirStmt of instStmt.uses()) {
-                    this.addAndVisit(onvisit, mirStmt);
-                }
-                onvisit(instStmt);
+            for (const stmt of block.stmts()) {
+                this.visitRecursive(stmt as MirStmt);
             }
         }
     }
 
-    addAndVisit(onvisit: (a: MirStmt) => void, stmt: MirStmt) {
-        if (!this.visitedStmts.has(stmt)) {
-            onvisit(stmt);
-            this.visitedStmts.add(stmt);
+    private visitRecursive(stmt: MirStmt) {
+        if (this.visitedStmts.has(stmt)) {
+            return;
         }
+        
+        for (const usedStmt of stmt.uses()) {
+            this.visitRecursive(usedStmt);
+        }
+
+        this.visitedStmts.add(stmt);
+        this.onvisit(stmt);
     }
 }
