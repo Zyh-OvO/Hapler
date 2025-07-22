@@ -8,28 +8,28 @@ export class MirDotBuilder {
     build(proj: MirProj, saveDir: string) {
         let pass = new Mir2Dot();
 
-        let funcs: MirFunc[] = [];
+        let funcs: Set<MirFunc> = new Set();
         let queue: MirFunc[] = [];
         for (const mod of proj.modules()) {
             queue.push(mod.entry);
         }
         while (queue.length > 0) {
             let func = queue.shift()!;
-            if (funcs.includes(func)) {
+            if (funcs.has(func)) {
                 continue;
             }
-            funcs.push(func);
-            for (const subFunc of func.subFuncs) {
-                queue.push(subFunc);
-            }
+            funcs.add(func);
             for (const cls of func.classes) {
-                queue.push(cls.ctor);
-                for (const m of cls.instMethods) {
+                queue.push(cls.mirClass.ctor);
+                for (const m of cls.mirClass.instMethods) {
                     queue.push(m.func);
                 }
-                for (const m of cls.statMethods) {
+                for (const m of cls.mirClass.statMethods) {
                     queue.push(m.func);
                 }
+            }
+            for (const subFunc of func.subFuncs) {
+                queue.push(subFunc.mirFunc);
             }
         }
 
