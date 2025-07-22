@@ -29,9 +29,8 @@ export class FindAllInstincts implements MirFuncPass {
         return "find all instincts in func";
     }
     run(t: MirFunc, ctx: MirFuncPassCtx): void {
-        let visitFunc = new VisitMirFunc(t);
         let instincts = new InstinctSet();
-        visitFunc.visit((stmt) => {
+        VisitMirFunc.visitAll(t, (stmt) => {
             if (stmt instanceof MirInstinct) {
                 instincts.add(stmt);
             }
