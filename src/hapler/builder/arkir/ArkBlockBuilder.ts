@@ -2,7 +2,8 @@ import { Stmt } from "../../../core/base/Stmt";
 import { BasicBlock } from "../../../core/graph/BasicBlock";
 import { MirStmt } from "../../model/mir/Mir";
 import { MirBlock } from "../../model/mir/MirBlock";
-import { AbstractArkMethodBuilder, ArkMethodBuilder } from "./ArkMethodBuilder";
+import { DebugAsserts } from "../../utils/DebugAsserts";
+import { AbstractArkMethodBuilder } from "./ArkMethodBuilder";
 import { ArkStmtBuilder } from "./ArkStmtBuilder";
 
 export class ArkBlockBuilder {
@@ -25,6 +26,9 @@ export class ArkBlockBuilder {
             let arkStmt = arkStmtBuilder.stmt(stmt as MirStmt);
             if (arkStmt) {
                 this.arkBlock.addStmt(arkStmt);
+                const cfg = this.arkMethodBuilder.arkMethod.getBody()!.getCfg();
+                DebugAsserts.assert(cfg !== undefined, "CFG should not be undefined");
+                arkStmt.setCfg(cfg);
             }
         }
         return this.arkBlock;

@@ -5,7 +5,9 @@ import { ArkFile, Language } from "../../../core/model/ArkFile";
 import { ImportInfo } from "../../../core/model/ArkImport";
 import { ArkMethod } from "../../../core/model/ArkMethod";
 import { FileSignature, ClassSignature } from "../../../core/model/ArkSignature";
-import { MirDefClass, MirDefFunc, MirObject } from "../../model/mir/Mir";
+import { MirDefClass, MirObject } from "../../model/mir/Mir";
+import { MirClass } from "../../model/mir/MirClass";
+import { MirFunc } from "../../model/mir/MirFunc";
 import { MirModule } from "../../model/mir/MirModule";
 import { ArkBuilder } from "./ArkBuilder";
 import { ArkClassBuilder, ArkObjClassBuilder } from "./ArkClassBuilder";
@@ -16,10 +18,11 @@ export class ArkFileBuilder {
     mirModule: MirModule;
     defaultClass?: ArkClass;
     arkFile: ArkFile;
-    // record the ArkMethod corresponding to the independent MirDefFunc
-    private mirDefFunc2ArkMethod_: Map<MirDefFunc, ArkMethod> = new Map();
-    // record the ArkClass corresponding to the MirDefClass
-    private mirDefClass2ArkClass_: Map<MirDefClass, ArkClass> = new Map();
+    // record the ArkMethod corresponding to the independent MirFunc
+    private mirFunc2ArkMethod_: Map<MirFunc, ArkMethod> = new Map();
+    // record the ArkClass corresponding to the MirClass
+    private mirClass2ArkClass_: Map<MirClass, ArkClass> = new Map();
+    private closureCounter: number = 0;
 
     constructor(arkBuilder: ArkBuilder, mirModule: MirModule) {
         this.arkBuilder = arkBuilder;
@@ -32,8 +35,12 @@ export class ArkFileBuilder {
         this.arkFile.setFilePath(filePath);
     }
 
-    get mirDefFunc2ArkMethod(): Map<MirDefFunc, ArkMethod> {
-        return this.mirDefFunc2ArkMethod_;
+    get mirFunc2ArkMethod(): Map<MirFunc, ArkMethod> {
+        return this.mirFunc2ArkMethod_;
+    }
+
+    get mirClass2ArkClass(): Map<MirClass, ArkClass> {
+        return this.mirClass2ArkClass_;
     }
 
     private moduleName2FilePath(moduleName: string): string {
@@ -53,12 +60,12 @@ export class ArkFileBuilder {
     }
 
     getOrInitArkClass(mirDefClass: MirDefClass): ArkClass {
-        let arkClass = this.mirDefClass2ArkClass_.get(mirDefClass);
+        let arkClass = this.mirClass2ArkClass_.get(mirDefClass.mirClass);
         if (!arkClass) {
             let builder = new ArkClassBuilder(this, mirDefClass);
             arkClass = builder.build();
             this.arkFile.addArkClass(arkClass);
-            this.mirDefClass2ArkClass_.set(mirDefClass, arkClass);
+            this.mirClass2ArkClass_.set(mirDefClass.mirClass, arkClass);
         }
         return arkClass;
     }
@@ -70,7 +77,7 @@ export class ArkFileBuilder {
         return arkClass;
     }
 
-    buildImportInfo() {
+    private buildImportInfo() {
         for (let import_ of this.mirModule.imports) {
             let importInfo = new ImportInfo();
             importInfo.setDeclaringArkFile(this.arkFile);
@@ -86,7 +93,7 @@ export class ArkFileBuilder {
         }
     }
 
-    buildExportInfo() {
+    private buildExportInfo() {
         for (let export_ of this.mirModule.exports) {
             let exportInfo = new ExportInfo.Builder();
             exportInfo.declaringArkFile(this.arkFile);
@@ -94,6 +101,10 @@ export class ArkFileBuilder {
             exportInfo.build();
             this.arkFile.addExportInfo(exportInfo.exportInfo);
         }
+    }
+
+    getClosureCounter(): number {
+        return this.closureCounter++;
     }
 
     build(): ArkFile {

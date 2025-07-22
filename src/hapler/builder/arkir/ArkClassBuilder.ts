@@ -1,7 +1,5 @@
-import { UnknownType } from "../../../core/base/Type";
 import { ArkClass, ClassCategory } from "../../../core/model/ArkClass";
-import { ArkField, FieldCategory } from "../../../core/model/ArkField";
-import { ClassSignature, FieldSignature } from "../../../core/model/ArkSignature";
+import { ClassSignature } from "../../../core/model/ArkSignature";
 import { MirDefClass, MirGet, MirLexVar, MirMeta, MirObject, MirStmt, MirStr, MirVar } from "../../model/mir/Mir";
 import { MirClass } from "../../model/mir/MirClass";
 import { DebugAsserts } from "../../utils/DebugAsserts";
@@ -68,14 +66,20 @@ export class ArkClassBuilder extends AbstractArkClassBuilder {
         }
 
         let builder = new ArkMethodBuilder(this.arkFileBuilder, this.mirClass.ctor, false, this);
-        this.arkClass.addMethod(builder.build());
+        let ctorArkMethod = builder.build();
+        this.arkClass.addMethod(ctorArkMethod);
+        this.arkFileBuilder.mirFunc2ArkMethod.set(this.mirClass.ctor, ctorArkMethod);
         for (let instMethod of this.mirClass.instMethods) {
             let builder = new ArkMethodBuilder(this.arkFileBuilder, instMethod.func, false, this, instMethod.methodType);
-            this.arkClass.addMethod(builder.build());
+            let arkMethod = builder.build();
+            this.arkClass.addMethod(arkMethod);
+            this.arkFileBuilder.mirFunc2ArkMethod.set(instMethod.func, arkMethod);
         }
         for (let statMethod of this.mirClass.statMethods) {
             let builder = new ArkMethodBuilder(this.arkFileBuilder, statMethod.func, true, this, statMethod.methodType);
-            this.arkClass.addMethod(builder.build());
+            let arkMethod = builder.build();
+            this.arkClass.addMethod(arkMethod);
+            this.arkFileBuilder.mirFunc2ArkMethod.set(statMethod.func, arkMethod);
         }
         return this.arkClass;
     }
