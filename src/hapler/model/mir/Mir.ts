@@ -256,9 +256,12 @@ export class MirReg extends MirValue {
 
 export class MirLexVar extends MirValue {
     private name_: string;
-    constructor(name: string) {
+    private defFunc_: MirFunc;
+
+    constructor(name: string, func: MirFunc) {
         super([]);
         this.name_ = name;
+        this.defFunc_ = func;
     }
 
     format(fmt: MirFmt): string {
@@ -267,6 +270,10 @@ export class MirLexVar extends MirValue {
 
     get name(): string {
         return this.name_;
+    }
+
+    get defFunc(): MirFunc {
+        return this.defFunc_;
     }
 }
 
