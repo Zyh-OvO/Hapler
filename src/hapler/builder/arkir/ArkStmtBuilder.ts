@@ -1,4 +1,4 @@
-import { MirArray, MirBigInt, MirBin, MirCall, MirCond, MirContext, MirCopy, MirDefClass, MirDefFunc, MirError, MirGet, MirGetSuper, MirNew, MirInstinct, MirLexVar, MirMeta, MirNum, MirObject, MirRegex, MirRet, MirSet, MirSetSuper, MirStmt, MirStr, MirThrow, MirUni, MirVar, MirAwait } from "../../model/mir/Mir";
+import { MirArray, MirBigInt, MirBin, MirCall, MirCond, MirContext, MirCopy, MirDefClass, MirDefFunc, MirError, MirGet, MirGetSuper, MirNew, MirInstinct, MirLexVar, MirMeta, MirNum, MirObject, MirRegex, MirRet, MirSet, MirSetSuper, MirStmt, MirStr, MirThrow, MirUni, MirVar, MirAwait, MirGoto } from "../../model/mir/Mir";
 import { ArkBlockBuilder } from "./ArkBlockBuilder";
 import { ArkFileBuilder } from "./ArkFileBuilder";
 import { AbstractArkMethodBuilder } from "./ArkMethodBuilder";
@@ -58,6 +58,9 @@ export class ArkStmtBuilder {
             local.setDeclaringStmt(assStmt);
             this.arkBlockBuilder.push(assStmt);
             return new ArkReturnStmt(local);
+        }
+        else if (mirStmt instanceof MirGoto) {
+            return null as any;
         }
         else if (mirStmt instanceof MirCond) {
             let cond = this.caseCond(mirStmt.cond());
