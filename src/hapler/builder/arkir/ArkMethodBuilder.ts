@@ -38,7 +38,7 @@ export abstract class AbstractArkMethodBuilder {
     // 一个Value只会对应一个Local，三地址码要求不是所有的value都可以作为参数
     protected value2Local: Map<Value, Local> = new Map();
     protected locals: Map<string, Local> = new Map();
-    protected usedGlobals: Map<string, Value> = new Map();
+    protected usedGlobals: Map<string, GlobalRef> = new Map();
     protected tmpVarSum: number = 0;
 
     constructor(arkFileBuilder: ArkFileBuilder, isStatic: boolean, methodName: string, methodParas: MethodParameter[], arkClassBuilder?: AbstractArkClassBuilder) {
@@ -172,35 +172,21 @@ export class ArkMethodBuilder extends AbstractArkMethodBuilder {
     }
 
     getOrInit(mirVar: MirLocalType): Local {
-        if (!this.mirVar2Local.has(mirVar)) {
-            if (mirVar instanceof MirLexVar) {
-                this.getOrInitLexVar(mirVar);
-            } else {
-                let local = new Local(mirVar.name);
-                this.addLocal(local);
-                this.mirVar2Local.set(mirVar, local);
-            }
+        const existingLocal = this.mirVar2Local.get(mirVar);
+        if (existingLocal) {
+            return existingLocal;
         }
-        return this.mirVar2Local.get(mirVar)!;
-    }
 
-    getOrInitLexVar(mirLexVar: MirLexVar) {
-        if (mirLexVar.defFunc === this.mirFunc_) {
-            // If the MirLexVar is defined in the current function, treat it as a normal local variable
-            let local = new Local(mirLexVar.name);
-            this.addLocal(local);
-            this.mirVar2Local.set(mirLexVar, local);
-        } else if (this.mirFunc_.globals.has(mirLexVar)) {
-            let local = new Local(mirLexVar.name);
-            this.mirVar2Local.set(mirLexVar, local);
-            this.usedGlobals.set(mirLexVar.name, new GlobalRef(mirLexVar.name));
-        } else if (this.mirFunc_.closures.has(mirLexVar)) {
-            let local = new Local(mirLexVar.name);
-            this.addLocal(local);
-            this.mirVar2Local.set(mirLexVar, local);
-        } else {
-            DebugAsserts.assert(false, `MirLexVar ${mirLexVar.name} is not defined in the current function and not a global or closure variable`);
+        const newLocal = new Local(mirVar.name);
+
+        if (mirVar instanceof MirLexVar && this.mirFunc_.globals.has(mirVar)) {
+            this.usedGlobals.set(mirVar.name, new GlobalRef(mirVar.name));
         }
+
+        this.addLocal(newLocal);
+        this.mirVar2Local.set(mirVar, newLocal);
+        return newLocal;
+
     }
 
     getOrInitCtx(ctxName: MirContextSymbol): MirContext {
@@ -294,6 +280,8 @@ export class ArkMethodBuilder extends AbstractArkMethodBuilder {
     }
 
     private buildClosure() {
+        this.reorganizeGlobalAndLocal();
+        
         for (const cls of this.mirFunc_.classes) {
             this.handleClosure(cls.mirClass.ctor);
             for (const method of cls.mirClass.instMethods) {
@@ -314,8 +302,19 @@ export class ArkMethodBuilder extends AbstractArkMethodBuilder {
         this.updateNestedMethodUsedInOuter(nested);
     }
 
+    private reorganizeGlobalAndLocal() {
+        this.usedGlobals.forEach((value, key) => {
+            const local = this.locals.get(key);
+            if (local !== undefined) {
+                value.addUsedStmts(local.getUsedStmts());
+                this.locals.delete(key);
+            }
+        });
+    }
+
     private buildLexEnv(nested: MirFunc) {
-        const closureMirLexVars = this.findClosuresUsedInNested(nested);
+        const ancestors = this.findAncestors();
+        const closureMirLexVars = this.findClosuresUsedInNested(ancestors, nested);
 
         const closureLocals: Local[] = [];
         for (const mirLexVar of closureMirLexVars) {
@@ -331,6 +330,16 @@ export class ArkMethodBuilder extends AbstractArkMethodBuilder {
             this.addLocal(lexEnvLocal);
             this.updateNestedMethodWithClosures(nestedArkMethod, lexEnvLocal);
         }
+    }
+
+    private findAncestors(): Set<MirFunc> {
+        const ancestors: Set<MirFunc> = new Set();
+        let current: MirFunc | undefined = this.mirFunc_;
+        while (current) {
+            ancestors.add(current);
+            current = current.parent;
+        }
+        return ancestors;
     }
 
     private updateNestedMethodUsedInOuter(nested: MirFunc) {
@@ -463,17 +472,17 @@ export class ArkMethodBuilder extends AbstractArkMethodBuilder {
         }
     }
 
-    private findClosuresUsedInNested(nested: MirFunc): Set<MirLexVar> {
+    private findClosuresUsedInNested(ancestors: Set<MirFunc>, nested: MirFunc): Set<MirLexVar> {
         const result = new Set<MirLexVar>();
 
         for (const mirLexVar of nested.closures) {
-            if (mirLexVar.defFunc === this.mirFunc_) {
+            if (ancestors.has(mirLexVar.defFunc)) {
                 result.add(mirLexVar);
             }
         }
 
         const accumulateFromFunc = (func: MirFunc) => {
-            for (const lex of this.findClosuresUsedInNested(func)) {
+            for (const lex of this.findClosuresUsedInNested(ancestors, func)) {
                 result.add(lex);
             }
         };
