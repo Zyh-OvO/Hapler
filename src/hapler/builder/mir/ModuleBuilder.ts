@@ -111,8 +111,8 @@ export class ModuleBuilder {
 
     private handleGlobalAndClosure(mirModule: MirModule) {
         let entryFunc = mirModule.entry;
-        for (const mirDefFunc of entryFunc.subFuncs) {
-            this.findGlobalAndClosure(mirDefFunc.mirFunc, entryFunc);
+        for (const mirFunc of entryFunc.subFuncs) {
+            this.findGlobalAndClosure(mirFunc, entryFunc);
         }
         for (const mirDefClass of entryFunc.classes) {
             this.findGlobalAndClosure(mirDefClass.mirClass.ctor, entryFunc);
@@ -133,8 +133,8 @@ export class ModuleBuilder {
                     mirFunc.addClosure(mirStmt);
             }
         })
-        for (const subDefFunc of mirFunc.subFuncs) {
-            this.findGlobalAndClosure(subDefFunc.mirFunc, entry);
+        for (const subFunc of mirFunc.subFuncs) {
+            this.findGlobalAndClosure(subFunc, entry);
         }
         for (const mirDefClass of mirFunc.classes) {
             this.findGlobalAndClosure(mirDefClass.mirClass.ctor, entry);

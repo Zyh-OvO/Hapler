@@ -242,10 +242,10 @@ export class ArkMethodBuilder extends AbstractArkMethodBuilder {
             this.arkMethod.getBody()?.getCfg().addBlock(arkBlock);
         }
 
-        this.buildDefUseStmt();
-        this.buildClosure();
         this.buildCfg();
         this.buildTraps();
+        this.buildDefUseStmt();
+        this.buildClosure();
 
         // set local variables
         for (const [name, local] of this.locals) {
@@ -267,8 +267,8 @@ export class ArkMethodBuilder extends AbstractArkMethodBuilder {
         this.arkFileBuilder.mirClass2ArkClass.set(defClass.mirClass, arkClass);
     }
 
-    private buildSubFunc(subDefFunc: MirDefFunc) {
-        const builder = new ArkMethodBuilder(this.arkFileBuilder, subDefFunc.mirFunc, false, this.arkClassBuilder);
+    private buildSubFunc(subFunc: MirFunc) {
+        const builder = new ArkMethodBuilder(this.arkFileBuilder, subFunc, false, this.arkClassBuilder);
         const arkMethod = builder.build();
 
         const targetClass = this.arkClassBuilder
@@ -276,12 +276,12 @@ export class ArkMethodBuilder extends AbstractArkMethodBuilder {
             : this.arkFileBuilder.getDefaultClass();
 
         targetClass.addMethod(arkMethod);
-        this.arkFileBuilder.mirFunc2ArkMethod.set(subDefFunc.mirFunc, arkMethod);
+        this.arkFileBuilder.mirFunc2ArkMethod.set(subFunc, arkMethod);
     }
 
     private buildClosure() {
         this.reorganizeGlobalAndLocal();
-        
+
         for (const cls of this.mirFunc_.classes) {
             this.handleClosure(cls.mirClass.ctor);
             for (const method of cls.mirClass.instMethods) {
@@ -293,7 +293,7 @@ export class ArkMethodBuilder extends AbstractArkMethodBuilder {
         }
 
         for (const subFunc of this.mirFunc_.subFuncs) {
-            this.handleClosure(subFunc.mirFunc);
+            this.handleClosure(subFunc);
         }
     }
 
@@ -498,7 +498,7 @@ export class ArkMethodBuilder extends AbstractArkMethodBuilder {
         }
 
         for (const subFunc of nested.subFuncs) {
-            accumulateFromFunc(subFunc.mirFunc);
+            accumulateFromFunc(subFunc);
         }
 
         return result;

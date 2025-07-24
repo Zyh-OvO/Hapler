@@ -29,7 +29,7 @@ export class MirDotBuilder {
                 }
             }
             for (const subFunc of func.subFuncs) {
-                queue.push(subFunc.mirFunc);
+                queue.push(subFunc);
             }
         }
 

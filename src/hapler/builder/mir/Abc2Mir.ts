@@ -1214,8 +1214,6 @@ export class Abc2Mir {
                     // todo: set mirfunc.HomeObject
                     // arkBlock.push(new MirSet(mirFunc, new MirStr("HomeObject"), regs.acc));
                     this.regs.acc = mirDefFunc;
-                    this.funcBuilder.addSubFunc(mirDefFunc);
-                    method.parent = this.funcBuilder.mirFunc();
                     break;
                 }
                 case AbcOp.DEFINEFUNC: {
@@ -1223,8 +1221,6 @@ export class Abc2Mir {
                     let func: MirFunc = this.funcBuilder.defFuncBySign(methodSign, currentIndex);
                     let defFunc: MirDefFunc = this.mirBlock.push(new MirDefFunc(func, 0)) as MirDefFunc;
                     this.regs.acc = defFunc;
-                    this.funcBuilder.addSubFunc(defFunc);
-                    func.parent = this.funcBuilder.mirFunc();
                     break;
                 }
                 case AbcOp.DEFINEGETTERSETTERBYVALUE: {
@@ -1245,7 +1241,6 @@ export class Abc2Mir {
                     let mirDefClass: MirDefClass = new MirDefClass(mirClass, parentClass);
                     this.regs.acc = this.mirBlock.push(mirDefClass);
                     this.funcBuilder.classDefines().add(mirDefClass);
-                    mirClass.ctor.parent = this.funcBuilder.mirFunc();
                     break;
                 }
                 // ----------------define class end----------------

@@ -101,7 +101,7 @@ export class MirFunc {
     // defined classes in func
     private classes_: MirDefClass[] = [];
     // defined functions in func
-    private subFuncs_: MirDefFunc[] = [];
+    private subFuncs_: MirFunc[] = [];
     private mirContexts_: Map<MirContextSymbol, MirContext> = new Map();
     private str2Label_: Map<string, MirLabel> = new Map();
     private lexEnvs_: LexEnv[] = [];
@@ -192,7 +192,7 @@ export class MirFunc {
         return this.classes_;
     }
 
-    get subFuncs(): MirDefFunc[] {
+    get subFuncs(): MirFunc[] {
         return this.subFuncs_;
     }
 

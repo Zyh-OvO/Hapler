@@ -39,7 +39,7 @@ export class FuncBuilder {
     private mirFunc_: MirFunc;
     private defIndex: number;
     private classDefines_: ClassDefineArg = new ClassDefineArg();
-    private funcDefines_: MirDefFunc[] = [];
+    private funcDefines_: MirFunc[] = [];
     private mgr_: MirFuncPassMgr;
     private errCounter: number = 0;
 
@@ -71,8 +71,8 @@ export class FuncBuilder {
         return this.classDefines_;
     }
 
-    addSubFunc(mirDefFunc: MirDefFunc) {
-        this.funcDefines_.push(mirDefFunc);
+    addSubFunc(mirFunc: MirFunc) {
+        this.funcDefines_.push(mirFunc);
     }
 
     lexStack(): LexStack {
@@ -228,9 +228,11 @@ export class FuncBuilder {
     private defFunc(sub: AbcFunc, index: number): MirFunc {
         let top = this.lexStack().currentTop();
         let builder = new FuncBuilder(this.moduleBuilder_, sub, index, this.mgr_);
-        builder.build();
+        let subFunc = builder.build();
+        this.addSubFunc(subFunc);
+        subFunc.parent = this.mirFunc_;
         this.lexStack().resetTop(top);
-        return builder.mirFunc_;
+        return subFunc;
     }
 
     private buildCfg() {
