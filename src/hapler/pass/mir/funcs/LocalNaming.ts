@@ -22,9 +22,8 @@ export class LocalNaming implements MirFuncPass {
                     this.mayDetach(ins, block);
                 }
                 else if (ins.cmpUserNum(2).ge()) {
-                    let tmpVar = new MirVar(`local${this.tmpNum}`);
+                    let tmpVar = new MirVar(`local${this.tmpNum++}`);
                     ins.replaceUsers(tmpVar);
-                    this.tmpNum++;
                     let copyStmt = new MirCopy(tmpVar, ins);
                     block.replaceStmt(ins, copyStmt);
                 }
@@ -35,6 +34,11 @@ export class LocalNaming implements MirFuncPass {
     private mayDetach(inst: MirStmt, block: MirBlock) {
         if (inst instanceof MirStr || inst instanceof MirNum || inst instanceof MirVar) {
             block.detach(inst);
+        } else {
+            let tmpVar = new MirVar(`local${this.tmpNum++}`);
+            inst.replaceUsers(tmpVar);
+            let copyStmt = new MirCopy(tmpVar, inst);
+            block.replaceStmt(inst, copyStmt);
         }
     }
 }

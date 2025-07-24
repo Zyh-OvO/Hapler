@@ -128,6 +128,9 @@ export class ClassDefine implements MirFuncPass {
                     }
                 }
             }
+            if (p.hasNoUser()) {
+                p.delete();
+            }
         }
     }
 
