@@ -1,6 +1,6 @@
 import { DEFAULT_ARK_CLASS_NAME, DEFAULT_ARK_METHOD_NAME } from "../../../core/common/Const";
 import { ArkClass, ClassCategory } from "../../../core/model/ArkClass";
-import { ExportInfo } from "../../../core/model/ArkExport";
+import { ExportInfo, ExportType } from "../../../core/model/ArkExport";
 import { ArkFile, Language } from "../../../core/model/ArkFile";
 import { ImportInfo } from "../../../core/model/ArkImport";
 import { ArkMethod } from "../../../core/model/ArkMethod";
@@ -98,6 +98,10 @@ export class ArkFileBuilder {
             let exportInfo = new ExportInfo.Builder();
             exportInfo.declaringArkFile(this.arkFile);
             exportInfo.exportClauseName(export_.exportName);
+            exportInfo.exportClauseType(ExportType.UNKNOWN);
+            if( export_.exportName === "default") {
+                exportInfo.nameBeforeAs(export_.localName.name);
+            }
             exportInfo.build();
             this.arkFile.addExportInfo(exportInfo.exportInfo);
         }
