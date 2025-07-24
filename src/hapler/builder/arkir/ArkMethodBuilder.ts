@@ -232,8 +232,10 @@ export class ArkMethodBuilder extends AbstractArkMethodBuilder {
                 });
 
                 // add AssignStmt for function's this context
+                const thisType = new ClassType(this.getClassSignature());
                 const thisLocal = this.getOrInit(this.getOrInitCtx(MirContextSymbol.This));
-                const thisRhs = new ArkThisRef(new ClassType(this.getClassSignature()));
+                thisLocal.setType(thisType);
+                const thisRhs = new ArkThisRef(thisType);
                 addAssignment(thisLocal, thisRhs);
 
                 this.arkMethod.getBody()?.getCfg().setStartingStmt(startingStmt!);
