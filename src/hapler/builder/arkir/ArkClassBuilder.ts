@@ -24,6 +24,7 @@ export class ArkClassBuilder extends AbstractArkClassBuilder {
     constructor(arkFileBuilder: ArkFileBuilder, mirDefClass: MirDefClass) {
         super(arkFileBuilder);
         this.mirClass = mirDefClass.mirClass;
+        this.arkFileBuilder.mirClass2ArkClass.set(this.mirClass, this.arkClass);
         this.arkClass.setCategory(ClassCategory.CLASS);
         this.arkClass.setSignature(new ClassSignature(this.mirClassName2ArkClassName(this.mirClass.name), arkFileBuilder.arkFile.getFileSignature()));
         this.addHeritageClassName(mirDefClass.parentClass());

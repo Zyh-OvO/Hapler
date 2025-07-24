@@ -264,7 +264,6 @@ export class ArkMethodBuilder extends AbstractArkMethodBuilder {
         const classBuilder = new ArkClassBuilder(this.arkFileBuilder, defClass);
         const arkClass = classBuilder.build();
         this.arkFileBuilder.arkFile.addArkClass(arkClass);
-        this.arkFileBuilder.mirClass2ArkClass.set(defClass.mirClass, arkClass);
     }
 
     private buildSubFunc(subFunc: MirFunc) {
