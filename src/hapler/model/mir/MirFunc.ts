@@ -1,6 +1,6 @@
 import { CFG, Trap } from "../../core/CFG";
 import { MirBlock as MirBlock } from "./MirBlock";
-import { MirContext, MirDefClass, MirDefFunc, MirLabel, MirLexVar, MirValue } from "./Mir";
+import { MirContext, MirDefClass, MirLabel, MirLexVar, MirValue } from "./Mir";
 import { MirContextSymbol } from "./MirOp";
 import { LexEnv } from "../../builder/mir/LexStack";
 
@@ -97,6 +97,7 @@ export class MirFunc {
     private args_: MirValue[];
     private parent_?: MirFunc;
     private name_: string;
+    private isEntry_: boolean = false;
     private body_: MirBody;
     // defined classes in func
     private classes_: MirDefClass[] = [];
@@ -110,9 +111,10 @@ export class MirFunc {
     // global variables used in this function
     private globals_: Set<MirLexVar> = new Set();
 
-    constructor(name: string, id_: number) {
+    constructor(name: string, id_: number, isEntry: boolean = false) {
         this.id_ = id_;
         this.name_ = name;
+        this.isEntry_ = isEntry;
         this.body_ = new MirBody();
         this.args_ = [
             this.getOrInitCtx(MirContextSymbol.FunctionObject),
@@ -202,6 +204,10 @@ export class MirFunc {
 
     get globals(): Set<MirLexVar> {
         return this.globals_;
+    }
+
+    get isEntry(): boolean {
+        return this.isEntry_;
     }
 
     blockOf(label: string): MirBlock | undefined {

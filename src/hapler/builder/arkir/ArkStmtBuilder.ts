@@ -414,7 +414,7 @@ export class ArkStmtBuilder {
             }
         }
         else if (mirStmt instanceof MirCall) {
-            let invokeExpr =  this.caseCall(mirStmt);
+            let invokeExpr = this.caseCall(mirStmt);
             let local = this.makeLocal(invokeExpr);
             return local;
         }

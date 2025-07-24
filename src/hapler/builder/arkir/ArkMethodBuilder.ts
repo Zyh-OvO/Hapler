@@ -271,6 +271,9 @@ export class ArkMethodBuilder extends AbstractArkMethodBuilder {
     private buildSubFunc(subFunc: MirFunc) {
         const builder = new ArkMethodBuilder(this.arkFileBuilder, subFunc, false, this.arkClassBuilder);
         const arkMethod = builder.build();
+        if (!this.mirFunc_.isEntry) {
+            arkMethod.setOuterMethod(this.arkMethod);
+        }
 
         const targetClass = this.arkClassBuilder
             ? this.arkClassBuilder.arkClass

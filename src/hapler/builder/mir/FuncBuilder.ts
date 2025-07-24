@@ -43,12 +43,12 @@ export class FuncBuilder {
     private mgr_: MirFuncPassMgr;
     private errCounter: number = 0;
 
-    constructor(moduleBuilder: ModuleBuilder, abcFunc: AbcFunc, defIndex: number, mgr: MirFuncPassMgr) {
+    constructor(moduleBuilder: ModuleBuilder, abcFunc: AbcFunc, defIndex: number, mgr: MirFuncPassMgr, isEntry: boolean = false) {
         this.moduleBuilder_ = moduleBuilder;
         this.abcFunc_ = abcFunc;
         this.defIndex = defIndex;
         this.mgr_ = mgr;
-        this.mirFunc_ = new MirFunc(abcFunc.name, abcFunc.id);
+        this.mirFunc_ = new MirFunc(abcFunc.name, abcFunc.id, isEntry);
         for (let block of abcFunc.blocks) {
             this.mirFunc_.addLabel(block.label, new MirLabel(block.label));
         }

@@ -83,7 +83,7 @@ export class ModuleBuilder {
     fromEntry(name: string, mgr: MirFuncPassMgr): MirModule {
         let entryFunc = this.abcProj_.findFuncByName(name)!;
         DebugAsserts.assert(entryFunc !== undefined, `entryFunc ${name} not found`);
-        let builder = new FuncBuilder(this, entryFunc, 0, mgr);
+        let builder = new FuncBuilder(this, entryFunc, 0, mgr, true);
         let entry = builder.build();
         let mirModule = new MirModule(this.abcModule_.name, entry);
         for (let import_ of this.importVars_) {
