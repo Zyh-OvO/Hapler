@@ -90,7 +90,6 @@ export abstract class AbstractArkMethodBuilder {
                 : this.arkFileBuilder.getDefaultClass();
 
             targetClass.addMethod(arkMethod);
-            this.arkFileBuilder.mirFunc2ArkMethod.set(mirDefFunc.mirFunc, arkMethod);
         }
         return arkMethod;
     }
@@ -124,6 +123,7 @@ export class ArkMethodBuilder extends AbstractArkMethodBuilder {
         super(arkFileBuilder, isStatic, ArkMethodBuilder.buildMethodName(mirFunc, mirMethodType), ArkMethodBuilder.buildMethodParas(mirFunc), arkClassBuilder);
         this.mirFunc_ = mirFunc;
         this.arkMethod.setBody(new ArkBody(new Set(), new Cfg(), undefined, mirFunc.traps.length > 0 ? [] : undefined));
+        this.arkFileBuilder.mirFunc2ArkMethod.set(mirFunc, this.arkMethod);
     }
 
     private static buildMethodName(mirFunc: MirFunc, mirMethodType?: MirMethodType): string {
@@ -276,7 +276,6 @@ export class ArkMethodBuilder extends AbstractArkMethodBuilder {
             : this.arkFileBuilder.getDefaultClass();
 
         targetClass.addMethod(arkMethod);
-        this.arkFileBuilder.mirFunc2ArkMethod.set(subFunc, arkMethod);
     }
 
     private buildClosure() {
