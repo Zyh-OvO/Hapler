@@ -2,11 +2,10 @@ import { MirAccessor, MirDefClass, MirDefFunc, MirGet, MirMeta, MirSet, MirStmt,
 import { MirFunc } from "../../../model/mir/MirFunc";
 import { DebugAsserts } from "../../../utils/DebugAsserts";
 import { MirFuncPass, MirFuncPassCtx } from "../FuncPass";
-
 import Logger, { LOG_MODULE_TYPE } from '../../../../utils/logger';
 import { MirMethodType } from "../../../model/mir/MirClass";
 
-const logger = Logger.getLogger(LOG_MODULE_TYPE.HAPLER, 'ReachDef');
+const logger = Logger.getLogger(LOG_MODULE_TYPE.HAPLER, 'ClassDefine');
 
 export class ClassDefineArg {
     private classDefines_: MirDefClass[];
@@ -26,53 +25,46 @@ export class ClassDefineArg {
 
 export class ClassDefine implements MirFuncPass {
     get name(): string {
-        return "detach local used stmts";
+        return "class define";
     }
 
     private findStaticMethod(c: MirDefClass, t: MirFunc) {
-        for (let unit of c.users()) {
-            if (unit) {
-                let user = unit.user;
-                if (user instanceof MirSet) {
-                    let obj = user.obj() as MirDefClass;
-                    DebugAsserts.assert(obj === c, "mirset's obj must be c");
-                    let key = user.key() as MirStr;
+        for (let user of c.userList()) {
+            if (user instanceof MirSet) {
+                let obj = user.obj() as MirDefClass;
+                DebugAsserts.assert(obj === c, "mirset's obj must be c");
+                let key = user.key() as MirStr;
 
-                    DebugAsserts.assert(key instanceof MirStr, "mirset's key must be a mirstr");
-                    let name: string = key.value;
+                DebugAsserts.assert(key instanceof MirStr, "mirset's key must be a mirstr");
+                let name: string = key.value;
 
-                    let func = user.value() as MirDefFunc;
-                    DebugAsserts.assert(func instanceof MirDefFunc, "mirset's value must be a mirdeffunc");
+                let func = user.value() as MirDefFunc;
+                DebugAsserts.assert(func instanceof MirDefFunc, "mirset's value must be a mirdeffunc");
 
-                    c.mirClass.addStatMethod(func.mirFunc, MirMethodType.Function, name);
-                    if (user.block) {
-                        user.block.remove(user);
-                    };
-                    if (func && func.block && func.hasNoUser()) {
-                        let idx = t.subFuncs.findIndex((f) => f === func);
-                        if (idx >= 0) {
-                            t.subFuncs.splice(idx, 1);
-                        }
-                        func.block.remove(func);
+                c.mirClass.addStatMethod(func.mirFunc, MirMethodType.Function, name);
+                if (user.hasNoUser()) {
+                    user.delete();
+                };
+                if (func && func.block && func.hasNoUser()) {
+                    let idx = t.subFuncs.findIndex((f) => f === func);
+                    if (idx >= 0) {
+                        t.subFuncs.splice(idx, 1);
                     }
+                    func.delete();
                 }
             }
-
         }
     }
 
     private findInstanceMethod(c: MirDefClass, t: MirFunc) {
         let prototypes: MirGet[] = [];
-        for (let unit of c.users()) {
-            if (unit) {
-                let user = unit.user;
-                if (user instanceof MirGet) {
-                    let obj = user.obj();
-                    let key = user.key() as MirStr;
-                    DebugAsserts.assert(key instanceof MirStr, "mirget key must be a mirstr");
-                    if (obj === c && key.value === "prototype") {
-                        prototypes.push(user);
-                    }
+        for (let user of c.userList()) {
+            if (user instanceof MirGet) {
+                let obj = user.obj();
+                let key = user.key() as MirStr;
+                DebugAsserts.assert(key instanceof MirStr, "mirget key must be a mirstr");
+                if (obj === c && key.value === "prototype") {
+                    prototypes.push(user);
                 }
             }
         }
@@ -80,51 +72,48 @@ export class ClassDefine implements MirFuncPass {
 
         for (let p of prototypes) {
             logger.info(`prototype ${p.id()}`);
-            for (let unit of p.users()) {
-                if (unit) {
-                    let user = unit.user as MirStmt;
-                    logger.info(`prototype user ${user.id()}`);
-                    if (user instanceof MirAccessor) {
-                        let target: MirGet = user.obj as MirGet;
-                        DebugAsserts.assert(target === p, "mirAccessor target must be prototype");
-                        let key: MirStr = user.key as MirStr;
-                        let getter = (user.getter === MirMeta.UNDEFINED ? undefined : user.getter as MirDefFunc);
-                        let setter = (user.setter === MirMeta.UNDEFINED ? undefined : user.setter as MirDefFunc);
-                        if (getter) c.mirClass.addInstMethod(getter.mirFunc, MirMethodType.Getter, key.value);
-                        if (setter) c.mirClass.addInstMethod(setter.mirFunc, MirMethodType.Setter, key.value);
-                        if (user.block) {
-                            user.block.remove(user);
-                        };
-                        if (getter && getter.block && getter.hasNoUser()) {
-                            let idx = t.subFuncs.findIndex((f) => f === getter);
-                            if (idx >= 0) {
-                                t.subFuncs.splice(idx, 1);
-                            }
-                            getter.block.remove(getter);
+            for (let user of p.userList()) {
+                logger.info(`prototype user ${user.id()}`);
+                if (user instanceof MirAccessor) {
+                    let target: MirGet = user.obj as MirGet;
+                    DebugAsserts.assert(target === p, "mirAccessor target must be prototype");
+                    let key: MirStr = user.key as MirStr;
+                    let getter = (user.getter === MirMeta.UNDEFINED ? undefined : user.getter as MirDefFunc);
+                    let setter = (user.setter === MirMeta.UNDEFINED ? undefined : user.setter as MirDefFunc);
+                    if (getter) c.mirClass.addInstMethod(getter.mirFunc, MirMethodType.Getter, key.value);
+                    if (setter) c.mirClass.addInstMethod(setter.mirFunc, MirMethodType.Setter, key.value);
+                    if (user.hasNoUser()) {
+                        user.delete();
+                    };
+                    if (getter && getter.block && getter.hasNoUser()) {
+                        let idx = t.subFuncs.findIndex((f) => f === getter);
+                        if (idx >= 0) {
+                            t.subFuncs.splice(idx, 1);
                         }
-                        if (setter && setter.block && setter.hasNoUser()) {
-                            let idx = t.subFuncs.findIndex((f) => f === setter);
-                            if (idx >= 0) {
-                                t.subFuncs.splice(idx, 1);
-                            }
-                            setter.block.remove(setter);
+                        getter.delete();
+                    }
+                    if (setter && setter.block && setter.hasNoUser()) {
+                        let idx = t.subFuncs.findIndex((f) => f === setter);
+                        if (idx >= 0) {
+                            t.subFuncs.splice(idx, 1);
                         }
-                    } else if (user instanceof MirSet) {
-                        let target: MirGet = user.obj() as MirGet;
-                        DebugAsserts.assert(target === p, "mirSet target must be prototype");
-                        let key: MirStr = user.key() as MirStr;
-                        let func: MirDefFunc = user.value() as MirDefFunc;
-                        c.mirClass.addInstMethod(func.mirFunc, MirMethodType.Function, key.value);
-                        if (user.block) {
-                            user.block.remove(user);
-                        };
-                        if (func && func.block && func.hasNoUser()) {
-                            let idx = t.subFuncs.findIndex((f) => f === func);
-                            if (idx >= 0) {
-                                t.subFuncs.splice(idx, 1);
-                            }
-                            func.block.remove(func);
+                        setter.delete();
+                    }
+                } else if (user instanceof MirSet) {
+                    let target: MirGet = user.obj() as MirGet;
+                    DebugAsserts.assert(target === p, "mirSet target must be prototype");
+                    let key: MirStr = user.key() as MirStr;
+                    let func: MirDefFunc = user.value() as MirDefFunc;
+                    c.mirClass.addInstMethod(func.mirFunc, MirMethodType.Function, key.value);
+                    if (user.hasNoUser()) {
+                        user.delete();
+                    };
+                    if (func && func.block && func.hasNoUser()) {
+                        let idx = t.subFuncs.findIndex((f) => f === func);
+                        if (idx >= 0) {
+                            t.subFuncs.splice(idx, 1);
                         }
+                        func.delete();
                     }
                 }
             }
