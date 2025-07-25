@@ -98,7 +98,9 @@ export class ArkObjClassBuilder extends AbstractArkClassBuilder {
             let builder = new ArkObjFieldBuilder(this.arkFileBuilder, this, propName);
             this.arkClass.addField(builder.build());
         }
-        this.arkClass.addMethod(new ArkInstInitMethodBuilder(this.arkFileBuilder, false, this).build());
+        const instInitMethod = new ArkInstInitMethodBuilder(this.arkFileBuilder, false, this).build();
+        this.arkClass.setInstanceInitMethod(instInitMethod);
+        this.arkClass.addMethod(instInitMethod);
         this.arkClass.addMethod(new ArkACConstructorBuilder(this.arkFileBuilder, false, this).build());
         return this.arkClass;
     }
