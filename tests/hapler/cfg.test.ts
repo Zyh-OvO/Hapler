@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 import { AbcBuilder } from '../src/builder/abc/AbcBuilder';
-import { DotBuilder } from '../src/builder/abc/DotBuilder';
+import { DotBuilder } from '../src/builder/abc/AbcDotBuilder';
 import { describe } from 'node:test';
 import { AbcProj } from '../src/model/abc/AbcProj';
 

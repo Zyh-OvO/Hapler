@@ -1,14 +1,26 @@
-import { AbcBlock } from "../../model/abc/AbcBlock";
+import { AbcProj } from "../../model/abc/AbcProj";
+import * as fs from 'fs';
+import path from "path";
 import { AbcFunc } from "../../model/abc/AbcFunc";
-import { Pass } from "../../core/Pass";
 import { DebugAsserts } from "../../utils/DebugAsserts";
 
-export class Abc2Dot implements Pass<AbcFunc, void, string> {
-    get name(): string {
-        return "transform AbcFunc's Cfg to Dot";
+export class AbcDotBuilder {
+    build(proj: AbcProj, saveDir: string) {
+        for (let [k, v] of proj.funcs) {
+            let dot = `digraph G {\n`;
+            let funcDot = this.genFuncDot(v);
+            funcDot = funcDot.split("\n").map((v) => `\t${v}`).join("\n");
+            dot += funcDot;
+            dot += '\n}';
+
+            let filePath = path.join(saveDir, `${v.name}.dot`);
+
+            fs.mkdirSync(saveDir, { recursive: true });
+            fs.writeFileSync(filePath, dot);
+        }
     }
 
-    run(t: AbcFunc): string {
+    private genFuncDot(t: AbcFunc): string {
         let dot = `subgraph "cluster_${t.name}" {\n`;
         dot += `\tlabel="${t.name}";\n`;
 
@@ -60,7 +72,7 @@ export class Abc2Dot implements Pass<AbcFunc, void, string> {
             trapSubGraphDot += `\t"trap${i}" -> "trap${i + 1}" [style=invis];\n`;
         }
 
-        trapSubGraphDot += "}\n";
+        trapSubGraphDot += "}";
 
         return dot + trapSubGraphDot;
     }
