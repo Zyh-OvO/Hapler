@@ -222,7 +222,7 @@ export class ArkStmtBuilder {
 
                 return this.caseNewObj(classType, mirNew.args());
             }
-        } else if (defClass instanceof MirVar) {
+        } else if (defClass instanceof MirVar || defClass instanceof MirLexVar) {
             let classSig = new ClassSignature(defClass.name, new FileSignature(UNKNOWN_PROJECT_NAME, UNKNOWN_FILE_NAME));
             let classType = new ClassType(classSig);
 
