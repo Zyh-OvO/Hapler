@@ -31,8 +31,9 @@ export class ClassDefine implements MirFuncPass {
     private findStaticMethod(c: MirDefClass, t: MirFunc) {
         for (let user of c.userList()) {
             if (user instanceof MirSet) {
-                let obj = user.obj() as MirDefClass;
-                DebugAsserts.assert(obj === c, "mirset's obj must be c");
+                if (user.obj() !== c) {
+                    continue;
+                }
                 let key = user.key() as MirStr;
 
                 DebugAsserts.assert(key instanceof MirStr, "mirset's key must be a mirstr");
