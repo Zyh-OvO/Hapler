@@ -137,7 +137,6 @@ export class MirContext extends MirValue {
     }
 }
 
-
 export class MirRegex extends MirValue {
     private regex_: string;
     private modifier_: number;
@@ -213,6 +212,7 @@ export class MirNum extends MirValue {
         return this.value_;
     }
 }
+
 export class MirBigInt extends MirValue {
     private value_: bigint;
 
@@ -358,8 +358,6 @@ export class MirInstinct extends MirStmt {
         return Array.from(this.uses());
     }
 }
-
-
 
 export class MirCopy extends MirStmt {
     constructor(to: MirVar | MirLexVar, from: MirStmt) {
@@ -590,7 +588,6 @@ export class MirSetSuper extends MirSet {
         return this.useAt(3);
     }
 }
-
 
 export class MirDefFunc extends MirStmt {
     private mirFunc_: MirFunc;

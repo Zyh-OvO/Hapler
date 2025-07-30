@@ -1,6 +1,7 @@
-import { MirCopy, MirDefClass, MirDefFunc, MirInstinct, MirNum, MirStmt, MirStr, MirVar } from "../../../model/mir/Mir";
+import { MirBin, MirCopy, MirDefClass, MirDefFunc, MirGet, MirStmt, MirUni, MirValue, MirVar } from "../../../model/mir/Mir";
 import { MirBlock } from "../../../model/mir/MirBlock";
 import { MirFunc } from "../../../model/mir/MirFunc";
+import { DebugAsserts } from "../../../utils/DebugAsserts";
 import { MirFuncPass, MirFuncPassCtx } from "../FuncPass";
 
 /*
@@ -9,36 +10,66 @@ import { MirFuncPass, MirFuncPassCtx } from "../FuncPass";
     * This helps in reducing the complexity of the function and makes it easier
     * to analyze and optimize.
 */
+const detachableMir = [
+    MirValue,
+    MirDefFunc,
+    MirDefClass,
+];
+
+const mayDetachableMir = [
+    MirUni,
+    MirBin,
+    MirGet,
+];
+
 export class LocalNaming implements MirFuncPass {
     private tmpNum: number = 0;
+
     get name(): string {
         return "detach in-function used stmts";
     }
+
     run(t: MirFunc, ctx: MirFuncPassCtx): void {
         t.blocks.forEach(block => {
-            for (let inst of block.stmts()) {
-                let ins = inst as MirStmt;
-                if (ins.cmpUserNum(1).eq()) {
-                    this.mayDetach(ins, block);
-                }
-                else if (ins.cmpUserNum(2).ge()) {
-                    let tmpVar = new MirVar(`local${this.tmpNum++}`);
-                    ins.replaceUsers(tmpVar);
-                    let copyStmt = new MirCopy(tmpVar, ins);
-                    block.replaceStmt(ins, copyStmt);
+            for (let stmtLink of block.stmts()) {
+                let stmt = stmtLink as MirStmt;
+                // DebugAsserts.assert(stmt.id() !== 3949, "debug");
+                if (stmt.cmpUserNum(1).eq()) {
+                    this.handleDetach(stmt, block);
+                } else if (stmt.cmpUserNum(2).ge()) {
+                    this.toLocal(stmt, block);
                 }
             }
         });
     }
 
-    private mayDetach(inst: MirStmt, block: MirBlock) {
-        if (inst instanceof MirStr || inst instanceof MirNum || inst instanceof MirVar) {
-            block.detach(inst);
+    private handleDetach(stmt: MirStmt, block: MirBlock) {
+        if (this.isDetachable(stmt)) {
+            block.detach(stmt);
         } else {
-            let tmpVar = new MirVar(`local${this.tmpNum++}`);
-            inst.replaceUsers(tmpVar);
-            let copyStmt = new MirCopy(tmpVar, inst);
-            block.replaceStmt(inst, copyStmt);
+            this.toLocal(stmt, block);
         }
+    }
+
+    private isDetachable(stmt: MirStmt): boolean {
+        if (detachableMir.some(m => stmt instanceof m)) {
+            return true;
+        }
+        if (mayDetachableMir.some(m => stmt instanceof m)) {
+            for (const use of stmt.useList()) {
+                if (!this.isDetachable(use)) {
+                    return false;
+                }
+            }
+            return true;
+        }
+        return false;
+    }
+
+    private toLocal(stmt: MirStmt, block: MirBlock) {
+        let tmpVar = new MirVar(`local${this.tmpNum++}`);
+        stmt.replaceUsers(tmpVar);
+        let copyStmt = new MirCopy(tmpVar, stmt);
+        block.replaceStmt(stmt, copyStmt);
     }
 }
