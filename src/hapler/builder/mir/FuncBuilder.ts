@@ -229,7 +229,6 @@ export class FuncBuilder {
         let top = this.lexStack().currentTop();
         let builder = new FuncBuilder(this.moduleBuilder_, sub, index, this.mgr_);
         let subFunc = builder.build();
-        this.addSubFunc(subFunc);
         subFunc.parent = this.mirFunc_;
         this.lexStack().resetTop(top);
         return subFunc;

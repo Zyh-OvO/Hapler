@@ -220,7 +220,9 @@ export class Abc2Mir {
                                 let affiliate: number = buffer[index + 1].value as number;
                                 // 替换ctFunc的最后一个字符串
                                 let name: string = this.funcBuilder.abcFunc().name.replace(/([^\.]+)$/g, shortName);
-                                let method = this.mirBlock.push(new MirDefFunc(this.funcBuilder.defFuncByName(name, currentIndex), affiliate));
+                                let func: MirFunc = this.funcBuilder.defFuncByName(name, currentIndex);
+                                this.funcBuilder.addSubFunc(func);
+                                let method = this.mirBlock.push(new MirDefFunc(func, affiliate));
                                 properties.push(method);
                                 break;
                             }
@@ -1213,6 +1215,7 @@ export class Abc2Mir {
                 case AbcOp.DEFINEMETHOD: {
                     let methodSign: string = inst.getMethod(0);
                     let method: MirFunc = this.funcBuilder.defFuncBySign(methodSign, currentIndex);
+                    this.funcBuilder.addSubFunc(method);
                     let mirDefFunc: MirDefFunc = this.mirBlock.push(new MirDefFunc(method, 0)) as MirDefFunc;
                     // todo: set mirfunc.HomeObject
                     // arkBlock.push(new MirSet(mirFunc, new MirStr("HomeObject"), regs.acc));
@@ -1222,8 +1225,9 @@ export class Abc2Mir {
                 case AbcOp.DEFINEFUNC: {
                     let methodSign = inst.getMethod(0);
                     let func: MirFunc = this.funcBuilder.defFuncBySign(methodSign, currentIndex);
-                    let defFunc: MirDefFunc = this.mirBlock.push(new MirDefFunc(func, 0)) as MirDefFunc;
-                    this.regs.acc = defFunc;
+                    this.funcBuilder.addSubFunc(func);
+                    let mirDefFunc: MirDefFunc = this.mirBlock.push(new MirDefFunc(func, 0)) as MirDefFunc;
+                    this.regs.acc = mirDefFunc;
                     break;
                 }
                 case AbcOp.DEFINEGETTERSETTERBYVALUE: {

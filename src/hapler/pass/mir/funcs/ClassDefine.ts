@@ -31,9 +31,8 @@ export class ClassDefine implements MirFuncPass {
     private findStaticMethod(c: MirDefClass, t: MirFunc) {
         for (let user of c.userList()) {
             if (user instanceof MirSet) {
-                if (user.obj() !== c) {
-                    continue;
-                }
+                if (user.obj() !== c) continue;
+
                 let key = user.key() as MirStr;
 
                 DebugAsserts.assert(key instanceof MirStr, "mirset's key must be a mirstr");
@@ -70,11 +69,8 @@ export class ClassDefine implements MirFuncPass {
             }
         }
 
-
         for (let p of prototypes) {
-            logger.info(`prototype ${p.id()}`);
             for (let user of p.userList()) {
-                logger.info(`prototype user ${user.id()}`);
                 if (user instanceof MirAccessor) {
                     let target: MirGet = user.obj as MirGet;
                     DebugAsserts.assert(target === p, "mirAccessor target must be prototype");
