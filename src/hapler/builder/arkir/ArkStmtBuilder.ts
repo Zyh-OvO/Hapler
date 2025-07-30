@@ -85,13 +85,15 @@ export class ArkStmtBuilder {
             this.caseDefClass(mirStmt);
         }
         else if (mirStmt instanceof MirObject) {
-            return this.toAssignStmt(mirStmt);
+            this.caseObject(mirStmt);
+            return null as any;
         }
         else if (mirStmt instanceof MirNew) {
             return this.toAssignStmt(mirStmt);
         }
         else if (mirStmt instanceof MirArray) {
-            return this.toAssignStmt(mirStmt);
+            this.caseArray(mirStmt);
+            return null as any;
         }
         else if (mirStmt instanceof MirThrow) {
             return new ArkThrowStmt(this.expr(mirStmt.error()));
@@ -193,7 +195,7 @@ export class ArkStmtBuilder {
         }
     }
 
-    caseNewObj(classType: ClassType, mirStmtArgs: MirStmt[]): Value {
+    caseNewObj(classType: ClassType, mirStmtArgs: MirStmt[]): Local {
         let newExpr = new ArkNewExpr(classType);
         let newLocal = this.makeLocal(newExpr);
         let args = [];
@@ -206,7 +208,7 @@ export class ArkStmtBuilder {
         return newLocal;
     }
 
-    caseObject(mirStmt: MirObject): Value {
+    caseObject(mirStmt: MirObject): Local {
         let arkClass = this.getFileBuilder().buildAnonymousClass(mirStmt);
         return this.caseNewObj(new ClassType(arkClass.getSignature()), mirStmt.values());
     }
@@ -236,6 +238,33 @@ export class ArkStmtBuilder {
             args.push(this.makeArg(arg));
         }
         return new ArkStaticInvokeExpr(methodSig, args);
+    }
+
+    caseArray(mirArray: MirArray): Local {
+        let exprs: Value[] = [];
+        for (let item of mirArray.items()) {
+            exprs.push(this.expr(item));
+        }
+        let exprTypes: Set<Type> = new Set();
+        for (let expr of exprs) {
+            exprTypes.add(expr.getType());
+        }
+        let arrBaseType = AnyType.getInstance();
+        if (exprTypes.size === 1) {
+            arrBaseType = exprTypes.keys().next().value!
+        } else if (exprTypes.size > 1) {
+            arrBaseType = new UnionType(Array.from(exprTypes));
+        }
+        let newArrExpr = new ArkNewArrayExpr(arrBaseType, new Constant(exprs.length.toString(), NumberType.getInstance()), true);
+        let arrLocal = this.makeLocal(newArrExpr);
+
+        for (let [index, expr] of exprs.entries()) {
+            let indexConst = new Constant(index.toString(), NumberType.getInstance());
+            let arrRef = new ArkArrayRef(arrLocal, indexConst);
+            this.arkBlockBuilder.push(new ArkAssignStmt(arrRef, expr));
+        }
+
+        return arrLocal;
     }
 
     caseInstinct(mir: MirInstinct): Value {
@@ -415,8 +444,9 @@ export class ArkStmtBuilder {
         }
         else if (mirStmt instanceof MirCall) {
             let invokeExpr = this.caseCall(mirStmt);
-            let local = this.makeLocal(invokeExpr);
-            return local;
+            return invokeExpr;
+            // let local = this.makeLocal(invokeExpr);
+            // return local;
         }
         else if (mirStmt instanceof MirGetSuper) {
             let super_ = this.getMethodBuilder().getOrInitCtx(MirContextSymbol.Super);
@@ -446,30 +476,7 @@ export class ArkStmtBuilder {
             return this.caseNew(mirStmt);
         }
         else if (mirStmt instanceof MirArray) {
-            let exprs: Value[] = [];
-            for (let item of mirStmt.items()) {
-                exprs.push(this.expr(item));
-            }
-            let exprTypes: Set<Type> = new Set();
-            for (let expr of exprs) {
-                exprTypes.add(expr.getType());
-            }
-            let arrBaseType = AnyType.getInstance();
-            if (exprTypes.size === 1) {
-                arrBaseType = exprTypes.keys().next().value!
-            } else if (exprTypes.size > 1) {
-                arrBaseType = new UnionType(Array.from(exprTypes));
-            }
-            let newArrExpr = new ArkNewArrayExpr(arrBaseType, new Constant(exprs.length.toString(), NumberType.getInstance()), true);
-            let arrLocal = this.makeLocal(newArrExpr);
-
-            for (let [index, expr] of exprs.entries()) {
-                let indexConst = new Constant(index.toString(), NumberType.getInstance());
-                let arrRef = new ArkArrayRef(arrLocal, indexConst);
-                this.arkBlockBuilder.push(new ArkAssignStmt(arrRef, expr));
-            }
-
-            return arrLocal;
+            return this.caseArray(mirStmt);
         }
         else if (mirStmt instanceof MirAwait) {
             let expr = this.expr(mirStmt.promise());
