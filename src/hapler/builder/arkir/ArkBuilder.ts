@@ -18,7 +18,7 @@ export class ArkBuilder {
     }
 
     getProjectName(): string {
-        return this.scene['projectName'];
+        return this.scene.getProjectName();
     }
 
     build(): Scene {
