@@ -1,4 +1,3 @@
-import { a } from "vitest/dist/suite-dWqIFb_-";
 import { MirAwait, MirInstinct, MirStmt, MirThrow } from "../../../model/mir/Mir";
 import { MirBlock } from "../../../model/mir/MirBlock";
 import { MirFunc, MirTrap } from "../../../model/mir/MirFunc";
