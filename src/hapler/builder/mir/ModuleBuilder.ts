@@ -1,14 +1,18 @@
-import { AbcProj } from "../../model/abc/AbcProj";
-import { MirModule } from "../../model/mir/MirModule";
-import { FuncBuilder } from "./FuncBuilder";
-import { LexStack } from "./LexStack";
-import { AbcModule } from "../../model/abc/AbcModule";
-import { MirLexVar, MirRet, MirVar } from "../../model/mir/Mir";
-import { DebugAsserts } from "../../utils/DebugAsserts";
-import { Asserts } from "../../utils/Asserts";
-import { MirFuncPassMgr } from "../../pass/mir/FuncPass";
-import { MirFunc } from "../../model/mir/MirFunc";
-import { VisitMirFunc } from "../../common/mir/VisitMirFunc";
+import { AbcProj } from '../../model/abc/AbcProj';
+import { MirModule } from '../../model/mir/MirModule';
+import { FuncBuilder } from './FuncBuilder';
+import { LexStack } from './LexStack';
+import { AbcModule } from '../../model/abc/AbcModule';
+import { MirLexVar, MirRet, MirVar } from '../../model/mir/Mir';
+import { DebugAsserts } from '../../utils/DebugAsserts';
+import { Asserts } from '../../utils/Asserts';
+import { MirFuncPassMgr } from '../../pass/mir/FuncPass';
+import { MirFunc } from '../../model/mir/MirFunc';
+import { VisitMirFunc } from '../../common/mir/VisitMirFunc';
+import Logger, { LOG_MODULE_TYPE } from '../../../utils/logger';
+
+const logger = Logger.getLogger(LOG_MODULE_TYPE.HAPLER, 'Mir');
+
 
 export class ModuleBuilder {
     abcProj_: AbcProj;
@@ -69,20 +73,23 @@ export class ModuleBuilder {
         return this.exportVars_[index].localName;
     }
 
-    static fromModule(abcProj: AbcProj, moduleName: string, mgr: MirFuncPassMgr): MirModule {
+    static fromModule(abcProj: AbcProj, moduleName: string, mgr: MirFuncPassMgr): MirModule | undefined {
         let module_ = abcProj.findModule(moduleName);
         if (!module_) {
             return Asserts.todo(`module ${moduleName} not found`);
         }
         let builder = new ModuleBuilder(abcProj, module_);
-        let entryName = moduleName + ".func_main_0";
+        let entryName = moduleName + '.func_main_0';
         //todo name2entryname
         return builder.fromEntry(entryName, mgr);
     }
 
-    fromEntry(name: string, mgr: MirFuncPassMgr): MirModule {
+    fromEntry(name: string, mgr: MirFuncPassMgr): MirModule | undefined {
         let entryFunc = this.abcProj_.findFuncByName(name)!;
-        DebugAsserts.assert(entryFunc !== undefined, `entryFunc ${name} not found`);
+        if (!entryFunc) {
+            logger.error(`entryFunc ${name} not found`);
+            return undefined;
+        }
         let builder = new FuncBuilder(this, entryFunc, 0, mgr, true);
         let entry = builder.build();
         let mirModule = new MirModule(this.abcModule_.name, entry);
@@ -132,7 +139,7 @@ export class ModuleBuilder {
                     mirFunc.addGlobal(mirStmt) :
                     mirFunc.addClosure(mirStmt);
             }
-        })
+        });
         for (const subFunc of mirFunc.subFuncs) {
             this.findGlobalAndClosure(subFunc, entry);
         }
@@ -152,6 +159,7 @@ export class MirImport {
     localName: MirVar;
     importName: string;
     moduleRequest: string;
+
     constructor(localName: MirVar, importName: string, moduleRequest: string) {
         this.localName = localName;
         this.importName = importName;
@@ -162,6 +170,7 @@ export class MirImport {
 export class MirExport {
     localName: MirVar;
     exportName: string;
+
     constructor(localName: MirVar, exportName: string) {
         this.localName = localName;
         this.exportName = exportName;
