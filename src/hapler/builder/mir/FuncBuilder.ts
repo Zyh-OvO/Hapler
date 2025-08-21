@@ -6,7 +6,7 @@ import { MirContext, MirDefFunc, MirLabel, MirValue, MirVar } from "../../model/
 import { ClassDefineArg } from "../../pass/mir/funcs/ClassDefine";
 import { ReachDefArg } from "../../pass/mir/funcs/ReachDef";
 import { MirFuncPassCtx, MirFuncPassMgr } from "../../pass/mir/FuncPass";
-import { Abc2Mir, BlockRegs, BuildBlockResult } from "./Abc2Mir";
+import { Abc2Mir, RegState, BlockState } from "./Abc2Mir";
 import { LexStack } from "./LexStack";
 import { ModuleBuilder } from "./ModuleBuilder";
 import { MirContextSymbol } from "../../model/mir/MirOp";
@@ -138,7 +138,7 @@ export class FuncBuilder {
         // save the block's entry lexIndex
         let entryLexIndex = new Map<AbcBlock, number>();
         // save the block's blockRegs
-        let abcBlock2regs = new Map<AbcBlock, BlockRegs>();
+        let abcBlock2regs = new Map<AbcBlock, RegState>();
 
         let firstCatchBlocks = new Set<AbcBlock>();
         for (let trap of this.abcFunc_.traps) {
@@ -176,7 +176,7 @@ export class FuncBuilder {
             let ret = transformer.abc2Mir();
             abcBlock2regs.set(abcBlock, ret.regs);
 
-            reachDefArg.addBlockReg(new BuildBlockResult(ret.regs, ret.block));
+            reachDefArg.addBlockState(new BlockState(ret.regs, ret.block));
             this.mirFunc_.push(ret.block);
 
             let allNexts = [...abcBlock.nexts];
