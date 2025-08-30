@@ -1,4 +1,4 @@
-import { MirAccessor, MirDefClass, MirDefFunc, MirGet, MirMeta, MirSet, MirStmt, MirStr } from "../../../model/mir/Mir";
+import { MirAccessor, MirDefClass, MirDefFunc, MirGet, MirMeta, MirNum, MirSet, MirStmt, MirStr, MirUni } from '../../../model/mir/Mir';
 import { MirFunc } from "../../../model/mir/MirFunc";
 import { DebugAsserts } from "../../../utils/DebugAsserts";
 import { MirFuncPass, MirFuncPassCtx } from "../FuncPass";
@@ -38,19 +38,24 @@ export class ClassDefine implements MirFuncPass {
                 DebugAsserts.assert(key instanceof MirStr, "mirset's key must be a mirstr");
                 let name: string = key.value;
 
-                let func = user.value() as MirDefFunc;
-                DebugAsserts.assert(func instanceof MirDefFunc, "mirset's value must be a mirdeffunc");
-
-                c.mirClass.addStatMethod(func.mirFunc, MirMethodType.Function, name);
-                if (user.hasNoUser()) {
-                    user.delete();
-                };
-                if (func && func.block && func.hasNoUser()) {
-                    let idx = t.subFuncs.findIndex((f) => f === func.mirFunc);
-                    if (idx >= 0) {
-                        t.subFuncs.splice(idx, 1);
+                let func = user.value();
+                if (func instanceof MirNum || func instanceof MirStr || func instanceof MirUni) {
+                    // TODO: 需要进行静态属性的声明和初始化caozuo
+                    continue;
+                } else if (func instanceof MirDefFunc) {
+                    c.mirClass.addStatMethod(func.mirFunc, MirMethodType.Function, name);
+                    if (user.hasNoUser()) {
+                        user.delete();
                     }
-                    func.delete();
+                    if (func && func.block && func.hasNoUser()) {
+                        let idx = t.subFuncs.findIndex((f) => f === func.mirFunc);
+                        if (idx >= 0) {
+                            t.subFuncs.splice(idx, 1);
+                        }
+                        func.delete();
+                    }
+                } else {
+                    DebugAsserts.assert(false, "mirset's value must be a MirDefFunc/MirNum/MirStr/MinUni");
                 }
             }
         }
@@ -83,14 +88,14 @@ export class ClassDefine implements MirFuncPass {
                         user.delete();
                     };
                     if (getter && getter.block && getter.hasNoUser()) {
-                        let idx = t.subFuncs.findIndex((f) => f === getter.mirFunc);
+                        let idx = t.subFuncs.findIndex((f) => f === getter!.mirFunc);
                         if (idx >= 0) {
                             t.subFuncs.splice(idx, 1);
                         }
                         getter.delete();
                     }
                     if (setter && setter.block && setter.hasNoUser()) {
-                        let idx = t.subFuncs.findIndex((f) => f === setter.mirFunc);
+                        let idx = t.subFuncs.findIndex((f) => f === setter!.mirFunc);
                         if (idx >= 0) {
                             t.subFuncs.splice(idx, 1);
                         }

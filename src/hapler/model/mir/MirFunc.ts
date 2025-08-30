@@ -142,6 +142,10 @@ export class MirFunc {
         return this.mirContexts_.get(ctxName)!;
     }
 
+    get body(): MirBody {
+        return this.body_;
+    }
+
     get blocks(): MirBlock[] {
         return this.body_.blocks;
     }
@@ -170,7 +174,7 @@ export class MirFunc {
         return this.parent_;
     }
 
-    set parent(parent: MirFunc) {
+    set parent(parent: MirFunc | undefined) {
         this.parent_ = parent;
     }
 

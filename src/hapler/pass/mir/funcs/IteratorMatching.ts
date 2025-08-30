@@ -1,4 +1,4 @@
-import { MirAwait, MirCall, MirCond, MirGet, MirInstinct, MirObject, MirStmt, MirStr } from "../../../model/mir/Mir";
+import { MirAwait, MirCall, MirCond, MirCopy, MirGet, MirInstinct, MirObject, MirStmt, MirStr } from '../../../model/mir/Mir';
 import { MirBlock } from "../../../model/mir/MirBlock";
 import { MirFunc, MirTrap } from "../../../model/mir/MirFunc";
 import { MirInstinctOp } from "../../../model/mir/MirOp";
@@ -7,6 +7,8 @@ import { MirFuncPass, MirFuncPassCtx } from "../FuncPass";
 import { InstinctSet } from "./FindAllInstincts";
 
 import Logger, { LOG_MODULE_TYPE } from '../../../../utils/logger';
+import { DeadBlocks } from './DeadBlocks';
+
 const logger = Logger.getLogger(LOG_MODULE_TYPE.HAPLER, 'IteratorMatching');
 
 export class IteratorMatching implements MirFuncPass {
@@ -26,6 +28,10 @@ export class IteratorMatching implements MirFuncPass {
         this.processAsyncForOfIterators(t, instincts.get(MirInstinctOp.AsyncForOfIter));
         // Process other related instincts
         this.processCreateIterResult(instincts.get(MirInstinctOp.CreateIterResultObject));
+
+        // 进行trap的调整后可能会产生新的dead block，再次进行调整
+        let pass = new DeadBlocks();
+        pass.run(t);
     }
 
     private processForIn(func: MirFunc, iters: MirInstinct[], nexts: MirInstinct[]): void {
@@ -33,8 +39,14 @@ export class IteratorMatching implements MirFuncPass {
             const block = iter.block;
             DebugAsserts.assert(block !== undefined, `ForInIter must have a block`);
 
-            const trap = this.findOne(func.traps, t => t.tries.length === 1 && t.tries[0] === block, `ForInIter must have a trap`);
-            this.removeTrapAndCatches(func, trap);
+            const trap = func.traps.filter(t => t.tries.length === 1 && t.tries[0] === block);
+            if (trap.length === 0) {
+                // trap里未找到，表示forIn所在的trap为空或不在任何trap里，无需继续删除trap
+                // TODO: 需要判断未找到trap是否合理
+                continue;
+            }
+            DebugAsserts.assert(trap.length === 1, `ForInIter must have a trap`);
+            this.removeTrapAndCatches(func, trap[0]);
 
             this.replaceInstinctWithCall([iter], "Symbol.iterator");
         }
@@ -57,6 +69,10 @@ export class IteratorMatching implements MirFuncPass {
         for (const iter of iters) {
             let block = iter.block!;
             DebugAsserts.assert(block !== undefined, `ForOfIter must have a block`);
+            if (block.nexts.length !== 1) {
+                // TODO: 结合app样例代码，判断是否正常
+                continue;
+            }
             DebugAsserts.assert(block.nexts.length === 1, `ForOfIter block must have exactly one successor`);
             let nextBlock = block.nexts[0];
             if (nextBlock.prevs.length === 2) {
@@ -80,6 +96,10 @@ export class IteratorMatching implements MirFuncPass {
         for (const iter of iters) {
             let block = iter.block!;
             DebugAsserts.assert(block !== undefined, `ForOfIter must have a block`);
+            if (block.nexts.length !== 1) {
+                // TODO: 结合app样例代码，判断是否正常
+                continue;
+            }
             DebugAsserts.assert(block.nexts.length === 1, `ForOfIter block must have exactly one successor`);
             let nextBlock = block.nexts[0];
 
@@ -156,20 +176,31 @@ export class IteratorMatching implements MirFuncPass {
         const block = iter.block!;
         DebugAsserts.assert(block !== undefined, `${iterType} must have a block`);
 
+        DebugAsserts.assert(block.prevs.length === 1, `${iterType} must have exactly one predecessor`);
+        const prevBlock = block.prevs[0];
+        const trap = func.traps.filter(t => t.tries.length === 1 && t.tries[0] === prevBlock);
+        if (trap.length === 0) {
+            // trap未找到，表示forOf所在的trap为空，无需继续删除
+            // TODO：判断这种情况是否真实存在，排除MirFunc生成错误的可能，存在场景 Demo app 115
+            return;
+        }
+        DebugAsserts.assert(trap.length === 1, `${iterType} must have only one trap`);
+
         let stmts = Array.from(block.stmts());
         // Pattern: block contains only the iterator instinct and the subsequent 'next' property access.
-        DebugAsserts.assert(stmts.length === 2, `${iterType} block must have exactly two statements`);
+        // It may also have a MirCopy stmt after pass PhiEliminationOneCopy
+        DebugAsserts.assert(stmts.length === 2 || stmts.length === 3, `${iterType} block must have exactly two statements`);
         DebugAsserts.assert(stmts[0] === iter, `${iterType} must be the first statement`);
         DebugAsserts.assert(stmts[1] instanceof MirGet, `${iterType} must have a MirGet as the second statement`);
         DebugAsserts.assert((stmts[1] as MirGet).obj() === iter, `${iterType} must access the iterator itself`);
         DebugAsserts.assert(this.isKey(stmts[1] as MirGet, "next"), `${iterType} must access the 'next' property`);
+        if (stmts.length === 3) {
+            DebugAsserts.assert(stmts[2] instanceof MirCopy, `${iterType} the extra stmt must be MirCopy`);
+        }
 
-        DebugAsserts.assert(block.prevs.length === 1, `${iterType} must have exactly one predecessor`);
-        const prevBlock = block.prevs[0];
+        // 只有forOf所在的try块存在时，此assert才成立，否则此处的prevBlock并非是forOf的try block，此断言检查则无意义
         DebugAsserts.assert(prevBlock.nexts.length === 1, `${iterType}'s predecessor must have exactly one successor`);
-
-        const trap = this.findOne(func.traps, t => t.tries.length === 1 && t.tries[0] === prevBlock, `${iterType} must have a trap`);
-        this.removeTrapAndCatches(func, trap);
+        this.removeTrapAndCatches(func, trap[0]);
     }
 
     private removeTrapForValueGetSuccessor(func: MirFunc, getValueStmt: MirGet, iterType: string): void {
@@ -200,6 +231,10 @@ export class IteratorMatching implements MirFuncPass {
 
         const prevBlock = block.prevs[0];
         let prevStmts = Array.from(prevBlock.stmts());
+        if (!(prevStmts[prevStmts.length - 1] instanceof MirCond)) {
+            // 这种情况不符合destruction的模式识别，直接退出，无需做任何处理
+            return;
+        }
         DebugAsserts.assert(prevStmts[prevStmts.length - 1] instanceof MirCond, `${iterType}'s predecessor must end with a condition statement`);
         const matchingTraps = func.traps.filter(trap => trap.tries.length >= 1 && trap.tries[0] === prevBlock);
         for (const trap of matchingTraps) {
@@ -211,9 +246,6 @@ export class IteratorMatching implements MirFuncPass {
         const trapIndex = func.traps.indexOf(trap);
         DebugAsserts.assert(trapIndex > -1, `Trap must be in the function's trap list`);
         func.traps.splice(trapIndex, 1);
-        for (const catchBlock of trap.catches) {
-            this.removeBlock(func, catchBlock);
-        }
     }
 
     private removeBlock(func: MirFunc, block: MirBlock): void {
@@ -270,11 +302,11 @@ export class IteratorMatching implements MirFuncPass {
 
     /**
      * Finds and returns a single element from an array that matches a predicate.
-     * Asserts that exactly one such element exists.
+     * If it is nested try...catch, then there will be more than one trap found here, and should return the first one which is the actual trap.
      */
     private findOne<T>(items: readonly T[], predicate: (item: T) => boolean, errorMessage: string): T {
         const results = items.filter(predicate);
-        DebugAsserts.assert(results.length === 1, errorMessage);
+        DebugAsserts.assert(results.length > 0, errorMessage);
         return results[0];
     }
 

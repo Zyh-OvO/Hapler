@@ -6,15 +6,21 @@ export class DeadBlocks implements Pass<AbcFunc> {
     get name(): string {
         return "remove unreachable blocks";
     }
-    run(t: AbcFunc) {
+    run(abcFunc: AbcFunc) {
         // remove dead blocks
-        const deadBlocks = DeadDetect.detect(t.body);
-        t.body.blocks = t.body.blocks.filter(block => !deadBlocks.includes(block));
-        for (const liveBlock of t.body.blocks) {
-            liveBlock.nexts = liveBlock.nexts.filter(next => !deadBlocks.includes(next));
-            liveBlock.prevs = liveBlock.prevs.filter(prev => !deadBlocks.includes(prev));
+        const deadBlocks = DeadDetect.detect(abcFunc.body);
+        for (const block of deadBlocks) {
+            // dead block若作为其他block的前驱或后继，需要相应地在其他block的前驱和后继里删除该dead block，无需重新链接dead block的前驱和后继
+            for (const prev of block.prevs) {
+                prev.nexts = prev.nexts.filter(next => next !== block);
+            }
+            for (const next of block.nexts) {
+                next.prevs = next.prevs.filter(prev => prev !==block);
+            }
         }
-        for (const trap of t.body.traps) {
+        abcFunc.body.blocks = abcFunc.body.blocks.filter(block => !deadBlocks.includes(block));
+
+        for (const trap of abcFunc.body.traps) {
             trap.tries = trap.tries.filter(tryBlock => !deadBlocks.includes(tryBlock));
             trap.catches = trap.catches.filter(catchBlock => !deadBlocks.includes(catchBlock));
         }

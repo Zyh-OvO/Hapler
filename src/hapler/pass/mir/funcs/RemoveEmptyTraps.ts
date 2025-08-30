@@ -1,6 +1,6 @@
 import { MirGoto } from "../../../model/mir/Mir";
 import { MirBlock } from "../../../model/mir/MirBlock";
-import { MirFunc } from "../../../model/mir/MirFunc";
+import { MirFunc, MirTrap } from '../../../model/mir/MirFunc';
 import { DebugAsserts } from "../../../utils/DebugAsserts";
 import { MirFuncPass } from "../FuncPass";
 
@@ -9,7 +9,7 @@ export class RemoveEmptyTraps implements MirFuncPass {
         return "remove empty traps";
     }
     run(t: MirFunc): void {
-        let emptyTraps = [];
+        let emptyTraps: MirTrap[] = [];
         for (let trap of t.traps) {
             if (trap.tries.length === 0 && trap.catches.length === 0) {
                 emptyTraps.push(trap);

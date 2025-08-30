@@ -37,7 +37,7 @@ export class AsyncMatching implements MirFuncPass {
         for (const reject of rejects) {
             let block = reject.block!;
             DebugAsserts.assert(block !== undefined, `AsyncFunctionReject must have a block`);
-            let asyncTrap;
+            let asyncTrap: MirTrap | undefined;
             for (const trap of t.traps) {
                 if (trap.catches.length === 1 && trap.catches[0] === block) {
                     DebugAsserts.assert(asyncTrap === undefined, `AsyncFunctionReject should only have one trap`);
@@ -61,7 +61,7 @@ export class AsyncMatching implements MirFuncPass {
         for (const awaitStmt of awaits) {
             let block = awaitStmt.block!;
             DebugAsserts.assert(block !== undefined, `AwaitExpression must have a block`);
-            let throwBlock;
+            let throwBlock: MirBlock | undefined;
             for (const next of block.nexts) {
                 let stmts = Array.from(next.stmts());
                 if (stmts.length === 1 && stmts[0] instanceof MirThrow) {
@@ -116,7 +116,7 @@ export class AsyncMatching implements MirFuncPass {
         for (const asyncEnter of asyncEnters) {
             let block = asyncEnter.block!;
             DebugAsserts.assert(block !== undefined, `AsyncFunctionEnter must have a block`);
-            block.remove(asyncEnter);
+            this.backTrackRemove(asyncEnter);
         }
     }
 

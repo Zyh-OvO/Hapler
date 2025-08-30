@@ -1,4 +1,4 @@
-import { MirGet, MirMeta, MirStr, MirVar } from "../../../model/mir/Mir";
+import { MirGet, MirLexVar, MirMeta, MirStr, MirVar } from '../../../model/mir/Mir';
 import { MirFunc } from "../../../model/mir/MirFunc";
 import { MirContextSymbol } from "../../../model/mir/MirOp";
 import { DebugAsserts } from "../../../utils/DebugAsserts";
@@ -15,11 +15,16 @@ export class RemoveGlobalThis implements MirFuncPass {
                 if (stmt instanceof MirGet) {
                     if (stmt.obj() === MirMeta.GLOBAL) {
                         let key = stmt.key();
-                        DebugAsserts.assert(key instanceof MirStr, "key must be MirStr");
-                        let keyVar = new MirVar((key as MirStr).value);
-                        stmt.replaceUsers(keyVar);
-                        stmt.block!.remove(stmt);
-                        // stmt.block!.replaceStmt(stmt, keyVar);
+                        if (key instanceof MirStr) {
+                            let keyVar = new MirVar(key.value);
+                            stmt.replaceUsers(keyVar);
+                            stmt.block!.remove(stmt);
+                            // stmt.block!.replaceStmt(stmt, keyVar);
+                        } else if (key instanceof MirLexVar || key instanceof MirVar) {
+                            continue;
+                        } else {
+                            DebugAsserts.assert(false, "key must be MirStr, MirLexVar or MirVar");
+                        }
                     }
                 }
             }

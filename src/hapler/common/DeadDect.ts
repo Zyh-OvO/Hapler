@@ -18,7 +18,7 @@ export class DeadDetect {
 
                 for (const trap of cfg.traps) {
                     if (trap.tries.includes(current)) {
-                        if (!visited.has(trap.catches[0])) {
+                        if (trap.catches.length > 0 && !visited.has(trap.catches[0])) {
                             toVisit.push(trap.catches[0]);
                         }
                     }

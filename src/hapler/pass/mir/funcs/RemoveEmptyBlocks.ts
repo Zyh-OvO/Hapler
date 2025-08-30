@@ -9,7 +9,7 @@ export class RemoveEmptyBlocks implements MirFuncPass {
         return "remove empty blocks";
     }
     run(t: MirFunc): void {
-        let emptyBlocks = [];
+        let emptyBlocks: MirBlock[] = [];
         for (let block of t.blocks) {
             if (block.label !== "entry" && block.label !== "exit") {
                 let mirLabel = t.labelOf(block.label)!;

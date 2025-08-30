@@ -66,9 +66,8 @@ export class JsonParser {
                 block = func.block(newBlockLabel);
             }
         }
+        const blocks = func.body.blocks;
         for (let trap_ of obj['try_catch']) {
-            const blocks = func.body.blocks;
-
             let tries: AbcBlock[] = this.getBlockSection(blocks, trap_['try_begin_label'], trap_['try_end_label']);
             let catches: AbcBlock[] = this.getBlockSection(blocks, trap_['catch_begin_label'], trap_['catch_end_label']);
 
@@ -86,15 +85,20 @@ export class JsonParser {
         let ret: AbcBlock[] = [];
         let adding = false;
         for (let i = 0; i < blocks.length; i++) {
-            if (blocks[i].label === startLabel) {
-                adding = true;
-            }
-            if (adding && blocks[i].label !== endLabel) {
-                ret.push(blocks[i]);
-            }
             if (blocks[i].label === endLabel) {
                 break;
             }
+            if (blocks[i].label === startLabel) {
+                adding = true;
+            }
+            if (adding) {
+                ret.push(blocks[i]);
+                // 存在catch_end_label为空字符串的情况，则catch块中仅包含catch_begin_label
+                if (endLabel.trim() === '') {
+                    break;
+                }
+            }
+
         }
         return ret;
     }

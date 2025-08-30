@@ -1,4 +1,4 @@
-import { MirBin, MirInstinct, MirMeta, MirObject, MirStmt, MirStr } from "../../../model/mir/Mir";
+import { MirBin, MirGet, MirInstinct, MirMeta, MirObject, MirStmt, MirStr, MirVar } from '../../../model/mir/Mir';
 import { MirFunc } from "../../../model/mir/MirFunc";
 import { MirBinOp, MirInstinctOp } from "../../../model/mir/MirOp";
 import { Asserts } from "../../../utils/Asserts";
@@ -56,12 +56,20 @@ export class ObjectOperation implements MirFuncPass {
         }
 
         for (let copy of copys) {
-            let tarObj: MirObject = copy.useAt(0) as MirObject;
-            let srcObj: MirObject = copy.useAt(1) as MirObject;
-            let tarProperties = tarObj.properties();
-            let srcProperties = srcObj.properties();
-            for (let [key, value] of srcProperties) {
-                tarProperties.set(key, value);
+            let tarObj = copy.useAt(0);
+            DebugAsserts.assert(tarObj instanceof MirObject, `target of CopyDataProperties must be MirObject`);
+            let tarProperties = (tarObj as MirObject).properties();
+            let srcObj = copy.useAt(1);
+            if (srcObj instanceof MirObject) {
+                let srcProperties = srcObj.properties();
+                for (let [key, value] of srcProperties) {
+                    tarProperties.set(key, value);
+                }
+            } else if (srcObj instanceof MirVar || srcObj instanceof MirGet) {
+                // TODO: 需要根据出现的app进行分析并处理
+                continue;
+            } else {
+                DebugAsserts.assert(false, 'src of CopyDataProperties must be MirObject, MirVar or MirGet');
             }
             let kvArray: MirStmt[] = [];
             for (let [key, value] of tarProperties) {
