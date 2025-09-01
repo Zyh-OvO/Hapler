@@ -24,6 +24,7 @@ import { RemoveGlobalThis } from '../../pass/mir/funcs/RemoveGlobalThis';
 import { ReverseCond } from '../../pass/mir/funcs/ReverseCond';
 import { SimplifyCond } from '../../pass/mir/funcs/SimplifyCond';
 import { ModuleBuilder } from './ModuleBuilder';
+import { SuperReturnThis } from '../../pass/mir/funcs/SuperReturnThis';
 
 export class MirBuilder {
     abcProj: AbcProj;
@@ -46,6 +47,7 @@ export class MirBuilder {
             RemoveGlobalThis,
             RemoveContext,
             FindAllInstincts,
+            SuperReturnThis,
             BoolElimination,
             ArraySpread,
             ObjectOperation,
