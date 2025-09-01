@@ -8,24 +8,27 @@ import { AbcFlags } from '../../model/abc/AbcFlags';
 import Logger, { LOG_MODULE_TYPE } from '../../../utils/logger';
 import { AbcExport, AbcImport, AbcModule } from '../../model/abc/AbcModule';
 import { DebugAsserts } from '../../utils/DebugAsserts';
+import path from 'path';
 
 const logger = Logger.getLogger(LOG_MODULE_TYPE.HAPLER, 'JsonParser');
 
-export class JsonParser {
-    codes: any;
+export class CodeParser {
+    records: any;
+    codeDir: string;
     literals: any;
     abcProj: AbcProj;
 
-    constructor(codes: any, literals: any) {
-        this.codes = codes;
+    constructor(codeDir: string, records: any, literals: any) {
+        this.codeDir = codeDir;
+        this.records = records;
         this.literals = literals;
         this.abcProj = new AbcProj();
     }
 
-    static fromPath(codesPath: string, literalsPath: string): AbcProj {
-        let codes = JSON.parse(fs.readFileSync(codesPath, 'utf8'));
+    static fromPath(codeDir: string, recordPath: string, literalsPath: string): AbcProj {
+        let records = JSON.parse(fs.readFileSync(recordPath, 'utf8'));
         let literals = JSON.parse(fs.readFileSync(literalsPath, 'utf8'));
-        let parse = new JsonParser(codes, literals);
+        let parse = new CodeParser(codeDir, records, literals);
         parse.parse();
         return parse.abcProj;
     }
@@ -37,8 +40,14 @@ export class JsonParser {
     }
 
     parseFunctions() {
-        for (let m of this.codes['functions']) {
-            this.parseFunction(m);
+        for (let f of fs.readdirSync(this.codeDir, { withFileTypes: true })) {
+            if (f.isFile() && f.name.endsWith('.json')) {
+                const fpath = path.join(this.codeDir, f.name);
+                let code = JSON.parse(fs.readFileSync(fpath, 'utf8'));
+                for (let m of code) {
+                    this.parseFunction(m);
+                }
+            }
         }
     }
 
@@ -116,7 +125,7 @@ export class JsonParser {
     }
 
     parseRecords() {
-        for (let r of this.codes['records']) {
+        for (let r of this.records) {
             this.parseRecord(r);
         }
     }
