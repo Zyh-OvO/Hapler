@@ -126,8 +126,8 @@ export class ArkStmtBuilder {
             if (!op) {
                 return undefined;
             }
-            let op1 = this.expr(cond.left());
-            let op2 = this.expr(cond.right());
+            let op1 = this.makeArg(cond.left());
+            let op2 = this.makeArg(cond.right());
             return new ArkConditionExpr(op1, op2, op);
         }
         logger.warn("key not MirStr");
@@ -490,19 +490,21 @@ export class ArkStmtBuilder {
         return `$tmp${this.getMethodBuilder().getNextTmpVar()}`;
     }
 
-    mirOp2UnaryOp(mirUniOp: MirUniOp): UnaryOperator | undefined {
+    mirOp2UnaryOp(mirUniOp: MirUniOp, mustBe:boolean=false): UnaryOperator | undefined {
         switch (mirUniOp) {
             case MirUniOp.Not:
                 return UnaryOperator.LogicalNot;
             case MirUniOp.Neg:
                 return UnaryOperator.Neg;
             default:
-                logger.error(`unsupported opcode ${MirUniOp[mirUniOp]}`)
+                if (mustBe) {
+                    logger.error(`unsupported opcode ${MirUniOp[mirUniOp]}`)
+                }
                 return undefined;
         }
     }
 
-    mirOp2ArkNormalBinOp(mirBinOp: MirBinOp): NormalBinaryOperator | undefined {
+    mirOp2ArkNormalBinOp(mirBinOp: MirBinOp, mustBe:boolean=false): NormalBinaryOperator | undefined {
         switch (mirBinOp) {
             case MirBinOp.Add:
                 return NormalBinaryOperator.Addition;
@@ -529,12 +531,14 @@ export class ArkStmtBuilder {
             case MirBinOp.Exp:
                 return NormalBinaryOperator.Exponentiation
             default:
-                logger.error(`unsupported opcode ${MirBinOp[mirBinOp]}`)
+                if (mustBe) {
+                    logger.error(`unsupported opcode ${MirBinOp[mirBinOp]}`)
+                }
                 return undefined;
         }
     }
 
-    mirOp2RelationBinOp(mirBinOp: MirBinOp): RelationalBinaryOperator | undefined {
+    mirOp2RelationBinOp(mirBinOp: MirBinOp, mustBe:boolean=false): RelationalBinaryOperator | undefined {
         switch (mirBinOp) {
             case MirBinOp.Less:
                 return RelationalBinaryOperator.LessThan;
@@ -555,7 +559,9 @@ export class ArkStmtBuilder {
             case MirBinOp.IsIn:
                 return RelationalBinaryOperator.isPropertyOf;
             default:
-                logger.error(`unsupported opcode ${MirBinOp[mirBinOp]}`)
+                if (mustBe) {
+                    logger.error(`unsupported opcode ${MirBinOp[mirBinOp]}`)
+                }
                 return undefined;
         }
     }
