@@ -122,7 +122,7 @@ export class ArkStmtBuilder {
 
     caseCond(cond: MirStmt): ArkConditionExpr | undefined {
         if (cond instanceof MirBin) {
-            let op = this.mirOp2RelationBinOp(cond.op());
+            let op = this.mirOp2RelationBinOp(cond.op(),true);
             if (!op) {
                 return undefined;
             }
