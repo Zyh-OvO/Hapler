@@ -1,17 +1,49 @@
-import { AbcOp } from "../../model/abc/AbcOp";
-import { MirBinOp, MirContextSymbol, MirInstinctOp, MirUniOp } from "../../model/mir/MirOp";
-import { MirBlock } from "../../model/mir/MirBlock";
-import { MirAccessor, MirBin, MirCallThis, MirDefClass, MirCond, MirCopy, MirDefFunc, MirGet, MirGoto, MirInstinct, MirMeta, MirNum, MirReg, MirRet, MirSet, MirStmt, MirStr, MirObject, MirArray, MirUni, MirCall, MirGetSuper, MirNew, MirRegex, MirSetSuper, MirBigInt, MirThrow, MirError, MirLabel, MirApply, MirVar } from "../../model/mir/Mir";
-import { DebugAsserts } from "../../utils/DebugAsserts";
-import { LexStack } from "./LexStack";
-import { Asserts } from "../../utils/Asserts";
-import { AbcBlock } from "../../model/abc/AbcBlock";
-import { MirClass } from "../../model/mir/MirClass";
-import { FuncBuilder } from "./FuncBuilder";
-import { ClassBuilder } from "./ClassBuilder";
-import { AbcLitType } from "../../model/abc/AbcInst";
+import { AbcOp } from '../../model/abc/AbcOp';
+import { MirBinOp, MirContextSymbol, MirInstinctOp, MirUniOp } from '../../model/mir/MirOp';
+import { MirBlock } from '../../model/mir/MirBlock';
+import {
+    MirAccessor,
+    MirApply,
+    MirArray,
+    MirBigInt,
+    MirBin,
+    MirCall,
+    MirCallThis,
+    MirCond,
+    MirCopy,
+    MirDefClass,
+    MirDefFunc,
+    MirError,
+    MirGet,
+    MirGetSuper,
+    MirGoto,
+    MirInstinct,
+    MirLabel,
+    MirMeta,
+    MirNew,
+    MirNum,
+    MirObject,
+    MirReg,
+    MirRegex,
+    MirRet,
+    MirSet,
+    MirSetSuper,
+    MirStmt,
+    MirStr,
+    MirThrow,
+    MirUni,
+    MirVar,
+} from '../../model/mir/Mir';
+import { DebugAsserts } from '../../utils/DebugAsserts';
+import { LexStack } from './LexStack';
+import { Asserts } from '../../utils/Asserts';
+import { AbcBlock } from '../../model/abc/AbcBlock';
+import { MirClass, MirMethodType } from '../../model/mir/MirClass';
+import { FuncBuilder } from './FuncBuilder';
+import { ClassBuilder } from './ClassBuilder';
+import { AbcLitType } from '../../model/abc/AbcInst';
 import Logger, { LOG_MODULE_TYPE } from '../../../utils/logger';
-import { MirFunc } from "../../model/mir/MirFunc";
+import { MirFunc } from '../../model/mir/MirFunc';
 
 const logger = Logger.getLogger(LOG_MODULE_TYPE.HAPLER, 'Abc2Mir');
 
@@ -227,7 +259,7 @@ export class Abc2Mir {
                                 let name: string = this.funcBuilder.abcFunc().name.replace(/([^\.]+)$/g, shortName);
                                 let func: MirFunc = this.funcBuilder.defFuncByName(name, currentIndex);
                                 this.funcBuilder.addSubFunc(func);
-                                let method = this.mirBlock.push(new MirDefFunc(func, affiliate));
+                                let method = this.mirBlock.push(new MirDefFunc(func, affiliate, MirMeta.UNDEFINED));
                                 properties.push(method);
                                 break;
                             }
@@ -1221,7 +1253,7 @@ export class Abc2Mir {
                     let methodSign: string = inst.getMethod(0);
                     let method: MirFunc = this.funcBuilder.defFuncBySign(methodSign, currentIndex);
                     this.funcBuilder.addSubFunc(method);
-                    let mirDefFunc: MirDefFunc = this.mirBlock.push(new MirDefFunc(method, 0)) as MirDefFunc;
+                    let mirDefFunc: MirDefFunc = this.mirBlock.push(new MirDefFunc(method, 0, this.regState.acc)) as MirDefFunc;
                     // todo: set mirfunc.HomeObject
                     // arkBlock.push(new MirSet(mirFunc, new MirStr("HomeObject"), regs.acc));
                     this.regState.acc = mirDefFunc;
@@ -1231,7 +1263,7 @@ export class Abc2Mir {
                     let methodSign = inst.getMethod(0);
                     let func: MirFunc = this.funcBuilder.defFuncBySign(methodSign, currentIndex);
                     this.funcBuilder.addSubFunc(func);
-                    let mirDefFunc: MirDefFunc = this.mirBlock.push(new MirDefFunc(func, 0)) as MirDefFunc;
+                    let mirDefFunc: MirDefFunc = this.mirBlock.push(new MirDefFunc(func, 0, MirMeta.UNDEFINED)) as MirDefFunc;
                     this.regState.acc = mirDefFunc;
                     break;
                 }

@@ -6,6 +6,7 @@ import { DebugAsserts } from "../../utils/DebugAsserts";
 import { ArkFieldBuilder, ArkObjFieldBuilder } from "./ArkFieldBuilder";
 import { ArkFileBuilder } from "./ArkFileBuilder";
 import { ArkACConstructorBuilder, ArkInstInitMethodBuilder, ArkMethodBuilder } from "./ArkMethodBuilder";
+import { STATIC_INIT_METHOD_NAME } from '../../../core/common/Const';
 
 export abstract class AbstractArkClassBuilder {
     arkFileBuilder: ArkFileBuilder;
@@ -66,18 +67,21 @@ export class ArkClassBuilder extends AbstractArkClassBuilder {
             this.arkClass.addField(builder.build());
         }
 
-        let builder = new ArkMethodBuilder(this.arkFileBuilder, this.mirClass.ctor, false, this);
+        let builder = new ArkMethodBuilder(this.arkFileBuilder, this.mirClass.ctor, false, undefined, this);
         let ctorArkMethod = builder.build();
         this.arkClass.addMethod(ctorArkMethod);
         for (let instMethod of this.mirClass.instMethods) {
-            let builder = new ArkMethodBuilder(this.arkFileBuilder, instMethod.func, false, this, instMethod.methodType);
+            let builder = new ArkMethodBuilder(this.arkFileBuilder, instMethod.func, false, undefined, this, instMethod.methodType);
             let arkMethod = builder.build();
             this.arkClass.addMethod(arkMethod);
         }
         for (let statMethod of this.mirClass.statMethods) {
-            let builder = new ArkMethodBuilder(this.arkFileBuilder, statMethod.func, true, this, statMethod.methodType);
+            let builder = new ArkMethodBuilder(this.arkFileBuilder, statMethod.func, true, undefined, this, statMethod.methodType);
             let arkMethod = builder.build();
             this.arkClass.addMethod(arkMethod);
+            if (arkMethod.getName() === STATIC_INIT_METHOD_NAME) {
+                this.arkClass.setStaticInitMethod(arkMethod);
+            }
         }
         return this.arkClass;
     }

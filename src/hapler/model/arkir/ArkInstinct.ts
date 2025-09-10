@@ -1,13 +1,10 @@
-import { Asserts } from "../../utils/Asserts";
-import { MirContext, MirMeta } from "../mir/Mir";
+import { MirMeta } from "../mir/Mir";
 import Logger, { LOG_MODULE_TYPE } from '../../../utils/logger';
-import { MirContextSymbol } from "../mir/MirOp";
 import { Constant } from "../../../core/base/Constant";
 import { StringType, UnknownType } from "../../../core/base/Type";
 import { UNKNOWN_PROJECT_NAME } from "../../../core/common/Const";
 import { ArkClass, ClassCategory } from "../../../core/model/ArkClass";
 import { ArkFile, Language } from "../../../core/model/ArkFile";
-import { ArkMethod } from "../../../core/model/ArkMethod";
 import { FileSignature, ClassSignature, MethodSignature, MethodSubSignature } from "../../../core/model/ArkSignature";
 import { Scene } from "../../../Scene";
 
@@ -50,12 +47,6 @@ export class ArkInstinct {
 
     static getClass(): ArkClass {
         return ArkInstinct.getInstance().arkCls_
-    }
-
-    static getMethod(name: string): ArkMethod {
-        let cls = ArkInstinct.getClass();
-        // if(cls.getMethods().includes(name))
-        return Asserts.todo("finish get method");
     }
 
     static getMethodSignature(name: string): MethodSignature {

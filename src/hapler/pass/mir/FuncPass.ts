@@ -2,6 +2,7 @@ import { AnyKey, AnyMap } from "../../core/AnyMap";
 import { Pass } from "../../core/Pass";
 import { MirFunc } from "../../model/mir/MirFunc";
 import Logger, { LOG_MODULE_TYPE } from '../../../utils/logger';
+import { process } from '../../../../tests/resources/Sdk/kits/@kit.ArkTS';
 
 const logger = Logger.getLogger(LOG_MODULE_TYPE.HAPLER, 'FuncPass');
 
@@ -31,9 +32,10 @@ export class MirFuncPassCtx {
     run(t: MirFunc) {
         for (let Ptype of this.mgr_.passes) {
             let pass = new Ptype();
-            logger.info(`enter pass ${Ptype.name}`)
+            const [start_s, start_ns] = process.hrtime();
             pass.run(t, this);
-            logger.info(`exit pass ${Ptype.name}`);
+            const [end_s, end_ns] = process.hrtime();
+            logger.info(`exit pass ${Ptype.name} cost ${end_s - start_s}.${end_ns - start_ns}`);
         }
     }
 };

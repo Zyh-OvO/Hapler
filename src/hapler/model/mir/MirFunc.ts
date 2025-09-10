@@ -202,6 +202,13 @@ export class MirFunc {
         return this.subFuncs_;
     }
 
+    removeSub(func: MirFunc) {
+        let idx = this.subFuncs.findIndex((f) => f === func);
+        if (idx >= 0) {
+            this.subFuncs.splice(idx, 1);
+        }
+    }
+
     get closures(): Set<MirLexVar> {
         return this.closures_;
     }

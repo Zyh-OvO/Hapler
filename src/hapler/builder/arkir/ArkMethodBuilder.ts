@@ -5,7 +5,13 @@ import { ArkAssignStmt, ArkInvokeStmt, ArkReturnStmt, ArkReturnVoidStmt, Stmt } 
 import { Trap } from "../../../core/base/Trap";
 import { AnyType, ArrayType, ClassType, ClosureType, FunctionType, LexicalEnvType, Type, UnknownType } from "../../../core/base/Type";
 import { Value } from "../../../core/base/Value";
-import { INSTANCE_INIT_METHOD_NAME, LEXICAL_ENV_NAME_PREFIX } from "../../../core/common/Const";
+import {
+    ANONYMOUS_METHOD_PREFIX,
+    INSTANCE_INIT_METHOD_NAME,
+    LEXICAL_ENV_NAME_PREFIX,
+    NAME_DELIMITER,
+    STATIC_INIT_METHOD_NAME,
+} from '../../../core/common/Const';
 import { BasicBlock } from "../../../core/graph/BasicBlock";
 import { Cfg } from "../../../core/graph/Cfg";
 import { ModifierType } from "../../../core/model/ArkBaseModel";
@@ -25,6 +31,7 @@ import { ArkBlockBuilder } from "./ArkBlockBuilder";
 import { AbstractArkClassBuilder, ArkClassBuilder, ArkObjClassBuilder } from "./ArkClassBuilder";
 import { ArkFileBuilder } from "./ArkFileBuilder";
 import { ArkStmtBuilder } from "./ArkStmtBuilder";
+import { ABC_STATIC_INIT_NAME } from '../../common/Const';
 
 type MirLocalType = MirVar | MirLexVar | MirContext;
 
@@ -82,7 +89,7 @@ export abstract class AbstractArkMethodBuilder {
     getOrInitArkMethod(mirDefFunc: MirDefFunc): ArkMethod {
         let arkMethod = this.arkFileBuilder.mirFunc2ArkMethod.get(mirDefFunc.mirFunc);
         if (!arkMethod) {
-            const builder = new ArkMethodBuilder(this.arkFileBuilder, mirDefFunc.mirFunc, false, this.arkClassBuilder);
+            const builder = new ArkMethodBuilder(this.arkFileBuilder, mirDefFunc.mirFunc, false, undefined, this.arkClassBuilder);
             arkMethod = builder.build();
 
             const targetClass = this.arkClassBuilder
@@ -109,6 +116,10 @@ export abstract class AbstractArkMethodBuilder {
         this.locals.set(local.getName(), local);
     }
 
+    getLocal(name: string): Local | null {
+        return this.locals.get(name) ?? null;
+    }
+
     protected buildDefUseStmt() {
         const localSet = new Set<Local>(this.locals.values());
         this.arkMethod.getBody()?.getCfg().buildDefUseStmt(localSet);
@@ -119,20 +130,24 @@ export class ArkMethodBuilder extends AbstractArkMethodBuilder {
     private mirFunc_: MirFunc;
     private mirBlock2ArkBlock: Map<MirBlock, BasicBlock> = new Map();
 
-    constructor(arkFileBuilder: ArkFileBuilder, mirFunc: MirFunc, isStatic: boolean, arkClassBuilder?: AbstractArkClassBuilder, mirMethodType?: MirMethodType) {
-        super(arkFileBuilder, isStatic, ArkMethodBuilder.buildMethodName(mirFunc, mirMethodType), ArkMethodBuilder.buildMethodParas(mirFunc), arkClassBuilder);
+    constructor(arkFileBuilder: ArkFileBuilder, mirFunc: MirFunc, isStatic: boolean, outerMethodName?: string, arkClassBuilder?: AbstractArkClassBuilder, mirMethodType?: MirMethodType) {
+        super(arkFileBuilder, isStatic, ArkMethodBuilder.buildMethodName(mirFunc, mirMethodType, outerMethodName, arkClassBuilder), ArkMethodBuilder.buildMethodParas(mirFunc), arkClassBuilder);
         this.mirFunc_ = mirFunc;
         this.arkMethod.setBody(new ArkBody(new Set(), new Cfg(), undefined, mirFunc.traps.length > 0 ? [] : undefined));
         this.arkFileBuilder.mirFunc2ArkMethod.set(mirFunc, this.arkMethod);
     }
 
-    private static buildMethodName(mirFunc: MirFunc, mirMethodType?: MirMethodType): string {
+    private static buildMethodName(mirFunc: MirFunc, mirMethodType?: MirMethodType, outerMethodName?: string, arkClassBuilder?: AbstractArkClassBuilder): string {
         let methodName: string;
         if (mirFunc.name.includes('#')) {
             const parts = mirFunc.name.split('#');
             if (parts.length === 3 && parts[2] === '') {
                 // 格式: com.example.kikakeyboard.entry.ets.model.KeyboardController.#15480595908312469483#
-                methodName = `$AM${parts[1]}`;
+                if (arkClassBuilder) {
+                    methodName = `${ANONYMOUS_METHOD_PREFIX}${arkClassBuilder.arkClass.getAnonymousMethodNumber()}`;
+                } else {
+                    methodName = `${ANONYMOUS_METHOD_PREFIX}${parts[1]}`;
+                }
             } else {
                 // 格式: com.example.myapplication.entry.ets.case.class_complex.#3#hobbies
                 methodName = parts[2];
@@ -147,6 +162,12 @@ export class ArkMethodBuilder extends AbstractArkMethodBuilder {
         }
         if (mirMethodType === MirMethodType.Setter) {
             methodName = `Set-${methodName}`;
+        }
+        if (methodName === ABC_STATIC_INIT_NAME) {
+            methodName = STATIC_INIT_METHOD_NAME;
+        }
+        if (outerMethodName) {
+            methodName = `${methodName}${NAME_DELIMITER}${outerMethodName}`;
         }
         return methodName;
     }
@@ -269,7 +290,11 @@ export class ArkMethodBuilder extends AbstractArkMethodBuilder {
     }
 
     private buildSubFunc(subFunc: MirFunc) {
-        const builder = new ArkMethodBuilder(this.arkFileBuilder, subFunc, false, this.arkClassBuilder);
+        let outerMethodName: string | undefined = undefined;
+        if (!this.mirFunc_.isEntry) {
+            outerMethodName = this.arkMethod.getName();
+        }
+        const builder = new ArkMethodBuilder(this.arkFileBuilder, subFunc, false, outerMethodName, this.arkClassBuilder);
         const arkMethod = builder.build();
         if (!this.mirFunc_.isEntry) {
             arkMethod.setOuterMethod(this.arkMethod);

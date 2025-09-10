@@ -12,6 +12,7 @@ import { MirModule } from "../../model/mir/MirModule";
 import { ArkBuilder } from "./ArkBuilder";
 import { ArkClassBuilder, ArkObjClassBuilder } from "./ArkClassBuilder";
 import { ArkMethodBuilder } from "./ArkMethodBuilder";
+import { BUNDLE_MODULE_PREFIX } from '../../common/Const';
 
 export class ArkFileBuilder {
     arkBuilder: ArkBuilder;
@@ -87,7 +88,11 @@ export class ArkFileBuilder {
             else {
                 importInfo.setImportType("NamedImports");
             }
-            importInfo.setImportFrom(import_.moduleRequest);
+            if (import_.moduleRequest.startsWith(BUNDLE_MODULE_PREFIX)) {
+                importInfo.setImportFrom(this.moduleName2FilePath(import_.moduleRequest.replace(BUNDLE_MODULE_PREFIX, '')));
+            } else {
+                importInfo.setImportFrom(import_.moduleRequest);
+            }
             this.arkFile.addImportInfo(importInfo);
         }
     }

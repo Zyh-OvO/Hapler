@@ -13,7 +13,6 @@ import { FindAllInstincts } from '../../pass/mir/funcs/FindAllInstincts';
 import { IteratorMatching } from '../../pass/mir/funcs/IteratorMatching';
 import { LocalNaming } from '../../pass/mir/funcs/LocalNaming';
 import { MergeMirBlocks } from '../../pass/mir/funcs/MergeMirBlocks';
-import { Mir2Text } from '../../pass/mir/funcs/Mir2Text';
 import { ObjectOperation } from '../../pass/mir/funcs/ObjectOperation';
 import { PhiEliminationOneCopy } from '../../pass/mir/funcs/PhiEliminationOneCopy';
 import { ReachDef } from '../../pass/mir/funcs/ReachDef';
@@ -25,6 +24,10 @@ import { ReverseCond } from '../../pass/mir/funcs/ReverseCond';
 import { SimplifyCond } from '../../pass/mir/funcs/SimplifyCond';
 import { ModuleBuilder } from './ModuleBuilder';
 import { SuperReturnThis } from '../../pass/mir/funcs/SuperReturnThis';
+import { ClassStatic } from '../../pass/mir/funcs/ClassStatic';
+import Logger, { LOG_MODULE_TYPE } from '../../../utils/logger';
+
+const logger = Logger.getLogger(LOG_MODULE_TYPE.HAPLER, 'MirBuilder');
 
 export class MirBuilder {
     abcProj: AbcProj;
@@ -56,6 +59,7 @@ export class MirBuilder {
             // Mir2Text,
             ClassDefine,
             ClassPasses,
+            ClassStatic,
             ReverseCond,
             SimplifyCond,
             BlockNaming,
@@ -65,10 +69,19 @@ export class MirBuilder {
             RemoveEmptyTraps,
             // Mir2Text,
         ]);
-        for (let [key, module] of this.abcProj.modules) {
-            let module = this.buildModule(key, mgr);
-            if (module) {
-                proj.addModule(module);
+        // throw exception on build error
+        const breakOnThrow = true;
+        for (let [key, ] of this.abcProj.modules) {
+            try {
+                let module = this.buildModule(key, mgr);
+                if (module) {
+                    proj.addModule(module);
+                }
+            } catch (e) {
+                logger.error(`pass ${key} failed ${e}`);
+                if (breakOnThrow) {
+                    throw e;
+                }
             }
         }
 
@@ -78,7 +91,7 @@ export class MirBuilder {
     buildTest(moduleName: string, mgr: MirFuncPassMgr): MirProj {
         let proj = new MirProj();
 
-        for (let [key, module] of this.abcProj.modules) {
+        for (let [key, ] of this.abcProj.modules) {
             if (key === moduleName) {
                 proj.addModule(this.buildModule(key, mgr)!);
             }

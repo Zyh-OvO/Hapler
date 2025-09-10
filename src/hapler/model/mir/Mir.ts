@@ -242,41 +242,6 @@ export class MirReg extends MirValue {
     }
 }
 
-// export class MirArg extends MirValue {
-//     private index: number;
-//     constructor(index: number) {
-//         super([]);
-//         this.index = index;
-//     }
-
-//     format(fmt: MirFmt): string {
-//         return `$a${this.index}`;
-//     }
-// }
-
-export class MirLexVar extends MirValue {
-    private name_: string;
-    private defFunc_: MirFunc;
-
-    constructor(name: string, func: MirFunc) {
-        super([]);
-        this.name_ = name;
-        this.defFunc_ = func;
-    }
-
-    format(fmt: MirFmt): string {
-        return `$e$${this.name_}`;
-    }
-
-    get name(): string {
-        return this.name_;
-    }
-
-    get defFunc(): MirFunc {
-        return this.defFunc_;
-    }
-}
-
 export class MirVar extends MirValue {
     private name_: string;
     constructor(name: string) {
@@ -290,6 +255,23 @@ export class MirVar extends MirValue {
 
     get name(): string {
         return this.name_;
+    }
+}
+
+export class MirLexVar extends MirVar {
+    private defFunc_: MirFunc;
+
+    constructor(name: string, func: MirFunc) {
+        super(name);
+        this.defFunc_ = func;
+    }
+
+    format(fmt: MirFmt): string {
+        return `$e$${this.name}`;
+    }
+
+    get defFunc(): MirFunc {
+        return this.defFunc_;
     }
 }
 
@@ -593,8 +575,8 @@ export class MirDefFunc extends MirStmt {
     private mirFunc_: MirFunc;
     private affiliate: number;
 
-    constructor(mirFunc: MirFunc, affiliate: number) {
-        super([]);
+    constructor(mirFunc: MirFunc, affiliate: number, obj: MirStmt) {
+        super([obj]);
         this.mirFunc_ = mirFunc;
         this.affiliate = affiliate;
     }

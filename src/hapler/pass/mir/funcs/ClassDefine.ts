@@ -1,9 +1,10 @@
-import { MirAccessor, MirDefClass, MirDefFunc, MirGet, MirMeta, MirNum, MirSet, MirStmt, MirStr, MirUni } from '../../../model/mir/Mir';
-import { MirFunc } from "../../../model/mir/MirFunc";
-import { DebugAsserts } from "../../../utils/DebugAsserts";
-import { MirFuncPass, MirFuncPassCtx } from "../FuncPass";
+import { MirAccessor, MirDefClass, MirDefFunc, MirGet, MirMeta, MirNum, MirSet, MirStr, MirUni } from '../../../model/mir/Mir';
+import { MirFunc } from '../../../model/mir/MirFunc';
+import { DebugAsserts } from '../../../utils/DebugAsserts';
+import { MirFuncPass, MirFuncPassCtx } from '../FuncPass';
 import Logger, { LOG_MODULE_TYPE } from '../../../../utils/logger';
-import { MirMethodType } from "../../../model/mir/MirClass";
+import { MirMethodType } from '../../../model/mir/MirClass';
+import { CacheFmt } from './Mir2Text';
 
 const logger = Logger.getLogger(LOG_MODULE_TYPE.HAPLER, 'ClassDefine');
 
@@ -47,16 +48,22 @@ export class ClassDefine implements MirFuncPass {
                     if (user.hasNoUser()) {
                         user.delete();
                     }
-                    if (func && func.block && func.hasNoUser()) {
-                        let idx = t.subFuncs.findIndex((f) => f === func.mirFunc);
-                        if (idx >= 0) {
-                            t.subFuncs.splice(idx, 1);
-                        }
+                    if (func.block && func.hasNoUser()) {
+                        t.removeSub((func as MirDefFunc).mirFunc);
                         func.delete();
                     }
                 } else {
                     DebugAsserts.assert(false, "mirset's value must be a MirDefFunc/MirNum/MirStr/MinUni");
                 }
+            } else if (user instanceof MirDefFunc) {
+                let func = user;
+                c.mirClass.addStatMethod(user.mirFunc, MirMethodType.Function, user.mirFunc.name);
+                if (func.block && func.hasNoUser()) {
+                    t.removeSub((func as MirDefFunc).mirFunc);
+                    func.delete();
+                }
+            } else {
+                logger.warn(`user ${user.format(new CacheFmt())}`);
             }
         }
     }
