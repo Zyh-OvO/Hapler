@@ -1,83 +1,88 @@
 import { AbcProj } from '../../src/hapler/model/abc/AbcProj';
-import path from 'path';
 import fs from 'fs';
 import { AbcBuilder } from '../../src/hapler/builder/abc/AbcBuilder';
 import { AbcDotBuilder } from '../../src/hapler/builder/abc/AbcDotBuilder';
 import { MirBuilder } from '../../src/hapler/builder/mir/MirBuilder';
 import { MirDotBuilder } from '../../src/hapler/builder/mir/MirDotBuilder';
-// import Logger, { LOG_LEVEL, LOG_MODULE_TYPE } from '../../src/hapler/utils/logger';
 import Logger, { LOG_LEVEL, LOG_MODULE_TYPE } from '../../src/utils/logger';
-import { Mir2Text } from '../../src/hapler/pass/mir/funcs/Mir2Text';
 import { ArkBuilder } from '../../src/hapler/builder/arkir/ArkBuilder';
 import { MirProj } from '../../src/hapler/model/mir/MirProj';
 import { Scene } from '../../src/Scene';
 import { ScenePrinter } from '../../src/save/PrinterBuilder';
-import { SceneConfig, Sdk } from '../../src/Config';
+import { SceneConfig } from '../../src/Config';
 import { DummyMainCreater } from '../../src/core/common/DummyMainCreater';
 import { PointerAnalysisConfig } from '../../src/callgraph/pointerAnalysis/PointerAnalysisConfig';
 import { PointerAnalysis } from '../../src/callgraph/pointerAnalysis/PointerAnalysis';
-import { TaintAnalysisChecker } from '../../src/HapFlow/TaintAnalysis';
-import { TaintAnalysisSolver } from '../../src/HapFlow/TaintAnalysisSolver';
+import { TaintAnalysisChecker } from '../../src/hapflow/TaintAnalysis';
+import { TaintAnalysisSolver } from '../../src/hapflow/TaintAnalysisSolver';
 
-// const logPath = 'targets/log/Abc2ArkIR.log';
-// const logger = Logger.getLogger(LOG_MODULE_TYPE.ABC2ARKIR, 'Abc2ArkIRTest');
-// Logger.configure(logPath, LOG_LEVEL.DEBUG, LOG_LEVEL.DEBUG);
+const logPath = 'out/log/Hapler.log';
+Logger.configure(logPath, LOG_LEVEL.INFO, LOG_LEVEL.INFO);
+const logger = Logger.getLogger(LOG_MODULE_TYPE.HAPLER, 'AbcFlowTestOne');
 
-const logPath = 'out/ArkAnalyzer.log';
-const logger = Logger.getLogger(LOG_MODULE_TYPE.TOOL, 'InferArrayTest');
-Logger.configure(logPath, LOG_LEVEL.ERROR, LOG_LEVEL.ERROR);
+const outputDir = 'out/Alias/After';
 
 // 记录开始时间
 const startTime = performance.now();
 
+// build abcProj
 let abcBuilder: AbcBuilder = new AbcBuilder();
-
-let abcProj: AbcProj = abcBuilder.build("D:/Elouan/Research/Hapler-lab/ArkDroidBench-jsons/Anonymous/AnonymousClass2/AnonymousClass2_all.json");
-
-let outputDir = 'output/Anonymous/AnonymousClass2';
+let abcProj: AbcProj = abcBuilder.build(
+    "tests/hapler/input/HapBench-json-new/Alias/After/codes",
+    "tests/hapler/input/HapBench-json-new/Alias/After/After_detail_records.json",
+    "tests/hapler/input/HapBench-json-new/Alias/After/After_detail_literal.json"
+);
 
 // build abcDot
 let abcDotBuilder = new AbcDotBuilder();
 abcDotBuilder.build(abcProj, `${outputDir}/abcdot`);
 
+// build mirProj
 let mirBuilder: MirBuilder = new MirBuilder(abcProj);
-// mirBuilder.build();
 let mirProj: MirProj = mirBuilder.build();
 
 // build mirDot
 let mirDotBuilder = new MirDotBuilder();
 mirDotBuilder.build(mirProj, `${outputDir}/mirdot`);
 
+// build scene
 let arkBuilder: ArkBuilder = new ArkBuilder(mirProj);
 let scene: Scene = arkBuilder.build();
 
-const prjDir = "tests/resources/desugaring";
-let config: SceneConfig = new SceneConfig();
-config.buildFromProjectDir(prjDir);
+// const prjDir = "tests/resources/desugaring";
+// let config: SceneConfig = new SceneConfig();
+// config.buildFromProjectDir(prjDir);
 
-scene["options"] = config.getOptions();
+// scene["options"] = config.getOptions();
 
-let sdk: Sdk = {
-    name: 'ohos',
-    path: 'C:/Program Files/Huawei/DevEco Studio/sdk/default/openharmony/ets',
-    moduleName: ''
-}
+// let sdk: Sdk = {
+//     name: 'ohos',
+//     path: '/home/yuhui/hdd/ohsdk/default/openharmony/ets',
+//     moduleName: ''
+// }
 
-if (!sdk.moduleName) {
-    scene["buildSdk"](sdk.name, sdk.path);
-    scene["projectSdkMap"].set(sdk.name, sdk);
-} else {
-    let moduleSdks = scene["moduleSdkMap"].get(sdk.moduleName);
-    if (moduleSdks) {
-        moduleSdks.push(sdk);
-    } else {
-        scene["moduleSdkMap"].set(sdk.moduleName, [sdk]);
-    }
-}
+// if (!sdk.moduleName) {
+//     scene["buildSdk"](sdk.name, sdk.path);
+//     scene["projectSdkMap"].set(sdk.name, sdk);
+// } else {
+//     let moduleSdks = scene["moduleSdkMap"].get(sdk.moduleName);
+//     if (moduleSdks) {
+//         moduleSdks.push(sdk);
+//     } else {
+//         scene["moduleSdkMap"].set(sdk.moduleName, [sdk]);
+//     }
+// }
+// scene.inferTypes();
 
-
+// infer type
+let defaultConfigFile = "config/arkanalyzer.json"
+let defaultConfig = JSON.parse(fs.readFileSync(defaultConfigFile, 'utf8'));
+let sceneConfig: SceneConfig = new SceneConfig(defaultConfig);
+sceneConfig.buildFromJson("tests/resources/hapler/HaplerTest.json")
+scene.buildBasicInfo(sceneConfig);
 scene.inferTypes();
 
+// build arkDot
 let arkDotPrinter = new ScenePrinter(scene, `${outputDir}/arkdot`, { noMethodBody: false, pureTs: true });
 arkDotPrinter.dumpToDot();
 
@@ -87,23 +92,19 @@ tsPrinter.dumpToTs();
 // tsPrinter.dumpToIR();
 // tsPrinter.dumpToJson();
 
-debugger;
-
-//
 const creater = new DummyMainCreater(scene);
 creater.createDummyMain();
 let entry = creater.getDummyMain();
 
 let ptaConfig = PointerAnalysisConfig.create(1, "./out");
-let pta : PointerAnalysis | undefined = PointerAnalysis.pointerAnalysisForWholeProject(scene, ptaConfig);
+let pta: PointerAnalysis | undefined = PointerAnalysis.pointerAnalysisForWholeProject(scene, ptaConfig);
 // let pta = undefined
 
 const problem = new TaintAnalysisChecker([...entry.getCfg()!.getBlocks()][0].getStmts()[entry.getParameters().length], entry, pta);
-problem.addSinksFromJson("tests/resources/hapFlow/sink_gpt4.jsonl");
-problem.addSourcesFromJson("tests/resources/hapFlow/source_gpt4.jsonl");
+problem.addSinksFromJson("tests/resources/hapflow/sink_gpt4.jsonl");
+problem.addSourcesFromJson("tests/resources/hapflow/source_gpt4.jsonl");
 const solver = new TaintAnalysisSolver(problem, scene, pta);
 solver.solve();
 const o = problem.getOutcome()
 logger.info('====== Taint Analysis Done');
 debugger
-//

@@ -14,24 +14,19 @@ import {
 import { SceneConfig } from '../../src';
 import * as fs from 'fs';
 
-const logPath = 'targets/log/Hapler.log';
+const logPath = 'out/log/Hapler.log';
 Logger.configure(logPath, LOG_LEVEL.INFO, LOG_LEVEL.INFO);
 const logger = Logger.getLogger(LOG_MODULE_TYPE.HAPLER, 'HaplerTest');
 
-let outputDir = 'output/demo';
+let outputDir = 'out/demo';
 
 // build AbcProj
 let abcBuilder: AbcBuilder = new AbcBuilder();
-// let abcProj: AbcProj = abcBuilder.build("./tests/hapler/input/evaluation_apps/ArkTSClock.json");
-// let abcProj: AbcProj = abcBuilder.build("./tests/hapler/input/evaluation_apps/ArkTSDistributedMusicPlayer.json");
-// let abcProj: AbcProj = abcBuilder.build("./tests/hapler/input/evaluation_apps/CanvasComponent.json");
-// let abcProj: AbcProj = abcBuilder.build("./tests/hapler/input/evaluation_apps/DistributedContacts.json");
-// let abcProj: AbcProj = abcBuilder.build("./tests/hapler/input/evaluation_apps/KikaInput.json");
-// let abcProj: AbcProj = abcBuilder.build("./tests/hapler/input/evaluation_apps/OxHornCampus.json");
-// let abcProj: AbcProj = abcBuilder.build("./tests/hapler/input/evaluation_apps/Swiper.json");
-// let abcProj: AbcProj = abcBuilder.build("./tests/hapler/input/evaluation_apps/VideoPlayer.json");
-// let abcProj: AbcProj = abcBuilder.build("./tests/hapler/input/demos/demo_all2.json");
-let abcProj: AbcProj = abcBuilder.build("./tests/hapler/input/demos/demo.json");
+let abcProj: AbcProj = abcBuilder.build(
+    "tests/hapler/input/abcDumped/demo/codes",
+    "tests/hapler/input/abcDumped/demo/demo_detail_records.json",
+    "tests/hapler/input/abcDumped/demo/demo_detail_literal.json"
+);
 
 // build abcDot
 let abcDotBuilder = new AbcDotBuilder();
@@ -68,8 +63,8 @@ let arkDotPrinter = new ScenePrinter(scene, `${outputDir}/arkdot`, { noMethodBod
 arkDotPrinter.dumpToDot();
 
 // build ts
-let tsPrinter = new ScenePrinter(scene, `${outputDir}/ts`, { noMethodBody: false, pureTs: true });
-tsPrinter.dumpToTs();
+// let tsPrinter = new ScenePrinter(scene, `${outputDir}/ts`, { noMethodBody: false, pureTs: true });
+// tsPrinter.dumpToTs();
 // tsPrinter.dumpToIR();
 
 debugger;

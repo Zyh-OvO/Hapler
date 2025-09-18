@@ -6,21 +6,21 @@ import { MirBuilder } from '../../src/hapler/builder/mir/MirBuilder';
 import Logger, { LOG_LEVEL, LOG_MODULE_TYPE } from '../../src/utils/logger';
 import { MirProj } from '../../src/hapler/model/mir/MirProj';
 import { Scene } from '../../src/Scene';
-import { SceneConfig, Sdk } from '../../src/Config';
+import { SceneConfig } from '../../src/Config';
 import { DummyMainCreater } from '../../src/core/common/DummyMainCreater';
 import { PointerAnalysisConfig } from '../../src/callgraph/pointerAnalysis/PointerAnalysisConfig';
 import { PointerAnalysis } from '../../src/callgraph/pointerAnalysis/PointerAnalysis';
-import { TaintAnalysisChecker } from '../../src/HapFlow/TaintAnalysis';
-import { TaintAnalysisSolver } from '../../src/HapFlow/TaintAnalysisSolver';
+import { TaintAnalysisChecker } from '../../src/hapflow/TaintAnalysis';
+import { TaintAnalysisSolver } from '../../src/hapflow/TaintAnalysisSolver';
 import { ArkBuilder } from '../../src/hapler/builder/arkir/ArkBuilder';
 
 // 配置日志
-const logPath = 'out/ArkAnalyzer.log';
-const logger = Logger.getLogger(LOG_MODULE_TYPE.TOOL, 'InferArrayTest');
+const logPath = 'out/log/Hapler.log';
 Logger.configure(logPath, LOG_LEVEL.ERROR, LOG_LEVEL.ERROR);
+const logger = Logger.getLogger(LOG_MODULE_TYPE.HAPLER, 'AbcFlowTestAll');
 
 // 源目录
-const sourceRoot = 'D:/Elouan/Research/Hapler-lab/ArkDroidBench-jsons';
+const sourceRoot = 'tests/hapler/input/HapBench-json-new';
 
 // 获取所有类别目录
 const categoryDirs = fs.readdirSync(sourceRoot, { withFileTypes: true })
@@ -33,20 +33,31 @@ for (const category of categoryDirs) {
         continue;
     }
     const categoryPath = path.join(sourceRoot, category);
-    const appDirs = fs.readdirSync(categoryPath, { withFileTypes: true })
+    const appNames = fs.readdirSync(categoryPath, { withFileTypes: true })
         .filter(dirent => dirent.isDirectory())
         .map(dirent => dirent.name);
 
-    for (const appName of appDirs) {
-        const jsonPath = path.join(sourceRoot, category, appName, `${appName}_all.json`);
-        const outputDir = `output/${category}/${appName}`;
+    for (const appName of appNames) {
+        const appDir = path.join(sourceRoot, category, appName);
+        const codeDir = path.join(appDir, "codes");
+        const recodePath = path.join(appDir, `${appName}_detail_records.json`);
+        const literalPath = path.join(appDir, `${appName}_detail_literal.json`);
+        const outputDir = `out/${category}/${appName}`;
 
         // 打印当前处理的 JSON 文件
-        console.log(`正在处理 JSON 文件：${jsonPath}`);
+        console.log(`正在处理app: ${appDir}`);
 
-        // 确保 JSON 文件存在
-        if (!fs.existsSync(jsonPath)) {
-            console.log(`跳过 ${jsonPath}：文件不存在`);
+        // 确保codeDir、recodePath和literalPath存在
+        if (!fs.existsSync(codeDir)) {
+            console.log(`codeDir ${codeDir}: 目录不存在`);
+            continue;
+        }
+        if (!fs.existsSync(recodePath)) {
+            console.log(`recodePath ${recodePath}: 文件不存在`);
+            continue;
+        }
+        if (!fs.existsSync(literalPath)) {
+            console.log(`literalPath ${literalPath}: 文件不存在`);
             continue;
         }
 
@@ -58,10 +69,14 @@ for (const category of categoryDirs) {
             let abcProj: AbcProj;
             try {
                 let abcBuilder = new AbcBuilder();
-                abcProj = abcBuilder.build(jsonPath);
+                abcProj = abcBuilder.build(
+                    codeDir,
+                    recodePath,
+                    literalPath
+                );
             } catch (error: any) {
-                console.error(`构建 ABC 项目失败（${jsonPath}）：${error.message}`);
-                logger.error(`构建 ABC 项目失败（${jsonPath}）：${error.stack}`);
+                console.error(`构建 ABC 项目失败 (${appDir}): ${error.message}`);
+                logger.error(`构建 ABC 项目失败 (${appDir}): ${error.stack}`);
                 continue; // 跳到下一个 JSON 文件
             }
 
@@ -71,8 +86,8 @@ for (const category of categoryDirs) {
                 let mirBuilder = new MirBuilder(abcProj);
                 mirProj = mirBuilder.build();
             } catch (error: any) {
-                console.error(`构建 MIR 项目失败（${jsonPath}）：${error.message}`);
-                logger.error(`构建 MIR 项目失败（${jsonPath}）：${error.stack}`);
+                console.error(`构建 MIR 项目失败 (${appDir}): ${error.message}`);
+                logger.error(`构建 MIR 项目失败 (${appDir}): ${error.stack}`);
                 continue;
             }
 
@@ -82,38 +97,21 @@ for (const category of categoryDirs) {
                 let arkBuilder = new ArkBuilder(mirProj);
                 scene = arkBuilder.build();
             } catch (error: any) {
-                console.error(`构建 ArkIR 和 Scene 失败（${jsonPath}）：${error.message}`);
-                logger.error(`构建 ArkIR 和 Scene 失败（${jsonPath}）：${error.stack}`);
+                console.error(`构建 ArkIR 和 Scene 失败 (${appDir}): ${error.message}`);
+                logger.error(`构建 ArkIR 和 Scene 失败 (${appDir}): ${error.stack}`);
                 continue;
             }
 
             // 配置场景
             try {
-                const prjDir = "tests/resources/desugaring";
-                let config = new SceneConfig();
-                config.buildFromProjectDir(prjDir);
-                scene["options"] = config.getOptions();
-
-                let sdk: Sdk = {
-                    name: 'ohos',
-                    path: 'C:/Program Files/Huawei/DevEco Studio/sdk/default/openharmony/ets',
-                    moduleName: ''
-                };
-
-                if (!sdk.moduleName) {
-                    scene["buildSdk"](sdk.name, sdk.path);
-                    scene["projectSdkMap"].set(sdk.name, sdk);
-                } else {
-                    let moduleSdks = scene["moduleSdkMap"].get(sdk.moduleName);
-                    if (moduleSdks) {
-                        moduleSdks.push(sdk);
-                    } else {
-                        scene["moduleSdkMap"].set(sdk.moduleName, [sdk]);
-                    }
-                }
+                let defaultConfigFile = "config/arkanalyzer.json"
+                let defaultConfig = JSON.parse(fs.readFileSync(defaultConfigFile, 'utf8'));
+                let sceneConfig: SceneConfig = new SceneConfig(defaultConfig);
+                sceneConfig.buildFromJson("tests/resources/hapler/HaplerTest.json")
+                scene.buildBasicInfo(sceneConfig);
             } catch (error: any) {
-                console.error(`配置场景失败（${jsonPath}）：${error.message}`);
-                logger.error(`配置场景失败（${jsonPath}）：${error.stack}`);
+                console.error(`配置场景失败 (${appDir}) ${error.message}`);
+                logger.error(`配置场景失败 (${appDir}) ${error.stack}`);
                 continue;
             }
 
@@ -121,8 +119,8 @@ for (const category of categoryDirs) {
             try {
                 scene.inferTypes();
             } catch (error: any) {
-                console.error(`类型推断失败（${jsonPath}）：${error.message}`);
-                logger.error(`类型推断失败（${jsonPath}）：${error.stack}`);
+                console.error(`类型推断失败 (${appDir}): ${error.message}`);
+                logger.error(`类型推断失败 (${appDir}): ${error.stack}`);
                 continue;
             }
 
@@ -133,8 +131,8 @@ for (const category of categoryDirs) {
                 creater.createDummyMain();
                 entry = creater.getDummyMain();
             } catch (error: any) {
-                console.error(`创建虚拟主函数失败（${jsonPath}）：${error.message}`);
-                logger.error(`创建虚拟主函数失败（${jsonPath}）：${error.stack}`);
+                console.error(`创建虚拟主函数失败 (${appDir}): ${error.message}`);
+                logger.error(`创建虚拟主函数失败 (${appDir}): ${error.stack}`);
                 continue;
             }
 
@@ -144,32 +142,32 @@ for (const category of categoryDirs) {
                 let ptaConfig = PointerAnalysisConfig.create(1, "./out");
                 pta = PointerAnalysis.pointerAnalysisForWholeProject(scene, ptaConfig);
             } catch (error: any) {
-                console.error(`指针分析失败（${jsonPath}）：${error.message}`);
-                logger.error(`指针分析失败（${jsonPath}）：${error.stack}`);
+                console.error(`指针分析失败 (${appDir}): ${error.message}`);
+                logger.error(`指针分析失败 (${appDir}): ${error.stack}`);
                 continue;
             }
 
             // 执行污点分析
             try {
                 const problem = new TaintAnalysisChecker([...entry.getCfg()!.getBlocks()][0].getStmts()[entry.getParameters().length], entry, pta);
-                problem.addSinksFromJson("tests/resources/hapFlow/sink_gpt4.jsonl");
-                problem.addSourcesFromJson("tests/resources/hapFlow/source_gpt4.jsonl");
+                problem.addSinksFromJson("tests/resources/hapflow/sink_gpt4.jsonl");
+                problem.addSourcesFromJson("tests/resources/hapflow/source_gpt4.jsonl");
                 const solver = new TaintAnalysisSolver(problem, scene, pta);
                 solver.solve();
                 const o = problem.getOutcome();
-                logger.info(`====== 污点分析完成：${jsonPath}`);
+                logger.info(`====== 污点分析完成：${appDir}`);
             } catch (error: any) {
-                console.error(`污点分析失败（${jsonPath}）：${error.message}`);
-                logger.error(`污点分析失败（${jsonPath}）：${error.stack}`);
+                console.error(`污点分析失败 (${appDir}): ${error.message}`);
+                logger.error(`污点分析失败 (${appDir}): ${error.stack}`);
                 continue;
             }
 
             // 打印完成信息
-            console.log(`完成处理 ${jsonPath}`);
+            console.log(`完成处理 ${appDir}`);
         } catch (error: any) {
             // 捕获未预期的错误（理论上不会触发，因为每个阶段都有单独的 try...catch）
-            console.error(`处理 ${jsonPath} 时发生未预期错误：${error.message}`);
-            logger.error(`处理 ${jsonPath} 时发生未预期错误：${error.stack}`);
+            console.error(`处理 ${appDir} 时发生未预期错误：${error.message}`);
+            logger.error(`处理 ${appDir} 时发生未预期错误：${error.stack}`);
             console.log(`继续处理下一个 JSON 文件`);
         }
     }
