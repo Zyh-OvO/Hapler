@@ -11,8 +11,8 @@ import { BuildECfg } from '../../pass/abc/BuildECfg';
 
 export class AbcBuilder {
 
-    build(codeDir: string, recodePath: string, literalsPath: string): AbcProj {
-        let abcProj = CodeParser.fromPath(codeDir, recodePath, literalsPath);
+    build(codeDir: string, recodePath: string, literalPath: string): AbcProj {
+        let abcProj = CodeParser.fromPath(codeDir, recodePath, literalPath);
 
         for (let [k, v] of abcProj.funcs) {
             this.funcPass(v);

@@ -1,10 +1,10 @@
 {
-  "targetProjectName": "HaplerTest",
+  "targetProjectName": "%unk",
   "targetProjectDirectory": "",
   "sdks": [
     {
       "name": "ohosSdk",
-      "path": "/Applications/DevEco-Studio.app/Contents/sdk/default/openharmony/ets",
+      "path": "/home/yuhui/hdd/ohsdk/default/openharmony/ets",
       "moduleName": ""
     }
   ]

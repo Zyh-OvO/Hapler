@@ -2,7 +2,6 @@ import { AnyKey, AnyMap } from "../../core/AnyMap";
 import { Pass } from "../../core/Pass";
 import { MirFunc } from "../../model/mir/MirFunc";
 import Logger, { LOG_MODULE_TYPE } from '../../../utils/logger';
-import { process } from '../../../../tests/resources/Sdk/kits/@kit.ArkTS';
 
 const logger = Logger.getLogger(LOG_MODULE_TYPE.HAPLER, 'FuncPass');
 
