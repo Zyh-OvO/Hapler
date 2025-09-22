@@ -56,7 +56,7 @@ const CASE1_EXPECT = `class %dflt {
       goto label1
 
     label1:
-      %1 = sampleData.<@%unk/%unk: .length>
+      %1 = sampleData.<@built-in/lib.es5.d.ts: Array.length>
       if i < %1 goto label2 label13
 
     label2:
@@ -69,13 +69,6 @@ const CASE1_EXPECT = `class %dflt {
       %5 = instanceinvoke %4.<@%unk/%unk: .toString()>()
       %6 = %5 + ' 是偶数'
       instanceinvoke logger.<@%unk/%unk: .info()>(%6)
-      goto label5
-
-    label4:
-      %7 = sampleData[i]
-      %8 = instanceinvoke %7.<@%unk/%unk: .toString()>()
-      %9 = %8 + ' 是奇数'
-      instanceinvoke logger.<@%unk/%unk: .info()>(%9)
       goto label5
 
     label5:
@@ -93,17 +86,29 @@ const CASE1_EXPECT = `class %dflt {
       count = count + 1
       goto label6
 
+    label15:
+      j = 0
+      goto label8
+
     label8:
       if j < 5 goto label9 label17
 
     label9:
       if j === 2 goto label16 label10
 
+    label16:
+      j = j + 1
+      goto label8
+
     label10:
       %13 = instanceinvoke j.<@%unk/%unk: .toString()>()
       %14 = '当前内层循环计数: ' + %13
       instanceinvoke logger.<@%unk/%unk: .info()>(%14)
       goto label16
+
+    label17:
+      k = 0
+      goto label11
 
     label11:
       if k < 3 goto label12 label14
@@ -114,27 +119,25 @@ const CASE1_EXPECT = `class %dflt {
       instanceinvoke logger.<@%unk/%unk: .info()>(%16)
       %17 = 'Department name: ' + k
       instanceinvoke logger.<@%unk/%unk: .info()>(%17)
-      if k === 1 goto label14 label11
-      k = k + 1
-
-    label13:
-      return
+      if k === 1 goto label14 label18
 
     label14:
       i = i + 1
       goto label1
 
-    label15:
-      j = 0
-      goto label8
-
-    label16:
-      j = j + 1
-      goto label8
-
-    label17:
-      k = 0
+    label18:
+      k = k + 1
       goto label11
+
+    label4:
+      %7 = sampleData[i]
+      %8 = instanceinvoke %7.<@%unk/%unk: .toString()>()
+      %9 = %8 + ' 是奇数'
+      instanceinvoke logger.<@%unk/%unk: .info()>(%9)
+      goto label5
+
+    label13:
+      return
   }
 
   export classMethodTest(): void {
@@ -144,10 +147,10 @@ const CASE1_EXPECT = `class %dflt {
       %0 = instanceinvoke %0.<@save/basic.ts: Person.constructor(number)>(10)
       notPerson = %0
       %1 = new @built-in/lib.es2015.collection.d.ts: Map
-      %1 = instanceinvoke %1.<@built-in/lib.es2015.collection.d.ts: Map.constructor()>()
+      %1 = instanceinvoke %1.<@built-in/lib.es2015.collection.d.ts: MapConstructor.construct-signature()>()
       x = %1
       %2 = new @built-in/lib.es5.d.ts: Error
-      %2 = instanceinvoke %2.<@built-in/lib.es5.d.ts: Error.constructor()>()
+      %2 = instanceinvoke %2.<@built-in/lib.es5.d.ts: ErrorConstructor.construct-signature(string)>()
       z = %2
       y = staticinvoke <@save/basic.ts: %dflt.controlTest()>()
       a = notPerson.<@save/basic.ts: Person.age>
@@ -299,6 +302,9 @@ const CASE1_EXPECT = `class %dflt {
       bHSB = 0.3
       goto label13
 
+    label13:
+      return
+
     label10:
       if bHSB >= 0.2 goto label11 label12
 
@@ -309,9 +315,6 @@ const CASE1_EXPECT = `class %dflt {
     label12:
       bHSB = bHSB + 0.2
       goto label13
-
-    label13:
-      return
   }
 
   specialString(text: string): void {
@@ -319,13 +322,13 @@ const CASE1_EXPECT = `class %dflt {
       text = parameter0: string
       this = this: @save/basic.ts: %dflt
       %0 = new @built-in/lib.es5.d.ts: RegExp
-      %0 = instanceinvoke %0.<@built-in/lib.es5.d.ts: RegExp.constructor()>('\\[\\d{2,}:\\d{2}((\\.|:)\\d{2,})\\]', 'g')
+      %0 = instanceinvoke %0.<@built-in/lib.es5.d.ts: RegExpConstructor.construct-signature(string, string)>('\\[\\d{2,}:\\d{2}((\\.|:)\\d{2,})\\]', 'g')
       lrcLineRegex = %0
       %1 = new @built-in/lib.es5.d.ts: RegExp
-      %1 = instanceinvoke %1.<@built-in/lib.es5.d.ts: RegExp.constructor()>('\\[\\d{2,}', 'i')
+      %1 = instanceinvoke %1.<@built-in/lib.es5.d.ts: RegExpConstructor.construct-signature(string, string)>('\\[\\d{2,}', 'i')
       lrcTimeRegex1 = %1
       %2 = new @built-in/lib.es5.d.ts: RegExp
-      %2 = instanceinvoke %2.<@built-in/lib.es5.d.ts: RegExp.constructor()>('\\d{2}\\.\\d{2,}', 'i')
+      %2 = instanceinvoke %2.<@built-in/lib.es5.d.ts: RegExpConstructor.construct-signature(string, string)>('\\d{2}\\.\\d{2,}', 'i')
       lrcTimeRegex2 = %2
       lyric = instanceinvoke text.<@%unk/%unk: .split()>('\n')
       return
@@ -482,7 +485,7 @@ class Person {
   public age: number
   growOld: @save/basic.ts: Person.%AM0$%instInit()
 
-  %statInit(): void {
+  static %statInit(): void {
     label0:
       this = this: @save/basic.ts: Person
       return
@@ -541,17 +544,17 @@ class Door {
       return
   }
 
-  %statInit(): void {
-    label0:
-      this = this: @save/basic.ts: Door
-      return
-  }
-
   constructor(): @save/basic.ts: Door {
     label0:
       this = this: @save/basic.ts: Door
       instanceinvoke this.<@save/basic.ts: Door.%instInit()>()
       return this
+  }
+
+  static %statInit(): void {
+    label0:
+      this = this: @save/basic.ts: Door
+      return
   }
 }
 class Adder {
@@ -559,7 +562,7 @@ class Adder {
   // This function is now safe to pass around
   add: @save/basic.ts: Adder.%AM0$%instInit(string)
 
-  %statInit(): void {
+  static %statInit(): void {
     label0:
       this = this: @save/basic.ts: Adder
       return
@@ -596,12 +599,6 @@ class ExtendedAdder extends Adder {
   // Now create our override
   add: @save/basic.ts: ExtendedAdder.%AM0$%instInit(string)
 
-  %statInit(): void {
-    label0:
-      this = this: @save/basic.ts: ExtendedAdder
-      return
-  }
-
   constructor(a: number): @save/basic.ts: ExtendedAdder {
     label0:
       a = parameter0: number
@@ -609,6 +606,12 @@ class ExtendedAdder extends Adder {
       instanceinvoke this.<@save/basic.ts: Adder.constructor(number)>(a)
       instanceinvoke this.<@save/basic.ts: ExtendedAdder.%instInit()>()
       return this
+  }
+
+  static %statInit(): void {
+    label0:
+      this = this: @save/basic.ts: ExtendedAdder
+      return
   }
 
   %instInit(): void {
@@ -660,7 +663,7 @@ export class SecurityDoor extends Door implements Alarm, Alarm2 {
   z: @save/basic.ts: Person
   public Members: @save/basic.ts: %AC1$SecurityDoor.%instInit
 
-  %statInit(): void {
+  static %statInit(): void {
     label0:
       this = this: @save/basic.ts: SecurityDoor
       return
@@ -719,17 +722,17 @@ class %AC1$SecurityDoor.%instInit {
       return
   }
 
-  %statInit(): void {
-    label0:
-      this = this: @save/basic.ts: %AC1$SecurityDoor.%instInit
-      return
-  }
-
   constructor(): @save/basic.ts: %AC1$SecurityDoor.%instInit {
     label0:
       this = this: @save/basic.ts: %AC1$SecurityDoor.%instInit
       instanceinvoke this.<@save/basic.ts: %AC1$SecurityDoor.%instInit.%instInit()>()
       return this
+  }
+
+  static %statInit(): void {
+    label0:
+      this = this: @save/basic.ts: %AC1$SecurityDoor.%instInit
+      return
   }
 }
 class %AC8$%dflt.%dflt<Type> {
@@ -741,7 +744,7 @@ class %AC8$%dflt.%dflt<Type> {
       return
   }
 
-  %statInit(): void {
+  static %statInit(): void {
     label0:
       this = this: @save/basic.ts: %AC8$%dflt.%dflt
       return
@@ -752,7 +755,7 @@ class %AC8$%dflt.%dflt<Type> {
       value = parameter0: Type
       this = this: @save/basic.ts: %AC8$%dflt.%dflt
       instanceinvoke this.<@save/basic.ts: %AC8$%dflt.%dflt.%instInit()>()
-      @save/basic.ts: %dflt.[static]content = value
+      this.<@save/basic.ts: %AC8$%dflt.%dflt.content> = value
       return this
   }
 }
@@ -765,7 +768,7 @@ abstract class Animal {
       return
   }
 
-  %statInit(): void {
+  static %statInit(): void {
     label0:
       this = this: @save/basic.ts: Animal
       return

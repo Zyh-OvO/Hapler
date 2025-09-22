@@ -27,7 +27,7 @@ import {
     Stmt,
     ValueUtil,
 } from '../../../../src/index';
-import { describe, expect, it } from 'vitest';
+import { assert, describe, expect, it } from 'vitest';
 import path from 'path';
 import {
     CONDITIONAL_OPERATOR_EXPECT_CASE1,
@@ -62,6 +62,9 @@ import {
     MIX_OF_STATEMENTS_EXPECT_CASE3,
     MIX_OF_STATEMENTS_EXPECT_CASE4,
 } from '../../../resources/cfg/mixOfStatements/MixOfStatementsExpect';
+import {
+    TRY_CATCH_EXPECT_CASE1
+} from '../../../resources/cfg/tryCatch/TryCatchExpect';
 
 describe('CfgTest', () => {
     it('case1: patching interface', () => {
@@ -135,13 +138,21 @@ describe('CfgTest', () => {
 
     it('case2: conditional operator', () => {
         const scene = buildScene('conditionalOperator');
-        testBlocks(scene, 'ConditionalOperatorSample.ts', 'case1', CONDITIONAL_OPERATOR_EXPECT_CASE1.blocks);
-        testBlocks(scene, 'ConditionalOperatorSample.ts', 'case2', CONDITIONAL_OPERATOR_EXPECT_CASE2.blocks);
-        testBlocks(scene, 'ConditionalOperatorSample.ts', 'case3', CONDITIONAL_OPERATOR_EXPECT_CASE3.blocks);
-        testBlocks(scene, 'ConditionalOperatorSample.ts', 'case4', CONDITIONAL_OPERATOR_EXPECT_CASE4.blocks);
-        testBlocks(scene, 'ConditionalOperatorSample.ts', 'case5', CONDITIONAL_OPERATOR_EXPECT_CASE5.blocks);
-        testBlocks(scene, 'ConditionalOperatorSample.ts', 'case6', CONDITIONAL_OPERATOR_EXPECT_CASE6.blocks);
-        testBlocks(scene, 'ConditionalOperatorSample.ts', 'case7', CONDITIONAL_OPERATOR_EXPECT_CASE7.blocks);
+        const fileName = 'ConditionalOperatorSample.ts';
+        testBlocks(scene, fileName, 'case1', CONDITIONAL_OPERATOR_EXPECT_CASE1.blocks);
+        testBlocks(scene, fileName, 'case2', CONDITIONAL_OPERATOR_EXPECT_CASE2.blocks);
+        testBlocks(scene, fileName, 'case3', CONDITIONAL_OPERATOR_EXPECT_CASE3.blocks);
+        testBlocks(scene, fileName, 'case4', CONDITIONAL_OPERATOR_EXPECT_CASE4.blocks);
+        testBlocks(scene, fileName, 'case5', CONDITIONAL_OPERATOR_EXPECT_CASE5.blocks);
+        testBlocks(scene, fileName, 'case6', CONDITIONAL_OPERATOR_EXPECT_CASE6.blocks);
+        testBlocks(scene, fileName, 'case7', CONDITIONAL_OPERATOR_EXPECT_CASE7.blocks);
+
+        const arkFile = scene.getFiles().find((file) => file.getName().endsWith(fileName));
+        const stmts = arkFile?.getDefaultClass().getMethodWithName('case1')?.getCfg()?.getStmts();
+        assert.isDefined(stmts);
+        assert.isAtLeast(stmts!.length, 6);
+        assert.equal(stmts![3].getOperandOriginalPosition(0)?.getLastCol(), 10);
+        assert.equal(stmts![5].getOperandOriginalPosition(0)?.getLastCol(), 10);
     });
 
     it('case3: switch statement', () => {
@@ -175,6 +186,11 @@ describe('CfgTest', () => {
         testBlocks(scene, 'MixOfStatementsSample.ts', 'case2', MIX_OF_STATEMENTS_EXPECT_CASE2.blocks);
         testBlocks(scene, 'MixOfStatementsSample.ts', 'case3', MIX_OF_STATEMENTS_EXPECT_CASE3.blocks);
         testBlocks(scene, 'MixOfStatementsSample.ts', 'case4', MIX_OF_STATEMENTS_EXPECT_CASE4.blocks);
+    });
+
+    it('case6: try catch statement', () => {
+        const scene = buildScene('tryCatch');
+        testBlocks(scene, 'TryCatchSample.ts', 'case1', TRY_CATCH_EXPECT_CASE1.blocks);
     });
 });
 

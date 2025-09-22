@@ -17,20 +17,29 @@ import { assert, describe, expect, it } from 'vitest';
 import path from 'path';
 import {
     ANONYMOUS_METHOD_PREFIX,
+    ArkAssignStmt,
     ArkFile,
     ArkMethod,
+    ArkInstanceFieldRef,
     ArkStaticFieldRef,
     DEFAULT_ARK_CLASS_NAME,
     GlobalRef,
     Local,
+    LOG_LEVEL,
+    Logger,
     NAME_DELIMITER,
     NAME_PREFIX,
+    NumberType,
     Scene,
     Value,
 } from '../../src';
 import {
+    ASSIGNMENT_EXPECT_IR,
     BinaryExpression_Expect_IR,
     CallExpression_Expect_IR,
+    DESTRUCTURING1_EXPECT_IR,
+    DESTRUCTURING2_EXPECT_IR,
+    DESTRUCTURING3_EXPECT_IR,
     ExpressionStatements_Expect_IR,
     LiteralExpression_Expect_IR,
     NewExpression_Expect_IR,
@@ -39,6 +48,17 @@ import {
     PTR_INVOKE_EXPRESSION_AM4$PROMISECALL_EXPECT_IR,
     PTR_INVOKE_EXPRESSION_CALLFUNCRETURNED_EXPECT_IR,
     PTR_INVOKE_EXPRESSION_RETURNFUNC1_EXPECT_IR,
+    REST_ELEMENTS1_EXPECT_IR,
+    REST_ELEMENTS2_EXPECT_IR,
+    REST_ELEMENTS3_EXPECT_IR,
+    REST_PARAMETERS1_EXPECT_IR,
+    SPREAD_ARRAY1_EXPECT_IR,
+    SPREAD_ARRAY2_EXPECT_IR,
+    SPREAD_ARRAY3_EXPECT_IR,
+    SPREAD_ARRAY4_EXPECT_IR,
+    SPREAD_PARAMETERS1_EXPECT_IR,
+    SPREAD_PARAMETERS2_EXPECT_IR,
+    SPREAD_PARAMETERS3_EXPECT_IR,
     UnaryExpression_Expect_IR,
 } from '../resources/arkIRTransformer/expression/ExpressionExpectIR';
 import {
@@ -103,8 +123,10 @@ import {
     FOR_STATEMENT_EXPECT_CASE6,
 } from '../resources/arkIRTransformer/loopStatement/LoopExpect';
 import { ArkIRFilePrinter } from '../../src/save/arkir/ArkIRFilePrinter';
+import { ClosureFieldRef } from '../../src/core/base/Ref';
 
 const BASE_DIR = path.join(__dirname, '../../tests/resources/arkIRTransformer');
+Logger.configure('out/ArkIRTransformerTest.test.log', LOG_LEVEL.INFO, LOG_LEVEL.INFO, false);
 
 function testMethodOverload(scene: Scene, filePath: string, methodName: string, expectMethod: any): void {
     const arkFile = scene.getFiles().find((file) => file.getName().endsWith(filePath));
@@ -413,9 +435,40 @@ describe('expression Test', () => {
     });
 
     it('test ptr invoke expression', async () => {
-        testMethodIR(scene, 'CallExpressionTest.ts', DEFAULT_ARK_CLASS_NAME, 'returnFunc1', PTR_INVOKE_EXPRESSION_RETURNFUNC1_EXPECT_IR);
-        testMethodIR(scene, 'CallExpressionTest.ts', DEFAULT_ARK_CLASS_NAME, 'callFuncReturned', PTR_INVOKE_EXPRESSION_CALLFUNCRETURNED_EXPECT_IR);
-        testMethodIR(scene, 'CallExpressionTest.ts', DEFAULT_ARK_CLASS_NAME, '%AM5$promiseCall', PTR_INVOKE_EXPRESSION_AM4$PROMISECALL_EXPECT_IR);
+        testMethodIR(scene, 'CallExpressionTest.ts', DEFAULT_ARK_CLASS_NAME, 'returnFunc1',
+            PTR_INVOKE_EXPRESSION_RETURNFUNC1_EXPECT_IR);
+        testMethodIR(scene, 'CallExpressionTest.ts', DEFAULT_ARK_CLASS_NAME, 'callFuncReturned',
+            PTR_INVOKE_EXPRESSION_CALLFUNCRETURNED_EXPECT_IR);
+        testMethodIR(scene, 'CallExpressionTest.ts', DEFAULT_ARK_CLASS_NAME, '%AM5$promiseCall',
+            PTR_INVOKE_EXPRESSION_AM4$PROMISECALL_EXPECT_IR);
+    });
+
+    it('test spread syntax', async () => {
+        testMethodIR(scene, 'Spread.ts', DEFAULT_ARK_CLASS_NAME, 'spreadArray1', SPREAD_ARRAY1_EXPECT_IR);
+        testMethodIR(scene, 'Spread.ts', DEFAULT_ARK_CLASS_NAME, 'spreadArray2', SPREAD_ARRAY2_EXPECT_IR);
+        testMethodIR(scene, 'Spread.ts', DEFAULT_ARK_CLASS_NAME, 'spreadArray3', SPREAD_ARRAY3_EXPECT_IR);
+        testMethodIR(scene, 'Spread.ts', DEFAULT_ARK_CLASS_NAME, 'spreadArray4', SPREAD_ARRAY4_EXPECT_IR);
+        testMethodIR(scene, 'Spread.ts', DEFAULT_ARK_CLASS_NAME, 'spreadParameters1', SPREAD_PARAMETERS1_EXPECT_IR);
+        testMethodIR(scene, 'Spread.ts', DEFAULT_ARK_CLASS_NAME, 'spreadParameters2', SPREAD_PARAMETERS2_EXPECT_IR);
+        testMethodIR(scene, 'Spread.ts', DEFAULT_ARK_CLASS_NAME, 'spreadParameters3', SPREAD_PARAMETERS3_EXPECT_IR);
+    });
+
+    it('test rest syntax', async () => {
+        testMethodIR(scene, 'Rest.ts', DEFAULT_ARK_CLASS_NAME, 'restElements1', REST_ELEMENTS1_EXPECT_IR);
+        testMethodIR(scene, 'Rest.ts', DEFAULT_ARK_CLASS_NAME, 'restElements2', REST_ELEMENTS2_EXPECT_IR);
+        testMethodIR(scene, 'Rest.ts', DEFAULT_ARK_CLASS_NAME, 'restElements3', REST_ELEMENTS3_EXPECT_IR);
+        testMethodIR(scene, 'Rest.ts', DEFAULT_ARK_CLASS_NAME, 'restParameter', REST_PARAMETERS1_EXPECT_IR);
+    });
+
+    it('test assignment', async () => {
+        testMethodIR(scene, 'Assignment.ts', DEFAULT_ARK_CLASS_NAME, 'additiveCompoundAssignment',
+            ASSIGNMENT_EXPECT_IR);
+    });
+
+    it('test destructuring', async () => {
+        testMethodIR(scene, 'Destructuring.ts', DEFAULT_ARK_CLASS_NAME, 'destructuring1', DESTRUCTURING1_EXPECT_IR);
+        testMethodIR(scene, 'Destructuring.ts', DEFAULT_ARK_CLASS_NAME, 'destructuring2', DESTRUCTURING2_EXPECT_IR);
+        testMethodIR(scene, 'Destructuring.ts', DEFAULT_ARK_CLASS_NAME, 'destructuring3', DESTRUCTURING3_EXPECT_IR);
     });
 });
 
@@ -507,6 +560,16 @@ describe('closure Test', () => {
         const outerMethod = arkFile?.getClassWithName('BasicTest')?.getMethods().find((method) => (method.getName() === 'basicOuterMethod1'));
         assert.isDefined(outerMethod);
         testMethodClosure(outerMethod as ArkMethod, BasicOuterMethod1_Expect_IR);
+
+        // make sure in nested method, there is only one %closures0 instance
+        const nestedStmts = nestedMethod!.getCfg()?.getStmts();
+        const closure = ((nestedStmts![0] as ArkAssignStmt).getLeftOp() as Local);
+        const closureRefBase = ((nestedStmts![2] as ArkAssignStmt).getRightOp() as ClosureFieldRef).getBase();
+        const nestedLocal = nestedMethod!.getBody()?.getLocals().get(closure.getName());
+        const outerLocal = outerMethod!.getBody()?.getLocals().get(closure.getName());
+        assert.isTrue(closure === closureRefBase);
+        assert.isTrue(closure === nestedLocal);
+        assert.isTrue(closure !== outerLocal);
     });
 
     it('basic test anonymous nested function declared in forEach', async () => {
@@ -676,5 +739,26 @@ describe('multiple closure Test', () => {
         const callMethod = multipleTestClass?.getMethods().find((method) => (method.getName() === 'callMethod4'));
         assert.isDefined(callMethod);
         testMethodClosure(callMethod!, MultipleCallMethod4_Expect_IR);
+    });
+});
+
+describe('closure in anonymous class Test', () => {
+    const scene = buildScene(path.join(BASE_DIR, 'function'));
+    const arkFile = scene.getFiles().find((file) => file.getName().endsWith('ClosureParamsTest.ts'));
+
+    it('create anonymous class in anonymous function', async () => {
+        const method = arkFile?.getClassWithName('%AC1$ClosureInClass.%AM0$%statInit')?.getInstanceInitMethod();
+        assert.isDefined(method);
+        const stmt = method?.getCfg()?.getStmts()[1];
+        assert.isDefined(stmt);
+        assert.isTrue(((stmt! as ArkAssignStmt).getRightOp() as ArkInstanceFieldRef).getType() instanceof NumberType);
+    });
+
+    it('create anonymous class in class method', async () => {
+        const method = arkFile?.getClassWithName('%AC0$ClosureInClass.goo')?.getInstanceInitMethod();
+        assert.isDefined(method);
+        const stmt = method?.getCfg()?.getStmts()[1];
+        assert.isDefined(stmt);
+        assert.isTrue(((stmt! as ArkAssignStmt).getRightOp() as ArkInstanceFieldRef).getType() instanceof NumberType);
     });
 });

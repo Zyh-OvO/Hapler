@@ -25,6 +25,7 @@ import { ArkParameterRef, ArkStaticFieldRef, ClosureFieldRef, GlobalRef } from '
 import { ArkAliasTypeDefineStmt, ArkAssignStmt, ArkInvokeStmt, ArkReturnStmt } from '../../base/Stmt';
 import { AliasType, ArrayType, ClosureType, FunctionType, LexicalEnvType, Type, UnclearReferenceType, UnionType } from '../../base/Type';
 import { AbstractInvokeExpr, ArkPtrInvokeExpr } from '../../base/Expr';
+import { FullPosition } from '../../base/Position';
 
 type NestedMethodChain = {
     parent: ArkMethod;
@@ -34,9 +35,11 @@ type NestedMethodChain = {
 export class BodyBuilder {
     private cfgBuilder: CfgBuilder;
     private globals?: Map<string, GlobalRef>;
+    private paramsPosition: Map<string, FullPosition>;
 
     constructor(methodSignature: MethodSignature, sourceAstNode: ts.Node, declaringMethod: ArkMethod, sourceFile: ts.SourceFile) {
         this.cfgBuilder = new CfgBuilder(sourceAstNode, methodSignature.getMethodSubSignature().getMethodName(), declaringMethod, sourceFile);
+        this.paramsPosition = new Map<string, FullPosition>();
     }
 
     public build(): ArkBody | null {
@@ -46,7 +49,11 @@ export class BodyBuilder {
             if (globals !== null) {
                 this.setGlobals(globals);
             }
-            cfg.buildDefUseStmt(locals);
+            if (globals === null) {
+                cfg.buildDefUseStmt(locals);
+            } else {
+                cfg.buildDefUseStmt(locals, globals);
+            }
 
             return new ArkBody(locals, cfg, aliasTypeMap, traps.length ? traps : undefined);
         }
@@ -63,6 +70,14 @@ export class BodyBuilder {
 
     public setGlobals(globals: Map<string, GlobalRef>): void {
         this.globals = globals;
+    }
+
+    public getParamsPositions(): Map<string, FullPosition> {
+        return this.paramsPosition;
+    }
+
+    public setParamsPositions(paramsPosition: Map<string, FullPosition>): void {
+        this.paramsPosition = paramsPosition;
     }
 
     /**
@@ -589,7 +604,7 @@ export class BodyBuilder {
                 local.setType(closure.getType());
             }
             index++;
-            const closureFieldRef = new ClosureFieldRef(closuresParam, closure.getName(), closure.getType());
+            const closureFieldRef = new ClosureFieldRef(closuresLocal, closure.getName(), closure.getType());
             let assignStmt = new ArkAssignStmt(local, closureFieldRef);
             assignStmt.setCfg(body.getCfg());
             stmts.splice(index, 0, assignStmt);

@@ -73,7 +73,7 @@ export const ArrowFunction_Expect_IR = {
             {
                 text: 'i = parameter0: number',
                 operandOriginalPositions: [
-                    null, null,
+                    [16, 14, 16, 15], [16, 14, 16, 15],
                 ],
             },
             {
@@ -160,7 +160,7 @@ export const ArrowFunction_Expect_IR = {
             {
                 text: 'i = parameter0: number',
                 operandOriginalPositions: [
-                    null, null,
+                    [22, 14, 22, 15], [22, 14, 22, 15],
                 ],
             },
             {
@@ -1364,13 +1364,13 @@ export const ClosureNamespaceFunction_Expect_IR = {
             },
             {
                 name: 'res',
-                type: 'unknown',
+                type: 'number',
             }
         ],
         globals: [
             {
                 name: 'globalValue',
-                type: 'unknown',
+                type: 'number',
                 instanceof: GlobalRef,
                 usedStmts: [
                     {
@@ -2234,7 +2234,7 @@ export const MultipleAnonymousMethod2_Expect_IR = {
                 },
                 usedStmts: [
                     {
-                        text: '%1 = listener.<@%unk/%unk: .length>'
+                        text: '%1 = listener.<@built-in/lib.es5.d.ts: Array.length>'
                     }
                 ]
             },

@@ -53,7 +53,7 @@ import {
 import { ArkMethod } from '../model/ArkMethod';
 import { ArkExport } from '../model/ArkExport';
 import { ArkClass, ClassCategory } from '../model/ArkClass';
-import { ArkField } from '../model/ArkField';
+import { ArkField, FieldCategory } from '../model/ArkField';
 import { Value } from '../base/Value';
 import { Constant } from '../base/Constant';
 import { ArkNamespace } from '../model/ArkNamespace';
@@ -78,7 +78,13 @@ import {
 import { ModelUtils } from './ModelUtils';
 import { Builtin } from './Builtin';
 import { MethodSignature, MethodSubSignature, NamespaceSignature } from '../model/ArkSignature';
-import { INSTANCE_INIT_METHOD_NAME, LEXICAL_ENV_NAME_PREFIX, UNKNOWN_FILE_NAME } from './Const';
+import {
+    ANONYMOUS_METHOD_PREFIX,
+    INSTANCE_INIT_METHOD_NAME,
+    LEXICAL_ENV_NAME_PREFIX,
+    STATIC_INIT_METHOD_NAME,
+    UNKNOWN_FILE_NAME
+} from './Const';
 import { EMPTY_STRING } from './ValueUtil';
 import { ImportInfo } from '../model/ArkImport';
 import { MethodParameter } from '../model/builder/ArkMethodBuilder';
@@ -93,7 +99,9 @@ export class TypeInference {
     public static inferTypeInArkField(arkField: ArkField): void {
         const arkClass = arkField.getDeclaringArkClass();
         const stmts = arkField.getInitializer();
-        const method = arkClass.getMethodWithName(INSTANCE_INIT_METHOD_NAME) ?? arkClass.getMethodWithName(CONSTRUCTOR_NAME);
+        const method = arkClass.getMethodWithName(INSTANCE_INIT_METHOD_NAME) ??
+            arkClass.getMethodWithName(STATIC_INIT_METHOD_NAME) ??
+            arkClass.getMethodWithName(CONSTRUCTOR_NAME);
         for (const stmt of stmts) {
             if (method) {
                 this.resolveStmt(stmt, method);
@@ -165,6 +173,18 @@ export class TypeInference {
                 leftOpType.setOriginalType(baseType);
                 type = leftOpType;
             }
+        } else if (leftOpType instanceof KeyofTypeExpr) {
+            let baseType = this.inferUnclearedType(leftOpType.getOpType(), declaringArkClass, visited);
+            if (baseType) {
+                leftOpType.setOpType(baseType);
+                type = leftOpType;
+            }
+        } else if (leftOpType instanceof TupleType) {
+            this.inferRealGenericTypes(leftOpType.getTypes(), declaringArkClass);
+            type = leftOpType;
+        } else if (leftOpType instanceof GenericType) {
+            this.inferGenericType([leftOpType], declaringArkClass);
+            type = leftOpType;
         } else if (leftOpType instanceof AnnotationNamespaceType) {
             type = this.inferBaseType(leftOpType.getOriginType(), declaringArkClass);
         } else if (leftOpType instanceof UnclearReferenceType) {
@@ -235,6 +255,10 @@ export class TypeInference {
             return;
         }
         const cfg = body.getCfg();
+        if (!cfg) {
+            logger.warn('empty cfg');
+            return;
+        }
         for (const block of cfg.getBlocks()) {
             for (const stmt of block.getStmts()) {
                 TypeInference.inferSimpleTypeInStmt(stmt);
@@ -298,25 +322,48 @@ export class TypeInference {
             ) {
                 return;
             }
-            const fieldRef = stmtDef.inferType(arkMethod);
-            stmt.replaceDef(stmtDef, fieldRef);
+            this.processRef(stmtDef, stmt, arkMethod, false);
         }
     }
 
-    private static processRef(use: AbstractRef | ArkInstanceFieldRef, stmt: Stmt, arkMethod: ArkMethod): void {
+    private static processRef(use: AbstractRef | ArkInstanceFieldRef, stmt: Stmt, arkMethod: ArkMethod, replaceUse: boolean = true): void {
         const fieldRef = use.inferType(arkMethod);
         if (fieldRef instanceof ArkStaticFieldRef && stmt instanceof ArkAssignStmt) {
-            stmt.replaceUse(use, fieldRef);
+            if (replaceUse) {
+                stmt.replaceUse(use, fieldRef);
+            } else {
+                stmt.replaceDef(use, fieldRef);
+            }
         } else if (use instanceof ArkInstanceFieldRef && fieldRef instanceof ArkArrayRef && stmt instanceof ArkAssignStmt) {
             const index = fieldRef.getIndex();
             if (index instanceof Constant && index.getType() instanceof StringType) {
-                const local = arkMethod?.getBody()?.getLocals().get(index.getValue());
+                const local = this.getLocalFromMethodBody(index.getValue(), arkMethod);
                 if (local) {
                     fieldRef.setIndex(local);
                 }
             }
-            stmt.replaceUse(use, fieldRef);
+            if (replaceUse) {
+                stmt.replaceUse(use, fieldRef);
+            } else {
+                stmt.replaceDef(use, fieldRef);
+            }
         }
+    }
+
+    private static getLocalFromMethodBody(name: string, arkMethod: ArkMethod): Local | null {
+        const local = arkMethod?.getBody()?.getLocals().get(name);
+        if (local) {
+            return local;
+        }
+        const globalRef = arkMethod?.getBody()?.getUsedGlobals()?.get(name);
+        if (globalRef === undefined || !(globalRef instanceof GlobalRef)) {
+            return null;
+        }
+        const ref = globalRef.getRef();
+        if (ref !== null && ref instanceof Local) {
+            return ref;
+        }
+        return null;
     }
 
     public static parseArkExport2Type(arkExport: ArkExport | undefined | null): Type | null {
@@ -366,23 +413,8 @@ export class TypeInference {
     }
 
     private static resolveLeftOp(stmt: ArkAssignStmt, arkClass: ArkClass, rightType: Type | null | undefined, arkMethod: ArkMethod): void {
+        let leftType = this.inferLeftOpType(stmt, arkClass, rightType, arkMethod);
         const leftOp = stmt.getLeftOp();
-        let leftType: Type | null | undefined = leftOp.getType();
-        if (this.isUnclearType(leftType)) {
-            const newLeftType = this.inferUnclearedType(leftType, arkClass);
-            if (!newLeftType && !this.isUnclearType(rightType)) {
-                leftType = rightType;
-            } else if (newLeftType) {
-                leftType = newLeftType;
-            }
-        } else if (leftOp instanceof Local && leftOp.getName() === THIS_NAME) {
-            const thisLocal = IRInference.inferThisLocal(arkMethod);
-            if (thisLocal) {
-                stmt.setLeftOp(thisLocal);
-            } else {
-                leftType = rightType;
-            }
-        }
         if (leftType && !this.isUnclearType(leftType)) {
             this.setValueType(leftOp, leftType);
             if (leftOp instanceof Local && stmt.getOriginalText()?.startsWith(leftOp.getName())) {
@@ -401,6 +433,30 @@ export class TypeInference {
                 }
             }
         }
+    }
+
+    private static inferLeftOpType(stmt: ArkAssignStmt, arkClass: ArkClass, rightType: Type | null | undefined, arkMethod: ArkMethod): Type | null {
+        const leftOp = stmt.getLeftOp();
+        let leftType: Type | null | undefined = leftOp.getType();
+        if (this.isUnclearType(leftType)) {
+            const newLeftType = this.inferUnclearedType(leftType, arkClass);
+            if (!newLeftType && !this.isUnclearType(rightType)) {
+                leftType = rightType;
+            } else if (newLeftType) {
+                leftType = newLeftType;
+            }
+        } else if (leftOp instanceof Local && leftOp.getName() === THIS_NAME) {
+            const thisLocal = IRInference.inferThisLocal(arkMethod);
+            if (thisLocal) {
+                stmt.setLeftOp(thisLocal);
+            } else {
+                leftType = rightType;
+            }
+        } else if (leftType instanceof FunctionType && !this.isUnclearType(rightType) &&
+            leftType.getMethodSignature().getMethodSubSignature().getMethodName().startsWith(ANONYMOUS_METHOD_PREFIX)) {
+            leftType = rightType;
+        }
+        return leftType || null;
     }
 
     private static setValueType(value: Value, type: Type): void {
@@ -596,15 +652,15 @@ export class TypeInference {
     public static inferGenericType(types: GenericType[] | undefined, arkClass: ArkClass): void {
         types?.forEach(type => {
             const defaultType = type.getDefaultType();
-            if (defaultType instanceof UnclearReferenceType) {
-                const newDefaultType = TypeInference.inferUnclearRefName(defaultType.getName(), arkClass);
+            if (defaultType && this.isUnclearType(defaultType)) {
+                const newDefaultType = TypeInference.inferUnclearedType(defaultType, arkClass);
                 if (newDefaultType) {
                     type.setDefaultType(this.replaceTypeWithReal(newDefaultType));
                 }
             }
             const constraint = type.getConstraint();
-            if (constraint instanceof UnclearReferenceType) {
-                const newConstraint = TypeInference.inferUnclearRefName(constraint.getName(), arkClass);
+            if (constraint && this.isUnclearType(constraint)) {
+                const newConstraint = TypeInference.inferUnclearedType(constraint, arkClass);
                 if (newConstraint) {
                     type.setConstraint(this.replaceTypeWithReal(newConstraint));
                 }
@@ -703,6 +759,8 @@ export class TypeInference {
                 return null;
             }
             propertyAndType = this.inferClassFieldType(declareClass, baseType, fieldName);
+        } else if (baseType instanceof ArrayType) {
+            propertyAndType = this.inferArrayFieldType(declareClass, fieldName);
         } else if (baseType instanceof AnnotationNamespaceType) {
             const namespace = declareClass.getDeclaringArkFile().getScene().getNamespace(baseType.getNamespaceSignature());
             if (namespace) {
@@ -727,13 +785,7 @@ export class TypeInference {
         let propertyType: Type | null = null;
         if (property instanceof ArkField) {
             if (arkClass.getCategory() === ClassCategory.ENUM) {
-                let constant;
-                const propertyInitializer = property.getInitializer();
-                const lastStmt = propertyInitializer[propertyInitializer.length - 1];
-                if (lastStmt instanceof ArkAssignStmt && lastStmt.getRightOp() instanceof Constant) {
-                    constant = lastStmt.getRightOp() as Constant;
-                }
-                propertyType = new EnumValueType(property.getSignature(), constant);
+                propertyType = this.getEnumValueType(property);
             } else {
                 propertyType = this.replaceTypeWithReal(property.getType(), baseType.getRealGenericTypes());
             }
@@ -745,6 +797,38 @@ export class TypeInference {
         } else if (arkClass.isAnonymousClass()) {
             const fieldType = this.inferUnclearRefName(fieldName, arkClass);
             return fieldType ? [null, fieldType] : null;
+        }
+        return null;
+    }
+
+    public static getEnumValueType(property: ArkField): EnumValueType | null {
+        if (property.getCategory() !== FieldCategory.ENUM_MEMBER) {
+            return null;
+        }
+        const type = property.getType();
+        if (type instanceof EnumValueType) {
+            return type;
+        }
+        const initStmts = property.getInitializer();
+        const lastStmt = initStmts[initStmts.length - 1];
+        let constant;
+        if (lastStmt instanceof ArkAssignStmt) {
+            const rightOp = lastStmt.getRightOp();
+            constant = rightOp instanceof Constant ? rightOp : new Constant('unknown', rightOp.getType());
+        }
+        const enumValueType = new EnumValueType(property.getSignature(), constant);
+        property.getSignature().setType(enumValueType);
+        return enumValueType;
+    }
+
+    private static inferArrayFieldType(declareClass: ArkClass, fieldName: string): [ArkField, Type] | null {
+        const arrayClass = declareClass.getDeclaringArkFile().getScene().getSdkGlobal(Builtin.ARRAY);
+        if (arrayClass instanceof ArkClass) {
+            const property = ModelUtils.findPropertyInClass(fieldName, arrayClass);
+            if (property instanceof ArkField) {
+                return [property, property.getType()];
+            }
+            return null;
         }
         return null;
     }
@@ -763,15 +847,8 @@ export class TypeInference {
         } else if (DEFAULT === baseName) {
             return this.parseArkExport2Type(arkClass.getDeclaringArkFile().getExportInfoBy(DEFAULT)?.getArkExport());
         }
-        const field = ModelUtils.getDefaultClass(arkClass)?.getDefaultArkMethod()?.getBody()?.getLocals()?.get(baseName);
-        if (field && !this.isUnclearType(field.getType())) {
-            return field.getType();
-        }
         let arkExport: ArkExport | null =
-            ModelUtils.getClassWithName(baseName, arkClass) ??
-            ModelUtils.getDefaultClass(arkClass)?.getDefaultArkMethod()?.getBody()?.getAliasTypeByName(baseName) ??
-            ModelUtils.getNamespaceWithName(baseName, arkClass) ??
-            ModelUtils.getDefaultClass(arkClass)?.getMethodWithName(baseName) ??
+            ModelUtils.findSymbolInFileWithName(baseName, arkClass) ??
             ModelUtils.getArkExportInImportInfoWithName(baseName, arkClass.getDeclaringArkFile());
         if (!arkExport && !arkClass.getDeclaringArkFile().getImportInfoBy(baseName)) {
             arkExport = arkClass.getDeclaringArkFile().getScene().getSdkGlobal(baseName);
@@ -780,19 +857,24 @@ export class TypeInference {
     }
 
     public static inferTypeByName(typeName: string, arkClass: ArkClass): Type | null {
+        //look up from declared file, if not found then from imports
+        const declaredArkFile = arkClass.getDeclaringArkFile();
         let arkExport: ArkExport | null =
-            ModelUtils.getClassWithName(typeName, arkClass) ??
-            ModelUtils.getDefaultClass(arkClass)?.getDefaultArkMethod()?.getBody()?.getLocals()?.get(typeName) ??
-            ModelUtils.getDefaultClass(arkClass)?.getDefaultArkMethod()?.getBody()?.getAliasTypeByName(typeName) ??
-            ModelUtils.getArkExportInImportInfoWithName(typeName, arkClass.getDeclaringArkFile());
-        if (!arkExport && !arkClass.getDeclaringArkFile().getImportInfoBy(typeName)) {
-            arkExport = arkClass.getDeclaringArkFile().getScene().getSdkGlobal(typeName);
+            ModelUtils.findSymbolInFileWithName(typeName, arkClass, true) ??
+            ModelUtils.getArkExportInImportInfoWithName(typeName, declaredArkFile);
+        //if not found or local in built-in then look up global in sdks
+        if ((!arkExport || (arkExport instanceof Local && declaredArkFile.getProjectName() === SdkUtils.BUILT_IN_NAME)) &&
+            !declaredArkFile.getImportInfoBy(typeName)) {
+            const globalVal = arkClass.getDeclaringArkFile().getScene().getSdkGlobal(typeName);
+            if (globalVal) {
+                arkExport = globalVal;
+            }
         }
         const type = this.parseArkExport2Type(arkExport);
         if (type instanceof ClassType || type instanceof AliasType) {
             return type;
         }
-        return null;
+        return arkClass.getGenericsTypes()?.find(g => g.getName() === typeName) || null;
     }
 
     public static getTypeByGlobalName(globalName: string, arkMethod: ArkMethod): Type | null {

@@ -14,8 +14,8 @@
  */
 
 import { Local } from '../base/Local';
-import { ArkClass } from '../model/ArkClass';
-import { ArkFile } from '../model/ArkFile';
+import { ArkClass, ClassCategory } from '../model/ArkClass';
+import { ArkFile, Language } from '../model/ArkFile';
 import { ArkMethod } from '../model/ArkMethod';
 import { ArkNamespace } from '../model/ArkNamespace';
 import {
@@ -37,7 +37,14 @@ import path from 'path';
 import { Sdk } from '../../Config';
 import { ALL, DEFAULT, THIS_NAME } from './TSConst';
 import { buildDefaultExportInfo } from '../model/builder/ArkExportBuilder';
-import { AnnotationNamespaceType, ClassType, FunctionType, Type, UnclearReferenceType, UnknownType } from '../base/Type';
+import {
+    AnnotationNamespaceType,
+    ClassType,
+    FunctionType,
+    Type,
+    UnclearReferenceType,
+    UnknownType
+} from '../base/Type';
 import { Scene } from '../../Scene';
 import { DEFAULT_ARK_CLASS_NAME, DEFAULT_ARK_METHOD_NAME, NAME_DELIMITER, TEMP_LOCAL_PREFIX } from './Const';
 import { EMPTY_STRING } from './ValueUtil';
@@ -45,6 +52,7 @@ import { ArkBaseModel } from '../model/ArkBaseModel';
 import { ArkAssignStmt } from '../base/Stmt';
 import { ClosureFieldRef } from '../base/Ref';
 import { SdkUtils } from './SdkUtils';
+import { TypeInference } from './TypeInference';
 
 export class ModelUtils {
     public static implicitArkUIBuilderMethods: Set<ArkMethod> = new Set();
@@ -208,6 +216,44 @@ export class ModelUtils {
         return null;
     }
 
+    public static findSymbolInFileWithName(symbolName: string, arkClass: ArkClass, onlyType: boolean = false): ArkExport | null {
+        // find symbol from enum value
+        if (arkClass.getCategory() === ClassCategory.ENUM) {
+            const field = arkClass.getStaticFieldWithName(symbolName);
+            if (field) {
+                return new Local(symbolName, TypeInference.getEnumValueType(field) ?? field.getType());
+            }
+        }
+        // look up symbol from inner to outer
+        let currNamespace: ArkNamespace | null | undefined = arkClass.getDeclaringArkNamespace();
+        let result: ArkExport | null | undefined;
+        while (currNamespace) {
+            result = currNamespace.getClassWithName(symbolName) ??
+                currNamespace.getDefaultClass()?.getDefaultArkMethod()?.getBody()?.getAliasTypeByName(symbolName) ??
+                currNamespace.getDefaultClass()?.getDefaultArkMethod()?.getBody()?.getLocals()?.get(symbolName);
+            if (!result && !onlyType) {
+                result = (currNamespace.getName() === symbolName ? currNamespace : null) ??
+                    currNamespace.getNamespaceWithName(symbolName) ??
+                    currNamespace.getDefaultClass().getMethodWithName(symbolName);
+            }
+            if (result) {
+                return result;
+            }
+            currNamespace = currNamespace.getDeclaringArkNamespace();
+        }
+        const file = arkClass.getDeclaringArkFile();
+        result =
+            file.getClassWithName(symbolName) ??
+            file.getDefaultClass().getDefaultArkMethod()?.getBody()?.getAliasTypeByName(symbolName) ??
+            file.getDefaultClass()?.getDefaultArkMethod()?.getBody()?.getLocals().get(symbolName);
+        if (!result && !onlyType) {
+            result = file.getNamespaceWithName(symbolName) ??
+                file.getDefaultClass().getMethodWithName(symbolName);
+
+        }
+        return result || null;
+    }
+
     public static getNamespaceInImportInfoWithName(namespaceName: string, arkFile: ArkFile): ArkNamespace | null {
         let arkExport = this.getArkExportInImportInfoWithName(namespaceName, arkFile);
         if (arkExport instanceof ArkNamespace) {
@@ -228,6 +274,14 @@ export class ModelUtils {
             }
         }
         return this.getStaticMethodInFileWithName(methodName, thisClass.getDeclaringArkFile());
+    }
+
+    public static isLanguageOverloadSupport(language: Language): boolean {
+        if (language === Language.CXX) {
+            return true;
+        } else {
+            return false;
+        }
     }
 
     public static getStaticMethodInFileWithName(methodName: string, arkFile: ArkFile): ArkMethod | null {
@@ -412,8 +466,8 @@ export class ModelUtils {
                     .getClassWithName(className.substring(outerStart + 1, outerEnd))
                     ?.getMethodWithName(className.substring(outerEnd + 1));
             } else {
-                const cls = arkMethod.getDeclaringArkClass();
-                invokeMethod = cls.getDefaultArkMethod() ?? cls.getDeclaringArkFile().getDefaultClass()?.getDefaultArkMethod();
+                const symbol = this.findSymbolInFileWithName(name, arkMethod.getDeclaringArkClass(), true);
+                return symbol instanceof Local ? symbol : null;
             }
         }
         if (invokeMethod) {

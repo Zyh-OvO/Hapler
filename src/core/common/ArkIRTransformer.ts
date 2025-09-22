@@ -110,7 +110,10 @@ export class ArkIRTransformer {
         let index = 0;
         for (const methodParameter of this.declaringMethod.getParameters()) {
             const parameterRef = new ArkParameterRef(index, methodParameter.getType());
-            stmts.push(new ArkAssignStmt(this.arkValueTransformer.addNewLocal(methodParameter.getName(), parameterRef.getType()), parameterRef));
+            const stmt = new ArkAssignStmt(this.arkValueTransformer.addNewLocal(methodParameter.getName(), parameterRef.getType()), parameterRef);
+            const paramPosition = this.declaringMethod.getBodyBuilder()?.getParamsPositions().get(methodParameter.getName()) ?? FullPosition.DEFAULT;
+            stmt.setOperandOriginalPositions([paramPosition, paramPosition]);
+            stmts.push(stmt);
             index++;
         }
 
@@ -863,6 +866,13 @@ export class ArkIRTransformer {
 
     public generateAssignStmtForValue(value: Value, valueOriginalPositions: FullPosition[]): ValueAndStmts {
         const leftOp = this.arkValueTransformer.generateTempLocal(value.getType());
+        if (valueOriginalPositions.length === 0 ) {
+            return {
+                value: leftOp,
+                valueOriginalPositions: [],
+                stmts: []
+            };
+        }
         const leftOpPosition = valueOriginalPositions[0];
         const assignStmt = new ArkAssignStmt(leftOp, value);
         assignStmt.setOperandOriginalPositions([leftOpPosition, ...valueOriginalPositions]);
