@@ -182,7 +182,7 @@ export class ArkMethodBuilder extends AbstractArkMethodBuilder {
                 para.setType(UnknownType.getInstance());
             } else if (arg instanceof MirContext && arg.symbol === MirContextSymbol.RestArgs) {
                 para.setName(arg.name);
-                para.setDotDotDotToken(true);
+                para.setRestFlag(true);
                 para.setType(new ArrayType(AnyType.getInstance(), 1));
             } else {
                 DebugAsserts.assert(false, "Unsupported arg type");
