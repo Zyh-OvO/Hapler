@@ -16,26 +16,19 @@
 import { SceneConfig } from '../../src/Config';
 import { ScenePrinter } from '../../src/save/PrinterBuilder';
 import { Scene } from '../../src/Scene';
-import path from 'path';
-import fs from 'fs';
-// import { scene2tree } from '../../evaluation/scene2tree_2';
-// import { scene2tree } from '../../evaluation/scene2tree';
 
-let config: SceneConfig = new SceneConfig();
+// build config
+const configPath = 'tests/resources/hapler/ArkTest.json';
+const sceneConfig: SceneConfig = new SceneConfig();
+sceneConfig.buildFromJson(configPath);
 
-// app_Clock_Demo
-// config.buildFromProjectDir("/home/abc2ArkIR/testset/ArkTSClock/entry/src/main/ets");
+// build scene
+const scene = new Scene();
+scene.buildSceneFromProjectDir(sceneConfig);
 
-// app_Music_Demo
-// config.buildFromProjectDir("/home/abc2ArkIR/testset/ArkTSDistributedMusicPlayer/entry/src/main/ets");
-
-config.buildFromProjectDir("/Users/zengyuhui/DevEcoStudioProjects/abc2arkir/entry/src/main/ets/case");
-
-let scene = new Scene();
-scene.buildSceneFromProjectDir(config);
 scene.inferTypes();
 
-let outputDir = 'output/abc2arkir';
+let outputDir = 'out/arktest';
 
 let printer = new ScenePrinter(scene, `${outputDir}/arkdot`, { noMethodBody: false, pureTs: true });
 // printer.dumpToTs();

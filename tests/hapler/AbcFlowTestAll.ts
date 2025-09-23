@@ -19,13 +19,27 @@ const logPath = 'out/log/Hapler.log';
 Logger.configure(logPath, LOG_LEVEL.ERROR, LOG_LEVEL.ERROR);
 const logger = Logger.getLogger(LOG_MODULE_TYPE.HAPLER, 'AbcFlowTestAll');
 
+// 获取hapbench的数据泄漏标签
+const hapBenchLabelPath = 'tests/resources/hapflow/HapBenchLabel.json';
+let hapBenchLabels: any;
+try {
+    const labelData = fs.readFileSync(hapBenchLabelPath, 'utf8');
+    hapBenchLabels = JSON.parse(labelData);
+} catch (error) {
+    console.error(`无法读取或解析 ${hapBenchLabelPath}: ${error}`);
+    process.exit(1);
+}
+
 // 源目录
-const sourceRoot = 'tests/hapler/input/HapBench-json-new';
+const sourceRoot = 'tests/hapler/input/HapBench-Jsons-New';
 
 // 获取所有类别目录
 const categoryDirs = fs.readdirSync(sourceRoot, { withFileTypes: true })
     .filter(dirent => dirent.isDirectory())
     .map(dirent => dirent.name);
+
+// 初始化TP, FP, TN, FN计数器
+let TP = 0, FP = 0, TN = 0, FN = 0;
 
 // 遍历类别目录和应用目录
 for (const category of categoryDirs) {
@@ -49,22 +63,19 @@ for (const category of categoryDirs) {
 
         // 确保codeDir、recodePath和literalPath存在
         if (!fs.existsSync(codeDir)) {
-            console.log(`codeDir ${codeDir}: 目录不存在`);
+            console.error(`codeDir ${codeDir}: 目录不存在`);
             continue;
         }
         if (!fs.existsSync(recodePath)) {
-            console.log(`recodePath ${recodePath}: 文件不存在`);
+            console.error(`recodePath ${recodePath}: 文件不存在`);
             continue;
         }
         if (!fs.existsSync(literalPath)) {
-            console.log(`literalPath ${literalPath}: 文件不存在`);
+            console.error(`literalPath ${literalPath}: 文件不存在`);
             continue;
         }
 
         try {
-            // 记录开始时间
-            const startTime = performance.now();
-
             // 构建 ABC 项目
             let abcProj: AbcProj;
             try {
@@ -91,18 +102,18 @@ for (const category of categoryDirs) {
                 continue;
             }
 
-            // 构建 ArkIR 和 Scene
+            // 构建Scene
             let scene: Scene;
             try {
                 let arkBuilder = new ArkBuilder(mirProj);
                 scene = arkBuilder.build();
             } catch (error: any) {
-                console.error(`构建 ArkIR 和 Scene 失败 (${appDir}): ${error.message}`);
-                logger.error(`构建 ArkIR 和 Scene 失败 (${appDir}): ${error.stack}`);
+                console.error(`构建 Scene 失败 (${appDir}): ${error.message}`);
+                logger.error(`构建 Scene 失败 (${appDir}): ${error.stack}`);
                 continue;
             }
 
-            // 配置场景
+            // 配置SDK
             try {
                 let defaultConfigFile = "config/arkanalyzer.json"
                 let defaultConfig = JSON.parse(fs.readFileSync(defaultConfigFile, 'utf8'));
@@ -110,8 +121,8 @@ for (const category of categoryDirs) {
                 sceneConfig.buildFromJson("tests/resources/hapler/HaplerTest.json")
                 scene.buildBasicInfo(sceneConfig);
             } catch (error: any) {
-                console.error(`配置场景失败 (${appDir}) ${error.message}`);
-                logger.error(`配置场景失败 (${appDir}) ${error.stack}`);
+                console.error(`配置SDK失败 (${appDir}) ${error.message}`);
+                logger.error(`配置SDK失败 (${appDir}) ${error.stack}`);
                 continue;
             }
 
@@ -155,10 +166,18 @@ for (const category of categoryDirs) {
                 const solver = new TaintAnalysisSolver(problem, scene, pta);
                 solver.solve();
                 const o = problem.getOutcome();
-                logger.info(`====== 污点分析完成：${appDir}`);
+                if (hapBenchLabels[category] && hapBenchLabels[category][appName]) {
+                    const expectedLeakage = hapBenchLabels[category][appName]["leakage"];
+                    hapBenchLabels[category][appName]["detected"] = o.length;
+                    if (o.length > 0 && expectedLeakage) TP++;
+                    else if (o.length > 0 && !expectedLeakage) FP++;
+                    else if (o.length === 0 && expectedLeakage) FN++;
+                    else if (o.length === 0 && !expectedLeakage) TN++;
+                } else {
+                    console.error(`未找到 ${category}/${appName} 的预期泄漏标签`);
+                }
             } catch (error: any) {
-                console.error(`污点分析失败 (${appDir}): ${error.message}`);
-                logger.error(`污点分析失败 (${appDir}): ${error.stack}`);
+                console.error(`污点分析失败 (${appDir}): ${error}`);
                 continue;
             }
 
@@ -166,9 +185,32 @@ for (const category of categoryDirs) {
             console.log(`完成处理 ${appDir}`);
         } catch (error: any) {
             // 捕获未预期的错误（理论上不会触发，因为每个阶段都有单独的 try...catch）
-            console.error(`处理 ${appDir} 时发生未预期错误：${error.message}`);
-            logger.error(`处理 ${appDir} 时发生未预期错误：${error.stack}`);
-            console.log(`继续处理下一个 JSON 文件`);
+            console.error(`处理 ${appDir} 时发生未预期错误：${error}`);
+            continue;
         }
     }
+}
+
+// 计算precision和recall
+const precision = TP + FP === 0 ? 0 : parseFloat((TP / (TP + FP)).toFixed(4));
+const recall = TP + FN === 0 ? 0 : parseFloat((TP / (TP + FN)).toFixed(4));
+hapBenchLabels["Summary"] = {
+    "TP": TP,
+    "FP": FP,
+    "TN": TN,
+    "FN": FN,
+    "Precision": precision,
+    "Recall": recall
+}
+
+// 保存包含检测结果的标签文件
+const outputLabelPath = 'out/AbcFlow/HapBenchDetected.json';
+try {
+    // 如果目录不存在，则创建目录
+    const outputDir = path.dirname(outputLabelPath);
+    fs.mkdirSync(outputDir, { recursive: true });
+    fs.writeFileSync(outputLabelPath, JSON.stringify(hapBenchLabels), 'utf8');
+    console.log(`检测结果已保存到 ${outputLabelPath}`);
+} catch (error) {
+    console.error(`无法保存检测结果到 ${outputLabelPath}: ${error}`);
 }

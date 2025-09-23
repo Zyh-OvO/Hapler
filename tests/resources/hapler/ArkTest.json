@@ -1,0 +1,11 @@
+{
+  "targetProjectName": "ArkTest",
+  "targetProjectDirectory": "/home/ArkDroidBench/Anonymous/AnonymousMethod7",
+  "sdks": [
+    {
+      "name": "ohosSdk",
+      "path": "/home/ohsdk/default/openharmony/ets",
+      "moduleName": ""
+    }
+  ]
+}

@@ -16,21 +16,21 @@ import { PointerAnalysis } from '../../src/callgraph/pointerAnalysis/PointerAnal
 import { TaintAnalysisChecker } from '../../src/hapflow/TaintAnalysis';
 import { TaintAnalysisSolver } from '../../src/hapflow/TaintAnalysisSolver';
 
-const logPath = 'out/log/Hapler.log';
+const logPath = 'out/log/AbcFlowTestOne.log';
 Logger.configure(logPath, LOG_LEVEL.INFO, LOG_LEVEL.INFO);
 const logger = Logger.getLogger(LOG_MODULE_TYPE.HAPLER, 'AbcFlowTestOne');
 
-const outputDir = 'out/Alias/After';
-
-// 记录开始时间
-const startTime = performance.now();
+const category = 'GeneralArkTS';
+const projName = 'VirtualDispatch1';
+const outputDir = `out/${category}/${projName}`;
+const jsonDir = `tests/hapler/input/HapBench-Jsons-New/${category}/${projName}`;
 
 // build abcProj
 let abcBuilder: AbcBuilder = new AbcBuilder();
 let abcProj: AbcProj = abcBuilder.build(
-    "tests/hapler/input/HapBench-json-new/Alias/After/codes",
-    "tests/hapler/input/HapBench-json-new/Alias/After/After_detail_records.json",
-    "tests/hapler/input/HapBench-json-new/Alias/After/After_detail_literal.json"
+    `${jsonDir}/codes`,
+    `${jsonDir}/${projName}_detail_records.json`,
+    `${jsonDir}/${projName}_detail_literal.json`
 );
 
 // build abcDot
@@ -92,11 +92,14 @@ tsPrinter.dumpToTs();
 // tsPrinter.dumpToIR();
 // tsPrinter.dumpToJson();
 
+debugger;
+
+// taint analysis
 const creater = new DummyMainCreater(scene);
 creater.createDummyMain();
 let entry = creater.getDummyMain();
 
-let ptaConfig = PointerAnalysisConfig.create(1, "./out");
+let ptaConfig = PointerAnalysisConfig.create(1, "./out", true, true, true);
 let pta: PointerAnalysis | undefined = PointerAnalysis.pointerAnalysisForWholeProject(scene, ptaConfig);
 // let pta = undefined
 
@@ -106,5 +109,5 @@ problem.addSourcesFromJson("tests/resources/hapflow/source_gpt4.jsonl");
 const solver = new TaintAnalysisSolver(problem, scene, pta);
 solver.solve();
 const o = problem.getOutcome()
-logger.info('====== Taint Analysis Done');
-debugger
+console.log('====== Taint Analysis Done ======');
+debugger;
