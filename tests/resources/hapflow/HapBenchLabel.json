@@ -1,0 +1,214 @@
+{
+    "Alias": {
+        "After": {
+            "leakage": 1
+        },
+        "Before": {
+            "leakage": 1
+        },
+        "InstanceAlias": {
+            "leakage": 1
+        },
+        "Inter": {
+            "leakage": 0
+        },
+        "Merge": {
+            "leakage": 1
+        },
+        "ParamAlias": {
+            "leakage": 1
+        }
+    },
+    "Anonymous": {
+        "AnonymousClass1": {
+            "leakage": 1
+        },
+        "AnonymousClass2": {
+            "leakage": 1
+        },
+        "AnonymousMethod1": {
+            "leakage": 1
+        },
+        "AnonymousMethod2": {
+            "leakage": 1
+        },
+        "AnonymousMethod3": {
+            "leakage": 1
+        },
+        "AnonymousMethod4": {
+            "leakage": 0
+        },
+        "AnonymousMethod5": {
+            "leakage": 0
+        },
+        "AnonymousMethod6": {
+            "leakage": 1
+        },
+        "AnonymousMethod7": {
+            "leakage": 1
+        },
+        "AnonymousMethod8": {
+            "leakage": 1
+        }
+    },
+    "ArrayLike": {
+        "ArrayAccess": {
+            "leakage": 1
+        },
+        "ArrayCopy": {
+            "leakage": 1
+        },
+        "ArrayIndexNoLeak": {
+            "leakage": 0
+        },
+        "Map": {
+            "leakage": 1
+        },
+        "MultidimentionalArray": {
+            "leakage": 1
+        }
+    },
+    "FieldAndObjectSensitivity": {
+        "FieldSensitivity1": {
+            "leakage": 0
+        },
+        "FieldSensitivity2": {
+            "leakage": 0
+        },
+        "FieldSensitivity3": {
+            "leakage": 1
+        },
+        "FieldSensitivity4": {
+            "leakage": 0
+        },
+        "InheritedObjects": {
+            "leakage": 1
+        },
+        "ObjectSensitivity1": {
+            "leakage": 0
+        }
+    },
+    "GeneralArkTS": {
+        "Clone1": {
+            "leakage": 1
+        },
+        "Clone2": {
+            "leakage": 1
+        },
+        "Closure1": {
+            "leakage": 1
+        },
+        "Closure2": {
+            "leakage": 1
+        },
+        "Condition": {
+            "leakage": 1
+        },
+        "Exception1": {
+            "leakage": 1
+        },
+        "Exception2": {
+            "leakage": 1
+        },
+        "Exception3": {
+            "leakage": 1
+        },
+        "Exception4": {
+            "leakage": 1
+        },
+        "LocalFunction": {
+            "leakage": 1
+        },
+        "Loop1": {
+            "leakage": 1
+        },
+        "MultiFields": {
+            "leakage": 1
+        },
+        "Param1": {
+            "leakage": 1
+        },
+        "Param2": {
+            "leakage": 0
+        },
+        "PrivateDataLeak": {
+            "leakage": 1
+        },
+        "PublicAPILeak1": {
+            "leakage": 1
+        },
+        "StaticFieldInit": {
+            "leakage": 1
+        },
+        "StringPatternMatching": {
+            "leakage": 1
+        },
+        "UnreachableMethod": {
+            "leakage": 0
+        },
+        "VirtualDispatch1": {
+            "leakage": 1
+        },
+        "VirtualDispatch2": {
+            "leakage": 0
+        },
+        "VirtualDispatch3": {
+            "leakage": 0
+        }
+    },
+    "HarmonySpecific": {
+        "CallbackInSource": {
+            "leakage": 1
+        },
+        "DirectLeak": {
+            "leakage": 1
+        },
+        "DirectLeak-want": {
+            "leakage": 1
+        },
+        "FileReadWrite": {
+            "leakage": 1
+        },
+        "NoLeak": {
+            "leakage": 0
+        }
+    },
+    "Lifecycle": {
+        "ActivityLifecycle1": {
+            "leakage": 1
+        },
+        "ActivityLifecycle2": {
+            "leakage": 1
+        },
+        "ActivityLifecycle3": {
+            "leakage": 1
+        },
+        "ActivityLifecycle4": {
+            "leakage": 1
+        },
+        "BackupExtensionAbility": {
+            "leakage": 1
+        },
+        "Button1": {
+            "leakage": 1
+        },
+        "Button2": {
+            "leakage": 1
+        },
+        "Button3": {
+            "leakage": 1
+        },
+        "ComponentLifecycle1": {
+            "leakage": 1
+        },
+        "ComponentLifecycle2": {
+            "leakage": 1
+        },
+        "ComponentLifecycle3": {
+            "leakage": 1
+        },
+        "EventOrdering": {
+            "leakage": 1
+        }
+    }
+}

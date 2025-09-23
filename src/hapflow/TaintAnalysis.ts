@@ -235,8 +235,8 @@ export class TaintAnalysisChecker extends DataflowProblem<TaintFact> {
                     const expr = srcStmt.getInvokeExpr() as ArkInstanceInvokeExpr
                     const base = expr.getBase();
                     const baseType = base.getType();
-                    if (baseType.toString().includes('@internal/lib.es2015.collection.d.ts: Map') && expr.getMethodSignature().getMethodSubSignature().getMethodName() == 'set' && ValueEqual(expr.getArgs()[1], dataValue)
-                      || baseType.toString().includes('@internal/lib.es2015.collection.d.ts: Set') && expr.getMethodSignature().getMethodSubSignature().getMethodName() == 'add' && ValueEqual(expr.getArgs()[0], dataValue)
+                    if (baseType.toString().includes('@built-in/lib.es2015.collection.d.ts: Map') && expr.getMethodSignature().getMethodSubSignature().getMethodName() == 'set' && ValueEqual(expr.getArgs()[1], dataValue)
+                      || baseType.toString().includes('@built-in/lib.es2015.collection.d.ts: Set') && expr.getMethodSignature().getMethodSubSignature().getMethodName() == 'add' && ValueEqual(expr.getArgs()[0], dataValue)
                       || baseType instanceof ArrayType &&  expr.getMethodSignature().getMethodSubSignature().getMethodName() == 'push' && ValueEqual(expr.getArgs()[0], dataValue)
                     ) {
                         const taint = new TaintFact(base);
