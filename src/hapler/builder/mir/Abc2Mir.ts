@@ -1525,6 +1525,9 @@ export class Abc2Mir {
                     break;
                 }
                 // ----------------return end----------------
+                case AbcOp.INVALID: {
+                    break;
+                }
                 default: {
                     Asserts.todo(`unimplement ${inst}`);
                 }
