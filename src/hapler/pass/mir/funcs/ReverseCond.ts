@@ -1,10 +1,9 @@
-import { VisitMirFunc } from "../../../common/mir/VisitMirFunc";
-import { MirCond, MirUni } from "../../../model/mir/Mir";
+import { MirUni } from "../../../model/mir/Mir";
 import { MirFunc } from "../../../model/mir/MirFunc";
 import { MirUniOp } from "../../../model/mir/MirOp";
 import { DebugAsserts } from "../../../utils/DebugAsserts";
 import { MirFuncPass, MirFuncPassCtx } from "../FuncPass";
-
+import { MirCondSet } from "./FindAllConds";
 
 export class ReverseCond implements MirFuncPass {
     get name(): string {
@@ -12,16 +11,13 @@ export class ReverseCond implements MirFuncPass {
     }
 
     run(t: MirFunc, ctx: MirFuncPassCtx): void {
-        let conds: MirCond[] = [];
-
-        for (let block of t.blocks) {
-            let lastStmt = block.last();
-            if (lastStmt instanceof MirCond) {
-                conds.push(lastStmt);
-            }
+        let condSet = ctx.args.get(MirCondSet);
+        if (!condSet) {
+            DebugAsserts.assert(false, `must have mircond set ctx parameter`);
+            return;
         }
 
-        for (let mirCond of conds) {
+        for (let mirCond of condSet.mirConds) {
             let reverseCond = new MirUni(MirUniOp.Not, mirCond.cond());
             mirCond.replaceUse(0, reverseCond);
             let trueLabel = mirCond.trueLabel();
@@ -32,6 +28,5 @@ export class ReverseCond implements MirFuncPass {
             DebugAsserts.assert(block !== undefined, "mirCond block is undefined");
             block?.nexts.reverse();
         }
-
     }
 }

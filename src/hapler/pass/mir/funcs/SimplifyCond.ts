@@ -1,7 +1,9 @@
-import { MirBin, MirCond, MirMeta, MirNum, MirStmt, MirUni } from "../../../model/mir/Mir";
+import { MirBin, MirMeta, MirNum, MirStmt, MirUni } from "../../../model/mir/Mir";
 import { MirFunc } from "../../../model/mir/MirFunc";
 import { MirBinOp, MirUniOp } from "../../../model/mir/MirOp";
+import { DebugAsserts } from "../../../utils/DebugAsserts";
 import { MirFuncPass, MirFuncPassCtx } from "../FuncPass";
+import { MirCondSet } from "./FindAllConds";
 
 export class SimplifyCond implements MirFuncPass {
     get name(): string {
@@ -9,16 +11,13 @@ export class SimplifyCond implements MirFuncPass {
     }
 
     run(t: MirFunc, ctx: MirFuncPassCtx): void {
-        let mirConds: MirCond[] = [];
-
-        for (let block of t.blocks) {
-            let lastStmt = block.last();
-            if (lastStmt instanceof MirCond) {
-                mirConds.push(lastStmt);
-            }
+        let condSet = ctx.args.get(MirCondSet);
+        if (!condSet) {
+            DebugAsserts.assert(false, `must have mircond set ctx parameter`);
+            return;
         }
 
-        for (let mirCond of mirConds) {
+        for (let mirCond of condSet.mirConds) {
             let cond = mirCond.cond();
             let simplified = this.simplifyStmt(cond);
 
@@ -155,6 +154,7 @@ export class SimplifyCond implements MirFuncPass {
                 if (this.isTruthy(left)) return right;
                 if (this.isFalsy(left)) return new MirUni(MirUniOp.Not, right);
             }
+            if (left === right) return MirMeta.TRUE; // x == x => true            
         }
 
         if (op === MirBinOp.NotEq) {
@@ -169,6 +169,7 @@ export class SimplifyCond implements MirFuncPass {
                 if (this.isTruthy(left)) return new MirUni(MirUniOp.Not, right);
                 if (this.isFalsy(left)) return right;
             }
+            if (left === right) return MirMeta.FALSE; // x != x => false
         }
 
         // If no simplification rule applied, return the original statement object

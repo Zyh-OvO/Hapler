@@ -26,6 +26,8 @@ import { ModuleBuilder } from './ModuleBuilder';
 import { SuperReturnThis } from '../../pass/mir/funcs/SuperReturnThis';
 import { ClassStatic } from '../../pass/mir/funcs/ClassStatic';
 import Logger, { LOG_MODULE_TYPE } from '../../../utils/logger';
+import { FindAllConds } from '../../pass/mir/funcs/FindAllConds';
+import { RemoveFakeCond } from '../../pass/mir/funcs/RemoveFakeCond';
 
 const logger = Logger.getLogger(LOG_MODULE_TYPE.HAPLER, 'MirBuilder');
 
@@ -60,8 +62,10 @@ export class MirBuilder {
             ClassDefine,
             ClassPasses,
             ClassStatic,
+            FindAllConds,
             ReverseCond,
             SimplifyCond,
+            RemoveFakeCond,
             BlockNaming,
             LocalNaming,
             RemoveEmptyBlocks,
