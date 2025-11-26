@@ -119,8 +119,9 @@ export class ArkFileBuilder {
         let entry = this.mirModule.entry;
         entry.name = DEFAULT_ARK_METHOD_NAME;
         let methodBuilder = new ArkMethodBuilder(this, entry, false);
+        // create default class
+        this.getDefaultClass().setDefaultArkMethod(methodBuilder.method());
         let arkMethod = methodBuilder.build();
-        this.getDefaultClass().setDefaultArkMethod(arkMethod);
         this.buildImportInfo();
         this.buildExportInfo();
         return this.arkFile;

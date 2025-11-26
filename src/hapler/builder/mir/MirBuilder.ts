@@ -10,7 +10,7 @@ import { CheckRegExist } from '../../pass/mir/funcs/CheckRegExist';
 import { ClassDefine } from '../../pass/mir/funcs/ClassDefine';
 import { ClassPasses } from '../../pass/mir/funcs/ClassPasses';
 import { FindAllInstincts } from '../../pass/mir/funcs/FindAllInstincts';
-import { IteratorMatching } from '../../pass/mir/funcs/IteratorMatching';
+import { ProcessCreateIterResult } from '../../pass/mir/funcs/ProcessCreateIterResult';
 import { LocalNaming } from '../../pass/mir/funcs/LocalNaming';
 import { MergeMirBlocks } from '../../pass/mir/funcs/MergeMirBlocks';
 import { ObjectOperation } from '../../pass/mir/funcs/ObjectOperation';
@@ -28,6 +28,12 @@ import { ClassStatic } from '../../pass/mir/funcs/ClassStatic';
 import Logger, { LOG_MODULE_TYPE } from '../../../utils/logger';
 import { FindAllConds } from '../../pass/mir/funcs/FindAllConds';
 import { RemoveFakeCond } from '../../pass/mir/funcs/RemoveFakeCond';
+import { ProcessForIn } from '../../pass/mir/funcs/ProcessForIn';
+import { ProcessForOf } from '../../pass/mir/funcs/ProcessForOf';
+import { DeadBlocks } from '../../pass/mir/funcs/DeadBlocks';
+import { Mir2Text } from '../../pass/mir/funcs/Mir2Text';
+import { Mir2Dot } from '../../pass/mir/funcs/Mir2Dot';
+import { EnvNaming } from '../../pass/mir/funcs/EnvNaming';
 
 const logger = Logger.getLogger(LOG_MODULE_TYPE.HAPLER, 'MirBuilder');
 
@@ -40,11 +46,17 @@ export class MirBuilder {
 
     build(): MirProj {
         let proj = new MirProj();
+        // disable import warns
+        if (false) {
+            [Mir2Dot, Mir2Text];
+        }
         let mgr = new MirFuncPassMgr([
             // // run reg pass
             // // reach def, mirreg -> phi -> copy
             // Mir2Text,
+            // Mir2Dot,
             ReachDef,
+            // Mir2Text,
             // Mir2Text,
             // PhiElimination,
             PhiEliminationOneCopy,
@@ -52,19 +64,26 @@ export class MirBuilder {
             RemoveGlobalThis,
             RemoveContext,
             FindAllInstincts,
-            SuperReturnThis,
-            BoolElimination,
-            ArraySpread,
-            ObjectOperation,
-            AsyncMatching,
-            IteratorMatching,
-            // Mir2Text,
+            // Mir2Dot,
             ClassDefine,
             ClassPasses,
             ClassStatic,
+            SuperReturnThis,
+            BoolElimination,
+            ArraySpread,
+            // Mir2Dot,
+            ObjectOperation,
+            // Mir2Dot,
+            AsyncMatching,
+            ProcessForIn,
+            ProcessForOf,
+            ProcessCreateIterResult,
+            DeadBlocks,
+            // Mir2Text,
             FindAllConds,
             ReverseCond,
             SimplifyCond,
+            EnvNaming,
             RemoveFakeCond,
             BlockNaming,
             LocalNaming,
@@ -75,7 +94,7 @@ export class MirBuilder {
         ]);
         // throw exception on build error
         const breakOnThrow = true;
-        for (let [key, ] of this.abcProj.modules) {
+        for (let [key,] of this.abcProj.modules) {
             try {
                 let module = this.buildModule(key, mgr);
                 if (module) {
@@ -95,7 +114,7 @@ export class MirBuilder {
     buildTest(moduleName: string, mgr: MirFuncPassMgr): MirProj {
         let proj = new MirProj();
 
-        for (let [key, ] of this.abcProj.modules) {
+        for (let [key,] of this.abcProj.modules) {
             if (key === moduleName) {
                 proj.addModule(this.buildModule(key, mgr)!);
             }

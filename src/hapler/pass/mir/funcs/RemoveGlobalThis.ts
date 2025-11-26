@@ -1,9 +1,23 @@
-import { MirGet, MirLexVar, MirMeta, MirStr, MirVar } from '../../../model/mir/Mir';
+import { MirCall, MirGet, MirMeta, MirStr, MirVar } from '../../../model/mir/Mir';
 import { MirFunc } from "../../../model/mir/MirFunc";
-import { MirContextSymbol } from "../../../model/mir/MirOp";
 import { DebugAsserts } from "../../../utils/DebugAsserts";
 import { MirFuncPass, MirFuncPassCtx } from "../FuncPass";
 
+/*
+ * This pass remove globalThis instincts which take it as global variable directly.
+ *
+ * For example:
+ * before remove:
+ * globalThis['storageKey'] = 2;
+ * a = globalThis['storageKey'];
+ * After remove:
+ * storageKey = 2;
+ * a = storageKey;
+ *
+ * Only do for key which is string literal, and keep the globalThis stmt for key which is a value from param, return value and so on.
+ * a = 'abc'
+ * globalThis[a] = 2;
+ */
 export class RemoveGlobalThis implements MirFuncPass {
     get name(): string {
         return "delete GlobalThis";
@@ -14,16 +28,21 @@ export class RemoveGlobalThis implements MirFuncPass {
             for (let stmt of block.stmts()) {
                 if (stmt instanceof MirGet) {
                     if (stmt.obj() === MirMeta.GLOBAL) {
+                        // TODO: 需要增加对模块级的Global变量的新增或修改的操作
                         let key = stmt.key();
                         if (key instanceof MirStr) {
+                            // The key is string literal
                             let keyVar = new MirVar(key.value);
                             stmt.replaceUsers(keyVar);
                             stmt.block!.remove(stmt);
                             // stmt.block!.replaceStmt(stmt, keyVar);
-                        } else if (key instanceof MirLexVar || key instanceof MirVar) {
+                        } else if (key instanceof MirCall || key instanceof MirVar || key instanceof MirGet) {
+                            // The key is the return value of a function call, which is MirCall
+                            // The key is the param which is MirVar, also the param may be stored with LexVar and then get with MirLexVar
+                            // The key is like this.a, which is MirGet
                             continue;
                         } else {
-                            DebugAsserts.assert(false, "key must be MirStr, MirLexVar or MirVar");
+                            DebugAsserts.assert(false, "RemoveGlobalThis need to handle new kind of key");
                         }
                     }
                 }

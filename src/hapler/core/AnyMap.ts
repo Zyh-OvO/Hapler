@@ -2,8 +2,13 @@ export type AnyKey<T> = { new(): T };
 
 export class AnyMap<T extends Object> {
     private map_: Map<AnyKey<T>, T>;
+
     constructor() {
         this.map_ = new Map();
+    }
+
+    has<V extends T>(key: AnyKey<V>): boolean {
+        return this.map_.has(key);
     }
 
     get<V extends T>(key: AnyKey<V>): V | undefined {

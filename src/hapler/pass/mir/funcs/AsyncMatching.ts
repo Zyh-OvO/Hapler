@@ -1,19 +1,20 @@
-import { MirAwait, MirInstinct, MirStmt, MirThrow } from "../../../model/mir/Mir";
-import { MirBlock } from "../../../model/mir/MirBlock";
-import { MirFunc, MirTrap } from "../../../model/mir/MirFunc";
-import { MirInstinctOp } from "../../../model/mir/MirOp";
-import { DebugAsserts } from "../../../utils/DebugAsserts";
-import { MirFuncPass, MirFuncPassCtx } from "../FuncPass";
-import { InstinctSet } from "./FindAllInstincts";
+import { MirAwait, MirInstinct, MirStmt, MirThrow } from '../../../model/mir/Mir';
+import { MirBlock } from '../../../model/mir/MirBlock';
+import { MirFunc, MirTrap } from '../../../model/mir/MirFunc';
+import { MirInstinctOp } from '../../../model/mir/MirOp';
+import { DebugAsserts } from '../../../utils/DebugAsserts';
+import { MirFuncPass, MirFuncPassCtx } from '../FuncPass';
+import { InstinctSet } from './FindAllInstincts';
 import Logger, { LOG_MODULE_TYPE } from '../../../../utils/logger';
 
 const logger = Logger.getLogger(LOG_MODULE_TYPE.HAPLER, 'AsyncMatching');
+
 export class AsyncMatching implements MirFuncPass {
     get name(): string {
-        return "match async-await pattern";
+        return 'match async-await pattern';
     }
 
-    run(t: MirFunc, ctx: MirFuncPassCtx): void {
+    run(func: MirFunc, ctx: MirFuncPassCtx): void {
         let instincts = ctx.args.get(InstinctSet);
         if (!instincts) {
             DebugAsserts.assert(false, `must have instincts ctx parameter`);
@@ -32,48 +33,46 @@ export class AsyncMatching implements MirFuncPass {
             return;
         }
 
-        logger.info(`AsyncMatching: remove trap`);
+        logger.debug(`AsyncMatching: remove trap`);
         // remove the trap corresponding to the catch containing only the basic block in which AsyncFunctionReject is located
         for (const reject of rejects) {
             let block = reject.block!;
             DebugAsserts.assert(block !== undefined, `AsyncFunctionReject must have a block`);
             let asyncTrap: MirTrap | undefined;
-            for (const trap of t.traps) {
+            for (const trap of func.traps) {
                 if (trap.catches.length === 1 && trap.catches[0] === block) {
                     DebugAsserts.assert(asyncTrap === undefined, `AsyncFunctionReject should only have one trap`);
                     asyncTrap = trap;
                 }
             }
             DebugAsserts.assert(asyncTrap !== undefined, `AsyncFunctionReject must have a trap`);
-            t.traps.splice(t.traps.indexOf(asyncTrap!), 1);
+            func.traps.splice(func.traps.indexOf(asyncTrap!), 1);
         }
 
-        logger.info(`AsyncMatching: remove AsyncFunctionReject's block`);
+        logger.debug(`AsyncMatching: remove AsyncFunctionReject's block`);
         // remove the block in which AsyncFunctionReject is located
         for (const reject of rejects) {
             let block = reject.block!;
             DebugAsserts.assert(block !== undefined, `AsyncFunctionReject must have a block`);
-            this.removeBlock(t, block);
+            this.removeBlock(func, block);
         }
 
-        logger.info(`AsyncMatching: remove the successor block of AwaitExpression containing throw`);
+        logger.debug(`AsyncMatching: remove the successor block of AwaitExpression containing throw`);
         // remove the successor block of AwaitExpression containing throw
         for (const awaitStmt of awaits) {
             let block = awaitStmt.block!;
             DebugAsserts.assert(block !== undefined, `AwaitExpression must have a block`);
-            let throwBlock: MirBlock | undefined;
-            for (const next of block.nexts) {
-                let stmts = Array.from(next.stmts());
-                if (stmts.length === 1 && stmts[0] instanceof MirThrow) {
-                    DebugAsserts.assert(throwBlock === undefined, `AwaitExpression should only have one throw block`);
-                    throwBlock = next;
-                }
-            }
-            DebugAsserts.assert(throwBlock !== undefined, `AwaitExpression must have a throw block`);
-            this.removeBlock(t, throwBlock!);
+            DebugAsserts.assert(block.nexts.length === 2, `must be branch`);
+            let next = block.nexts[1];
+            let stmts = Array.from(next.stmts());
+            DebugAsserts.assert(stmts[stmts.length - 1] instanceof MirThrow, `AwaitExpression must have a throw block`);
+            let mirthrow = stmts[stmts.length - 1] as MirThrow;
+            let awaitErr = mirthrow.error();
+            DebugAsserts.assert(awaitErr instanceof MirInstinct && awaitErr.name === MirInstinctOp.GeneratorResume, `await throw must be generator resume`);
+            this.removeBlock(func, next);
         }
 
-        logger.info(`AsyncMatching: remove GeneratorSuspend, GetResumeMode`);
+        logger.debug(`AsyncMatching: remove GeneratorSuspend, GetResumeMode`);
         // remove GeneratorSuspend, GetResumeMode
         let items = [...generatorSuspends, ...getResumeModes];
         for (const item of items) {
@@ -82,7 +81,7 @@ export class AsyncMatching implements MirFuncPass {
             this.backTrackRemove(item);
         }
 
-        logger.info(`AsyncMatching: replace AsyncFunctionResolve`);
+        logger.debug(`AsyncMatching: replace AsyncFunctionResolve`);
         // replace AsyncFunctionResolve with its second argument and remove AsyncFunctionResolve
         for (const resolve of resolves) {
             resolve.replaceUsers(resolve.args()[1]);
@@ -91,7 +90,7 @@ export class AsyncMatching implements MirFuncPass {
             block.remove(resolve);
         }
 
-        logger.info(`AsyncMatching: replace AwaitExpression`);
+        logger.debug(`AsyncMatching: replace AwaitExpression`);
         // replace AwaitExpression with its second argument and remove AwaitExpression
         for (const awaitStmt of awaits) {
             let mirAwait = new MirAwait(awaitStmt.args()[1]);
@@ -102,7 +101,7 @@ export class AsyncMatching implements MirFuncPass {
             awaitStmt.remove();
         }
 
-        logger.info(`AsyncMatching: replace GeneratorResume`);
+        logger.debug(`AsyncMatching: replace GeneratorResume`);
         // replace GeneratorResume with MirAwait and remove GeneratorResume
         for (const resume of generatorResumes) {
             let corrAwait = resume.prev as MirStmt;
@@ -111,7 +110,7 @@ export class AsyncMatching implements MirFuncPass {
             this.backTrackRemove(resume);
         }
 
-        logger.info(`AsyncMatching: remove AsyncFunctionEnter`);
+        logger.debug(`AsyncMatching: remove AsyncFunctionEnter`);
         // remove AsyncFunctionEnter
         for (const asyncEnter of asyncEnters) {
             let block = asyncEnter.block!;
@@ -123,15 +122,15 @@ export class AsyncMatching implements MirFuncPass {
     private removeBlock(t: MirFunc, block: MirBlock) {
         // remove the block from the predecessors and successors
         for (const prev of block.prevs) {
-            prev.nexts = prev.nexts.filter((v) => v !== block);
+            prev.nexts = prev.nexts.filter(v => v !== block);
         }
         for (const next of block.nexts) {
-            next.prevs = next.prevs.filter((v) => v !== block);
+            next.prevs = next.prevs.filter(v => v !== block);
         }
         // remove the block from the traps
         for (const trap of t.traps) {
-            trap.tries = trap.tries.filter((v) => v !== block);
-            trap.catches = trap.catches.filter((v) => v !== block);
+            trap.tries = trap.tries.filter(v => v !== block);
+            trap.catches = trap.catches.filter(v => v !== block);
         }
         // clear the block's nexts and prevs
         block.nexts = [];

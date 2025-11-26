@@ -52,7 +52,7 @@ export class CodeParser {
     }
 
     parseFunction(obj: any) {
-        logger.info(obj['name']);
+        logger.debug(obj['name']);
         // console.log(obj["name"])
         let func = new AbcFunc(obj['name'], obj['sign'], obj['id'], obj['params_num'], obj['regs_num']);
         let entry = func.block('entry');
@@ -60,7 +60,7 @@ export class CodeParser {
         for (let [index, inst] of obj['instructions'].entries()) {
             let label: string = inst['label'];
             if (label) {
-                logger.info(label);
+                logger.debug(label);
                 // console.log(label)
                 block = func.block(label);
             }
@@ -70,7 +70,7 @@ export class CodeParser {
                 !obj['instructions'][index + 1]['label'] &&
                 (abcInst.hasFlag(AbcFlags.JUMP) || abcInst.hasFlag(AbcFlags.COND) || abcInst.hasFlag(AbcFlags.RETURN) || abcInst.hasFlag(AbcFlags.THROWING))) {
                 const newBlockLabel = `label_${index}`;
-                logger.info(`label_${index}`);
+                logger.debug(`label_${index}`);
                 // console.log(`label_${index}`)
                 block = func.block(newBlockLabel);
             }
@@ -119,7 +119,7 @@ export class CodeParser {
             obj['regs'],
             obj['ids'],
             obj['flag'],
-            obj['toString']);
+            obj['instStr']);
         // console.log(inst);
         return inst;
     }
@@ -131,7 +131,7 @@ export class CodeParser {
     }
 
     parseRecord(obj: any) {
-        logger.info(obj['name']);
+        logger.debug(obj['name']);
         if (!obj['name'].startsWith('_') && !obj['name'].startsWith('@')) {
             let module_ = new AbcModule(obj['id'], obj['name'], obj['params_num'], obj['conflict'], obj['body_presence']);
             module_.setModuleRecordIdx(obj['field_list']['moduleRecordIdx']);

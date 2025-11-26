@@ -57,18 +57,18 @@ export class ReachDef implements MirFuncPass {
                     }
                     regInDefMap = newRegInDefMap;
                     if (regInDefMap.size == 0) {
-                        logger.info(`reg ${reg.id()} no use`);
+                        logger.debug(`reg ${reg.id()} no use`);
                         blockReg.block.detach(reg);
                     } else if (regInDefMap.size == 1) {
                         let [valStmt, _] = Array.from(regInDefMap.values())[0];
                         valStmt = valStmt as MirStmt;
-                        logger.info(`reg ${reg.id()} replace to value ${valStmt.id()}`);
+                        logger.debug(`reg ${reg.id()} replace to value ${valStmt.id()}`);
                         reg.replaceUsers(valStmt);
                         reg2stmt.set(reg, valStmt);
                         blockReg.block.remove(reg);
                     } else {
                         if (reg.hasNoUser()) {
-                            logger.info(`reg ${reg.id()} no use, but may dom other reg`);
+                            logger.debug(`reg ${reg.id()} no use, but may dom other reg`);
                             // blockReg.block.remove(reg);
                             // continue;
                         }
@@ -80,7 +80,7 @@ export class ReachDef implements MirFuncPass {
                             defs2phi.set(keyUnion, phiNode);
                         }
 
-                        logger.info(`reg ${reg.id()} replace to phi ${phiNode.id()}`);
+                        logger.debug(`reg ${reg.id()} replace to phi ${phiNode.id()}`);
                         reg.replaceUsers(phiNode);
                         blockReg.block.remove(reg);
                         phiSet.addPhi(phiNode);

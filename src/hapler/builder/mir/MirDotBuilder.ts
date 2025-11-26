@@ -39,7 +39,8 @@ export class MirDotBuilder {
             dot += funcDot;
             dot += '\n}';
 
-            let filePath = path.join(saveDir, `${v.name}.dot`);
+            // the filename on Windows couldn't include <, >, *, :, ", /, \, |, ?, abc currently only could has the first 3 symbols
+            let filePath = path.join(saveDir, `${v.name.replace(/[<>*]/g, '_')}.dot`);
             // 确保目录存在
             fs.mkdirSync(saveDir, { recursive: true });
             fs.writeFileSync(filePath, dot);

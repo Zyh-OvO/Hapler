@@ -28,12 +28,12 @@ export class VisitMirFunc {
         if (this.visitedStmts.has(stmt)) {
             return;
         }
-        
+
+        this.visitedStmts.add(stmt);
         for (const usedStmt of stmt.uses()) {
             this.visitRecursive(usedStmt);
         }
 
-        this.visitedStmts.add(stmt);
         this.onvisit(stmt);
     }
 }

@@ -1,10 +1,26 @@
-import { AbstractInvokeExpr, ArkInstanceInvokeExpr, ArkPtrInvokeExpr } from "../../../core/base/Expr";
-import { Local } from "../../../core/base/Local";
-import { ArkInstanceFieldRef, ArkParameterRef, ArkStaticFieldRef, ArkThisRef, ClosureFieldRef, GlobalRef } from "../../../core/base/Ref";
-import { ArkAssignStmt, ArkInvokeStmt, ArkReturnStmt, ArkReturnVoidStmt, Stmt } from "../../../core/base/Stmt";
-import { Trap } from "../../../core/base/Trap";
-import { AnyType, ArrayType, ClassType, ClosureType, FunctionType, LexicalEnvType, Type, UnknownType } from "../../../core/base/Type";
-import { Value } from "../../../core/base/Value";
+import { AbstractInvokeExpr, ArkInstanceInvokeExpr, ArkPtrInvokeExpr } from '../../../core/base/Expr';
+import { Local } from '../../../core/base/Local';
+import {
+    ArkInstanceFieldRef,
+    ArkParameterRef,
+    ArkStaticFieldRef,
+    ArkThisRef,
+    ClosureFieldRef,
+    GlobalRef
+} from '../../../core/base/Ref';
+import { ArkAssignStmt, ArkInvokeStmt, ArkReturnStmt, ArkReturnVoidStmt, Stmt } from '../../../core/base/Stmt';
+import { Trap } from '../../../core/base/Trap';
+import {
+    AnyType,
+    ArrayType,
+    ClassType,
+    ClosureType,
+    FunctionType,
+    LexicalEnvType,
+    Type,
+    UnknownType
+} from '../../../core/base/Type';
+import { Value } from '../../../core/base/Value';
 import {
     ANONYMOUS_METHOD_PREFIX,
     INSTANCE_INIT_METHOD_NAME,
@@ -12,28 +28,34 @@ import {
     NAME_DELIMITER,
     STATIC_INIT_METHOD_NAME,
 } from '../../../core/common/Const';
-import { BasicBlock } from "../../../core/graph/BasicBlock";
-import { Cfg } from "../../../core/graph/Cfg";
-import { ModifierType } from "../../../core/model/ArkBaseModel";
-import { ArkBody } from "../../../core/model/ArkBody";
-import { ArkMethod } from "../../../core/model/ArkMethod";
-import { FieldSignature, MethodSignature, methodSignatureCompare, MethodSubSignature } from "../../../core/model/ArkSignature";
-import { MethodParameter } from "../../../core/model/builder/ArkMethodBuilder";
-import { ClassNames } from "../../model/mir/Consts";
-import { MirContext, MirDefClass, MirDefFunc, MirLexVar, MirVar } from "../../model/mir/Mir";
-import { MirBlock } from "../../model/mir/MirBlock";
-import { MirMethodType } from "../../model/mir/MirClass";
-import { MirFunc } from "../../model/mir/MirFunc";
-import { MirContextSymbol } from "../../model/mir/MirOp";
-import { Asserts } from "../../utils/Asserts";
-import { DebugAsserts } from "../../utils/DebugAsserts";
-import { ArkBlockBuilder } from "./ArkBlockBuilder";
-import { AbstractArkClassBuilder, ArkClassBuilder, ArkObjClassBuilder } from "./ArkClassBuilder";
-import { ArkFileBuilder } from "./ArkFileBuilder";
-import { ArkStmtBuilder } from "./ArkStmtBuilder";
+import { BasicBlock } from '../../../core/graph/BasicBlock';
+import { Cfg } from '../../../core/graph/Cfg';
+import { ModifierType } from '../../../core/model/ArkBaseModel';
+import { ArkBody } from '../../../core/model/ArkBody';
+import { ArkMethod } from '../../../core/model/ArkMethod';
+import {
+    FieldSignature,
+    MethodSignature,
+    methodSignatureCompare,
+    MethodSubSignature
+} from '../../../core/model/ArkSignature';
+import { MethodParameter } from '../../../core/model/builder/ArkMethodBuilder';
+import { ClassNames } from '../../model/mir/Consts';
+import { MirContext, MirDefClass, MirDefFunc, MirImportVar, MirLexVar, MirVar } from '../../model/mir/Mir';
+import { MirBlock } from '../../model/mir/MirBlock';
+import { MirMethodType } from '../../model/mir/MirClass';
+import { MirFunc } from '../../model/mir/MirFunc';
+import { MirContextSymbol } from '../../model/mir/MirOp';
+import { Asserts } from '../../utils/Asserts';
+import { DebugAsserts } from '../../utils/DebugAsserts';
+import { ArkBlockBuilder } from './ArkBlockBuilder';
+import { AbstractArkClassBuilder, ArkClassBuilder, ArkObjClassBuilder } from './ArkClassBuilder';
+import { ArkFileBuilder } from './ArkFileBuilder';
+import { ArkStmtBuilder } from './ArkStmtBuilder';
 import { ABC_STATIC_INIT_NAME } from '../../common/Const';
+import { CONSTRUCTOR_NAME } from '../../../core/common/TSConst';
 
-type MirLocalType = MirVar | MirLexVar | MirContext;
+type MirLocalType = MirVar | MirContext;
 
 export abstract class AbstractArkMethodBuilder {
     arkFileBuilder: ArkFileBuilder;
@@ -63,7 +85,7 @@ export abstract class AbstractArkMethodBuilder {
                 methodName,
                 methodParas,
                 UnknownType.getInstance(),
-                isStatic))
+                isStatic)),
         );
         // set method modifiers
         if (isStatic) {
@@ -91,19 +113,13 @@ export abstract class AbstractArkMethodBuilder {
         if (!arkMethod) {
             const builder = new ArkMethodBuilder(this.arkFileBuilder, mirDefFunc.mirFunc, false, undefined, this.arkClassBuilder);
             arkMethod = builder.build();
-
-            const targetClass = this.arkClassBuilder
-                ? this.arkClassBuilder.arkClass
-                : this.arkFileBuilder.getDefaultClass();
-
-            targetClass.addMethod(arkMethod);
         }
         return arkMethod;
     }
 
     setValueLocal(value: Value, local: Local) {
         if (this.value2Local.has(value)) {
-            Asserts.unreachable("Value has been set local");
+            Asserts.unreachable('Value has been set local');
         }
         this.value2Local.set(value, local);
     }
@@ -163,6 +179,9 @@ export class ArkMethodBuilder extends AbstractArkMethodBuilder {
         if (mirMethodType === MirMethodType.Setter) {
             methodName = `Set-${methodName}`;
         }
+        if (mirMethodType === MirMethodType.Ctor) {
+            methodName = CONSTRUCTOR_NAME;
+        }
         if (methodName === ABC_STATIC_INIT_NAME) {
             methodName = STATIC_INIT_METHOD_NAME;
         }
@@ -185,7 +204,7 @@ export class ArkMethodBuilder extends AbstractArkMethodBuilder {
                 para.setRestFlag(true);
                 para.setType(new ArrayType(AnyType.getInstance(), 1));
             } else {
-                DebugAsserts.assert(false, "Unsupported arg type");
+                DebugAsserts.assert(false, 'Unsupported arg type');
             }
             methodParas.push(para);
         }
@@ -200,76 +219,36 @@ export class ArkMethodBuilder extends AbstractArkMethodBuilder {
 
         const newLocal = new Local(mirVar.name);
 
-        if (mirVar instanceof MirLexVar && this.mirFunc_.globals.has(mirVar)) {
+        if ((mirVar instanceof MirLexVar || mirVar instanceof MirImportVar) && this.mirFunc_.globals.has(mirVar)) {
             this.usedGlobals.set(mirVar.name, new GlobalRef(mirVar.name));
         }
 
         this.addLocal(newLocal);
         this.mirVar2Local.set(mirVar, newLocal);
         return newLocal;
-
     }
 
     getOrInitCtx(ctxName: MirContextSymbol): MirContext {
         return this.mirFunc_.getOrInitCtx(ctxName);
     }
 
+    // incomplete method
+    method(): ArkMethod {
+        return this.arkMethod;
+    }
+
     build(): ArkMethod {
+        // build classes
         for (const cls of this.mirFunc_.classes) {
             this.buildClass(cls);
         }
 
+        // build sub func
         for (const subFunc of this.mirFunc_.subFuncs) {
             this.buildSubFunc(subFunc);
         }
-
-        for (let [index, block] of this.mirFunc_.blocks.entries()) {
-            let arkBlockBuilder = new ArkBlockBuilder(this, block);
-            let arkBlock = arkBlockBuilder.build();
-            arkBlock.setId(index);
-            if (index === 0) {
-                let startingStmt: Stmt | undefined;
-
-                // helper function 
-                const addAssignment = (lhs: Local, rhs: Value): void => {
-                    const stmt = new ArkAssignStmt(lhs, rhs);
-                    lhs.setDeclaringStmt(stmt);
-                    arkBlock.addStmt(stmt);
-                    stmt.setCfg(this.arkMethod.getBody()?.getCfg()!);
-                    startingStmt ??= stmt;
-                };
-
-                // add AssignStmt for function's arguments from index 3
-                this.mirFunc_.args.slice(3).forEach((arg, index) => {
-                    const local = this.getOrInit(arg as MirLocalType);
-                    let paramType: Type = UnknownType.getInstance();
-
-                    if (arg instanceof MirContext && arg.symbol === MirContextSymbol.RestArgs) {
-                        paramType = new ArrayType(AnyType.getInstance(), 1);
-                        local.setType(paramType);
-                    }
-
-                    addAssignment(local, new ArkParameterRef(index, paramType));
-                });
-
-                // add AssignStmt for function's this context
-                const thisType = new ClassType(this.getClassSignature());
-                const thisLocal = this.getOrInit(this.getOrInitCtx(MirContextSymbol.This));
-                thisLocal.setType(thisType);
-                const thisRhs = new ArkThisRef(thisType);
-                addAssignment(thisLocal, thisRhs);
-
-                this.arkMethod.getBody()?.getCfg().setStartingStmt(startingStmt!);
-            }
-            this.mirBlock2ArkBlock.set(block, arkBlock);
-            this.arkMethod.getBody()?.getCfg().addBlock(arkBlock);
-        }
-
-        this.buildCfg();
-        this.buildTraps();
-        this.buildDefUseStmt();
+        this.buildBody();
         this.buildClosure();
-
         // set local variables
         for (const [name, local] of this.locals) {
             this.arkMethod.getBody()?.addLocal(name, local);
@@ -280,7 +259,48 @@ export class ArkMethodBuilder extends AbstractArkMethodBuilder {
             this.arkMethod.getBody()?.setUsedGlobals(this.usedGlobals);
         }
 
+        this.submit();
+
         return this.arkMethod;
+    }
+
+    private buildBody(): void {
+        for (let [index, block] of this.mirFunc_.blocks.entries()) {
+            let arkBlockBuilder = new ArkBlockBuilder(this, block);
+            if (index === 0) {
+                let startingStmt: Stmt | undefined;
+
+                // add AssignStmt for function's arguments from index 3
+                this.mirFunc_.args.slice(3).forEach((arg, index) => {
+                    const local = this.getOrInit(arg as MirLocalType);
+                    let paramType: Type = UnknownType.getInstance();
+                    if (arg instanceof MirContext && arg.symbol === MirContextSymbol.RestArgs) {
+                        paramType = new ArrayType(AnyType.getInstance(), 1);
+                        local.setType(paramType);
+                    }
+                    const tmp = arkBlockBuilder.assign(local, new ArkParameterRef(index, paramType));
+                    startingStmt ??= tmp;
+                });
+
+                // add AssignStmt for function's this context
+                const thisType = new ClassType(this.getClassSignature());
+                const thisLocal = this.getOrInit(this.getOrInitCtx(MirContextSymbol.This));
+                thisLocal.setType(thisType);
+                const thisRhs = new ArkThisRef(thisType);
+                const tmp = arkBlockBuilder.assign(thisLocal, thisRhs);
+                startingStmt ??= tmp;
+
+                this.arkMethod.getBody()?.getCfg().setStartingStmt(startingStmt!);
+            }
+            let arkBlock = arkBlockBuilder.build();
+            arkBlock.setId(index);
+            this.mirBlock2ArkBlock.set(block, arkBlock);
+            this.arkMethod.getBody()?.getCfg().addBlock(arkBlock);
+        }
+
+        this.buildCfg();
+        this.buildTraps();
+        this.buildDefUseStmt();
     }
 
     private buildClass(defClass: MirDefClass) {
@@ -299,12 +319,13 @@ export class ArkMethodBuilder extends AbstractArkMethodBuilder {
         if (!this.mirFunc_.isEntry) {
             arkMethod.setOuterMethod(this.arkMethod);
         }
+    }
 
+    public submit(): void {
         const targetClass = this.arkClassBuilder
             ? this.arkClassBuilder.arkClass
             : this.arkFileBuilder.getDefaultClass();
-
-        targetClass.addMethod(arkMethod);
+        targetClass.addMethod(this.arkMethod);
     }
 
     private buildClosure() {
@@ -351,7 +372,7 @@ export class ArkMethodBuilder extends AbstractArkMethodBuilder {
         }
 
         const nestedArkMethod = this.arkFileBuilder.mirFunc2ArkMethod.get(nested)!;
-        DebugAsserts.assert(nestedArkMethod !== undefined, "ArkMethod should be found for nested MirFunc");
+        DebugAsserts.assert(nestedArkMethod !== undefined, 'ArkMethod should be found for nested MirFunc');
         if (closureLocals.length > 0) {
             const lexEnv = new LexicalEnvType(nestedArkMethod.getSignature(), closureLocals);
             const lexEnvLocal = new Local(`${LEXICAL_ENV_NAME_PREFIX}${this.arkFileBuilder.getClosureCounter()}`, lexEnv);
@@ -372,7 +393,7 @@ export class ArkMethodBuilder extends AbstractArkMethodBuilder {
 
     private updateNestedMethodUsedInOuter(nested: MirFunc) {
         const nestedArkMethod = this.arkFileBuilder.mirFunc2ArkMethod.get(nested)!;
-        DebugAsserts.assert(nestedArkMethod !== undefined, "ArkMethod should be found for nested MirFunc");
+        DebugAsserts.assert(nestedArkMethod !== undefined, 'ArkMethod should be found for nested MirFunc');
 
         for (const local of this.locals.values()) {
             if (
@@ -390,7 +411,7 @@ export class ArkMethodBuilder extends AbstractArkMethodBuilder {
             const fieldSignature = new FieldSignature(
                 nestedMethodName,
                 nestedArkMethod.getDeclaringArkClass().getSignature(),
-                new FunctionType(nestedArkMethod.getSignature())
+                new FunctionType(nestedArkMethod.getSignature()),
             );
             nestedMethodGlobal.setRef(new ArkStaticFieldRef(fieldSignature));
         }
@@ -415,15 +436,15 @@ export class ArkMethodBuilder extends AbstractArkMethodBuilder {
             return;
         }
         const methodSignature = nestedMethod.getImplementationSignature()!;
-        DebugAsserts.assert(methodSignature !== null, "Method signature should not be null");
+        DebugAsserts.assert(methodSignature !== null, 'Method signature should not be null');
 
         const lexEnvType = lexEnvLocal.getType() as LexicalEnvType;
-        DebugAsserts.assert(lexEnvType instanceof LexicalEnvType, "LexicalEnvLocal should be of LexicalEnvType");
+        DebugAsserts.assert(lexEnvType instanceof LexicalEnvType, 'LexicalEnvLocal should be of LexicalEnvType');
 
         const fieldSignature = new FieldSignature(
             methodSignature.getMethodSubSignature().getMethodName(),
             methodSignature.getDeclaringClassSignature(),
-            new ClosureType(lexEnvType, methodSignature)
+            new ClosureType(lexEnvType, methodSignature),
         );
         globalRef.setRef(new ArkStaticFieldRef(fieldSignature));
         this.updateAbstractInvokeExprWithClosures(globalRef, this.arkMethod.getSignature(), nestedMethod.getSignature(), lexEnvLocal);
@@ -436,7 +457,7 @@ export class ArkMethodBuilder extends AbstractArkMethodBuilder {
         }
 
         const lexEnvType = lexEnvLocal.getType() as LexicalEnvType;
-        DebugAsserts.assert(lexEnvType instanceof LexicalEnvType, "LexicalEnvLocal should be of LexicalEnvType");
+        DebugAsserts.assert(lexEnvType instanceof LexicalEnvType, 'LexicalEnvLocal should be of LexicalEnvType');
 
         const nestedMethodSignature = nestedMethod.getImplementationSignature();
         if (nestedMethodSignature !== null) {
@@ -452,7 +473,7 @@ export class ArkMethodBuilder extends AbstractArkMethodBuilder {
         value: Local | GlobalRef,
         outerMethodSignature: MethodSignature,
         nestedMethodSignature: MethodSignature,
-        LexEnvLocal: Local
+        LexEnvLocal: Local,
     ): void {
         for (const usedStmt of value.getUsedStmts()) {
             if (usedStmt instanceof ArkInvokeStmt) {
@@ -533,7 +554,7 @@ export class ArkMethodBuilder extends AbstractArkMethodBuilder {
     }
 
     private updateNestedMethodWithClosures(nestedMethod: ArkMethod, lexEnvLocal: Local) {
-        DebugAsserts.assert(lexEnvLocal.getType() instanceof LexicalEnvType, "LexEnvLocal should be of LexicalEnvType");
+        DebugAsserts.assert(lexEnvLocal.getType() instanceof LexicalEnvType, 'LexEnvLocal should be of LexicalEnvType');
 
         const nestedMethodSig = nestedMethod.getSignature();
         nestedMethod.setImplementationSignature(this.createNewSignatureWithClosures(nestedMethodSig, lexEnvLocal));
@@ -554,16 +575,16 @@ export class ArkMethodBuilder extends AbstractArkMethodBuilder {
 
     private addClosureParamsAssignStmts(nestedMethod: ArkMethod, lexEnvLocal: Local) {
         const lexEnvType = lexEnvLocal.getType() as LexicalEnvType;
-        DebugAsserts.assert(lexEnvType instanceof LexicalEnvType, "LexEnvLocal should be of LexicalEnvType");
+        DebugAsserts.assert(lexEnvType instanceof LexicalEnvType, 'LexEnvLocal should be of LexicalEnvType');
 
         const oldParaRefs = nestedMethod.getParameterRefs()!;
-        DebugAsserts.assert(oldParaRefs !== null, "Parameter refs should not be null");
+        DebugAsserts.assert(oldParaRefs !== null, 'Parameter refs should not be null');
 
         const body = nestedMethod.getBody()!;
-        DebugAsserts.assert(body !== undefined, "Body should not be undefined");
+        DebugAsserts.assert(body !== undefined, 'Body should not be undefined');
 
         const startingBlock = body.getCfg().getStartingBlock()!;
-        DebugAsserts.assert(startingBlock !== undefined, "Starting block should not be undefined");
+        DebugAsserts.assert(startingBlock !== undefined, 'Starting block should not be undefined');
 
         oldParaRefs.forEach(paraRef => {
             paraRef.setIndex(paraRef.getIndex() + 1);
@@ -617,18 +638,18 @@ export class ArkMethodBuilder extends AbstractArkMethodBuilder {
     private buildTraps() {
         if (this.mirFunc_.traps.length > 0) {
             let traps = this.arkMethod.getBody()!.getTraps()!;
-            DebugAsserts.assert(traps !== undefined, "Traps should be initialized if there are traps in MirFunc");
+            DebugAsserts.assert(traps !== undefined, 'Traps should be initialized if there are traps in MirFunc');
             for (let mirTrap of this.mirFunc_.traps) {
                 let tryBlocks: BasicBlock[] = [];
                 for (let tryBlock of mirTrap.tries) {
                     let arkTryBlock = this.mirBlock2ArkBlock.get(tryBlock);
-                    DebugAsserts.assert(arkTryBlock !== undefined, "Ark block should be found for try block");
+                    DebugAsserts.assert(arkTryBlock !== undefined, 'Ark block should be found for try block');
                     tryBlocks.push(arkTryBlock!);
                 }
                 let catchBlocks: BasicBlock[] = [];
                 for (let catchBlock of mirTrap.catches) {
                     let arkCatchBlock = this.mirBlock2ArkBlock.get(catchBlock);
-                    DebugAsserts.assert(arkCatchBlock !== undefined, "Ark block should be found for catch block");
+                    DebugAsserts.assert(arkCatchBlock !== undefined, 'Ark block should be found for catch block');
                     catchBlocks.push(arkCatchBlock!);
                 }
                 let arkTrap = new Trap(tryBlocks, catchBlocks);
@@ -657,41 +678,48 @@ export class ArkInstInitMethodBuilder extends AbstractArkMethodBuilder {
         let blockBuilder = new ArkBlockBuilder(this);
         let stmtBuilder = new ArkStmtBuilder(blockBuilder);
 
-        let block = blockBuilder.build();
-        block.setId(0);
-
         // ThisAssignStmt
-        DebugAsserts.assert(this.arkClassBuilder !== undefined, "ArkClassBuilder should be defined for ArkInstInitMethodBuilder");
+        DebugAsserts.assert(this.arkClassBuilder !== undefined, 'ArkClassBuilder should be defined for ArkInstInitMethodBuilder');
         let classType = new ClassType(this.arkClassBuilder!.arkClass.getSignature());
-        let thisLocal = stmtBuilder.createLocal("this");
+        let thisLocal = stmtBuilder.createLocal('this');
         thisLocal.setType(classType);
         let thisRef = new ArkThisRef(classType);
         let thisAssignStmt = new ArkAssignStmt(thisLocal, thisRef);
+        this.arkMethod.getBody()?.addLocal('this', thisLocal);
         thisLocal.setDeclaringStmt(thisAssignStmt);
-        block.addStmt(thisAssignStmt);
+        blockBuilder.push(thisAssignStmt);
         const cfg = this.arkMethod.getBody()!.getCfg();
-        DebugAsserts.assert(cfg !== undefined, "CFG should not be undefined");
-        thisAssignStmt.setCfg(cfg);
+        DebugAsserts.assert(cfg !== undefined, 'CFG should not be undefined');
         cfg.setStartingStmt(thisAssignStmt);
 
         // fields initialization
-        DebugAsserts.assert(this.arkClassBuilder instanceof ArkObjClassBuilder, "ArkClassBuilder should be an instance of ArkObjClassBuilder for ArkInstInitMethodBuilder");
+        DebugAsserts.assert(this.arkClassBuilder instanceof ArkObjClassBuilder, 'ArkClassBuilder should be an instance of ArkObjClassBuilder for ArkInstInitMethodBuilder');
         let properties = (this.arkClassBuilder as ArkObjClassBuilder).mirObject.properties();
+
+        let keys: Map<string, Local> = new Map();
+        // init local
+        Array.from(properties.keys()).forEach((k, i) => {
+            let name: Local = new Local(k);
+            blockBuilder.assign(name, new ArkParameterRef(i, UnknownType.getInstance()));
+            keys.set(k, name);
+            this.arkMethod.getBody()?.addLocal(k, name);
+        });
+
         for (let fieldSig of this.arkClassBuilder!.arkClass.getFields().map(f => f.getSignature())) {
             let leftOp = new ArkInstanceFieldRef(thisLocal, fieldSig);
-            let stmt = new ArkAssignStmt(leftOp, stmtBuilder.expr(properties.get(fieldSig.getFieldName())!));
-            block.addStmt(stmt);
-            stmt.setCfg(cfg);
+            // let stmt = new ArkAssignStmt(leftOp, stmtBuilder.expr(properties.get(fieldSig.getFieldName())!));
+            let stmt = new ArkAssignStmt(leftOp, keys.get(fieldSig.getFieldName())!);
+            blockBuilder.push(stmt);
         }
 
         // return statement
         let retStmt = new ArkReturnVoidStmt();
-        block.addStmt(retStmt);
-        retStmt.setCfg(cfg);
+        blockBuilder.push(retStmt);
 
+        let block = blockBuilder.build();
+        block.setId(0);
         this.arkMethod.getBody()!.getCfg().addBlock(block);
         this.arkMethod.getBody()!.getCfg().setDeclaringMethod(this.arkMethod);
-
         this.buildDefUseStmt();
         return this.arkMethod;
     }
@@ -720,21 +748,28 @@ export class ArkACConstructorBuilder extends AbstractArkMethodBuilder {
         block.setId(0);
 
         // ThisAssignStmt
-        DebugAsserts.assert(this.arkClassBuilder !== undefined, "ArkClassBuilder should be defined for ArkACConstructorBuilder");
+        DebugAsserts.assert(this.arkClassBuilder !== undefined, 'ArkClassBuilder should be defined for ArkACConstructorBuilder');
         let classType = new ClassType(this.arkClassBuilder!.arkClass.getSignature());
-        let thisLocal = stmtBuilder.createLocal("this");
+        let thisLocal = stmtBuilder.createLocal('this');
         thisLocal.setType(classType);
         let thisRef = new ArkThisRef(classType);
         let thisStmt = new ArkAssignStmt(thisLocal, thisRef);
         thisLocal.setDeclaringStmt(thisStmt);
         block.addStmt(thisStmt);
         const cfg = this.arkMethod.getBody()!.getCfg();
-        DebugAsserts.assert(cfg !== undefined, "CFG should not be undefined");
+        DebugAsserts.assert(cfg !== undefined, 'CFG should not be undefined');
         thisStmt.setCfg(cfg);
         cfg.setStartingStmt(thisStmt);
 
         // invoker instInit method
-        let invokeExpr = new ArkInstanceInvokeExpr(thisLocal, new MethodSignature(this.arkClassBuilder!.arkClass.getSignature(), new MethodSubSignature(INSTANCE_INIT_METHOD_NAME, [], UnknownType.getInstance())), []);
+        let invokeExpr = new ArkInstanceInvokeExpr(
+            thisLocal,
+            new MethodSignature(
+                this.arkClassBuilder!.arkClass.getSignature(),
+                new MethodSubSignature(INSTANCE_INIT_METHOD_NAME, [], UnknownType.getInstance())
+            ),
+            []
+        );
         let invokeStmt = new ArkInvokeStmt(invokeExpr);
         block.addStmt(invokeStmt);
         invokeStmt.setCfg(cfg);

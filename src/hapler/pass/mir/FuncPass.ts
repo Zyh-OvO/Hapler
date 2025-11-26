@@ -34,7 +34,7 @@ export class MirFuncPassCtx {
             const [start_s, start_ns] = process.hrtime();
             pass.run(t, this);
             const [end_s, end_ns] = process.hrtime();
-            logger.info(`exit pass ${Ptype.name} cost ${end_s - start_s}.${end_ns - start_ns}`);
+            logger.debug(`exit pass ${Ptype.name} cost ${end_s - start_s}.${end_ns - start_ns}`);
         }
     }
 };

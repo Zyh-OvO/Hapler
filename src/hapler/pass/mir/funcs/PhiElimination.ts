@@ -1,5 +1,5 @@
 import { MirFunc } from "../../../model/mir/MirFunc";
-import { MirCopy, MirPhi, MirVar } from "../../../model/mir/Mir";
+import { MirBranch, MirCopy, MirPhi, MirVar } from '../../../model/mir/Mir';
 import { DebugAsserts } from "../../../utils/DebugAsserts";
 import { MirFuncArg, MirFuncPass, MirFuncPassCtx } from "../FuncPass";
 import Logger, { LOG_MODULE_TYPE } from '../../../../utils/logger';
@@ -30,7 +30,7 @@ export class PhiElimination implements MirFuncPass {
     }
 
     run(t: MirFunc, ctx: MirFuncPassCtx): void {
-        logger.info(`Function: ${t.name}`);
+        logger.debug(`Function: ${t.name}`);
         let pset = ctx.args.take(PhiSet);
         if (!pset) {
             DebugAsserts.assert(false, `must have phi set ctx parameter`);
@@ -61,7 +61,7 @@ export class PhiElimination implements MirFuncPass {
                     stmtBlock.insertAfter(stmt, copyStmt);
                 } else {
                     let endStmt = stmtBlock.last();
-                    if (endStmt && endStmt.isJmp) {
+                    if (endStmt && endStmt instanceof MirBranch) {
                         stmtBlock.insertBefore(endStmt, copyStmt);
                     } else {
                         stmtBlock.push(copyStmt);

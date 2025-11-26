@@ -13,10 +13,15 @@ export class AbcDotBuilder {
             dot += funcDot;
             dot += '\n}';
 
-            let filePath = path.join(saveDir, `${v.name}.dot`);
+            // the filename on Windows couldn't include <, >, *, :, ", /, \, |, ?, abc currently only could has the first 3 symbols
+            let filePath = path.join(saveDir, `${v.name.replace(/[<>*]/g, '_')}.dot`);
 
             fs.mkdirSync(saveDir, { recursive: true });
-            fs.writeFileSync(filePath, dot);
+            try {
+                fs.writeFileSync(filePath, dot);
+            } catch (e) {
+                console.log(e);
+            }
         }
     }
 
@@ -32,6 +37,9 @@ export class AbcDotBuilder {
 
         for (const trap of t.traps) {
             let tryBlock = trap.tries[0];
+            if (tryBlock === undefined) {
+                continue;
+            }
             DebugAsserts.assert(tryBlock !== undefined, `Trap must have at least one try block`);
             let catchBlock = trap.catches[0];
             DebugAsserts.assert(catchBlock !== undefined, `Trap must have at least one catch block`);

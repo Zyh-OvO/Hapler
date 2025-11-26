@@ -41,7 +41,6 @@ export class ClassDefine implements MirFuncPass {
 
                 let func = user.value();
                 if (func instanceof MirNum || func instanceof MirStr || func instanceof MirUni) {
-                    // TODO: 需要进行静态属性的声明和初始化caozuo
                     continue;
                 } else if (func instanceof MirDefFunc) {
                     c.mirClass.addStatMethod(func.mirFunc, MirMethodType.Function, name);
@@ -53,7 +52,10 @@ export class ClassDefine implements MirFuncPass {
                         func.delete();
                     }
                 } else {
-                    DebugAsserts.assert(false, "mirset's value must be a MirDefFunc/MirNum/MirStr/MinUni");
+                    // maybe object
+                    // ClassA.u4 = { key: "value" }
+                    // we will transform it later
+                    // DebugAsserts.assert(false, "mirset's value must be a MirDefFunc/MirNum/MirStr/MinUni");
                 }
             } else if (user instanceof MirDefFunc) {
                 let func = user;
@@ -63,7 +65,7 @@ export class ClassDefine implements MirFuncPass {
                     func.delete();
                 }
             } else {
-                logger.warn(`user ${user.format(new CacheFmt())}`);
+                logger.info(`unexpect user ${user.format(new CacheFmt())}`);
             }
         }
     }
@@ -109,20 +111,23 @@ export class ClassDefine implements MirFuncPass {
                         setter.delete();
                     }
                 } else if (user instanceof MirSet) {
-                    let target: MirGet = user.obj() as MirGet;
-                    DebugAsserts.assert(target === p, "mirSet target must be prototype");
-                    let key: MirStr = user.key() as MirStr;
-                    let func: MirDefFunc = user.value() as MirDefFunc;
-                    c.mirClass.addInstMethod(func.mirFunc, MirMethodType.Function, key.value);
-                    if (user.hasNoUser()) {
-                        user.delete();
-                    };
-                    if (func && func.block && func.hasNoUser()) {
-                        let idx = t.subFuncs.findIndex((f) => f === func.mirFunc);
-                        if (idx >= 0) {
-                            t.subFuncs.splice(idx, 1);
+                    DebugAsserts.assert(user.obj() === p, 'MirSet target must be prototype');
+                    if (user.key() instanceof MirStr) {
+                        let key: MirStr = user.key() as MirStr;
+                        if (user.value() instanceof MirDefFunc) {
+                            let func: MirDefFunc = user.value() as MirDefFunc;
+                            c.mirClass.addInstMethod(func.mirFunc, MirMethodType.Function, key.value);
+                            if (user.hasNoUser()) {
+                                user.delete();
+                            }
+                            if (func && func.block && func.hasNoUser()) {
+                                let idx = t.subFuncs.findIndex((f) => f === func.mirFunc);
+                                if (idx >= 0) {
+                                    t.subFuncs.splice(idx, 1);
+                                }
+                                func.delete();
+                            }
                         }
-                        func.delete();
                     }
                 }
             }

@@ -1,17 +1,19 @@
-import { Link } from "../../core/Link";
-import { Unit } from "../../core/Unit";
-import { contextSymbol2String, MirBinOp, MirContextSymbol, MirInstinctOp, MirUniOp } from "./MirOp";
-import { MirBlock } from "./MirBlock";
-import { MirClass } from "./MirClass";
-import { MirFunc } from "./MirFunc";
-import { DebugAsserts } from "../../utils/DebugAsserts";
+import { Link } from '../../core/Link';
+import { Unit } from '../../core/Unit';
+import { contextSymbol2String, MirBinOp, MirContextSymbol, MirInstinctOp, MirUniOp } from './MirOp';
+import { MirBlock } from './MirBlock';
+import { MirClass } from './MirClass';
+import { MirFunc } from './MirFunc';
+import { DebugAsserts } from '../../utils/DebugAsserts';
 import Logger, { LOG_MODULE_TYPE } from '../../../utils/logger';
 
 const logger = Logger.getLogger(LOG_MODULE_TYPE.HAPLER, 'MIR');
 
 const nodeId = function () {
     let count = 1;
-    return function () { return count++; }
+    return function () {
+        return count++;
+    };
 }();
 
 export abstract class MirStmt extends Unit<MirStmt> implements Link<MirStmt> {
@@ -19,14 +21,14 @@ export abstract class MirStmt extends Unit<MirStmt> implements Link<MirStmt> {
     prev: Link<MirStmt>;
     next: Link<MirStmt>;
     private block_?: MirBlock;
-    isJmp: boolean;
+
     constructor(uses: MirStmt[], isJmp = false) {
         super(uses);
         this.id_ = nodeId();
         this.prev = this;
         this.next = this;
-        this.isJmp = isJmp;
     }
+
     abstract format(fmt: MirFmt): string;
 
     useAt(index: number): MirStmt {
@@ -38,11 +40,11 @@ export abstract class MirStmt extends Unit<MirStmt> implements Link<MirStmt> {
     }
 
     useList(): MirStmt[] {
-        return Array.from(super.uses()).map((v) => v! as MirStmt);
+        return Array.from(super.uses()).map(v => v! as MirStmt);
     }
 
     userList(): MirStmt[] {
-        return Array.from(super.users()).map((v) => v!.user as MirStmt);
+        return Array.from(super.users()).map(v => v!.user as MirStmt);
     }
 
     id(): number {
@@ -71,12 +73,20 @@ export abstract class MirStmt extends Unit<MirStmt> implements Link<MirStmt> {
 
     set block(block: MirBlock | undefined) {
         this.block_ = block;
-        logger.info(`set block ${block ? block.label : "undefined"} for stmt ${this.id_}`);
+        logger.debug(`set block ${block ? block.label : 'undefined'} for stmt ${this.id_}`);
     }
 }
 
 export abstract class MirValue extends MirStmt {
+    toStr(): string {
+        return '';
+    }
+}
 
+export abstract class MirBranch extends MirStmt {
+    targets(): MirBlock[] {
+        return [];
+    }
 }
 
 export interface MirFmt {
@@ -89,16 +99,16 @@ export interface MirFmt {
 export class MirMeta extends MirValue {
     withDefs_ = false;
 
-    static UNDEFINED = new MirMeta("undefined");
-    static NULL = new MirMeta("null");
-    static GLOBAL = new MirMeta("globalThis");
-    static LEXENV = new MirMeta("LexEnv");
-    static HOLE = new MirMeta("hole");
-    static FALSE = new MirMeta("false");
-    static TRUE = new MirMeta("true");
-    static NAN = new MirMeta("NaN");
-    static INFINITY = new MirMeta("Infinity");
-    static SYMBOL = new MirMeta("Symbol");
+    static UNDEFINED = new MirMeta('undefined');
+    static NULL = new MirMeta('null');
+    static GLOBAL = new MirMeta('globalThis');
+    static LEXENV = new MirMeta('LexEnv');
+    static HOLE = new MirMeta('hole');
+    static FALSE = new MirMeta('false');
+    static TRUE = new MirMeta('true');
+    static NAN = new MirMeta('NaN');
+    static INFINITY = new MirMeta('Infinity');
+    static SYMBOL = new MirMeta('Symbol');
 
     private name_: string;
 
@@ -140,6 +150,7 @@ export class MirContext extends MirValue {
 export class MirRegex extends MirValue {
     private regex_: string;
     private modifier_: number;
+
     constructor(regex: string, modifier: number) {
         super([]);
         this.regex_ = regex;
@@ -161,7 +172,7 @@ export class MirRegex extends MirValue {
             4: 'm',
             8: 's',
             16: 'u',
-            32: 'y'
+            32: 'y',
         };
 
         let modifierString = '';
@@ -173,7 +184,7 @@ export class MirRegex extends MirValue {
             }
         }
 
-        return `/${this.regex_}/${modifierString}`;  // 返回字符串格式的正则表达式
+        return `/${this.regex_}/${modifierString}`; // 返回字符串格式的正则表达式
     }
 
     format(fmt: MirFmt): string {
@@ -183,6 +194,7 @@ export class MirRegex extends MirValue {
 
 export class MirStr extends MirValue {
     private value_: string;
+
     constructor(value: string) {
         super([]);
         this.value_ = value;
@@ -199,6 +211,7 @@ export class MirStr extends MirValue {
 
 export class MirNum extends MirValue {
     private value_: number;
+
     constructor(value: number) {
         super([]);
         this.value_ = value;
@@ -232,6 +245,7 @@ export class MirBigInt extends MirValue {
 
 export class MirReg extends MirValue {
     private index: number;
+
     constructor(index: number) {
         super([]);
         this.index = index;
@@ -240,10 +254,15 @@ export class MirReg extends MirValue {
     format(fmt: MirFmt): string {
         return `$r${this.index}`;
     }
+
+    value(): string {
+        return `$r${this.index}`;
+    }
 }
 
 export class MirVar extends MirValue {
     private name_: string;
+
     constructor(name: string) {
         super([]);
         this.name_ = name;
@@ -275,8 +294,26 @@ export class MirLexVar extends MirVar {
     }
 }
 
+export class MirImportVar extends MirVar {
+    private request_: string;
+
+    constructor(name: string, request: string) {
+        super(name);
+        this.request_ = request;
+    }
+
+    format(fmt: MirFmt): string {
+        return `$e$${this.name}`;
+    }
+
+    get request(): string {
+        return this.request_;
+    }
+}
+
 export class MirLabel extends MirValue {
     private value_: string;
+
     constructor(value: string) {
         super([]);
         this.value_ = value;
@@ -294,10 +331,10 @@ export class MirLabel extends MirValue {
 export class MirError extends MirValue {
     private name_: string;
 
-    static NOT_EXIST = new MirError("notExist");
-    static PATTERN_NON_COERCIBLE = new MirError("patternNonCoercible");
-    static DELETE_SUPER_PROPERTY = new MirError("deleteSuperProperty");
-    static CONST_ASSIGNMENT = new MirError("constAssignment");
+    static NOT_EXIST = new MirError('notExist');
+    static PATTERN_NON_COERCIBLE = new MirError('patternNonCoercible');
+    static DELETE_SUPER_PROPERTY = new MirError('deleteSuperProperty');
+    static CONST_ASSIGNMENT = new MirError('constAssignment');
 
     constructor(name: string) {
         super([]);
@@ -319,13 +356,14 @@ export class MirError extends MirValue {
 // special inst used by runtime
 export class MirInstinct extends MirStmt {
     private name_: MirInstinctOp;
+
     constructor(name: MirInstinctOp, args: MirStmt[]) {
         super(args);
         this.name_ = name;
     }
 
     format(fmt: MirFmt): string {
-        let args = "";
+        let args = '';
         for (let use of this.uses()) {
             args += `${fmt.format(use)}, `;
         }
@@ -333,7 +371,7 @@ export class MirInstinct extends MirStmt {
     }
 
     get name(): MirInstinctOp {
-        return this.name_
+        return this.name_;
     }
 
     args(): MirStmt[] {
@@ -341,8 +379,25 @@ export class MirInstinct extends MirStmt {
     }
 }
 
+export class MirCatch extends MirStmt {
+    private name_: string;
+
+    constructor(name_: string) {
+        super([]);
+        this.name_ = name_;
+    }
+
+    format(fmt: MirFmt): string {
+        return `catch ${this.name_}`;
+    }
+
+    name(): string {
+        return this.name_;
+    }
+}
+
 export class MirCopy extends MirStmt {
-    constructor(to: MirVar | MirLexVar, from: MirStmt) {
+    constructor(to: MirVar, from: MirStmt) {
         super([to, from]);
     }
 
@@ -351,7 +406,7 @@ export class MirCopy extends MirStmt {
     }
 
     to() {
-        return this.useAt(0) as MirVar | MirLexVar;
+        return this.useAt(0) as MirVar;
     }
 
     from() {
@@ -361,6 +416,7 @@ export class MirCopy extends MirStmt {
 
 export class MirUni extends MirStmt {
     private op_: MirUniOp;
+
     constructor(op: MirUniOp, rand: MirStmt) {
         super([rand]);
         this.op_ = op;
@@ -381,6 +437,7 @@ export class MirUni extends MirStmt {
 
 export class MirBin extends MirStmt {
     private op_: MirBinOp;
+
     constructor(op: MirBinOp, left: MirStmt, right: MirStmt) {
         super([left, right]);
         this.op_ = op;
@@ -403,9 +460,9 @@ export class MirBin extends MirStmt {
     }
 }
 
-export class MirRet extends MirStmt {
+export class MirRet extends MirBranch {
     constructor(value: MirStmt) {
-        super([value], true);
+        super([value]);
     }
 
     format(fmt: MirFmt): string {
@@ -417,9 +474,9 @@ export class MirRet extends MirStmt {
     }
 }
 
-export class MirGoto extends MirStmt {
+export class MirGoto extends MirBranch {
     constructor(target: MirLabel) {
-        super([target], true);
+        super([target]);
     }
 
     public target(): MirLabel {
@@ -431,13 +488,13 @@ export class MirGoto extends MirStmt {
     }
 }
 
-export class MirCond extends MirStmt {
+export class MirCond extends MirBranch {
     constructor(cond: MirStmt, trueLabel: MirLabel, falseLabel: MirLabel) {
-        super([cond, trueLabel, falseLabel], true);
+        super([cond, trueLabel, falseLabel]);
     }
 
     public cond(): MirStmt {
-        return this.useAt(0) as MirStmt
+        return this.useAt(0) as MirStmt;
     }
 
     public trueLabel(): MirLabel {
@@ -459,7 +516,7 @@ export class MirCall extends MirStmt {
     }
 
     format(fmt: MirFmt): string {
-        let args = "";
+        let args = '';
         for (let use of this.uses()) {
             args += `${fmt.format(use)}, `;
         }
@@ -540,6 +597,7 @@ export class MirSet extends MirStmt {
     constructor(obj: MirStmt, key: MirStmt, value: MirStmt, accessorThis?: MirStmt) {
         super(accessorThis ? [obj, key, value, accessorThis] : [obj, key, value]);
     }
+
     format(fmt: MirFmt): string {
         return `set ${fmt.format(this.obj())}.${fmt.format(this.key())} = ${fmt.format(this.value())}`;
     }
@@ -580,9 +638,11 @@ export class MirDefFunc extends MirStmt {
         this.mirFunc_ = mirFunc;
         this.affiliate = affiliate;
     }
+
     get mirFunc(): MirFunc {
         return this.mirFunc_;
     }
+
     format(fmt: MirFmt): string {
         return `func$${this.mirFunc.name}`;
     }
@@ -641,7 +701,7 @@ export class MirPhi extends MirStmt {
     }
 
     format(fmt: MirFmt): string {
-        let str = "phi ";
+        let str = 'phi ';
         for (let use of this.uses()) {
             str += `${fmt.format(use)}, `;
         }
@@ -651,7 +711,7 @@ export class MirPhi extends MirStmt {
     pairs(): [MirStmt, MirLabel][] {
         let pairs: [MirStmt, MirLabel][] = [];
         let useArr = Array.from(this.uses());
-        DebugAsserts.assert(useArr.length % 2 == 0, "phi use length must be even");
+        DebugAsserts.assert(useArr.length % 2 == 0, 'phi use length must be even');
         for (let i = 0; i < useArr.length; i += 2) {
             let value = useArr[i];
             let label = useArr[i + 1] as MirLabel;
@@ -668,7 +728,7 @@ export class MirObject extends MirStmt {
     }
 
     format(fmt: MirFmt): string {
-        let str = "object{ ";
+        let str = 'object{ ';
         let conuter = 0;
         for (let use of this.uses()) {
             if (conuter % 2 == 0) {
@@ -678,13 +738,13 @@ export class MirObject extends MirStmt {
             }
             conuter++;
         }
-        return str + "}";
+        return str + '}';
     }
 
     properties(): Map<string, MirStmt> {
         let props = new Map<string, MirStmt>();
         let conuter = 0;
-        let key = "";
+        let key = '';
         for (let use of this.uses()) {
             if (conuter % 2 == 0) {
                 key = (use as MirStr).value;
@@ -711,7 +771,7 @@ export class MirNew extends MirStmt {
     }
 
     format(fmt: MirFmt): string {
-        let str = "new ";
+        let str = 'new ';
         let conuter = 0;
         for (let use of this.uses()) {
             if (conuter == 0) {
@@ -721,7 +781,7 @@ export class MirNew extends MirStmt {
             }
             conuter++;
         }
-        return str + ")";
+        return str + ')';
     }
 
     defClass(): MirStmt {
@@ -739,11 +799,11 @@ export class MirArray extends MirStmt {
     }
 
     format(fmt: MirFmt): string {
-        let str = "array[ ";
+        let str = 'array[ ';
         for (let use of this.uses()) {
             str += `${fmt.format(use)}, `;
         }
-        return str + "]";
+        return str + ']';
     }
 
     items(): MirStmt[] {
@@ -751,9 +811,9 @@ export class MirArray extends MirStmt {
     }
 }
 
-export class MirThrow extends MirStmt {
+export class MirThrow extends MirBranch {
     constructor(error: MirStmt) {
-        super([error], true);
+        super([error]);
     }
 
     format(fmt: MirFmt): string {
@@ -765,9 +825,9 @@ export class MirThrow extends MirStmt {
     }
 }
 
-export class MirAwait extends MirStmt {
+export class MirAwait extends MirBranch {
     constructor(promise: MirStmt) {
-        super([promise], false);
+        super([promise]);
     }
 
     format(fmt: MirFmt): string {

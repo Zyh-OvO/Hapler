@@ -1,13 +1,16 @@
 import { ClassNames } from "./Consts";
 import { MirFunc } from "./MirFunc";
+import { DebugAsserts } from '../../utils/DebugAsserts';
 
 export enum MirMethodType {
     Getter,
     Setter,
+    Ctor,
     Function
 }
 
 export class MirClass {
+    rawName: string;
     name: string;
     ctor: MirFunc;
 
@@ -17,9 +20,10 @@ export class MirClass {
     statFields: MirField[];
 
     constructor(ctor: MirFunc, instMethods: MirMethod[], statMethods: MirMethod[]) {
+        this.rawName = ctor.name;
         this.name = ctor.name;
         this.ctor = ctor;
-        ctor.name = ctor.name + "." + ClassNames.CONSTRUCTOR;
+        ctor.name = ClassNames.CONSTRUCTOR;
         this.instMethods = instMethods;
         this.statMethods = statMethods;
         this.instFields = [];
@@ -27,6 +31,7 @@ export class MirClass {
     }
 
     addInstMethod(func: MirFunc, methodType: MirMethodType, field: string) {
+        DebugAsserts.assert(!!func, ',must have func');
         this.instMethods.push(new MirMethod(func, methodType, field));
     }
 

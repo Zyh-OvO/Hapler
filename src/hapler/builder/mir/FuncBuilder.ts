@@ -13,8 +13,8 @@ import { MirContextSymbol } from "../../model/mir/MirOp";
 import { AbcModule } from "../../model/abc/AbcModule";
 import { DebugAsserts } from "../../utils/DebugAsserts";
 import Logger, { LOG_MODULE_TYPE } from '../../../utils/logger';
-import { BuildECfg } from "../../pass/abc/BuildECfg";
 import { MirBlock } from "../../model/mir/MirBlock";
+import { RegFlowGraph } from '../../pass/abc/RegFlowGraph';
 
 const logger = Logger.getLogger(LOG_MODULE_TYPE.HAPLER, 'BuildMirCfg');
 
@@ -130,7 +130,7 @@ export class FuncBuilder {
     }
 
     buildBlocks(): ReachDefArg {
-        let eMap = new BuildECfg().run(this.abcFunc_);
+        let eMap = new RegFlowGraph().run(this.abcFunc_);
         let reachDefArg = new ReachDefArg();
 
         let visited = new Set<AbcBlock>();
@@ -170,7 +170,7 @@ export class FuncBuilder {
 
             // handle the first catch block
             if (firstCatchBlocks.has(abcBlock)) {
-                transformer.setError(`%${this.mirFunc_.id}%err${this.errCounter++}`);
+                transformer.catchException(`%${this.mirFunc_.id}%err${this.errCounter++}`);
             }
 
             let ret = transformer.abc2Mir();
@@ -236,10 +236,10 @@ export class FuncBuilder {
 
     private buildCfg() {
         for (let mirBlock of this.mirFunc_.blocks) {
-            logger.info(`${this.mirFunc_.name} have ${mirBlock.label}`);
+            logger.debug(`${this.mirFunc_.name} have ${mirBlock.label}`);
         }
         for (let abcBlock of this.abcFunc_.blocks) {
-            logger.info(`buildCfg ${this.mirFunc_.name} ${abcBlock.label}`);
+            logger.debug(`buildCfg ${this.mirFunc_.name} ${abcBlock.label}`);
             let mirBlock = this.mirFunc_.blockOf(abcBlock.label)!;
             DebugAsserts.assert(mirBlock !== undefined, `Mir block for ${abcBlock.label} not found`);
             let mirPrevs = abcBlock.prevs.map((v) => this.mirFunc_.blockOf(v.label)!);

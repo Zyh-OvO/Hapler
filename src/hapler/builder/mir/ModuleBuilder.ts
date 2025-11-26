@@ -3,7 +3,7 @@ import { MirModule } from '../../model/mir/MirModule';
 import { FuncBuilder } from './FuncBuilder';
 import { LexStack } from './LexStack';
 import { AbcModule } from '../../model/abc/AbcModule';
-import { MirLexVar, MirRet, MirVar } from '../../model/mir/Mir';
+import { MirImportVar, MirLexVar, MirRet, MirVar } from '../../model/mir/Mir';
 import { DebugAsserts } from '../../utils/DebugAsserts';
 import { Asserts } from '../../utils/Asserts';
 import { MirFuncPassMgr } from '../../pass/mir/FuncPass';
@@ -32,7 +32,7 @@ export class ModuleBuilder {
     makeImportVars(abcModule: AbcModule): MirImport[] {
         let importVars = new Array(abcModule.imports.length);
         for (let i = 0; i < abcModule.imports.length; i++) {
-            let importVar = new MirImport(new MirVar(abcModule.imports[i].localName), abcModule.imports[i].importName, abcModule.imports[i].moduleRequest);
+            let importVar = new MirImport(new MirImportVar(this.abcModule_.imports[i].localName, this.abcModule_.imports[i].moduleRequest), abcModule.imports[i].importName, abcModule.imports[i].moduleRequest);
             importVars[i] = importVar;
         }
         return importVars;
@@ -58,7 +58,7 @@ export class ModuleBuilder {
     getOrInitImportVar(index: number): MirVar {
         DebugAsserts.assert(index < this.importVars_.length, `index ${index} out of imports range`);
         if (!this.importVars_[index]) {
-            let importVar = new MirVar(this.abcModule_.imports[index].localName);
+            let importVar = new MirImportVar(this.abcModule_.imports[index].localName, this.abcModule_.imports[index].moduleRequest);
             this.importVars_[index] = new MirImport(importVar, this.abcModule_.imports[index].importName, this.abcModule_.imports[index].moduleRequest);
         }
         return this.importVars_[index].localName;
@@ -118,6 +118,11 @@ export class ModuleBuilder {
 
     private handleGlobalAndClosure(mirModule: MirModule) {
         let entryFunc = mirModule.entry;
+        VisitMirFunc.visitAll(entryFunc, (mirStmt) => {
+            if (mirStmt instanceof MirImportVar) {
+                entryFunc.addGlobal(mirStmt);
+            }
+        });
         for (const mirFunc of entryFunc.subFuncs) {
             this.findGlobalAndClosure(mirFunc, entryFunc);
         }
@@ -138,6 +143,8 @@ export class ModuleBuilder {
                 mirStmt.defFunc === entry ?
                     mirFunc.addGlobal(mirStmt) :
                     mirFunc.addClosure(mirStmt);
+            } else if (mirStmt instanceof MirImportVar) {
+                mirFunc.addGlobal(mirStmt);
             }
         });
         for (const subFunc of mirFunc.subFuncs) {

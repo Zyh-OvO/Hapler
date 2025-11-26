@@ -44,15 +44,15 @@ export class AbcInst {
     regs: number[];
     ids: string[];
     flag: number;
-    toString_: string;
+    instStr: string;
 
-    constructor(op: AbcOp, imms: number[], regs: number[], ids: string[], flag: number, toString_: string) {
+    constructor(op: AbcOp, imms: number[], regs: number[], ids: string[], flag: number, instStr: string) {
         this.op = op
         this.imms = imms;
         this.regs = regs;
         this.ids = ids;
         this.flag = flag;
-        this.toString_ = toString_;
+        this.instStr = instStr;
     }
 
     getStr(index: number): string {
@@ -77,7 +77,8 @@ export class AbcInst {
         Asserts.assert(arrayLength != null, "arrayLength is null");
 
         // 正则解析每种类型的字段
-        const regex = /\b(u1|u8|i8|u16|i16|u32|i32|u64|i64|null_value|method_affiliate|lit_index|lit_offset):([+-]?\d+)|\b(f32|f64):([+-]?\d+\.\d+)|\bstring:"([^"]*)"|\b(method|get|setter|generator_method|accessor|tagvalue|builtin_type):([^\s,]+)/g;
+        // f32 and f64 could be with a float or integer
+        const regex = /\b(u1|u8|i8|u16|i16|u32|i32|u64|i64|null_value|method_affiliate|lit_index|lit_offset):([+-]?\d+)|\b(f32|f64):([+-]?\d+(?:\.\d+)?)|\bstring:"([^"]*)"|\b(method|getter|setter|generator_method|accessor|tagvalue|builtin_type):([^\s,]+)/g;
         const result: AbcLit[] = [];
 
         let match;
@@ -159,7 +160,7 @@ export class AbcInst {
         }
 
         // 校验结果数组长度是否与 arrayLength 一致
-        Asserts.assert(result.length === arrayLength, `${this.toString_}: arrayLength(${arrayLength}) does not match result.length(${result.length})`);
+        Asserts.assert(result.length === arrayLength, `${this.instStr}: arrayLength(${arrayLength}) does not match result.length(${result.length})`);
         return result;
     }
 
@@ -168,6 +169,6 @@ export class AbcInst {
     }
 
     toString(): string {
-        return this.toString_;
+        return `${AbcOp[this.op]} ${this.regs.join(',')} ${this.imms.join(',')} ${this.ids.join(',')} `;
     }
 }

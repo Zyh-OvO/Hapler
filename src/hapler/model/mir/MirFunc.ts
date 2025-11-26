@@ -1,8 +1,8 @@
-import { CFG, Trap } from "../../core/CFG";
-import { MirBlock as MirBlock } from "./MirBlock";
-import { MirContext, MirDefClass, MirLabel, MirLexVar, MirValue } from "./Mir";
-import { MirContextSymbol } from "./MirOp";
-import { LexEnv } from "../../builder/mir/LexStack";
+import { CFG, Trap } from '../../core/CFG';
+import { MirBlock as MirBlock } from './MirBlock';
+import { MirContext, MirDefClass, MirLabel, MirLexVar, MirValue, MirVar } from './Mir';
+import { MirContextSymbol } from './MirOp';
+import { LexEnv } from '../../builder/mir/LexStack';
 
 export class MirBody implements CFG<MirBlock> {
     private blocks_: MirBlock[];
@@ -14,11 +14,11 @@ export class MirBody implements CFG<MirBlock> {
     }
 
     get entry(): MirBlock {
-        return this.blockOf("entry")!;
+        return this.blockOf('entry')!;
     }
 
     get exit(): MirBlock {
-        return this.blockOf("exit")!;
+        return this.blockOf('exit')!;
     }
 
     get blocks(): MirBlock[] {
@@ -42,19 +42,11 @@ export class MirBody implements CFG<MirBlock> {
     }
 
     blockOf(label: string): MirBlock | undefined {
-        return this.blocks_.find((v) => v.label === label);
+        return this.blocks_.find(v => v.label === label);
     }
 
-    addTrap(
-        exception: string,
-        tries: MirBlock[],
-        catches: MirBlock[]
-    ) {
-        let mirTrap: MirTrap = new MirTrap(
-            exception,
-            tries,
-            catches
-        );
+    addTrap(exception: string, tries: MirBlock[], catches: MirBlock[]): void {
+        let mirTrap: MirTrap = new MirTrap(exception, tries, catches);
         this.traps_.push(mirTrap);
     }
 }
@@ -64,11 +56,7 @@ export class MirTrap implements Trap<MirBlock> {
     private tries_: MirBlock[];
     private catches_: MirBlock[];
 
-    constructor(
-        exception: string,
-        tries: MirBlock[],
-        catches: MirBlock[]
-    ) {
+    constructor(exception: string, tries: MirBlock[], catches: MirBlock[]) {
         this.exception_ = exception;
         this.tries_ = tries;
         this.catches_ = catches;
@@ -81,12 +69,15 @@ export class MirTrap implements Trap<MirBlock> {
     get tries(): MirBlock[] {
         return this.tries_;
     }
+
     get catches(): MirBlock[] {
         return this.catches_;
     }
+
     set tries(tries: MirBlock[]) {
         this.tries_ = tries;
     }
+
     set catches(catches: MirBlock[]) {
         this.catches_ = catches;
     }
@@ -97,6 +88,7 @@ export class MirFunc {
     private args_: MirValue[];
     private parent_?: MirFunc;
     private name_: string;
+    private origin_: string;
     private isEntry_: boolean = false;
     private body_: MirBody;
     // defined classes in func
@@ -109,17 +101,18 @@ export class MirFunc {
     // variables defined by external functions used in this function
     private closures_: Set<MirLexVar> = new Set();
     // global variables used in this function
-    private globals_: Set<MirLexVar> = new Set();
+    private globals_: Set<MirVar> = new Set();
 
     constructor(name: string, id_: number, isEntry: boolean = false) {
         this.id_ = id_;
         this.name_ = name;
+        this.origin_ = name;
         this.isEntry_ = isEntry;
         this.body_ = new MirBody();
         this.args_ = [
             this.getOrInitCtx(MirContextSymbol.FunctionObject),
             this.getOrInitCtx(MirContextSymbol.NewTarget),
-            this.getOrInitCtx(MirContextSymbol.This)
+            this.getOrInitCtx(MirContextSymbol.This),
         ];
     }
 
@@ -127,11 +120,7 @@ export class MirFunc {
         this.body_.push(block);
     }
 
-    addTrap(
-        exception: string,
-        tries: MirBlock[],
-        catches: MirBlock[]
-    ) {
+    addTrap(exception: string, tries: MirBlock[], catches: MirBlock[]) {
         this.body_.addTrap(exception, tries, catches);
     }
 
@@ -203,7 +192,7 @@ export class MirFunc {
     }
 
     removeSub(func: MirFunc) {
-        let idx = this.subFuncs.findIndex((f) => f === func);
+        let idx = this.subFuncs.findIndex(f => f === func);
         if (idx >= 0) {
             this.subFuncs.splice(idx, 1);
         }
@@ -213,7 +202,7 @@ export class MirFunc {
         return this.closures_;
     }
 
-    get globals(): Set<MirLexVar> {
+    get globals(): Set<MirVar> {
         return this.globals_;
     }
 
@@ -241,7 +230,15 @@ export class MirFunc {
         this.closures_.add(closure);
     }
 
-    addGlobal(global: MirLexVar) {
+    addGlobal(global: MirVar) {
         this.globals_.add(global);
+    }
+
+    tryTrap(block: MirBlock): MirTrap | undefined {
+        for (let trap of this.traps) {
+            if (trap.tries.includes(block)) {
+                return trap;
+            }
+        }
     }
 }
