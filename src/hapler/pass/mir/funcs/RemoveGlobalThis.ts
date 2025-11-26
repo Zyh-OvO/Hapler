@@ -1,7 +1,7 @@
-import { MirCall, MirGet, MirMeta, MirStr, MirVar } from '../../../model/mir/Mir';
-import { MirFunc } from "../../../model/mir/MirFunc";
-import { DebugAsserts } from "../../../utils/DebugAsserts";
-import { MirFuncPass, MirFuncPassCtx } from "../FuncPass";
+import { MirCall, MirCopy, MirGet, MirMeta, MirStr, MirVar } from '../../../model/mir/Mir';
+import { MirFunc } from '../../../model/mir/MirFunc';
+import { DebugAsserts } from '../../../utils/DebugAsserts';
+import { MirFuncPass, MirFuncPassCtx } from '../FuncPass';
 
 /*
  * This pass remove globalThis instincts which take it as global variable directly.
@@ -20,7 +20,7 @@ import { MirFuncPass, MirFuncPassCtx } from "../FuncPass";
  */
 export class RemoveGlobalThis implements MirFuncPass {
     get name(): string {
-        return "delete GlobalThis";
+        return 'delete GlobalThis';
     }
 
     run(t: MirFunc, ctx: MirFuncPassCtx): void {
@@ -42,23 +42,35 @@ export class RemoveGlobalThis implements MirFuncPass {
                             // The key is like this.a, which is MirGet
                             continue;
                         } else {
-                            DebugAsserts.assert(false, "RemoveGlobalThis need to handle new kind of key");
+                            DebugAsserts.assert(false, 'RemoveGlobalThis need to handle new kind of key');
+                        }
+                    }
+                } else if (stmt instanceof MirGet) {
+                    let key = stmt.key();
+                    if (stmt.obj() === MirMeta.GLOBAL) {
+                        if (key instanceof MirStr) {
+                            // 直接通过字符串作为键值访问Global对象
+                            let keyVar = new MirVar(key.value);
+                            stmt.replaceUsers(keyVar);
+                            stmt.block!.insertAfter(stmt, new MirCopy(keyVar, stmt.value()));
+                            stmt.block!.remove(stmt);
+                            // stmt.block!.replaceStmt(stmt, keyVar);
                         }
                     }
                 }
             }
+            // const globalThis = MirMeta.GLOBAL;
+            // for (let unit of globalThis.users()) {
+            //     if (unit) {
+            //         let user = unit.user;
+            //         if (user instanceof MirGet) {
+            //             let key = user.key();
+            //             user.replaceUsers(key);
+            //             user.block!.replaceStmt(user, key);
+            //             user.remove();
+            //         }
+            //     }
+            // }
         }
-        // const globalThis = MirMeta.GLOBAL;
-        // for (let unit of globalThis.users()) {
-        //     if (unit) {
-        //         let user = unit.user;
-        //         if (user instanceof MirGet) {
-        //             let key = user.key();
-        //             user.replaceUsers(key);
-        //             user.block!.replaceStmt(user, key);
-        //             user.remove();
-        //         }
-        //     }
-        // }
     }
 }

@@ -11,8 +11,7 @@ export class MirClassPassMgr {
     get passes(): AnyKey<MirClassPass<any>>[] {
         return this.passes_;
     }
-};
-
+}
 
 export class MirClassPassCtx {
     private args_: AnyMap<MirClassArg>;

@@ -19,6 +19,6 @@ export class Asserts {
     }
 
     static pass(msg: string) {
-        logger.warn(`pass, msg: ${msg}`)
+        logger.info(`pass, msg: ${msg}`)
     }
 }
