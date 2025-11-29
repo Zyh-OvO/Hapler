@@ -1,19 +1,19 @@
-import { AbcBlock } from "../../model/abc/AbcBlock";
-import { AbcFunc } from "../../model/abc/AbcFunc";
-import { AbcProj } from "../../model/abc/AbcProj";
-import { MirFunc } from "../../model/mir/MirFunc";
-import { MirContext, MirDefFunc, MirLabel, MirValue, MirVar } from "../../model/mir/Mir";
-import { ClassDefineArg } from "../../pass/mir/funcs/ClassDefine";
-import { ReachDefArg } from "../../pass/mir/funcs/ReachDef";
-import { MirFuncPassCtx, MirFuncPassMgr } from "../../pass/mir/FuncPass";
-import { Abc2Mir, RegState, BlockState } from "./Abc2Mir";
-import { LexStack } from "./LexStack";
-import { ModuleBuilder } from "./ModuleBuilder";
-import { MirContextSymbol } from "../../model/mir/MirOp";
-import { AbcModule } from "../../model/abc/AbcModule";
-import { DebugAsserts } from "../../utils/DebugAsserts";
+import { AbcBlock } from '../../model/abc/AbcBlock';
+import { AbcFunc } from '../../model/abc/AbcFunc';
+import { AbcProj } from '../../model/abc/AbcProj';
+import { MirFunc } from '../../model/mir/MirFunc';
+import { MirContext, MirDefFunc, MirLabel, MirValue, MirVar } from '../../model/mir/Mir';
+import { ClassDefineArg } from '../../pass/mir/funcs/ClassDefine';
+import { ReachDefArg } from '../../pass/mir/funcs/ReachDef';
+import { MirFuncPassCtx, MirFuncPassMgr } from '../../pass/mir/FuncPass';
+import { Abc2Mir, RegState, BlockState } from './Abc2Mir';
+import { LexStack } from './LexStack';
+import { GlobalCtx, ModuleBuilder } from './ModuleBuilder';
+import { MirContextSymbol } from '../../model/mir/MirOp';
+import { AbcModule } from '../../model/abc/AbcModule';
+import { DebugAsserts } from '../../utils/DebugAsserts';
 import Logger, { LOG_MODULE_TYPE } from '../../../utils/logger';
-import { MirBlock } from "../../model/mir/MirBlock";
+import { MirBlock } from '../../model/mir/MirBlock';
 import { RegFlowGraph } from '../../pass/abc/RegFlowGraph';
 
 const logger = Logger.getLogger(LOG_MODULE_TYPE.HAPLER, 'BuildMirCfg');
@@ -60,7 +60,7 @@ export class FuncBuilder {
         return this.abcFunc_.regNum;
     }
     paraNum(): number {
-        return this.abcFunc_.paraNum
+        return this.abcFunc_.paraNum;
     }
 
     moduleBuilder(): ModuleBuilder {
@@ -122,6 +122,7 @@ export class FuncBuilder {
         }
 
         let passCtx = new MirFuncPassCtx(this.mgr_);
+        passCtx.args.set(GlobalCtx, this.moduleBuilder_.globalSym);
         passCtx.args.set(ReachDefArg, blockReg);
         passCtx.args.set(ClassDefineArg, this.classDefines_);
         passCtx.run(this.mirFunc_);
@@ -134,7 +135,7 @@ export class FuncBuilder {
         let reachDefArg = new ReachDefArg();
 
         let visited = new Set<AbcBlock>();
-        let vsStack = [this.abcFunc_.blockOf("entry")];
+        let vsStack = [this.abcFunc_.blockOf('entry')];
         // save the block's entry lexIndex
         let entryLexIndex = new Map<AbcBlock, number>();
         // save the block's blockRegs
@@ -149,7 +150,7 @@ export class FuncBuilder {
             }
         }
 
-        entryLexIndex.set(this.abcFunc_.blockOf("entry"), this.lexStack().currentTop());
+        entryLexIndex.set(this.abcFunc_.blockOf('entry'), this.lexStack().currentTop());
 
         while (vsStack.length > 0) {
             let abcBlock = vsStack.pop()!;
@@ -194,7 +195,7 @@ export class FuncBuilder {
         }
 
         for (let [abcBlock, blockRegs] of abcBlock2regs) {
-            blockRegs.prevs = abcBlock.prevs.map((v) => abcBlock2regs.get(v)!);
+            blockRegs.prevs = abcBlock.prevs.map(v => abcBlock2regs.get(v)!);
         }
 
         for (let [tryBlock, catchBlocks] of eMap) {
@@ -242,8 +243,8 @@ export class FuncBuilder {
             logger.debug(`buildCfg ${this.mirFunc_.name} ${abcBlock.label}`);
             let mirBlock = this.mirFunc_.blockOf(abcBlock.label)!;
             DebugAsserts.assert(mirBlock !== undefined, `Mir block for ${abcBlock.label} not found`);
-            let mirPrevs = abcBlock.prevs.map((v) => this.mirFunc_.blockOf(v.label)!);
-            let mirNexts = abcBlock.nexts.map((v) => this.mirFunc_.blockOf(v.label)!);
+            let mirPrevs = abcBlock.prevs.map(v => this.mirFunc_.blockOf(v.label)!);
+            let mirNexts = abcBlock.nexts.map(v => this.mirFunc_.blockOf(v.label)!);
             mirBlock.prevs = mirPrevs;
             mirBlock.nexts = mirNexts;
         }

@@ -1,7 +1,8 @@
-import { MirCall, MirCopy, MirGet, MirMeta, MirStr, MirVar } from '../../../model/mir/Mir';
+import { MirCall, MirCopy, MirGet, MirMeta, MirSet, MirStr, MirVar } from '../../../model/mir/Mir';
 import { MirFunc } from '../../../model/mir/MirFunc';
 import { DebugAsserts } from '../../../utils/DebugAsserts';
 import { MirFuncPass, MirFuncPassCtx } from '../FuncPass';
+import { GlobalCtx } from '../../../builder/mir/ModuleBuilder';
 
 /*
  * This pass remove globalThis instincts which take it as global variable directly.
@@ -24,6 +25,7 @@ export class RemoveGlobalThis implements MirFuncPass {
     }
 
     run(t: MirFunc, ctx: MirFuncPassCtx): void {
+        const globalSyms = ctx.args.get(GlobalCtx)!;
         for (let block of t.blocks) {
             for (let stmt of block.stmts()) {
                 if (stmt instanceof MirGet) {
@@ -32,7 +34,7 @@ export class RemoveGlobalThis implements MirFuncPass {
                         let key = stmt.key();
                         if (key instanceof MirStr) {
                             // The key is string literal
-                            let keyVar = new MirVar(key.value);
+                            let keyVar = globalSyms.getSym(key.value);
                             stmt.replaceUsers(keyVar);
                             stmt.block!.remove(stmt);
                             // stmt.block!.replaceStmt(stmt, keyVar);
@@ -45,12 +47,12 @@ export class RemoveGlobalThis implements MirFuncPass {
                             DebugAsserts.assert(false, 'RemoveGlobalThis need to handle new kind of key');
                         }
                     }
-                } else if (stmt instanceof MirGet) {
+                } else if (stmt instanceof MirSet) {
                     let key = stmt.key();
                     if (stmt.obj() === MirMeta.GLOBAL) {
                         if (key instanceof MirStr) {
                             // 直接通过字符串作为键值访问Global对象
-                            let keyVar = new MirVar(key.value);
+                            let keyVar = globalSyms.getSym(key.value);
                             stmt.replaceUsers(keyVar);
                             stmt.block!.insertAfter(stmt, new MirCopy(keyVar, stmt.value()));
                             stmt.block!.remove(stmt);

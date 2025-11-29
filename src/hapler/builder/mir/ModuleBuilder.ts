@@ -13,6 +13,19 @@ import Logger, { LOG_MODULE_TYPE } from '../../../utils/logger';
 
 const logger = Logger.getLogger(LOG_MODULE_TYPE.HAPLER, 'Mir');
 
+export class GlobalCtx {
+    syms: Map<string, MirVar> = new Map();
+
+    constructor() {
+    }
+
+    getSym(name: string): MirVar {
+        if (!this.syms.has(name)) {
+            this.syms.set(name, new MirVar(name));
+        }
+        return this.syms.get(name)!;
+    }
+}
 
 export class ModuleBuilder {
     abcProj_: AbcProj;
@@ -20,6 +33,7 @@ export class ModuleBuilder {
     private lexStack_: LexStack;
     private importVars_: MirImport[];
     private exportVars_: MirExport[];
+    globalSym: GlobalCtx = new GlobalCtx();
 
     constructor(abcProj: AbcProj, abcModule: AbcModule) {
         this.abcProj_ = abcProj;
