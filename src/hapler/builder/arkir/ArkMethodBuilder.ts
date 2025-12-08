@@ -54,7 +54,7 @@ import { ArkFileBuilder } from './ArkFileBuilder';
 import { ArkStmtBuilder } from './ArkStmtBuilder';
 import { ABC_STATIC_INIT_NAME } from '../../common/Const';
 import { CONSTRUCTOR_NAME } from '../../../core/common/TSConst';
-import { LOG_MODULE_TYPE, Logger } from '../../../index';
+import Logger, { LOG_MODULE_TYPE } from '../../../utils/logger';
 
 const logger = Logger.getLogger(LOG_MODULE_TYPE.HAPLER, 'ArkMethodBuilder');
 
@@ -433,7 +433,7 @@ export class ArkMethodBuilder extends AbstractArkMethodBuilder {
             this.updateLocalInfoWithClosures(nestedMethodLocal, nestedMethod, lexEnvLocal, visited);
         } else {
             const nestedMethodGlobal = this.usedGlobals.get(nestedMethodName);
-            if (nestedMethodGlobal !== undefined && nestedMethodGlobal instanceof GlobalRef) {
+            if (nestedMethodGlobal !== undefined) {
                 this.updateGlobalInfoWithClosures(nestedMethodGlobal, nestedMethod, lexEnvLocal, visited);
             }
         }

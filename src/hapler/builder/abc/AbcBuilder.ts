@@ -9,16 +9,16 @@ import { Abc2Dot } from '../../pass/abc/Abc2Dot';
 import { Abc2Text } from '../../pass/abc/Abc2Text';
 import { RPOSort } from '../../pass/abc/RPOSort';
 import { HaplerConfigs } from '../../HaplerConfigs';
-import { LOG_MODULE_TYPE, Logger } from '../../../index';
+import Logger, { LOG_MODULE_TYPE } from '../../../utils/logger';
 import { OpcodeParser } from './OpcodeParser';
 
 const logger = Logger.getLogger(LOG_MODULE_TYPE.HAPLER, 'AbcBuilder');
 
 export class AbcBuilder {
 
-    build(opPath: string, codeDir: string, recodePath: string, literalPath: string): AbcProj {
+    build(opPath: string, codeDir: string, recodePath: string, literalsPath: string): AbcProj {
         OpcodeParser.fromPath(opPath);
-        let abcProj = CodeParser.fromPath(codeDir, recodePath, literalPath);
+        let abcProj = CodeParser.fromPath(codeDir, recodePath, literalsPath);
 
         for (let [, v] of abcProj.funcs) {
             this.funcPass(v);
@@ -33,11 +33,12 @@ export class AbcBuilder {
         let passes = [
             // Abc2Text,
             BuildCfg,
+            // Abc2Dot,
             DeadBlocks,
             MergeBlocks,
             // Abc2Dot,
             InitLex,
-            // PROSort,
+            // RPOSort,
             // Abc2Text,
             // BuildECfg,
         ];

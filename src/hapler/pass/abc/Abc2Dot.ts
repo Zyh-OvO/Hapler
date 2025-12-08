@@ -55,7 +55,7 @@ export class Abc2Dot implements Pass<AbcFunc, void, void> {
         this.dot += `node [shape=record]`;
         this.writeln();
 
-        for (let block of func.blocks) {
+        for (const block of func.blocks) {
             this.block(block);
         }
 
@@ -103,6 +103,6 @@ export class Abc2Dot implements Pass<AbcFunc, void, void> {
     trap(t: AbcTrap): void {
         let tb = t.tries[0];
         let cb = t.catches[0];
-        this.dot += `b${tb?.label} -> b${cb?.label} [ color="red" style=dashed]`;
+        this.dot += `b${tb?.label} -> b${cb?.label} [ color="red" style=dashed ]`;
     }
 }

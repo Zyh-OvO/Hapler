@@ -1,4 +1,4 @@
-import { LOG_MODULE_TYPE, Logger } from '../../../index';
+import Logger, { LOG_MODULE_TYPE } from '../../../utils/logger';
 
 const logger = Logger.getLogger(LOG_MODULE_TYPE.HAPLER, 'AbcOp');
 

@@ -11,7 +11,7 @@ const logger = Logger.getLogger(LOG_MODULE_TYPE.HAPLER, 'Mir2Dot');
 
 export class CacheFmt implements MirFmt {
     nodes: Set<MirStmt> = new Set();
-    lines: string[] = []
+    lines: string[] = [];
 
     format(unit: MirStmt): string {
         if (unit instanceof MirValue) {
@@ -26,7 +26,7 @@ export class CacheFmt implements MirFmt {
     }
 
     id(unit: MirStmt): number {
-        return unit.id()
+        return unit.id();
     }
 }
 
@@ -81,7 +81,7 @@ export class Mir2Dot implements MirFuncPass<void> {
         this.dot += `node [shape=record]`;
         this.writeln();
 
-        for (let block of func.blocks) {
+        for (const block of func.blocks) {
             this.block(block);
         }
 
@@ -164,6 +164,6 @@ export class Mir2Dot implements MirFuncPass<void> {
     trap(t: MirTrap): void {
         let tb = t.tries[0];
         let cb = t.catches[0];
-        this.dot += `b${tb?.label} -> b${cb?.label} [ color="red" style=dashed]`;
+        this.dot += `b${tb?.label} -> b${cb?.label} [ color="red" style=dashed ]`;
     }
 }

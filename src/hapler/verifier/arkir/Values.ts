@@ -1,8 +1,8 @@
 import { Dispatch, Dispatcher, type StmtInit, type ValueInit } from '../../../pass/Dispatcher';
 import { FallAction, MethodCtx } from '../../../pass/Pass';
+import { AbsInvokeVerifier } from './Exprs';
 import { AbstractInvokeExpr } from '../../../core/base/Expr';
 import { ArkMethod } from '../../../core/model/ArkMethod';
-import { AbsInvokeVerifier } from './Exprs';
 
 export class ArkVerifier extends Dispatcher {
     private static readonly stmtsHolder: StmtInit[] = [];

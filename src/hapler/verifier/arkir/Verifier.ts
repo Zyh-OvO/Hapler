@@ -35,6 +35,11 @@ export class ArkMethodVerifier extends MethodValidator {
         if (!mtd.getDeclaringArkClass().getMethods(true).includes(mtd)) {
             ctx.error(`declare class error`);
         }
+        mtd.getCfg()?.getBlocks().forEach((b) => {
+            if (b.getStmts().length === 1) {
+                ctx.error(`block ${b.getId()} is empty`);
+            }
+        });
     }
 }
 
@@ -50,6 +55,6 @@ export class ArkClassVerifier extends ClassValidator {
 }
 
 export class ArkFileVerifier extends FileValidator {
-    validate(file: ArkFile, ctx: SummaryReporter) {
+    validate(file: ArkFile, ctx: SummaryReporter): void {
     }
 }

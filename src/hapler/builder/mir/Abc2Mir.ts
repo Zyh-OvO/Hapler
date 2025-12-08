@@ -939,7 +939,7 @@ export class Abc2Mir {
                     this.regState.acc = this.mirBlock.push(mirDefClass);
                     this.funcBuilder.classDefines().add(mirDefClass);
                     break;
-                    // Assert.todo('define sendable class');
+                    // Asserts.todo('define sendable class');
                 }
                 case AbcOp.CALLRUNTIME_NEWSENDABLEENV:
                 case AbcOp.CALLRUNTIME_WIDENEWSENDABLEENV: {
@@ -973,7 +973,7 @@ export class Abc2Mir {
                 }
                 case AbcOp.CALLRUNTIME_LDSENDABLECLASS: {
                     const slot = inst.imms[0];
-                    const env = this.lexStack().getSendableEnv();
+                    let env = this.lexStack().getSendableEnv();
                     const val = env.getSlot(slot);
                     this.regState.acc = val;
                     break;
@@ -1522,9 +1522,6 @@ export class Abc2Mir {
                     break;
                 }
                 // ----------------return end----------------
-                case AbcOp.INVALID: {
-                    break;
-                }
                 default: {
                     Asserts.todo(`unimplement ${inst}`);
                 }

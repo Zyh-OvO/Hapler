@@ -22,7 +22,7 @@ export abstract class MirStmt extends Unit<MirStmt> implements Link<MirStmt> {
     next: Link<MirStmt>;
     private block_?: MirBlock;
 
-    constructor(uses: MirStmt[], isJmp = false) {
+    constructor(uses: MirStmt[]) {
         super(uses);
         this.id_ = nodeId();
         this.prev = this;

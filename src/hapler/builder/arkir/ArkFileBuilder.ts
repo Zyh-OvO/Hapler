@@ -13,7 +13,7 @@ import { ArkBuilder } from './ArkBuilder';
 import { ArkClassBuilder, ArkObjClassBuilder } from './ArkClassBuilder';
 import { ArkMethodBuilder } from './ArkMethodBuilder';
 import { BUNDLE_MODULE_PREFIX } from '../../common/Const';
-import { LOG_MODULE_TYPE, Logger } from '../../../index';
+import Logger, { LOG_MODULE_TYPE } from '../../../utils/logger';
 
 const logger = Logger.getLogger(LOG_MODULE_TYPE.HAPLER, 'ArkFileBuilder');
 
@@ -32,7 +32,7 @@ export class ArkFileBuilder {
         this.arkBuilder = arkBuilder;
         this.mirModule = mirModule;
         let filePath = this.moduleName2FilePath(mirModule.name);
-        this.arkFile = new ArkFile(Language.TYPESCRIPT);
+        this.arkFile = new ArkFile(Language.ABC);
         this.arkFile.setScene(arkBuilder.scene);
         this.arkFile.setFileSignature(new FileSignature(arkBuilder.getProjectName(), filePath));
         this.arkFile.setProjectDir("/");

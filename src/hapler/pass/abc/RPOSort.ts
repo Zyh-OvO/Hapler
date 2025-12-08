@@ -5,7 +5,7 @@ import Logger, { LOG_MODULE_TYPE } from '../../../utils/logger';
 import { DebugAsserts } from '../../utils/DebugAsserts';
 import { BasicCFG } from '../../common/BasicCFG';
 
-const logger = Logger.getLogger(LOG_MODULE_TYPE.HAPLER, 'RPO');
+const logger = Logger.getLogger(LOG_MODULE_TYPE.HAPLER, 'CFGOrder');
 
 export class RPO {
     // rpo order
@@ -30,7 +30,7 @@ export class RPOSort implements Pass<AbcFunc, RPO> {
 
     rpo: RPO = new RPO([], new Map(), new Map());
 
-    getCfg(func: AbcFunc): BasicCFG<AbcBlock> {
+    genCfg(func: AbcFunc): BasicCFG<AbcBlock> {
         const cfg = new BasicCFG(func.body.entry);
         for (let prev of func.blocks) {
             for (let next of prev.nexts) {
@@ -41,7 +41,7 @@ export class RPOSort implements Pass<AbcFunc, RPO> {
     }
 
     run(func: AbcFunc): RPO {
-        const cfg = this.getCfg(func);
+        const cfg = this.genCfg(func);
         const visited = new Set<AbcBlock>();
         for (let i = func.traps.length - 1; i >= 0; i--) {
             let trap = func.traps[i];
@@ -70,7 +70,7 @@ export class RPOSort implements Pass<AbcFunc, RPO> {
     //         rpo.push(...this.getRPO(trap.catches[0], visited));
     //     }
     //     // rpo.push(func.body.exit);
-    //     DebugAsserts.assert(rpo.length === func.blocks.length, `must eq visited ${rpo.length} block ${func.blocks.length}`);
+    //     DebugAsserts.assert(rpo.length === func.blocks.length, `must eq visited ${rpo.length} blocks ${func.blocks.length}`);
     //     // logger.info(`${rpo}`);
     //
     //     const levels = new Map<AbcBlock, number>();
@@ -107,11 +107,11 @@ export class RPOSort implements Pass<AbcFunc, RPO> {
     //     return new RPO(rpo, prevs, traps);
     // }
 
-    // reserve post order
+    // reverse post order
     public getRPO(entry: AbcBlock, cfg: BasicCFG<AbcBlock>, visited: Set<AbcBlock>): AbcBlock[] {
         const postOrder: AbcBlock[] = [];
         // 使用栈进行 DFS
-        const stack: Array<{ node: AbcBlock, visitedSuccessors: boolean }> = [];
+        const stack: Array<{ node: AbcBlock; visitedSuccessors: boolean }> = [];
         const nodeState = new Map<AbcBlock, boolean>();
 
         if (visited.has(entry)) {

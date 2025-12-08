@@ -89,7 +89,9 @@ export class ArkInstinct {
     }
 
     getOrInitConstVar(mirMeta: MirMeta): Constant {
-        if (!this.constVarMap.has(mirMeta)) this.constVarMap.set(mirMeta, new Constant(mirMeta.name, StringType.getInstance()));
+        if (!this.constVarMap.has(mirMeta)) {
+            this.constVarMap.set(mirMeta, new Constant(mirMeta.name, StringType.getInstance()));
+        }
         return this.constVarMap.get(mirMeta)!;
     }
 }

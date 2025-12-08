@@ -43,7 +43,7 @@ export class ObjectOperation implements MirFuncPass {
         for (let create of creates) {
             const obj = create.useAt(0);
             if (obj instanceof MirObject) {
-                // DebugAsserts.assert(create.useAt(0) instanceof MirObject, 'ObjectOperation origin obj must be MirObject');
+                // DebugAsserts.assert(obj instanceof MirObject, 'ObjectOperation origin obj must be MirObject');
                 this.excludeObj(create, obj);
             } else {
                 // TODO: if obj is not mirobject, how to translate it

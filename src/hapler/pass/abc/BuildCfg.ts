@@ -45,7 +45,7 @@ export class BuildCfg implements Pass<AbcFunc> {
                         let label = inst.ids[0];
                         let target = func.blockOf(label);
                         block.link(target);
-                        DebugAsserts.assert(nextBlock !== undefined, 'must have next')
+                        DebugAsserts.assert(nextBlock !== undefined, 'must have next');
                         block.link(nextBlock!);
                         break;
                     }

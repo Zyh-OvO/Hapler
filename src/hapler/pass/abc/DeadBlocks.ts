@@ -1,10 +1,10 @@
-import { AbcBody, AbcFunc } from "../../model/abc/AbcFunc";
-import { DeadDetect } from "../../common/DeadDect";
-import { Pass } from "../../core/Pass";
+import { AbcBody, AbcFunc } from '../../model/abc/AbcFunc';
+import { DeadDetect } from '../../common/DeadDect';
+import { Pass } from '../../core/Pass';
 
 export class DeadBlocks implements Pass<AbcFunc> {
     get name(): string {
-        return "remove unreachable blocks";
+        return 'remove unreachable blocks';
     }
     run(abcFunc: AbcFunc) {
         // remove dead blocks
@@ -15,7 +15,7 @@ export class DeadBlocks implements Pass<AbcFunc> {
                 prev.nexts = prev.nexts.filter(next => next !== block);
             }
             for (const next of block.nexts) {
-                next.prevs = next.prevs.filter(prev => prev !==block);
+                next.prevs = next.prevs.filter(prev => prev !== block);
             }
         }
         abcFunc.body.blocks = abcFunc.body.blocks.filter(block => !deadBlocks.includes(block));
@@ -25,6 +25,6 @@ export class DeadBlocks implements Pass<AbcFunc> {
             trap.catches = trap.catches.filter(catchBlock => !deadBlocks.includes(catchBlock));
         }
         // remove empty traps
-        abcFunc.body.traps = abcFunc.body.traps.filter((t) => t.tries.length > 0);
+        abcFunc.body.traps = abcFunc.body.traps.filter(t => t.tries.length > 0);
     }
 }

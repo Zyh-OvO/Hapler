@@ -45,8 +45,16 @@ export class MirBody implements CFG<MirBlock> {
         return this.blocks_.find(v => v.label === label);
     }
 
-    addTrap(exception: string, tries: MirBlock[], catches: MirBlock[]): void {
-        let mirTrap: MirTrap = new MirTrap(exception, tries, catches);
+    addTrap(
+        exception: string,
+        tries: MirBlock[],
+        catches: MirBlock[]
+    ): void {
+        let mirTrap: MirTrap = new MirTrap(
+            exception,
+            tries,
+            catches
+        );
         this.traps_.push(mirTrap);
     }
 }
@@ -56,7 +64,11 @@ export class MirTrap implements Trap<MirBlock> {
     private tries_: MirBlock[];
     private catches_: MirBlock[];
 
-    constructor(exception: string, tries: MirBlock[], catches: MirBlock[]) {
+    constructor(
+        exception: string,
+        tries: MirBlock[],
+        catches: MirBlock[]
+    ) {
         this.exception_ = exception;
         this.tries_ = tries;
         this.catches_ = catches;
@@ -135,7 +147,11 @@ export class MirFunc {
         this.body_.push(block);
     }
 
-    addTrap(exception: string, tries: MirBlock[], catches: MirBlock[]) {
+    addTrap(
+        exception: string,
+        tries: MirBlock[],
+        catches: MirBlock[]
+    ) {
         this.body_.addTrap(exception, tries, catches);
     }
 
@@ -207,7 +223,7 @@ export class MirFunc {
     }
 
     removeSub(func: MirFunc) {
-        let idx = this.subFuncs.findIndex(f => f === func);
+        let idx = this.subFuncs.findIndex((f) => f === func);
         if (idx >= 0) {
             this.subFuncs.splice(idx, 1);
         }

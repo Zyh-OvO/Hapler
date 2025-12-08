@@ -10,10 +10,10 @@ const logger = Logger.getLogger(LOG_MODULE_TYPE.HAPLER, 'ProcessCreateIterResult
 
 export class ProcessCreateIterResult implements MirFuncPass {
     get name(): string {
-        return 'match ForIn pattern and process it';
+        return 'match iterator pattern';
     }
 
-    run(mirFunc: MirFunc, ctx: MirFuncPassCtx): void {
+    run(t: MirFunc, ctx: MirFuncPassCtx): void {
         const instincts = ctx.args.get(InstinctSet)!;
         DebugAsserts.assert(instincts !== undefined, `must have instincts ctx parameters`);
 
@@ -22,7 +22,7 @@ export class ProcessCreateIterResult implements MirFuncPass {
     }
 
     /*
-     * Process ProcessCreateIterResult instincts, replacing them with a MirObject
+     * Process CreateIterResultObject instincts, replacing them with a MirObject
      */
     private processCreateIterResult(results: MirInstinct[]): void {
         for (const res of results) {

@@ -1,5 +1,4 @@
 import { DebugAsserts } from './utils/DebugAsserts';
-import { en } from 'typedoc-plugin-markdown/dist/internationalization';
 
 export class HaplerConfigs {
     // if there is an exception, break the building

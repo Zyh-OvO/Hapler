@@ -1,7 +1,7 @@
 import { MirFunc } from "../../../model/mir/MirFunc";
 import { MirFuncPass } from "../FuncPass";
-import { MirCopy, MirDefClass, MirLexVar, MirVar } from '../../../model/mir/Mir';
 import { VisitMirFunc } from '../../../common/mir/VisitMirFunc';
+import { MirCopy, MirDefClass, MirLexVar, MirVar } from '../../../model/mir/Mir';
 import Logger, { LOG_MODULE_TYPE } from '../../../../utils/logger';
 
 const logger = Logger.getLogger(LOG_MODULE_TYPE.HAPLER, 'EnvNaming');
