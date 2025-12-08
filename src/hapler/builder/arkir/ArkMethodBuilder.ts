@@ -44,7 +44,7 @@ import { ClassNames } from '../../model/mir/Consts';
 import { MirContext, MirDefClass, MirDefFunc, MirImportVar, MirLexVar, MirVar } from '../../model/mir/Mir';
 import { MirBlock } from '../../model/mir/MirBlock';
 import { MirMethodType } from '../../model/mir/MirClass';
-import { MirFunc } from '../../model/mir/MirFunc';
+import { MirFunc, MirFuncFlag } from '../../model/mir/MirFunc';
 import { MirContextSymbol } from '../../model/mir/MirOp';
 import { Asserts } from '../../utils/Asserts';
 import { DebugAsserts } from '../../utils/DebugAsserts';
@@ -54,6 +54,9 @@ import { ArkFileBuilder } from './ArkFileBuilder';
 import { ArkStmtBuilder } from './ArkStmtBuilder';
 import { ABC_STATIC_INIT_NAME } from '../../common/Const';
 import { CONSTRUCTOR_NAME } from '../../../core/common/TSConst';
+import { LOG_MODULE_TYPE, Logger } from '../../../index';
+
+const logger = Logger.getLogger(LOG_MODULE_TYPE.HAPLER, 'ArkMethodBuilder');
 
 type MirLocalType = MirVar | MirContext;
 
@@ -142,6 +145,8 @@ export abstract class AbstractArkMethodBuilder {
     }
 }
 
+type ValueType = Local | GlobalRef;
+
 export class ArkMethodBuilder extends AbstractArkMethodBuilder {
     private mirFunc_: MirFunc;
     private mirBlock2ArkBlock: Map<MirBlock, BasicBlock> = new Map();
@@ -149,6 +154,9 @@ export class ArkMethodBuilder extends AbstractArkMethodBuilder {
     constructor(arkFileBuilder: ArkFileBuilder, mirFunc: MirFunc, isStatic: boolean, outerMethodName?: string, arkClassBuilder?: AbstractArkClassBuilder, mirMethodType?: MirMethodType) {
         super(arkFileBuilder, isStatic, ArkMethodBuilder.buildMethodName(mirFunc, mirMethodType, outerMethodName, arkClassBuilder), ArkMethodBuilder.buildMethodParas(mirFunc), arkClassBuilder);
         this.mirFunc_ = mirFunc;
+        if (mirFunc.hasFlag(MirFuncFlag.Async)) {
+            this.arkMethod.addModifier(ModifierType.ASYNC);
+        }
         this.arkMethod.setBody(new ArkBody(new Set(), new Cfg(), undefined, mirFunc.traps.length > 0 ? [] : undefined));
         this.arkFileBuilder.mirFunc2ArkMethod.set(mirFunc, this.arkMethod);
     }
@@ -394,13 +402,13 @@ export class ArkMethodBuilder extends AbstractArkMethodBuilder {
     private updateNestedMethodUsedInOuter(nested: MirFunc) {
         const nestedArkMethod = this.arkFileBuilder.mirFunc2ArkMethod.get(nested)!;
         DebugAsserts.assert(nestedArkMethod !== undefined, 'ArkMethod should be found for nested MirFunc');
-
+        const visited = new Set<ValueType>();
         for (const local of this.locals.values()) {
             if (
                 local.getType() instanceof LexicalEnvType &&
                 methodSignatureCompare((local.getType() as LexicalEnvType).getNestedMethod(), nestedArkMethod.getSignature())
             ) {
-                this.updateOuterMethodWithClosures(nestedArkMethod, local);
+                this.updateOuterMethodWithClosures(nestedArkMethod, local, visited);
                 break;
             }
         }
@@ -417,21 +425,21 @@ export class ArkMethodBuilder extends AbstractArkMethodBuilder {
         }
     }
 
-    private updateOuterMethodWithClosures(nestedMethod: ArkMethod, lexEnvLocal: Local) {
+    private updateOuterMethodWithClosures(nestedMethod: ArkMethod, lexEnvLocal: Local, visited: Set<ValueType>) {
         const nestedMethodName = nestedMethod.getName();
 
         const nestedMethodLocal = this.locals.get(nestedMethodName);
         if (nestedMethodLocal !== undefined) {
-            this.updateLocalInfoWithClosures(nestedMethodLocal, nestedMethod, lexEnvLocal);
+            this.updateLocalInfoWithClosures(nestedMethodLocal, nestedMethod, lexEnvLocal, visited);
         } else {
             const nestedMethodGlobal = this.usedGlobals.get(nestedMethodName);
             if (nestedMethodGlobal !== undefined && nestedMethodGlobal instanceof GlobalRef) {
-                this.updateGlobalInfoWithClosures(nestedMethodGlobal, nestedMethod, lexEnvLocal);
+                this.updateGlobalInfoWithClosures(nestedMethodGlobal, nestedMethod, lexEnvLocal, visited);
             }
         }
     }
 
-    private updateGlobalInfoWithClosures(globalRef: GlobalRef, nestedMethod: ArkMethod, lexEnvLocal: Local) {
+    private updateGlobalInfoWithClosures(globalRef: GlobalRef, nestedMethod: ArkMethod, lexEnvLocal: Local, visited: Set<ValueType>) {
         if (globalRef.getRef() !== null) {
             return;
         }
@@ -447,10 +455,10 @@ export class ArkMethodBuilder extends AbstractArkMethodBuilder {
             new ClosureType(lexEnvType, methodSignature),
         );
         globalRef.setRef(new ArkStaticFieldRef(fieldSignature));
-        this.updateAbstractInvokeExprWithClosures(globalRef, this.arkMethod.getSignature(), nestedMethod.getSignature(), lexEnvLocal);
+        this.updateAbstractInvokeExprWithClosures(globalRef, this.arkMethod.getSignature(), nestedMethod.getSignature(), lexEnvLocal, visited);
     }
 
-    private updateLocalInfoWithClosures(local: Local, nestedMethod: ArkMethod, lexEnvLocal: Local) {
+    private updateLocalInfoWithClosures(local: Local, nestedMethod: ArkMethod, lexEnvLocal: Local, visited: Set<ValueType>) {
         const localType = local.getType();
         if (!(localType instanceof FunctionType)) {
             return;
@@ -466,7 +474,7 @@ export class ArkMethodBuilder extends AbstractArkMethodBuilder {
             local.setType(new ClosureType(lexEnvType, localType.getMethodSignature(), localType.getRealGenericTypes()));
         }
 
-        this.updateAbstractInvokeExprWithClosures(local, this.arkMethod.getSignature(), nestedMethod.getSignature(), lexEnvLocal);
+        this.updateAbstractInvokeExprWithClosures(local, this.arkMethod.getSignature(), nestedMethod.getSignature(), lexEnvLocal, visited);
     }
 
     private updateAbstractInvokeExprWithClosures(
@@ -474,7 +482,12 @@ export class ArkMethodBuilder extends AbstractArkMethodBuilder {
         outerMethodSignature: MethodSignature,
         nestedMethodSignature: MethodSignature,
         LexEnvLocal: Local,
+        visited: Set<ValueType>
     ): void {
+        if (visited.has(value)) {
+            return;
+        }
+        visited.add(value);
         for (const usedStmt of value.getUsedStmts()) {
             if (usedStmt instanceof ArkInvokeStmt) {
                 this.updateSignatureAndArgsInArkInvokeExpr(usedStmt, nestedMethodSignature, LexEnvLocal);
@@ -495,7 +508,7 @@ export class ArkMethodBuilder extends AbstractArkMethodBuilder {
                 continue;
             }
             if ((defValue instanceof Local || defValue instanceof GlobalRef) && defValue.getType() instanceof FunctionType) {
-                this.updateAbstractInvokeExprWithClosures(defValue, outerMethodSignature, nestedMethodSignature, LexEnvLocal);
+                this.updateAbstractInvokeExprWithClosures(defValue, outerMethodSignature, nestedMethodSignature, LexEnvLocal, visited);
             }
         }
     }

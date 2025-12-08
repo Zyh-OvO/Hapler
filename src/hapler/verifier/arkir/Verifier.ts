@@ -9,7 +9,7 @@ import { ArkVerifier } from './Values';
 import { DEFAULT_ARK_CLASS_NAME, DEFAULT_ARK_METHOD_NAME } from '../../../core/common/Const';
 
 
-const logger = Logger.getLogger(LOG_MODULE_TYPE.HAPLER, 'SceneVerifier');
+const logger = Logger.getLogger(LOG_MODULE_TYPE.HAPLER, 'ArkVerifier');
 
 export class SceneVerifier {
     private mgr: ScenePassMgr = new ScenePassMgr({

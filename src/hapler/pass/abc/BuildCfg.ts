@@ -1,17 +1,22 @@
-import { AbcFunc } from "../../model/abc/AbcFunc";
-import { AbcOp } from "../../model/abc/AbcOp";
-import { Pass } from "../../core/Pass";
+import { AbcFunc } from '../../model/abc/AbcFunc';
+import { AbcOp } from '../../model/abc/AbcOp';
+import { Pass } from '../../core/Pass';
+import { AbcBlock } from '../../model/abc/AbcBlock';
+import { DebugAsserts } from '../../utils/DebugAsserts';
 
 export class BuildCfg implements Pass<AbcFunc> {
-    constructor() { }
-    get name(): string {
-        throw new Error("Method not implemented.");
+    constructor() {
     }
+
+    get name(): string {
+        throw new Error('Method not implemented.');
+    }
+
     run(func: AbcFunc) {
-        let exitBlock = func.blockOf("exit")
-        for (let i = 0; i < func.blocks.length - 1; i++) {
+        // let exitBlock = func.blockOf("exit")
+        for (let i = 0; i < func.blocks.length; i++) {
             let block = func.blocks[i];
-            let nextBlock = func.blocks[i + 1];
+            let nextBlock: AbcBlock | undefined = i >= func.blocks.length ? undefined : func.blocks[i + 1];
             let inst = block.last();
             if (inst) {
                 switch (inst.op) {
@@ -40,12 +45,13 @@ export class BuildCfg implements Pass<AbcFunc> {
                         let label = inst.ids[0];
                         let target = func.blockOf(label);
                         block.link(target);
-                        block.link(nextBlock);
+                        DebugAsserts.assert(nextBlock !== undefined, 'must have next')
+                        block.link(nextBlock!);
                         break;
                     }
                     case AbcOp.RETURN:
                     case AbcOp.RETURNUNDEFINED: {
-                        block.link(exitBlock);
+                        // block.link(exitBlock);
                         break;
                     }
                     case AbcOp.THROW:
@@ -61,15 +67,21 @@ export class BuildCfg implements Pass<AbcFunc> {
                     case AbcOp.THROW_IFNOTOBJECT:
                     case AbcOp.THROW_UNDEFINEDIFHOLE:
                     case AbcOp.THROW_IFSUPERNOTCORRECTCALL:
-                    case AbcOp.THROW_UNDEFINEDIFHOLEWITHNAME: {
-                        // fallthrough
-                    }
+                    case AbcOp.THROW_UNDEFINEDIFHOLEWITHNAME:
+                    // {
+                    //     // fallthrough
+                    // }
                     default: {
-                        block.link(nextBlock);
+                        if (nextBlock) {
+                            block.link(nextBlock);
+                        }
+                        break;
                     }
                 }
             } else {
-                block.link(nextBlock)
+                if (nextBlock) {
+                    block.link(nextBlock);
+                }
             }
         }
     }

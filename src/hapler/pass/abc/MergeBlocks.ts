@@ -4,7 +4,7 @@ import { AbcBlock } from "../../model/abc/AbcBlock";
 import { AbcOp } from "../../model/abc/AbcOp";
 import { AbcTrap } from "../../model/abc/AbcTrap";
 
-export class MergeAbcBlocks implements Pass<AbcFunc> {
+export class MergeBlocks implements Pass<AbcFunc> {
     get name(): string {
         return "merge abc blocks";
     }
@@ -15,7 +15,7 @@ export class MergeAbcBlocks implements Pass<AbcFunc> {
             let block = t.blocks[i];
             if (block.nexts.length === 1 && block.label !== "entry") {
                 let nextBlock = block.nexts[0];
-                if (nextBlock.prevs.length === 1 && nextBlock.label !== "exit") {
+                if (nextBlock.prevs.length === 1) {
                     const blockTrap = this.blockInTrap(block, t);
                     const nextBlockTrap = this.blockInTrap(nextBlock, t);
                     // merge block not in trap

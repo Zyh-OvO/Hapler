@@ -1,6 +1,6 @@
 import { MirAwait, MirInstinct, MirStmt, MirThrow } from '../../../model/mir/Mir';
 import { MirBlock } from '../../../model/mir/MirBlock';
-import { MirFunc, MirTrap } from '../../../model/mir/MirFunc';
+import { MirFunc, MirFuncFlag, MirTrap } from '../../../model/mir/MirFunc';
 import { MirInstinctOp } from '../../../model/mir/MirOp';
 import { DebugAsserts } from '../../../utils/DebugAsserts';
 import { MirFuncPass, MirFuncPassCtx } from '../FuncPass';
@@ -32,6 +32,7 @@ export class AsyncMatching implements MirFuncPass {
         if (asyncEnters.length === 0) {
             return;
         }
+        func.addFlag(MirFuncFlag.Async);
 
         logger.debug(`AsyncMatching: remove trap`);
         // remove the trap corresponding to the catch containing only the basic block in which AsyncFunctionReject is located

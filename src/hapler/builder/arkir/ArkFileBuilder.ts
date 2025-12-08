@@ -1,18 +1,21 @@
-import { DEFAULT_ARK_CLASS_NAME, DEFAULT_ARK_METHOD_NAME } from "../../../core/common/Const";
-import { ArkClass, ClassCategory } from "../../../core/model/ArkClass";
-import { ExportInfo, ExportType } from "../../../core/model/ArkExport";
-import { ArkFile, Language } from "../../../core/model/ArkFile";
-import { ImportInfo } from "../../../core/model/ArkImport";
-import { ArkMethod } from "../../../core/model/ArkMethod";
-import { FileSignature, ClassSignature } from "../../../core/model/ArkSignature";
-import { MirDefClass, MirObject } from "../../model/mir/Mir";
-import { MirClass } from "../../model/mir/MirClass";
-import { MirFunc } from "../../model/mir/MirFunc";
-import { MirModule } from "../../model/mir/MirModule";
-import { ArkBuilder } from "./ArkBuilder";
-import { ArkClassBuilder, ArkObjClassBuilder } from "./ArkClassBuilder";
-import { ArkMethodBuilder } from "./ArkMethodBuilder";
+import { DEFAULT_ARK_CLASS_NAME, DEFAULT_ARK_METHOD_NAME } from '../../../core/common/Const';
+import { ArkClass, ClassCategory } from '../../../core/model/ArkClass';
+import { ExportInfo, ExportType } from '../../../core/model/ArkExport';
+import { ArkFile, Language } from '../../../core/model/ArkFile';
+import { ImportInfo } from '../../../core/model/ArkImport';
+import { ArkMethod } from '../../../core/model/ArkMethod';
+import { ClassSignature, FileSignature } from '../../../core/model/ArkSignature';
+import { MirDefClass, MirObject } from '../../model/mir/Mir';
+import { MirClass } from '../../model/mir/MirClass';
+import { MirFunc } from '../../model/mir/MirFunc';
+import { MirModule } from '../../model/mir/MirModule';
+import { ArkBuilder } from './ArkBuilder';
+import { ArkClassBuilder, ArkObjClassBuilder } from './ArkClassBuilder';
+import { ArkMethodBuilder } from './ArkMethodBuilder';
 import { BUNDLE_MODULE_PREFIX } from '../../common/Const';
+import { LOG_MODULE_TYPE, Logger } from '../../../index';
+
+const logger = Logger.getLogger(LOG_MODULE_TYPE.HAPLER, 'ArkFileBuilder');
 
 export class ArkFileBuilder {
     arkBuilder: ArkBuilder;
@@ -116,6 +119,7 @@ export class ArkFileBuilder {
     }
 
     build(): ArkFile {
+        logger.info(`build file ${this.mirModule.name}`);
         let entry = this.mirModule.entry;
         entry.name = DEFAULT_ARK_METHOD_NAME;
         let methodBuilder = new ArkMethodBuilder(this, entry, false);

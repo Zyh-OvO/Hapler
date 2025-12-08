@@ -596,7 +596,7 @@ export class ArkStmtBuilder {
                 return RelationalBinaryOperator.isPropertyOf;
             default:
                 if (mustBe) {
-                    logger.error(`unsupported opcode ${MirBinOp[mirBinOp]}`);
+                    logger.warn(`unsupported opcode ${MirBinOp[mirBinOp]}`);
                 }
                 return undefined;
         }

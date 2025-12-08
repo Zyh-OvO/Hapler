@@ -82,7 +82,6 @@ export class CodeParser {
 
             func.body.addTrap(trap_['exception_record'], tries, catches);
         }
-        let exit = func.block('exit');
         this.abcProj.funcs.set(func.sign, func);
         if (this.abcProj.nameToSign.has(func.name)) {
             DebugAsserts.assert(false, `Function ${func.name} already exists`);

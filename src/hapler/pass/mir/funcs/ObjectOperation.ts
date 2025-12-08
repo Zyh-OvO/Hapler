@@ -1,4 +1,14 @@
-import { MirBin, MirCall, MirGet, MirInstinct, MirObject, MirStmt, MirStr, MirVar } from '../../../model/mir/Mir';
+import {
+    MirCall,
+    MirGet,
+    MirInstinct,
+    MirObject,
+    MirStmt,
+    MirStr,
+    MirBin,
+    MirVar,
+    MirNew,
+} from '../../../model/mir/Mir';
 import { MirFunc } from '../../../model/mir/MirFunc';
 import { MirBinOp, MirInstinctOp } from '../../../model/mir/MirOp';
 import { Asserts } from '../../../utils/Asserts';
@@ -57,7 +67,7 @@ export class ObjectOperation implements MirFuncPass {
                 // 对类似源码let a = { ...param1 } 的解构拷贝，srcObj为函数入参的获取，指令为lda a3，即MirVar
                 // 对类似源码let a = { ...getobj() } 的解构拷贝，srcObj为函数调用返回值的获取，指令为callthis1 0x9, v5, v7，即MirCallThis，callargs3 0x2, a3, v1, a4，即MirCall
                 continue;
-            } else if (srcObj instanceof MirInstinct) {
+            } else if (srcObj instanceof MirInstinct || srcObj instanceof MirNew) {
                 // TODO: fix instinct exclude
                 continue;
             } else {

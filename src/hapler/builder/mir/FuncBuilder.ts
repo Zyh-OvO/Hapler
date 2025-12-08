@@ -14,7 +14,7 @@ import { AbcModule } from '../../model/abc/AbcModule';
 import { DebugAsserts } from '../../utils/DebugAsserts';
 import Logger, { LOG_MODULE_TYPE } from '../../../utils/logger';
 import { MirBlock } from '../../model/mir/MirBlock';
-import { RegFlowGraph } from '../../pass/abc/RegFlowGraph';
+import { RPOSort } from '../../pass/abc/RPOSort';
 
 const logger = Logger.getLogger(LOG_MODULE_TYPE.HAPLER, 'BuildMirCfg');
 
@@ -53,12 +53,15 @@ export class FuncBuilder {
             this.mirFunc_.addLabel(block.label, new MirLabel(block.label));
         }
     }
+
     id(): number {
         return this.abcFunc_.id;
     }
+
     regNum(): number {
         return this.abcFunc_.regNum;
     }
+
     paraNum(): number {
         return this.abcFunc_.paraNum;
     }
@@ -108,6 +111,15 @@ export class FuncBuilder {
     }
 
     build(): MirFunc {
+        try {
+            return this.doBuild();
+        } catch (e) {
+            logger.error(`mir func failed at ${this.mirFunc_.name}`);
+            throw e;
+        }
+    }
+
+    private doBuild(): MirFunc {
         for (let i = 0; i < this.abcFunc_.paraNum - 3; i++) {
             let arg = new MirVar(`a${i}`);
             this.mirFunc_.args.push(arg);
@@ -131,38 +143,33 @@ export class FuncBuilder {
     }
 
     buildBlocks(): ReachDefArg {
-        let eMap = new RegFlowGraph().run(this.abcFunc_);
+        const order = new RPOSort().run(this.abcFunc());
         let reachDefArg = new ReachDefArg();
-
-        let visited = new Set<AbcBlock>();
-        let vsStack = [this.abcFunc_.blockOf('entry')];
         // save the block's entry lexIndex
-        let entryLexIndex = new Map<AbcBlock, number>();
+        let prevIndex = new Map<AbcBlock, number>();
         // save the block's blockRegs
         let abcBlock2regs = new Map<AbcBlock, RegState>();
 
-        let firstCatchBlocks = new Set<AbcBlock>();
+        let catchEnties = new Set<AbcBlock>();
         for (let trap of this.abcFunc_.traps) {
             // get the first block of the catch
             let firstCatchBlock = trap.catches[0];
             if (firstCatchBlock) {
-                firstCatchBlocks.add(firstCatchBlock);
+                catchEnties.add(firstCatchBlock);
             }
         }
 
-        entryLexIndex.set(this.abcFunc_.blockOf('entry'), this.lexStack().currentTop());
-
-        while (vsStack.length > 0) {
-            let abcBlock = vsStack.pop()!;
-            if (visited.has(abcBlock)) {
-                continue;
-            }
-            visited.add(abcBlock);
-            this.lexStack().resetTop(entryLexIndex.get(abcBlock)!);
-
+        // current func frame base env
+        let funcIndex = this.lexStack().currentTop();
+        for (let abcBlock of order.order) {
             let blockIndex = this.abcFunc_.blocks.indexOf(abcBlock);
-            let lexIndex = this.defIndex + abcBlock.index;
-            let transformer = new Abc2Mir(this, lexIndex, blockIndex, abcBlock);
+            if (blockIndex === 0) {
+                this.lexStack().resetTop(funcIndex);
+            } else {
+                let prev = order.prevs.get(abcBlock)!;
+                this.lexStack().resetTop(prevIndex.get(prev)!);
+            }
+            let transformer = new Abc2Mir(this, this.lexStack().currentTop(), blockIndex, abcBlock);
 
             // handle the entry block
             if (blockIndex === 0) {
@@ -170,7 +177,7 @@ export class FuncBuilder {
             }
 
             // handle the first catch block
-            if (firstCatchBlocks.has(abcBlock)) {
+            if (catchEnties.has(abcBlock)) {
                 transformer.catchException(`%${this.mirFunc_.id}%err${this.errCounter++}`);
             }
 
@@ -180,32 +187,19 @@ export class FuncBuilder {
             reachDefArg.addBlockState(new BlockState(ret.regs, ret.block));
             this.mirFunc_.push(ret.block);
 
-            let allNexts = [...abcBlock.nexts];
-            // if the block is a try block, add the first catch block to the nexts
-            if (eMap.has(abcBlock)) {
-                allNexts.push(...eMap.get(abcBlock)!);
-            }
-
-            for (let next of allNexts) {
-                if (!visited.has(next)) {
-                    vsStack.push(next);
-                    entryLexIndex.set(next, this.lexStack().currentTop());
-                }
-            }
+            prevIndex.set(abcBlock, this.lexStack().currentTop());
         }
 
         for (let [abcBlock, blockRegs] of abcBlock2regs) {
             blockRegs.prevs = abcBlock.prevs.map(v => abcBlock2regs.get(v)!);
         }
 
-        for (let [tryBlock, catchBlocks] of eMap) {
+        for (let [tryBlock, catchBlock] of order.traps) {
             let tryRegs = abcBlock2regs.get(tryBlock)!;
-            for (let catchBlock of catchBlocks) {
-                let catchRegs = abcBlock2regs.get(catchBlock)!;
-                DebugAsserts.assert(catchRegs !== undefined, `Catch block ${catchBlock.label} not found in abcBlock2regs`);
-                if (!catchRegs.prevs.includes(tryRegs)) {
-                    catchRegs.prevs.push(tryRegs);
-                }
+            let catchRegs = abcBlock2regs.get(catchBlock)!;
+            DebugAsserts.assert(catchRegs !== undefined, `Catch block ${catchBlock.label} not found in abcBlock2regs`);
+            if (!catchRegs.prevs.includes(tryRegs)) {
+                catchRegs.prevs.push(tryRegs);
             }
         }
 

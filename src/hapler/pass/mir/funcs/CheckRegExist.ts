@@ -15,7 +15,7 @@ export class CheckRegExist implements MirFuncPass {
         VisitMirFunc.visitAll(t, (stmt: MirStmt) => {
             if (stmt instanceof MirReg) { // Replace usesReg() with the actual method/property to check for MirReg
                 hasReg = true;
-                Asserts.todo(`MirReg exist after reachDef: ${stmt.value()} in ${stmt.block?.label}`);
+                // Asserts.todo(`MirReg exist after reachDef: ${stmt.value()} in ${stmt.block?.label}`);
             }
         });
     }

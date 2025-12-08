@@ -14,7 +14,7 @@ export class MergeMirBlocks implements MirFuncPass {
             let block = t.blocks[i];
             if (block.nexts.length === 1 && block.label !== "entry") {
                 let nextBlock = block.nexts[0];
-                if (nextBlock.prevs.length === 1 && nextBlock.label !== "exit") {
+                if (nextBlock.prevs.length === 1) {
                     const blockTrap = this.blockInTrap(block, t);
                     const nextBlockTrap = this.blockInTrap(nextBlock, t);
                     // merge block not in trap

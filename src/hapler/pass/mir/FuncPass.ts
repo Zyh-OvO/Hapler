@@ -28,11 +28,11 @@ export class MirFuncPassCtx {
         return this.args_
     }
 
-    run(t: MirFunc) {
+    run(func: MirFunc) {
         for (let Ptype of this.mgr_.passes) {
             let pass = new Ptype();
             const [start_s, start_ns] = process.hrtime();
-            pass.run(t, this);
+            pass.run(func, this);
             const [end_s, end_ns] = process.hrtime();
             logger.debug(`exit pass ${Ptype.name} cost ${end_s - start_s}.${end_ns - start_ns}`);
         }

@@ -5,7 +5,6 @@ export class AbcBlock implements LexBlock {
     label: string;
     insts: AbcInst[];
     lexUpdate_: number = 0;
-    lexIndex_: number = 0;
     private prevs_: AbcBlock[];
     private nexts_: AbcBlock[];
 
@@ -22,7 +21,7 @@ export class AbcBlock implements LexBlock {
 
     link(to: Block): void {
         if (!(to instanceof AbcBlock)) {
-            throw new Error("to is not an AbcBlock");
+            throw new Error(`to ${to} is not an AbcBlock`);
         }
         this.nexts.push(to);
         to.prevs.push(this);
@@ -53,12 +52,6 @@ export class AbcBlock implements LexBlock {
 
     get update(): number {
         return this.lexUpdate_;
-    }
-    get index(): number {
-        return this.lexIndex_;
-    }
-    set index(index: number) {
-        this.lexIndex_ = index;
     }
 
     append(inst: AbcInst) {

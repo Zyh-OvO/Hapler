@@ -34,6 +34,7 @@ import { DeadBlocks } from '../../pass/mir/funcs/DeadBlocks';
 import { Mir2Text } from '../../pass/mir/funcs/Mir2Text';
 import { Mir2Dot } from '../../pass/mir/funcs/Mir2Dot';
 import { EnvNaming } from '../../pass/mir/funcs/EnvNaming';
+import { HaplerConfigs } from '../../HaplerConfigs';
 
 const logger = Logger.getLogger(LOG_MODULE_TYPE.HAPLER, 'MirBuilder');
 
@@ -93,15 +94,16 @@ export class MirBuilder {
             // Mir2Text,
         ]);
         // throw exception on build error
-        const breakOnThrow = true;
+        const breakOnThrow = HaplerConfigs.BREAK_ON_THROW;
         for (let [key,] of this.abcProj.modules) {
             try {
+                logger.info(`abc at ${key}`);
                 let module = this.buildModule(key, mgr);
                 if (module) {
                     proj.addModule(module);
                 }
             } catch (e) {
-                logger.error(`pass ${key} failed ${e}`);
+                logger.error(`mir at ${key} failed ${e}`);
                 if (breakOnThrow) {
                     throw e;
                 }

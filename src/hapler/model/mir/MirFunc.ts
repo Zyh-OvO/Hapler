@@ -17,9 +17,9 @@ export class MirBody implements CFG<MirBlock> {
         return this.blockOf('entry')!;
     }
 
-    get exit(): MirBlock {
-        return this.blockOf('exit')!;
-    }
+    // get exit(): MirBlock {
+    //     return this.blockOf('exit')!;
+    // }
 
     get blocks(): MirBlock[] {
         return this.blocks_;
@@ -83,6 +83,12 @@ export class MirTrap implements Trap<MirBlock> {
     }
 }
 
+export const enum MirFuncFlag {
+    Func = 1 << 0,
+    Async = 1 << 1,
+    Static = 1 << 2,
+}
+
 export class MirFunc {
     private id_: number = 0;
     private args_: MirValue[];
@@ -90,6 +96,7 @@ export class MirFunc {
     private name_: string;
     private origin_: string;
     private isEntry_: boolean = false;
+    private flags_: number = MirFuncFlag.Func;
     private body_: MirBody;
     // defined classes in func
     private classes_: MirDefClass[] = [];
@@ -114,6 +121,14 @@ export class MirFunc {
             this.getOrInitCtx(MirContextSymbol.NewTarget),
             this.getOrInitCtx(MirContextSymbol.This),
         ];
+    }
+
+    addFlag(f: MirFuncFlag) {
+        return this.flags_ = this.flags_ | f;
+    }
+
+    hasFlag(f: MirFuncFlag): boolean {
+        return (this.flags_ & f) === f;
     }
 
     push(block: MirBlock) {

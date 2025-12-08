@@ -94,6 +94,7 @@ export enum MirInstinctOp {
     // call
     SuperCallThis,
     SuperCall,
+    SuperCallSpread,
     ImportCall,
     // others
     GetModuleNamespace,

@@ -1,3 +1,7 @@
+import { LOG_MODULE_TYPE, Logger } from '../../../index';
+
+const logger = Logger.getLogger(LOG_MODULE_TYPE.HAPLER, 'AbcOp');
+
 export enum AbcOp {
     LDUNDEFINED,
     LDNULL,
@@ -238,8 +242,11 @@ export enum AbcOp {
     DEPRECATED_SUSPENDGENERATOR,
     CALLRUNTIME_WIDELDLAZYSENDABLEMODULEVAR,
     DEPRECATED_ASYNCFUNCTIONAWAITUNCAUGHT,
+    CALLRUNTIME_SUPERCALLFORWARDALLARGS,
     DEPRECATED_COPYDATAPROPERTIES,
+    CALLRUNTIME_LDSENDABLELOCALMODULEVAR,
     DEPRECATED_SETOBJECTWITHPROTO,
+    CALLRUNTIME_WIDELDSENDABLELOCALMODULEVAR,
     DEPRECATED_LDOBJBYVALUE,
     DEPRECATED_LDSUPERBYVALUE,
     DEPRECATED_LDOBJBYINDEX,
@@ -271,11 +278,25 @@ export enum AbcOp {
 }
 
 export class ArkOpHelper {
+    static MAP: Map<number, AbcOp> = new Map();
+
     static fromIndex(index: number): AbcOp {
-        const opValues = Object.values(AbcOp).filter(value => typeof value === "number") as AbcOp[]; // 只保留数值部分
-        if (index < 0 || index >= opValues.length) {
+        if (!ArkOpHelper.MAP.has(index)) {
+            logger.warn(`unknown index ${index} with size ${ArkOpHelper.MAP.size}`);
             return AbcOp.INVALID;
         }
-        return opValues[index];  // 返回对应的 ArkOp
+        return ArkOpHelper.MAP.get(index)!;
+    }
+
+    static init(ops: string[]) {
+        const reverse = new Map(Object.keys(AbcOp).filter((v) => isNaN(Number(v))).map(key => {
+            return [key.toString(), AbcOp[key as keyof typeof AbcOp]];
+        }));
+        ops.forEach((o, i) => {
+            if (o !== AbcOp[AbcOp.INVALID]) {
+                const v = reverse.get(o)!;
+                ArkOpHelper.MAP.set(i, v as AbcOp);
+            }
+        });
     }
 }

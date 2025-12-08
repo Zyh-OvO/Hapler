@@ -38,7 +38,7 @@ import { DebugAsserts } from '../../utils/DebugAsserts';
 import { LexStack } from './LexStack';
 import { Asserts } from '../../utils/Asserts';
 import { AbcBlock } from '../../model/abc/AbcBlock';
-import { MirClass, MirMethodType } from '../../model/mir/MirClass';
+import { MirClass } from '../../model/mir/MirClass';
 import { FuncBuilder } from './FuncBuilder';
 import { ClassBuilder } from './ClassBuilder';
 import { AbcLitType } from '../../model/abc/AbcInst';
@@ -157,7 +157,6 @@ export class Abc2Mir {
 
     abc2Mir(): BlockState {
         // currentIndex表示的是当前词法环境的层级，最小为0，且每一层级可能有多个词法环境
-        let currentIndex = this.defIndex;
         for (let [instIndex, inst] of this.abcBlock.insts.entries()) {
             switch (inst.op) {
                 // ----------------lexenv begin----------------
@@ -168,12 +167,10 @@ export class Abc2Mir {
                     // num of slots in lexenv
                     let num = inst.imms[0];
                     this.lexStack().addEnv(this.funcBuilder.mirFunc(), num);
-                    currentIndex += 1;
                     this.regState.acc = MirMeta.LEXENV;
                     break;
                 }
                 case AbcOp.POPLEXENV: {
-                    currentIndex -= 1;
                     this.lexStack().popEnv();
                     break;
                 }
@@ -240,9 +237,9 @@ export class Abc2Mir {
                     break;
                 }
                 case AbcOp.CREATEOBJECTWITHBUFFER: {
-                    let clsBuilder = new ClassBuilder(this.funcBuilder, inst.imms[1], currentIndex);
+                    let clsBuilder = new ClassBuilder(this.funcBuilder, inst.imms[1], this.lexStack().currentTop());
                     let buffer = inst.getLitArray(0);
-                    let mirObj: MirObject = clsBuilder.parseObject(this.mirBlock, currentIndex, buffer);
+                    let mirObj: MirObject = clsBuilder.parseObject(this.mirBlock, this.lexStack().currentTop(), buffer);
                     this.regState.acc = this.mirBlock.push(mirObj);
                     break;
                 }
@@ -935,7 +932,7 @@ export class Abc2Mir {
                     break;
                 }
                 case AbcOp.CALLRUNTIME_DEFINESENDABLECLASS: {
-                    let clsBuilder = new ClassBuilder(this.funcBuilder, inst.imms[1], currentIndex);
+                    let clsBuilder = new ClassBuilder(this.funcBuilder, inst.imms[1], this.lexStack().currentTop());
                     let mirClass: MirClass = clsBuilder.parseSendable(inst.getMethod(0), inst.getLitArray(1));
                     let parentClass: MirStmt = this.regState.getReg(inst.regs[0]);
                     let mirDefClass: MirDefClass = new MirDefClass(mirClass, parentClass);
@@ -951,6 +948,14 @@ export class Abc2Mir {
                 }
                 case AbcOp.CALLRUNTIME_LDSENDABLEVAR:
                 case AbcOp.CALLRUNTIME_WIDELDSENDABLEVAR: {
+                    let env = this.lexStack().getSendableEnv();
+                    const slot = inst.imms[0];
+                    const val = env.getSlot(slot);
+                    this.regState.acc = val;
+                    break;
+                }
+                case AbcOp.CALLRUNTIME_LDSENDABLELOCALMODULEVAR:
+                case AbcOp.CALLRUNTIME_WIDELDSENDABLELOCALMODULEVAR: {
                     let env = this.lexStack().getSendableEnv();
                     const slot = inst.imms[0];
                     const val = env.getSlot(slot);
@@ -1238,7 +1243,7 @@ export class Abc2Mir {
                 // ----------------define func begin----------------
                 case AbcOp.DEFINEMETHOD: {
                     let methodSign: string = inst.getMethod(0);
-                    let method: MirFunc = this.funcBuilder.defFuncBySign(methodSign, currentIndex);
+                    let method: MirFunc = this.funcBuilder.defFuncBySign(methodSign, this.lexStack().currentTop());
                     this.funcBuilder.addSubFunc(method);
                     let mirDefFunc: MirDefFunc = this.mirBlock.push(new MirDefFunc(method, 0, this.regState.acc)) as MirDefFunc;
                     // todo: set mirfunc.HomeObject
@@ -1248,7 +1253,7 @@ export class Abc2Mir {
                 }
                 case AbcOp.DEFINEFUNC: {
                     let methodSign = inst.getMethod(0);
-                    let func: MirFunc = this.funcBuilder.defFuncBySign(methodSign, currentIndex);
+                    let func: MirFunc = this.funcBuilder.defFuncBySign(methodSign, this.lexStack().currentTop());
                     this.funcBuilder.addSubFunc(func);
                     let mirDefFunc: MirDefFunc = this.mirBlock.push(new MirDefFunc(func, 0, MirMeta.UNDEFINED)) as MirDefFunc;
                     this.regState.acc = mirDefFunc;
@@ -1266,7 +1271,7 @@ export class Abc2Mir {
                 // ----------------define func end----------------
                 // ----------------define class begin----------------
                 case AbcOp.DEFINECLASSWITHBUFFER: {
-                    let clsBuilder = new ClassBuilder(this.funcBuilder, inst.imms[1], currentIndex);
+                    let clsBuilder = new ClassBuilder(this.funcBuilder, inst.imms[1], this.lexStack().currentTop());
                     let mirClass: MirClass = clsBuilder.parseClass(inst.getMethod(0), inst.getLitArray(1));
                     let parentClass: MirStmt = this.regState.getReg(inst.regs[0]);
                     let mirDefClass: MirDefClass = new MirDefClass(mirClass, parentClass);
@@ -1422,6 +1427,11 @@ export class Abc2Mir {
                         args.push(this.regState.getReg(argStart + i));
                     }
                     this.regState.acc = this.mirBlock.push(new MirInstinct(MirInstinctOp.SuperCall, [this.regState.acc, ...args]));
+                    break;
+                }
+                case AbcOp.CALLRUNTIME_SUPERCALLFORWARDALLARGS: {
+                    let args = this.funcBuilder.getOrInitCtx(MirContextSymbol.Arguments);
+                    this.regState.acc = this.mirBlock.push(new MirInstinct(MirInstinctOp.SuperCallSpread, [args]));
                     break;
                 }
                 // ----------------call end----------------

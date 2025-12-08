@@ -9,14 +9,11 @@ export interface Block {
 export interface LexBlock extends Block {
     // return lex env update of this block
     get update(): number,
-    // return lex stack index of this block
-    get index(): number,
-    set index(index: number),
 }
 
 export interface CFG<T extends Block> {
     get entry(): T,
-    get exit(): T,
+    // get exit(): T,
     get blocks(): Array<T>,
     set blocks(blocks: Array<T>),
     get traps(): Array<Trap<T>>,

@@ -24,5 +24,7 @@ export class DeadBlocks implements Pass<AbcFunc> {
             trap.tries = trap.tries.filter(tryBlock => !deadBlocks.includes(tryBlock));
             trap.catches = trap.catches.filter(catchBlock => !deadBlocks.includes(catchBlock));
         }
+        // remove empty traps
+        abcFunc.body.traps = abcFunc.body.traps.filter((t) => t.tries.length > 0);
     }
 }
