@@ -16,9 +16,9 @@ const logger = Logger.getLogger(LOG_MODULE_TYPE.HAPLER, 'AbcBuilder');
 
 export class AbcBuilder {
 
-    build(opPath: string, codeDir: string, recodePath: string, literalsPath: string): AbcProj {
+    build(opPath: string, codeDir: string, recordPath: string, literalsPath: string): AbcProj {
         OpcodeParser.fromPath(opPath);
-        let abcProj = CodeParser.fromPath(codeDir, recodePath, literalsPath);
+        let abcProj = CodeParser.fromPath(codeDir, recordPath, literalsPath);
 
         for (let [, v] of abcProj.funcs) {
             this.funcPass(v);

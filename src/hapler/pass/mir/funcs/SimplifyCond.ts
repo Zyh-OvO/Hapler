@@ -154,7 +154,7 @@ export class SimplifyCond implements MirFuncPass {
                 if (this.isTruthy(left)) return right;
                 if (this.isFalsy(left)) return new MirUni(MirUniOp.Not, right);
             }
-            if (left === right) return MirMeta.TRUE; // x == x => true            
+            if (left === right) return MirMeta.TRUE; // x == x => true
         }
 
         if (op === MirBinOp.NotEq) {
