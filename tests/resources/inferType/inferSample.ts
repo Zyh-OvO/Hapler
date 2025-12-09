@@ -120,3 +120,39 @@ namespace testGV1 {
         counter += fileGV;
     }
 }
+
+export interface TestInterface {
+    callf(): string
+}
+
+function genericFunction<T extends TestInterface>(a: T): void {
+    a.callf();
+}
+
+function testArrayInstacnceOf(): void {
+    let a = ['1', 2, false];
+    if (a instanceof Array) {
+        console.info(a);
+    }
+}
+
+class IConfig {
+    id: string;
+}
+
+class Config2 extends IConfig {
+    id: string;
+
+    ffff(): void {
+        console.log('xx');
+    }
+}
+
+interface CCContext {
+    queryConfig<T extends IConfig = Config2>(id: string): T
+}
+
+function test2(c: CCContext): void {
+    let a = c.queryConfig('aa');
+    a.ffff();
+}

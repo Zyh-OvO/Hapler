@@ -101,6 +101,14 @@ describe("Infer Array Test", () => {
         }
     })
 
+    it('testInstanceofArray', () => {
+        const fileId = new FileSignature(projectScene.getProjectName(), 'inferSample.ts');
+        const file = projectScene.getFile(fileId);
+        const stmts = file?.getDefaultClass()?.getMethodWithName('testArrayInstacnceOf')?.getCfg()?.getStmts();
+        assert.isDefined(stmts);
+        assert.equal(stmts?.[6].toString(), '%1 = a instanceof @built-in/lib.es5.d.ts: Array<T>');
+    })
+
     it('fieldRef to ArrayRef case', () => {
         const fileId = new FileSignature(projectScene.getProjectName(), 'inferSample.ts');
         const file = projectScene.getFile(fileId);
@@ -360,6 +368,28 @@ describe("function Test", () => {
         assert.isDefined(locals)
         assert.isTrue(locals?.get('arr1')?.getType() instanceof ArrayType);
         assert.equal(locals?.get('arr2')?.getType().toString(), 'string[]');
+    })
+
+    it('testParamGenericWithConstraint', () => {
+        const fileId = new FileSignature(scene.getProjectName(), 'inferSample.ts');
+        const file = scene.getFile(fileId);
+        const stmts = file?.getDefaultClass()?.getMethodWithName('genericFunction')
+            ?.getCfg()?.getStmts();
+        assert.isDefined(stmts);
+        if (stmts) {
+            assert.equal(stmts[2].toString(), 'instanceinvoke a.<@inferType/inferSample.ts: TestInterface.callf()>()');
+        }
+    })
+
+    it('testGenericWithDefaultSpread', () => {
+        const fileId = new FileSignature(scene.getProjectName(), 'inferSample.ts');
+        const file = scene.getFile(fileId);
+        const stmts = file?.getDefaultClass()?.getMethodWithName('test2')
+            ?.getCfg()?.getStmts();
+        assert.isDefined(stmts);
+        if (stmts) {
+            assert.equal(stmts[3].toString(), 'instanceinvoke a.<@inferType/inferSample.ts: Config2.ffff()>()');
+        }
     })
 })
 
