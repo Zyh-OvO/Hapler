@@ -15,23 +15,23 @@ export class Abc2Text implements Pass<AbcFunc, void, void> {
         throw new Error("Method not implemented.");
     }
 
-    writeLn(s: string): void {
+    writeln(s: string): void {
         this.text += `${s}\n`;
     }
 
     run(func: AbcFunc): void {
         let num = 0;
-        this.writeLn(`Function: ${func.sign}`);
+        this.writeln(`Function: ${func.sign}`);
         for (let block of func.blocks) {
-            this.writeLn(`:${block.label}`);
+            this.writeln(`:${block.label}`);
             for (let inst of block.insts) {
-                this.writeLn(`  ${inst.toString()}`);
+                this.writeln(`  ${inst.toString()}`);
             }
         }
         for (let trap of func.traps) {
-            this.writeLn(`try: ${trap.tries.map((v) => v.label).join(',')}`);
-            this.writeLn(`catch: ${trap.catches.map((v) => v.label).join(',')}`);
-            this.writeLn('');
+            this.writeln(`try: ${trap.tries.map((v) => v.label).join(',')}`);
+            this.writeln(`catch: ${trap.catches.map((v) => v.label).join(',')}`);
+            this.writeln('');
         }
         const filePath = path.join(Abc2Text.outdir, `${func.name.replace(/[<>*]/g, '_')}_${num}.txt`);
 

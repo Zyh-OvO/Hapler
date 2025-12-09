@@ -31,7 +31,7 @@ export class MirClass {
     }
 
     addInstMethod(func: MirFunc, methodType: MirMethodType, field: string) {
-        DebugAsserts.assert(!!func, ',must have func');
+        DebugAsserts.assert(!!func, 'must have func');
         this.instMethods.push(new MirMethod(func, methodType, field));
     }
 
