@@ -15,6 +15,7 @@ export enum AbcLitType {
     ACCESSOR,
     NULL_VALUE,
     TAGVALUE,
+    ASYNC_GENERATOR_METHOD,
     LIT_INDEX,
     LIT_OFFSET,
     BUILTIN_TYPE,
@@ -149,6 +150,9 @@ export class AbcInst {
                         break;
                     case "tagvalue":
                         result.push(new AbcLit(AbcLitType.TAGVALUE, match[7]));
+                        break;
+                    case "async_generator_method":
+                        result.push(new AbcLit(AbcLitType.ASYNC_GENERATOR_METHOD, match[7]));
                         break;
                     case "builtin_type":
                         result.push(new AbcLit(AbcLitType.BUILTIN_TYPE, match[7]));

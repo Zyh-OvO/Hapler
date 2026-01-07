@@ -37,6 +37,8 @@ export class ArkClassBuilder extends AbstractArkClassBuilder {
             name = this.mirClassName2ArkClassName(mirStmt.mirClass.name);
         } else if (mirStmt === MirMeta.HOLE) {
             // do nothing
+        } else if (mirStmt instanceof MirMeta) {
+            // do nothing
         } else if (mirStmt instanceof MirVar) {
             name = mirStmt.name;
         } else if (mirStmt instanceof MirLexVar) {
