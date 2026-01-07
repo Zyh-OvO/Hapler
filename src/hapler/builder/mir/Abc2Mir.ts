@@ -956,10 +956,8 @@ export class Abc2Mir {
                 }
                 case AbcOp.CALLRUNTIME_LDSENDABLELOCALMODULEVAR:
                 case AbcOp.CALLRUNTIME_WIDELDSENDABLELOCALMODULEVAR: {
-                    let env = this.lexStack().getSendableEnv();
-                    const slot = inst.imms[0];
-                    const val = env.getSlot(slot);
-                    this.regState.acc = val;
+                    let index = inst.imms[0];
+                    this.regState.acc = this.funcBuilder.moduleBuilder().getOrInitExportVar(index);
                     break;
                 }
                 case AbcOp.CALLRUNTIME_STSENDABLEVAR:
