@@ -14,6 +14,16 @@ export class DebugAsserts {
         }
     }
 
+    static assertTrue(cond: any, msg?: string) {
+        if (!DebugAsserts.DEBUG) {
+            return
+        }
+        if (!cond) {
+            logger.error(`assertTrue failed, stack: ${new Error().stack}`)
+            throw new Error(`assert failed, msg: ${msg}`);
+        }
+    }
+
     static assertNot(cond: boolean, msg: string) {
         if (!DebugAsserts.DEBUG) {
             return

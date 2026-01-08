@@ -27,13 +27,4 @@ export class AbcProj {
     findModule(name: string): AbcModule | undefined {
         return this.modules.get(name)
     }
-
-    findModuleByModuleRecordIdx(moduleRecordIdx: string): AbcModule | undefined {
-        for (const module of this.modules.values()) {
-            if (module.moduleRecordIdx === moduleRecordIdx) {
-                return module;
-            }
-        }
-        return undefined;
-    }
 }

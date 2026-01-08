@@ -2,41 +2,32 @@ import * as fs from 'fs';
 import { AbcProj } from '../../model/abc/AbcProj';
 import { AbcFunc } from '../../model/abc/AbcFunc';
 import { AbcInst } from '../../model/abc/AbcInst';
-import { AbcOp, ArkOpHelper } from '../../model/abc/AbcOp';
+import { ArkOpHelper } from '../../model/abc/AbcOp';
 import { AbcBlock } from '../../model/abc/AbcBlock';
 import { AbcFlags } from '../../model/abc/AbcFlags';
 import Logger, { LOG_MODULE_TYPE } from '../../../utils/logger';
-import { AbcExport, AbcImport, AbcModule } from '../../model/abc/AbcModule';
 import { DebugAsserts } from '../../utils/DebugAsserts';
 import path from 'path';
 
 const logger = Logger.getLogger(LOG_MODULE_TYPE.HAPLER, 'JsonParser');
 
 export class CodeParser {
-    records: any;
     codeDir: string;
-    literals: any;
     abcProj: AbcProj;
 
-    constructor(codeDir: string, records: any, literals: any) {
+    constructor(abcProj: AbcProj, codeDir: string) {
         this.codeDir = codeDir;
-        this.records = records;
-        this.literals = literals;
-        this.abcProj = new AbcProj();
+        this.abcProj = abcProj;
     }
 
-    static fromPath(codeDir: string, recordPath: string, literalsPath: string): AbcProj {
-        let records = JSON.parse(fs.readFileSync(recordPath, 'utf8'));
-        let literals = JSON.parse(fs.readFileSync(literalsPath, 'utf8'));
-        let parse = new CodeParser(codeDir, records, literals);
+    static fromPath(abcProj: AbcProj, codeDir: string): AbcProj {
+        let parse = new CodeParser(abcProj, codeDir);
         parse.parse();
         return parse.abcProj;
     }
 
     parse() {
-        this.parseRecords();
         this.parseFunctions();
-        this.parseLiterals();
     }
 
     parseFunctions() {
@@ -122,111 +113,4 @@ export class CodeParser {
         // console.log(inst);
         return inst;
     }
-
-    parseRecords() {
-        for (let r of this.records) {
-            this.parseRecord(r);
-        }
-    }
-
-    parseRecord(obj: any) {
-        logger.debug(obj['name']);
-        if (!obj['name'].startsWith('_') && !obj['name'].startsWith('@')) {
-            let module_ = new AbcModule(obj['id'], obj['name'], obj['params_num'], obj['conflict'], obj['body_presence']);
-            module_.setModuleRecordIdx(obj['field_list']['moduleRecordIdx']);
-            this.abcProj.modules.set(module_.name, module_);
-        }
-    }
-
-    parseLiterals() {
-        for (let l of this.literals) {
-            this.parseLiteral(l);
-        }
-    }
-
-    parseLiteral(obj: any) {
-        if (obj['type'] === 'module') {
-            let index = obj['id'].replace(/.*\s+(0x[a-fA-F0-9]+)/, '$1');
-            let module_ = this.abcProj.findModuleByModuleRecordIdx(index);
-            if (module_) {
-                let imports_: AbcImport[] = [];
-                let exports_: AbcExport[] = [];
-
-                for (let moduleTag of obj['modules']) {
-                    if (moduleTag.trim().startsWith('MODULE_REQUEST_ARRAY')) {
-                        continue;
-                    }
-                    const parts = this.parseModuleTag(moduleTag);
-                    if (parts.tag === 'REGULAR_IMPORT') {
-                        imports_.push(new AbcImport(parts.localName!, parts.importName!, parts.moduleRequest!));
-                    } else if (parts.tag === 'LOCAL_EXPORT') {
-                        exports_.push(new AbcExport(parts.localName!, parts.exportName!));
-                    }
-                }
-
-                module_.setImports(imports_);
-                module_.setExports(exports_);
-            }
-        }
-    }
-
-    private parseModuleTag(moduleTag: string): {
-        tag: string;
-        localName?: string;
-        importName?: string;
-        exportName?: string;
-        moduleRequest?: string;
-    } {
-        moduleTag = moduleTag.trim();
-
-        const parts = moduleTag.slice('ModuleTag:'.length).split(',');
-
-        let tag = '';
-        let localName = '';
-        let importName = '';
-        let exportName = '';
-        let moduleRequest = '';
-
-        for (let part of parts) {
-            part = part.trim();
-            if (part.startsWith('local_name:')) {
-                localName = part.split(': ')[1].trim();
-            } else if (part.startsWith('import_name:')) {
-                const [key, value] = part.split(': ').map(s => s.trim());
-                importName = value;
-            } else if (part.startsWith('export_name:')) {
-                const [key, value] = part.split(': ').map(s => s.trim());
-                exportName = value;
-            } else if (part.startsWith('module_request:')) {
-                moduleRequest = part.split(': ')[1].trim();
-                moduleRequest = moduleRequest.replace(':', '.');
-            } else if (!tag) {
-                tag = part.trim();
-            }
-        }
-
-        if (tag === 'REGULAR_IMPORT') {
-            if (!localName || !importName || !moduleRequest) {
-                throw new Error(`Invalid REGULAR_IMPORT tag: ${moduleTag}`);
-            }
-            return { tag, localName: localName, importName: importName, moduleRequest: moduleRequest };
-        } else if (tag === 'LOCAL_EXPORT') {
-            if (!localName || !exportName) {
-                throw new Error(`Invalid LOCAL_EXPORT tag: ${moduleTag}`);
-            }
-            return { tag, localName: localName, exportName: exportName };
-        } else if (tag === 'INDIRECT_EXPORT') {
-            if (!importName || !exportName || !moduleRequest) {
-                throw new Error(`Invalid INDIRECT_EXPORT tag: ${moduleTag}`);
-            }
-            return { tag, importName: importName, exportName: exportName, moduleRequest: moduleRequest };
-        } else if (tag === 'NAMESPACE_IMPORT') {
-            return { tag };
-        } else if (tag === 'STAR_EXPORT') {
-            return { tag };
-        }
-
-        throw new Error(`Unknown tag type: ${tag}`);
-    }
-
 }

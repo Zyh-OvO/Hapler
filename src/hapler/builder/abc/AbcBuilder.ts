@@ -11,6 +11,7 @@ import { RPOSort } from '../../pass/abc/RPOSort';
 import { HaplerConfigs } from '../../HaplerConfigs';
 import Logger, { LOG_MODULE_TYPE } from '../../../utils/logger';
 import { OpcodeParser } from './OpcodeParser';
+import { RecordParser } from './RecordParser';
 
 const logger = Logger.getLogger(LOG_MODULE_TYPE.HAPLER, 'AbcBuilder');
 
@@ -18,7 +19,9 @@ export class AbcBuilder {
 
     build(opPath: string, codeDir: string, recordPath: string, literalsPath: string): AbcProj {
         OpcodeParser.fromPath(opPath);
-        let abcProj = CodeParser.fromPath(codeDir, recordPath, literalsPath);
+        let abcProj = new AbcProj();
+        RecordParser.fromPath(abcProj, recordPath, literalsPath);
+        CodeParser.fromPath(abcProj, codeDir, recordPath, literalsPath);
 
         for (let [, v] of abcProj.funcs) {
             this.funcPass(v);

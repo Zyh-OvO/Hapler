@@ -1,31 +1,160 @@
 import Logger, { LOG_MODULE_TYPE } from '../../../utils/logger';
-import { AbcModule } from '../../model/abc/AbcModule';
+import { AbcExport, AbcImport, AbcModule } from '../../model/abc/AbcModule';
+import { AbcProj } from '../../model/abc/AbcProj';
+import fs from 'fs';
+import { Asserts } from '../../utils/Asserts';
+import { DebugAsserts } from '../../utils/DebugAsserts';
 
 const logger = Logger.getLogger(LOG_MODULE_TYPE.HAPLER, 'RecordParser');
 
-export class Record {
-    id: number;
-    name: string;
-    params_num: number;
-    conflict: boolean;
-    body_prensence: string;
-
-    constructor(id: number, name: string, params_num: number, conflict: boolean, body_prensence: string) {
-        this.id = id;
-        this.name = name;
-        this.params_num = params_num;
-        this.conflict = conflict;
-        this.body_prensence = body_prensence;
-    }
-}
-
 export class RecordParser {
+    records: any;
+    literals: any;
+    modules: Map<string, AbcModule> = new Map();
+
+    constructor(records: any, literals: any) {
+        this.records = records;
+        this.literals = literals;
+    }
+
+    static fromPath(proj: AbcProj, recordPath: string, literalPath: string) {
+        let records = JSON.parse(fs.readFileSync(recordPath, 'utf8'));
+        let literals = JSON.parse(fs.readFileSync(recordPath, 'utf8'));
+        let parser = new RecordParser(records, literals);
+        parser.parse();
+        for (let m of parser.modules.values()) {
+            proj.modules.set(m.name, m);
+        }
+    }
+
+    parse() {
+        this.parseRecords();
+        this.parseLiterals();
+    }
+
+    parseRecords() {
+        for (let r of this.records) {
+            this.parseRecord(r);
+        }
+    }
+
     parseRecord(obj: any) {
-        logger.debug(obj['name']);
         if (!obj['name'].startsWith('_') && !obj['name'].startsWith('@')) {
             let module_ = new AbcModule(obj['id'], obj['name'], obj['params_num'], obj['conflict'], obj['body_presence']);
             module_.setModuleRecordIdx(obj['field_list']['moduleRecordIdx']);
-            // this.abcProj.modules.set(module_.name, module_);
+            this.modules.set(module_.moduleRecordIdx, module_);
+        }
+    }
+
+    parseLiterals() {
+        for (let m of this.literals.values()) {
+            this.parseLiteral(m);
+        }
+    }
+
+    parseLiteral(obj: any) {
+        if (obj['type'] === 'module') {
+            let index = obj['id'].replace(/.*\s+(0x[a-fA-F0-9]+)/, '$1');
+            let imports_: AbcImport[] = [];
+            let exports_: AbcExport[] = [];
+
+            for (let moduleTag of obj['modules']) {
+                moduleTag = moduleTag.trim();
+                if (moduleTag.startsWith('ModuleTag')) {
+                    const parts = this.parseModuleTag(moduleTag);
+                    if (parts.tag === 'REGULAR_IMPORT') {
+                        imports_.push(new AbcImport(parts.localName!, parts.importName!, parts.moduleRequest!));
+                    } else if (parts.tag === 'NAMESPACE_IMPORT') {
+                        exports_.push(new AbcExport(parts.localName!, parts.exportName!));
+                    } else if (parts.tag === 'LOCAL_EXPORT') {
+                        exports_.push(new AbcExport(parts.localName!, parts.exportName!));
+                    } else if (parts.tag === 'INDIRECT_EXPORT') {
+                        exports_.push(new AbcExport(parts.importName!, parts.exportName!, parts.moduleRequest));
+                    } else if (parts.tag === 'START_EXPORT') {
+                        exports_.push(new AbcExport(AbcExport.NS, AbcExport.NS, parts.moduleRequest));
+                    } else if (parts.tag === 'MODULE_REQUEST_ARRAY') {
+                        // ignore request array
+                    } else {
+                        Asserts.unreachable(`unknown tag `);
+                    }
+                }
+            }
+
+            let module_ = this.modules.get(index);
+            if (module_) {
+                module_.setImports(imports_);
+                module_.setExports(exports_);
+            } else {
+                Asserts.unreachable(`unknown index ${index}`);
+            }
+
+        }
+    }
+
+    private parseModuleTag(moduleTag: string): {
+        tag: string;
+        localName?: string;
+        importName?: string;
+        exportName?: string;
+        moduleRequest?: string;
+    } {
+        moduleTag = moduleTag.trim();
+
+        const parts = moduleTag.slice('ModuleTag:'.length).split(',');
+
+        let tag = '';
+        let localName = '';
+        let importName = '';
+        let exportName = '';
+        let moduleRequest = '';
+
+        for (let part of parts) {
+            part = part.trim();
+            const [key, value] = part.split(':').map(v => v.trim());
+            switch (key) {
+                case 'local_name': {
+                    localName = value;
+                    break;
+                }
+                case 'import_name': {
+                    importName = value;
+                    break;
+                }
+                case 'export_name': {
+                    exportName = value;
+                    break;
+                }
+                case 'module_request': {
+                    moduleRequest = value;
+                    break;
+                }
+                case 'ModuleTag': {
+                    tag = value;
+                    break;
+                }
+                default: {
+                    Asserts.unreachable(`unknown tag ${tag}`);
+                }
+            }
+        }
+
+        if (tag === 'REGULAR_IMPORT') {
+            DebugAsserts.assertTrue(localName && importName && moduleRequest, `Invalid REGULAR_IMPORT tag: ${moduleTag}`);
+            return { tag, localName, importName, moduleRequest };
+        } else if (tag === 'LOCAL_EXPORT') {
+            DebugAsserts.assertTrue(localName && exportName, `Invalid LOCAL_EXPORT tag: ${moduleTag}`);
+            return { tag, localName, exportName };
+        } else if (tag === 'INDIRECT_EXPORT') {
+            DebugAsserts.assertTrue(importName && exportName && moduleRequest, `Invalid INDIRECT_EXPORT tag: ${moduleTag}`);
+            return { tag, importName, exportName, moduleRequest };
+        } else if (tag === 'NAMESPACE_IMPORT') {
+            DebugAsserts.assertTrue(localName && moduleRequest, `Invalid NAMESPACE_IMPORT tag: ${moduleTag}`);
+            return { tag, localName, moduleRequest };
+        } else if (tag === 'STAR_EXPORT') {
+            DebugAsserts.assertTrue(localName && moduleRequest, `Invalid STAR_EXPORT tag: ${moduleTag}`);
+            return { tag, moduleRequest };
+        } else {
+            return Asserts.unreachable(`unknown tag ${tag}`);
         }
     }
 }

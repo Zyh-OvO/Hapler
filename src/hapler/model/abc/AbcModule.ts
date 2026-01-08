@@ -1,11 +1,9 @@
-import { BlobOptions } from "buffer";
-import { Asserts } from "../../utils/Asserts";
-import { DebugAsserts } from "../../utils/DebugAsserts";
+import { DebugAsserts } from '../../utils/DebugAsserts';
 
 export class AbcModule {
     id: number;
     name: string;
-    moduleRecordIdx: string = "";
+    moduleRecordIdx: string = '';
     paramsNum: number;
     conflict: boolean;
     bodyPresence: boolean;
@@ -29,12 +27,12 @@ export class AbcModule {
     }
 
     importAt(index: number): AbcImport {
-        DebugAsserts.assert(index < this.imports.length, "index out of bound");
+        DebugAsserts.assert(index < this.imports.length, 'index out of bound');
         return this.imports[index];
     }
 
     exportAt(index: number): AbcExport {
-        DebugAsserts.assert(index < this.exports.length, "index out of bound");
+        DebugAsserts.assert(index < this.exports.length, 'index out of bound');
         return this.exports[index];
     }
 
@@ -48,6 +46,7 @@ export class AbcImport {
     localName: string;
     importName: string;
     moduleRequest: string;
+
     constructor(localName: string, importName: string, moduleRequest: string) {
         this.importName = importName;
         this.localName = localName;
@@ -57,10 +56,16 @@ export class AbcImport {
 }
 
 export class AbcExport {
+    public static readonly NS = '*';
+    public static readonly DFT = '*default*';
+
     localName: string;
     exportName: string;
-    constructor(localName: string, exportName: string) {
+    request_?: string;
+
+    constructor(localName: string, exportName: string, request_?: string) {
         this.exportName = exportName;
         this.localName = localName;
+        this.request_ = request_;
     }
 }
