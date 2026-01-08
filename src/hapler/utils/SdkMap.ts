@@ -47,7 +47,7 @@ export class SdkMap {
         for (let k of kits) {
             if (Object.prototype.hasOwnProperty.call(kits, k)) {
                 let v = kits[k];
-                let n = dtsName(path.basename(v));
+                let n = dtsName(v);
                 if (n) {
                     kitsMap.set(k, n);
                 }
