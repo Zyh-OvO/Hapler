@@ -102,6 +102,7 @@ export const enum MirFuncFlag {
 }
 
 export class MirFunc {
+    public static readonly ParaStart = 3;
     private id_: number = 0;
     private args_: MirValue[];
     private parent_?: MirFunc;

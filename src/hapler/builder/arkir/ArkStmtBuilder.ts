@@ -63,7 +63,7 @@ import {
     AnyType,
     UnionType,
     Type,
-    FunctionType
+    FunctionType,
 } from '../../../core/base/Type';
 import { Value } from '../../../core/base/Value';
 import { UNKNOWN_CLASS_NAME, UNKNOWN_METHOD_NAME } from '../../../core/common/Const';
@@ -74,7 +74,7 @@ import {
     ClassSignature,
     FileSignature,
     MethodSignature,
-    MethodSubSignature
+    MethodSubSignature,
 } from '../../../core/model/ArkSignature';
 import { ArkInstinct } from '../../model/arkir/ArkInstinct';
 import { ArkClass } from '../../../core/model/ArkClass';
@@ -201,7 +201,7 @@ export class ArkStmtBuilder {
         }
     }
 
-    makeArg(mirStmt: MirStmt): Value {
+    makeArg(mirStmt: MirStmt): Local | Constant {
         let argExpr = this.expr(mirStmt);
         if (argExpr instanceof Local || argExpr instanceof Constant) {
             return argExpr;
@@ -460,8 +460,8 @@ export class ArkStmtBuilder {
                 }
             }
         } else if (mirStmt instanceof MirBin) {
-            let op1 = this.expr(mirStmt.left());
-            let op2 = this.expr(mirStmt.right());
+            let op1 = this.makeArg(mirStmt.left());
+            let op2 = this.makeArg(mirStmt.right());
             let normalOp = this.mirOp2ArkNormalBinOp(mirStmt.op());
             if (normalOp) {
                 return new ArkNormalBinopExpr(op1, op2, normalOp);

@@ -278,25 +278,29 @@ export enum AbcOp {
 }
 
 export class ArkOpHelper {
-    static MAP: Map<number, AbcOp> = new Map();
+    static MAP: Array<AbcOp> = [];
 
     static fromIndex(index: number): AbcOp {
-        if (!ArkOpHelper.MAP.has(index)) {
-            logger.warn(`unknown index ${index} with size ${ArkOpHelper.MAP.size}`);
+        if (index >= ArkOpHelper.MAP.length) {
+            logger.warn(`unknown index ${index} with size ${ArkOpHelper.MAP.length}`);
             return AbcOp.INVALID;
         }
-        return ArkOpHelper.MAP.get(index)!;
+        return ArkOpHelper.MAP[index]!;
     }
 
     static init(ops: string[]) {
         const reverse = new Map(Object.keys(AbcOp).filter((v) => isNaN(Number(v))).map(key => {
             return [key.toString(), AbcOp[key as keyof typeof AbcOp]];
         }));
+        ArkOpHelper.MAP = new Array<AbcOp>(ops.length + 1);
         ops.forEach((o, i) => {
-            if (o !== AbcOp[AbcOp.INVALID]) {
-                const v = reverse.get(o)!;
-                ArkOpHelper.MAP.set(i, v as AbcOp);
+            const v = reverse.get(o);
+            if (v !== undefined) {
+                ArkOpHelper.MAP[i] = v as AbcOp;
+            } else {
+                logger.warn(`unknown index ${i} with op ${o}`);
             }
         });
+        ArkOpHelper.MAP[ops.length] = AbcOp.INVALID;
     }
 }

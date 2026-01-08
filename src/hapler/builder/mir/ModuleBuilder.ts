@@ -3,7 +3,7 @@ import { MirModule } from '../../model/mir/MirModule';
 import { FuncBuilder } from './FuncBuilder';
 import { LexStack } from './LexStack';
 import { AbcModule } from '../../model/abc/AbcModule';
-import { MirImportVar, MirLexVar, MirRet, MirVar } from '../../model/mir/Mir';
+import { MirGlobal, MirImportVar, MirLexVar, MirRet, MirVar } from '../../model/mir/Mir';
 import { DebugAsserts } from '../../utils/DebugAsserts';
 import { Asserts } from '../../utils/Asserts';
 import { MirFuncPassMgr } from '../../pass/mir/FuncPass';
@@ -14,14 +14,14 @@ import Logger, { LOG_MODULE_TYPE } from '../../../utils/logger';
 const logger = Logger.getLogger(LOG_MODULE_TYPE.HAPLER, 'Mir');
 
 export class GlobalCtx {
-    syms: Map<string, MirVar> = new Map();
+    syms: Map<string, MirGlobal> = new Map();
 
     constructor() {
     }
 
-    getSym(name: string): MirVar {
+    getSym(name: string): MirGlobal {
         if (!this.syms.has(name)) {
-            this.syms.set(name, new MirVar(name));
+            this.syms.set(name, new MirGlobal(name));
         }
         return this.syms.get(name)!;
     }

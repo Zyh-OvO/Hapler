@@ -6,7 +6,7 @@ import {
     ArkStaticFieldRef,
     ArkThisRef,
     ClosureFieldRef,
-    GlobalRef
+    GlobalRef,
 } from '../../../core/base/Ref';
 import { ArkAssignStmt, ArkInvokeStmt, ArkReturnStmt, ArkReturnVoidStmt, Stmt } from '../../../core/base/Stmt';
 import { Trap } from '../../../core/base/Trap';
@@ -18,7 +18,7 @@ import {
     FunctionType,
     LexicalEnvType,
     Type,
-    UnknownType
+    UnknownType,
 } from '../../../core/base/Type';
 import { Value } from '../../../core/base/Value';
 import {
@@ -37,11 +37,11 @@ import {
     FieldSignature,
     MethodSignature,
     methodSignatureCompare,
-    MethodSubSignature
+    MethodSubSignature,
 } from '../../../core/model/ArkSignature';
 import { MethodParameter } from '../../../core/model/builder/ArkMethodBuilder';
 import { ClassNames } from '../../model/mir/Consts';
-import { MirContext, MirDefClass, MirDefFunc, MirImportVar, MirLexVar, MirVar } from '../../model/mir/Mir';
+import { MirContext, MirDefClass, MirDefFunc, MirGlobal, MirImportVar, MirLexVar, MirVar } from '../../model/mir/Mir';
 import { MirBlock } from '../../model/mir/MirBlock';
 import { MirMethodType } from '../../model/mir/MirClass';
 import { MirFunc, MirFuncFlag } from '../../model/mir/MirFunc';
@@ -201,7 +201,7 @@ export class ArkMethodBuilder extends AbstractArkMethodBuilder {
 
     private static buildMethodParas(mirFunc: MirFunc): MethodParameter[] {
         let methodParas: MethodParameter[] = [];
-        for (let i = 3; i < mirFunc.args.length; i++) {
+        for (let i = MirFunc.ParaStart; i < mirFunc.args.length; i++) {
             let arg = mirFunc.args[i];
             let para = new MethodParameter();
             if (arg instanceof MirVar) {
@@ -227,11 +227,13 @@ export class ArkMethodBuilder extends AbstractArkMethodBuilder {
 
         const newLocal = new Local(mirVar.name);
 
-        if ((mirVar instanceof MirLexVar || mirVar instanceof MirImportVar) && this.mirFunc_.globals.has(mirVar)) {
+        if ((mirVar instanceof MirLexVar || mirVar instanceof MirImportVar || mirVar instanceof MirGlobal) && this.mirFunc_.globals.has(mirVar)) {
             this.usedGlobals.set(mirVar.name, new GlobalRef(mirVar.name));
         }
 
-        this.addLocal(newLocal);
+        if (!(mirVar instanceof MirGlobal && this.mirFunc_.isEntry)) {
+            this.addLocal(newLocal);
+        }
         this.mirVar2Local.set(mirVar, newLocal);
         return newLocal;
     }
@@ -482,7 +484,7 @@ export class ArkMethodBuilder extends AbstractArkMethodBuilder {
         outerMethodSignature: MethodSignature,
         nestedMethodSignature: MethodSignature,
         LexEnvLocal: Local,
-        visited: Set<ValueType>
+        visited: Set<ValueType>,
     ): void {
         if (visited.has(value)) {
             return;
@@ -779,9 +781,9 @@ export class ArkACConstructorBuilder extends AbstractArkMethodBuilder {
             thisLocal,
             new MethodSignature(
                 this.arkClassBuilder!.arkClass.getSignature(),
-                new MethodSubSignature(INSTANCE_INIT_METHOD_NAME, [], UnknownType.getInstance())
+                new MethodSubSignature(INSTANCE_INIT_METHOD_NAME, [], UnknownType.getInstance()),
             ),
-            []
+            [],
         );
         let invokeStmt = new ArkInvokeStmt(invokeExpr);
         block.addStmt(invokeStmt);

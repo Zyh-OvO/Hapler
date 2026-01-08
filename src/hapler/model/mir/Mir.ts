@@ -9,9 +9,9 @@ import Logger, { LOG_MODULE_TYPE } from '../../../utils/logger';
 
 const logger = Logger.getLogger(LOG_MODULE_TYPE.HAPLER, 'MIR');
 
-const nodeId = function () {
+const nodeId = function() {
     let count = 1;
-    return function () {
+    return function() {
         return count++;
     };
 }();
@@ -308,6 +308,23 @@ export class MirImportVar extends MirVar {
 
     get request(): string {
         return this.request_;
+    }
+}
+
+export class MirGlobal extends MirVar {
+    private file_: string;
+
+    constructor(name: string) {
+        super(name);
+        this.file_ = '';
+    }
+
+    format(fmt: MirFmt): string {
+        return `$g$${this.name}`;
+    }
+
+    get file(): string {
+        return this.file_;
     }
 }
 
