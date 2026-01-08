@@ -98,9 +98,7 @@ export class RecordParser {
         exportName?: string;
         moduleRequest?: string;
     } {
-        moduleTag = moduleTag.trim();
-
-        const parts = moduleTag.slice('ModuleTag:'.length).split(',');
+        const parts = moduleTag.split(',');
 
         let tag = '';
         let localName = '';
@@ -110,7 +108,7 @@ export class RecordParser {
 
         for (let part of parts) {
             part = part.trim();
-            const [key, value] = part.split(':').map(v => v.trim());
+            const [key, value] = part.split(': ').map(s => s.trim());
             switch (key) {
                 case 'local_name': {
                     localName = value;
