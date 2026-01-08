@@ -20,10 +20,9 @@ export class CodeParser {
         this.abcProj = abcProj;
     }
 
-    static fromPath(abcProj: AbcProj, codeDir: string): AbcProj {
+    static fromPath(abcProj: AbcProj, codeDir: string) {
         let parse = new CodeParser(abcProj, codeDir);
         parse.parse();
-        return parse.abcProj;
     }
 
     parse() {

@@ -49,7 +49,7 @@ export class MirBuilder {
         let proj = new MirProj();
         // disable import warns
         if (false) {
-            [Mir2Dot, Mir2Text];
+            [Mir2Dot, Mir2Text, RemoveFakeCond];
         }
         let mgr = new MirFuncPassMgr([
             // // run reg pass
@@ -85,7 +85,7 @@ export class MirBuilder {
             ReverseCond,
             SimplifyCond,
             EnvNaming,
-            RemoveFakeCond,
+            // RemoveFakeCond,
             BlockNaming,
             LocalNaming,
             RemoveEmptyBlocks,

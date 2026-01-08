@@ -1519,6 +1519,10 @@ export class Abc2Mir {
                     this.mirBlock.push(new MirRet(this.regState.acc));
                     break;
                 }
+                case AbcOp.INVALID: {
+                    // ignore invalid
+                    break;
+                }
                 // ----------------return end----------------
                 default: {
                     Asserts.todo(`unimplement ${inst}`);

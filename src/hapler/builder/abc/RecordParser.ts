@@ -19,7 +19,7 @@ export class RecordParser {
 
     static fromPath(proj: AbcProj, recordPath: string, literalPath: string) {
         let records = JSON.parse(fs.readFileSync(recordPath, 'utf8'));
-        let literals = JSON.parse(fs.readFileSync(recordPath, 'utf8'));
+        let literals = JSON.parse(fs.readFileSync(literalPath, 'utf8'));
         let parser = new RecordParser(records, literals);
         parser.parse();
         for (let m of parser.modules.values()) {

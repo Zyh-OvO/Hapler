@@ -187,7 +187,7 @@ export class ProcessForOf implements MirFuncPass {
 
     private isGeneratedByPhiElimination(stmt: MirCopy): boolean {
         const copyTo = stmt.to();
-        if (copyTo instanceof MirVar && copyTo.name.startsWith(PHI_VAR_PREFIX)) {
+        if (copyTo.name.startsWith(PHI_VAR_PREFIX)) {
             return true;
         }
         return false;

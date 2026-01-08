@@ -1,7 +1,6 @@
-import { Block, CFG, Trap } from "../../core/CFG";
+import { CFG } from "../../core/CFG";
 import { DebugAsserts } from "../../utils/DebugAsserts";
 import { AbcBlock } from "./AbcBlock";
-import { AbcInst } from "./AbcInst";
 import { AbcTrap } from "./AbcTrap";
 
 export class AbcBody implements CFG<AbcBlock> {

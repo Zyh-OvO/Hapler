@@ -1,7 +1,6 @@
 import { MirBin, MirCopy, MirDefClass, MirDefFunc, MirGet, MirStmt, MirUni, MirValue, MirVar } from "../../../model/mir/Mir";
 import { MirBlock } from "../../../model/mir/MirBlock";
 import { MirFunc } from "../../../model/mir/MirFunc";
-import { DebugAsserts } from "../../../utils/DebugAsserts";
 import { MirFuncPass, MirFuncPassCtx } from "../FuncPass";
 
 /*
