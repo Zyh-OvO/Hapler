@@ -32,7 +32,6 @@ export class LocalNaming implements MirFuncPass {
         t.blocks.forEach(block => {
             for (let stmtLink of block.stmts()) {
                 let stmt = stmtLink as MirStmt;
-                // DebugAsserts.assert(stmt.id() !== 3949, "debug");
                 if (stmt.cmpUserNum(1).eq()) {
                     this.handleDetach(stmt, block);
                 } else if (stmt.cmpUserNum(2).ge()) {

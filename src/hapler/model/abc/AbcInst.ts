@@ -75,7 +75,7 @@ export class AbcInst {
         // 提取数组长度
         const arrayLengthMatch = litStr.match(/^{\s*(\d+)/);
         const arrayLength = arrayLengthMatch ? parseInt(arrayLengthMatch[1], 10) : null;
-        Asserts.assert(arrayLength != null, "arrayLength is null");
+        Asserts.assert(arrayLength !== null, "arrayLength is null");
 
         // 正则解析每种类型的字段
         // f32 and f64 could be with a float or integer

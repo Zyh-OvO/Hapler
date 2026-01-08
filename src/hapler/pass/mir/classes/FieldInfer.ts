@@ -19,7 +19,7 @@ export class FieldInfer implements MirClassPass<void> {
                         if (user.obj() === thisCtx && user.key() instanceof MirStr) {
                             let mirVar = user.key() as MirStr;
                             let name = mirVar.value;
-                            if (!mirClass.instFields.find(f => f.name == name)) {
+                            if (!mirClass.instFields.find(f => f.name === name)) {
                                 mirClass.addInstField(name);
                             }
                         }
@@ -29,7 +29,7 @@ export class FieldInfer implements MirClassPass<void> {
                     //     if (mirGet.obj() === thisCtx && mirGet.key() instanceof MirStr) {
                     //         let mirVar = mirGet.key() as MirStr;
                     //         let name = mirVar.value;
-                    //         if (!mirClass.instFields.find(f => f.name == name)) {
+                    //         if (!mirClass.instFields.find(f => f.name === name)) {
                     //             mirClass.addInstField(name);
                     //         }
                     //     }
@@ -47,7 +47,7 @@ export class FieldInfer implements MirClassPass<void> {
                         if (mirSet.obj() === thisCtx && mirSet.key() instanceof MirStr) {
                             let mirVar = mirSet.key() as MirStr;
                             let name = mirVar.value;
-                            if (!mirClass.statFields.find(f => f.name == name)) {
+                            if (!mirClass.statFields.find(f => f.name === name)) {
                                 mirClass.addStatField(name);
                             }
                         }
@@ -57,7 +57,7 @@ export class FieldInfer implements MirClassPass<void> {
                         if (mirGet.obj() === thisCtx && mirGet.key() instanceof MirStr) {
                             let mirVar = mirGet.key() as MirStr;
                             let name = mirVar.value;
-                            if (!mirClass.statFields.find(f => f.name == name)) {
+                            if (!mirClass.statFields.find(f => f.name === name)) {
                                 mirClass.addStatField(name);
                             }
                         }
@@ -69,16 +69,16 @@ export class FieldInfer implements MirClassPass<void> {
         // delete static field which has get or set methods, and only keep the methods
         for (const mirFunc of mirClass.statMethods) {
             for (const mirField of mirClass.statFields) {
-                if (mirFunc.name == mirField.name) {
-                    mirClass.statFields = mirClass.statFields.filter(f => f.name != mirField.name);
+                if (mirFunc.name === mirField.name) {
+                    mirClass.statFields = mirClass.statFields.filter(f => f.name !== mirField.name);
                 }
             }
         }
         // delete instance field which has get or set methods, and only keep the methods
         for (const mirFunc of mirClass.instMethods) {
             for (const mirField of mirClass.instFields) {
-                if (mirFunc.name == mirField.name) {
-                    mirClass.instFields = mirClass.instFields.filter(f => f.name != mirField.name);
+                if (mirFunc.name === mirField.name) {
+                    mirClass.instFields = mirClass.instFields.filter(f => f.name !== mirField.name);
                 }
             }
         }

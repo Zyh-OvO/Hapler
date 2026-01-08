@@ -11,7 +11,7 @@ export class BlockNaming implements MirFuncPass {
         for (let block of t.blocks) {
             for (let stmt of block.stmts()) {
                 if (stmt instanceof MirNum || stmt instanceof MirStr) {
-                    if (stmt.cmpUserNum(2) == Order.LT) {
+                    if (stmt.cmpUserNum(2) === Order.LT) {
                         block.detach(stmt);
                     }
                 }

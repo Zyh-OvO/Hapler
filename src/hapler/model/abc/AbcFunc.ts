@@ -42,7 +42,7 @@ export class AbcBody implements CFG<AbcBlock> {
     }
 
     blockOf(label: string): AbcBlock {
-        return this.blocks_.find((v) => v.label == label)!
+        return this.blocks_.find((v) => v.label === label)!
     }
 
     addTrap(exception: string,

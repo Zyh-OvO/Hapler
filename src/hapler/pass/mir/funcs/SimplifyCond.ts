@@ -144,9 +144,9 @@ export class SimplifyCond implements MirFuncPass {
         // Simplification with comparisons to boolean/zero constants
         if (op === MirBinOp.Eq) {
             if (this.isBool(right)) {
-                // x == true => x (assuming x is boolean context)
-                // x == false => !x (assuming x is boolean context)
-                // x == 0 => !x (assuming x is numeric/boolean context where 0 is false)
+                // x === true => x (assuming x is boolean context)
+                // x === false => !x (assuming x is boolean context)
+                // x === 0 => !x (assuming x is numeric/boolean context where 0 is false)
                 if (this.isTruthy(right)) return left;
                 if (this.isFalsy(right)) return new MirUni(MirUniOp.Not, left); // Create new !x
             }
@@ -154,14 +154,14 @@ export class SimplifyCond implements MirFuncPass {
                 if (this.isTruthy(left)) return right;
                 if (this.isFalsy(left)) return new MirUni(MirUniOp.Not, right);
             }
-            if (left === right) return MirMeta.TRUE; // x == x => true
+            if (left === right) return MirMeta.TRUE; // x === x => true
         }
 
         if (op === MirBinOp.NotEq) {
             if (this.isBool(right)) {
-                // x != true => !x
-                // x != false => x
-                // x != 0 => x
+                // x !== true => !x
+                // x !== false => x
+                // x !== 0 => x
                 if (this.isTruthy(right)) return new MirUni(MirUniOp.Not, left);
                 if (this.isFalsy(right)) return left;
             }
@@ -169,7 +169,7 @@ export class SimplifyCond implements MirFuncPass {
                 if (this.isTruthy(left)) return new MirUni(MirUniOp.Not, right);
                 if (this.isFalsy(left)) return right;
             }
-            if (left === right) return MirMeta.FALSE; // x != x => false
+            if (left === right) return MirMeta.FALSE; // x !== x => false
         }
 
         // If no simplification rule applied, return the original statement object
@@ -196,7 +196,7 @@ export class SimplifyCond implements MirFuncPass {
                 return operand.rand(); // Return the inner operand
             }
 
-            // Negation of comparisons: !(x == y) => x != y, etc.
+            // Negation of comparisons: !(x === y) => x !== y, etc.
             if (operand instanceof MirBin) {
                 const left = operand.left();
                 const right = operand.right();

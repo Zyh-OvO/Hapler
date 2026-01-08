@@ -728,7 +728,7 @@ export class MirPhi extends MirStmt {
     pairs(): [MirStmt, MirLabel][] {
         let pairs: [MirStmt, MirLabel][] = [];
         let useArr = Array.from(this.uses());
-        DebugAsserts.assert(useArr.length % 2 == 0, 'phi use length must be even');
+        DebugAsserts.assert(useArr.length % 2 === 0, 'phi use length must be even');
         for (let i = 0; i < useArr.length; i += 2) {
             let value = useArr[i];
             let label = useArr[i + 1] as MirLabel;
@@ -748,7 +748,7 @@ export class MirObject extends MirStmt {
         let str = 'object{ ';
         let conuter = 0;
         for (let use of this.uses()) {
-            if (conuter % 2 == 0) {
+            if (conuter % 2 === 0) {
                 str += `${fmt.format(use)}:`;
             } else {
                 str += `${fmt.format(use)}, `;
@@ -763,7 +763,7 @@ export class MirObject extends MirStmt {
         let conuter = 0;
         let key = '';
         for (let use of this.uses()) {
-            if (conuter % 2 == 0) {
+            if (conuter % 2 === 0) {
                 key = (use as MirStr).value;
             } else {
                 props.set(key, use);
@@ -791,7 +791,7 @@ export class MirNew extends MirStmt {
         let str = 'new ';
         let conuter = 0;
         for (let use of this.uses()) {
-            if (conuter == 0) {
+            if (conuter === 0) {
                 str += `${fmt.format(use)}(`;
             } else {
                 str += `${fmt.format(use)}, `;

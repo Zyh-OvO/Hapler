@@ -56,10 +56,10 @@ export class ReachDef implements MirFuncPass {
                         newRegInDefMap.set(key, [stmt as MirStmt, blk as MirBlock]);
                     }
                     regInDefMap = newRegInDefMap;
-                    if (regInDefMap.size == 0) {
+                    if (regInDefMap.size === 0) {
                         logger.debug(`reg ${reg.id()} no use`);
                         blockReg.block.detach(reg);
-                    } else if (regInDefMap.size == 1) {
+                    } else if (regInDefMap.size === 1) {
                         let [valStmt, _] = Array.from(regInDefMap.values())[0];
                         valStmt = valStmt as MirStmt;
                         logger.debug(`reg ${reg.id()} replace to value ${valStmt.id()}`);
