@@ -1,4 +1,5 @@
 import * as fs from 'fs';
+import path from 'path';
 import { AbcProj } from '../../model/abc/AbcProj';
 import { AbcFunc } from '../../model/abc/AbcFunc';
 import { AbcInst } from '../../model/abc/AbcInst';
@@ -7,7 +8,6 @@ import { AbcBlock } from '../../model/abc/AbcBlock';
 import { AbcFlags } from '../../model/abc/AbcFlags';
 import Logger, { LOG_MODULE_TYPE } from '../../../utils/logger';
 import { DebugAsserts } from '../../utils/DebugAsserts';
-import path from 'path';
 
 const logger = Logger.getLogger(LOG_MODULE_TYPE.HAPLER, 'JsonParser');
 

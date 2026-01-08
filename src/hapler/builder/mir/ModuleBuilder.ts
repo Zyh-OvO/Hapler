@@ -55,7 +55,7 @@ export class ModuleBuilder {
     makeExportVars(abcModule: AbcModule): MirExport[] {
         let exportVars = new Array(abcModule.exports.length);
         for (let i = 0; i < abcModule.exports.length; i++) {
-            let exportVar = new MirExport(new MirVar(abcModule.exports[i].localName), abcModule.exports[i].exportName);
+            let exportVar = new MirExport(new MirVar(abcModule.exports[i].localName), abcModule.exports[i].exportName, abcModule.exports[i].request);
             exportVars[i] = exportVar;
         }
         return exportVars;
@@ -191,10 +191,12 @@ export class MirImport {
 export class MirExport {
     localName: MirVar;
     exportName: string;
+    request?: string;
 
-    constructor(localName: MirVar, exportName: string) {
+    constructor(localName: MirVar, exportName: string, request?: string) {
         this.localName = localName;
         this.exportName = exportName;
+        this.request = request;
     }
 }
 

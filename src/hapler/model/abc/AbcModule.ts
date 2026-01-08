@@ -61,11 +61,11 @@ export class AbcExport {
 
     localName: string;
     exportName: string;
-    request_?: string;
+    request?: string;
 
-    constructor(localName: string, exportName: string, request_?: string) {
+    constructor(localName: string, exportName: string, request?: string) {
         this.exportName = exportName;
         this.localName = localName;
-        this.request_ = request_;
+        this.request = request;
     }
 }

@@ -1,20 +1,23 @@
 import { UNKNOWN_PROJECT_NAME } from '../../../core/common/Const';
 import { Scene } from '../../../Scene';
 import { MirProj } from '../../model/mir/MirProj';
-import { DebugAsserts } from '../../utils/DebugAsserts';
 import { ArkFileBuilder } from './ArkFileBuilder';
-import { SceneConfig } from '../../../Config';
+import { SceneConfig, SceneOptions } from '../../../Config';
+import { SdkMap } from '../../utils/SdkMap';
 
 export class ArkBuilder {
     mirProj: MirProj;
     scene: Scene;
-    constructor(mirProj: MirProj, sceneConfig?: SceneConfig) {
+    sdkMap: SdkMap;
+
+    constructor(mirProj: MirProj, sceneConfig?: SceneConfig, options?: SceneOptions) {
         this.mirProj = mirProj;
         this.scene = new Scene();
         this.scene['projectName'] = UNKNOWN_PROJECT_NAME;
         if (sceneConfig) {
             this.scene.buildBasicInfo(sceneConfig);
         }
+        this.sdkMap = SdkMap.fromOptions(options || {});
     }
 
     getProjectName(): string {

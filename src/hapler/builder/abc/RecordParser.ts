@@ -1,7 +1,7 @@
+import fs from 'fs';
 import Logger, { LOG_MODULE_TYPE } from '../../../utils/logger';
 import { AbcExport, AbcImport, AbcModule } from '../../model/abc/AbcModule';
 import { AbcProj } from '../../model/abc/AbcProj';
-import fs from 'fs';
 import { Asserts } from '../../utils/Asserts';
 import { DebugAsserts } from '../../utils/DebugAsserts';
 
@@ -65,7 +65,7 @@ export class RecordParser {
                     if (parts.tag === 'REGULAR_IMPORT') {
                         imports_.push(new AbcImport(parts.localName!, parts.importName!, parts.moduleRequest!));
                     } else if (parts.tag === 'NAMESPACE_IMPORT') {
-                        exports_.push(new AbcExport(parts.localName!, parts.exportName!));
+                        imports_.push(new AbcImport(parts.localName!, AbcExport.NS, parts.exportName!));
                     } else if (parts.tag === 'LOCAL_EXPORT') {
                         exports_.push(new AbcExport(parts.localName!, parts.exportName!));
                     } else if (parts.tag === 'INDIRECT_EXPORT') {

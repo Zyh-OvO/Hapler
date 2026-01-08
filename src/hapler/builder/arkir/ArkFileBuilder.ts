@@ -35,7 +35,7 @@ export class ArkFileBuilder {
         this.arkFile = new ArkFile(Language.ABC);
         this.arkFile.setScene(arkBuilder.scene);
         this.arkFile.setFileSignature(new FileSignature(arkBuilder.getProjectName(), filePath));
-        this.arkFile.setProjectDir("/");
+        this.arkFile.setProjectDir('/');
         this.arkFile.setFilePath(filePath);
     }
 
@@ -85,16 +85,20 @@ export class ArkFileBuilder {
             let importInfo = new ImportInfo();
             importInfo.setDeclaringArkFile(this.arkFile);
             importInfo.setImportClauseName(import_.localName.name);
-            if (import_.importName === "default") {
-                importInfo.setImportType("Identifier");
-            }
-            else {
-                importInfo.setImportType("NamedImports");
-            }
-            if (import_.moduleRequest.startsWith(BUNDLE_MODULE_PREFIX)) {
-                importInfo.setImportFrom(this.moduleName2FilePath(import_.moduleRequest.replace(BUNDLE_MODULE_PREFIX, '')));
+            if (import_.importName === 'default') {
+                importInfo.setImportType('Identifier');
             } else {
-                importInfo.setImportFrom(import_.moduleRequest);
+                importInfo.setImportType('NamedImports');
+            }
+
+            let moduleRequest = import_.moduleRequest;
+            moduleRequest = this.arkBuilder.sdkMap.map(moduleRequest);
+            moduleRequest = moduleRequest.replace(':', '.');
+
+            if (moduleRequest.startsWith(BUNDLE_MODULE_PREFIX)) {
+                importInfo.setImportFrom(this.moduleName2FilePath(moduleRequest.replace(BUNDLE_MODULE_PREFIX, '')));
+            } else {
+                importInfo.setImportFrom(moduleRequest);
             }
             this.arkFile.addImportInfo(importInfo);
         }
@@ -106,8 +110,11 @@ export class ArkFileBuilder {
             exportInfo.declaringArkFile(this.arkFile);
             exportInfo.exportClauseName(export_.exportName);
             exportInfo.exportClauseType(ExportType.UNKNOWN);
-            if( export_.exportName === "default") {
+            if (export_.exportName === 'default') {
                 exportInfo.nameBeforeAs(export_.localName.name);
+            }
+            if (export_.request){
+                exportInfo.exportFrom(export_.request);
             }
             exportInfo.build();
             this.arkFile.addExportInfo(exportInfo.exportInfo);
