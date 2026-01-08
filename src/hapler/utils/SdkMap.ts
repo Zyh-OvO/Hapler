@@ -32,7 +32,7 @@ export class SdkMap {
     static fromOptions(options: SceneOptions): SdkMap {
         let bundles: StringMap = (options.bundleMap || {}) as any as StringMap;
         let bundleMap: Map<string, string> = new Map();
-        for (let k of bundles) {
+        for (let k in bundles) {
             if (Object.prototype.hasOwnProperty.call(bundles, k)) {
                 let v = bundles[k];
                 let n = dtsName(path.basename(v));
@@ -44,7 +44,7 @@ export class SdkMap {
 
         let kits: StringMap = (options.kitsMap || {}) as any as StringMap;
         let kitsMap: Map<string, string> = new Map();
-        for (let k of kits) {
+        for (let k in kits) {
             if (Object.prototype.hasOwnProperty.call(kits, k)) {
                 let v = kits[k];
                 let n = dtsName(v);
