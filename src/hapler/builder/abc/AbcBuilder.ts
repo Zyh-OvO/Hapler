@@ -21,7 +21,7 @@ export class AbcBuilder {
         OpcodeParser.fromPath(opPath);
         let abcProj = new AbcProj();
         RecordParser.fromPath(abcProj, recordPath, literalsPath);
-        CodeParser.fromPath(abcProj, codeDir, recordPath, literalsPath);
+        CodeParser.fromPath(abcProj, codeDir);
 
         for (let [, v] of abcProj.funcs) {
             this.funcPass(v);
