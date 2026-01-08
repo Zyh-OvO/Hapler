@@ -65,7 +65,7 @@ export class RecordParser {
                     if (parts.tag === 'REGULAR_IMPORT') {
                         imports_.push(new AbcImport(parts.localName!, parts.importName!, parts.moduleRequest!));
                     } else if (parts.tag === 'NAMESPACE_IMPORT') {
-                        imports_.push(new AbcImport(parts.localName!, AbcExport.NS, parts.exportName!));
+                        imports_.push(new AbcImport(parts.localName!, AbcExport.NS, parts.moduleRequest!));
                     } else if (parts.tag === 'LOCAL_EXPORT') {
                         exports_.push(new AbcExport(parts.localName!, parts.exportName!));
                     } else if (parts.tag === 'INDIRECT_EXPORT') {
