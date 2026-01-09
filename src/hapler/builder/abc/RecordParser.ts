@@ -70,7 +70,7 @@ export class RecordParser {
                         exports_.push(new AbcExport(parts.localName!, parts.exportName!));
                     } else if (parts.tag === 'INDIRECT_EXPORT') {
                         exports_.push(new AbcExport(parts.importName!, parts.exportName!, parts.moduleRequest!));
-                    } else if (parts.tag === 'START_EXPORT') {
+                    } else if (parts.tag === 'STAR_EXPORT') {
                         exports_.push(new AbcExport(AbcExport.NS, AbcExport.NS, parts.moduleRequest!));
                     } else {
                         Asserts.unreachable(`unknown tag `);
