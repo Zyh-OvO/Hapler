@@ -47,7 +47,7 @@ export class RecordParser {
     }
 
     parseLiterals() {
-        for (let m of this.literals.values()) {
+        for (let m of this.literals) {
             this.parseLiteral(m);
         }
     }
@@ -69,14 +69,16 @@ export class RecordParser {
                     } else if (parts.tag === 'LOCAL_EXPORT') {
                         exports_.push(new AbcExport(parts.localName!, parts.exportName!));
                     } else if (parts.tag === 'INDIRECT_EXPORT') {
-                        exports_.push(new AbcExport(parts.importName!, parts.exportName!, parts.moduleRequest));
+                        exports_.push(new AbcExport(parts.importName!, parts.exportName!, parts.moduleRequest!));
                     } else if (parts.tag === 'START_EXPORT') {
-                        exports_.push(new AbcExport(AbcExport.NS, AbcExport.NS, parts.moduleRequest));
-                    } else if (parts.tag === 'MODULE_REQUEST_ARRAY') {
-                        // ignore request array
+                        exports_.push(new AbcExport(AbcExport.NS, AbcExport.NS, parts.moduleRequest!));
                     } else {
                         Asserts.unreachable(`unknown tag `);
                     }
+                } else if (moduleTag.startsWith('MODULE_REQUEST_ARRAY')) {
+                    // ignore request array
+                } else {
+                    Asserts.unreachable(`unknown tag ${moduleTag}`);
                 }
             }
 
@@ -149,7 +151,7 @@ export class RecordParser {
             DebugAsserts.assertTrue(localName && moduleRequest, `Invalid NAMESPACE_IMPORT tag: ${moduleTag}`);
             return { tag, localName, moduleRequest };
         } else if (tag === 'STAR_EXPORT') {
-            DebugAsserts.assertTrue(localName && moduleRequest, `Invalid STAR_EXPORT tag: ${moduleTag}`);
+            DebugAsserts.assertTrue(moduleRequest, `Invalid STAR_EXPORT tag: ${moduleTag}`);
             return { tag, moduleRequest };
         } else {
             return Asserts.unreachable(`unknown tag ${tag}`);
