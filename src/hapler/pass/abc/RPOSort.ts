@@ -56,57 +56,6 @@ export class RPOSort implements Pass<AbcFunc, RPO> {
         return this.rpo;
     }
 
-    // rpoSort(func: AbcFunc): RPO {
-    //     // todo: maybe one map is enough
-    //     const visited = new Set<AbcBlock>();
-    //     const prevs = new Map();
-    //     // visited.add(func.body.exit);
-    //     let rpo = this.getRPO(func.body.entry, visited);
-    //     // prevs of exit is useless
-    //     // prevs.set(func.body.exit, rpo[rpo.length - 1]);
-    //
-    //     for (let i = func.traps.length - 1; i >= 0; i--) {
-    //         let trap = func.traps[i];
-    //         rpo.push(...this.getRPO(trap.catches[0], visited));
-    //     }
-    //     // rpo.push(func.body.exit);
-    //     DebugAsserts.assert(rpo.length === func.blocks.length, `must eq visited ${rpo.length} blocks ${func.blocks.length}`);
-    //     // logger.info(`${rpo}`);
-    //
-    //     const levels = new Map<AbcBlock, number>();
-    //     levels.set(func.body.entry, 0);
-    //     const propagator = new Propagator(levels, prevs);
-    //     propagator.run(rpo);
-    //     let traps = new Map<AbcBlock, AbcBlock>();
-    //     for (let i = func.traps.length - 1; i >= 0; i--) {
-    //         let trap = func.traps[i];
-    //         let catchEntry = trap.catches[0];
-    //
-    //         let lvl = trap.tries.map((v) => levels.get(v)!);
-    //         const ix = lvl.length > 1 && lvl[1] !== undefined ? 1 : 0;
-    //         let tryEntry = trap.tries[ix];
-    //         if (!levels.has(catchEntry)) {
-    //             logger.info(`${lvl}`);
-    //             levels.set(catchEntry, lvl[ix]);
-    //             propagator.run([catchEntry]);
-    //         }
-    //         prevs.set(catchEntry, tryEntry);
-    //         traps.set(tryEntry, catchEntry);
-    //     }
-    //     if (levels.size !== func.blocks.length - 1) {
-    //         let non = [];
-    //         for (let block of rpo) {
-    //             if (!levels.has(block)) {
-    //                 non.push(block);
-    //             }
-    //         }
-    //         logger.info(`${non}`);
-    //     }
-    //     // rpo.push(func.body.exit);
-    //     // DebugAsserts.assert(levels.size === func.blocks.length - 1, `must eq levels ${levels.size} blocks ${func.blocks.length}`);
-    //     return new RPO(rpo, prevs, traps);
-    // }
-
     // reverse post order
     public getRPO(entry: AbcBlock, cfg: BasicCFG<AbcBlock>, visited: Set<AbcBlock>): AbcBlock[] {
         const postOrder: AbcBlock[] = [];

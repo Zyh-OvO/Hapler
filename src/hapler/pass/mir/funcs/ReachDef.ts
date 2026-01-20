@@ -69,8 +69,6 @@ export class ReachDef implements MirFuncPass {
                     } else {
                         if (reg.hasNoUser()) {
                             logger.debug(`reg ${reg.id()} no use, but may dom other reg`);
-                            // blockReg.block.remove(reg);
-                            // continue;
                         }
 
                         let keyUnion = this.serializeKeyArr(Array.from(regInDefMap.keys()));
@@ -105,7 +103,6 @@ export class ReachDef implements MirFuncPass {
         let outDefs: Map<MirBlock, Array<Map<string, [MirStmt, MirBlock]>>> = new Map();
 
         let gens: Map<MirBlock, Array<boolean>> = new Map();
-        // let kills: Map<Block, Array<boolean>> = new Map();
 
         blockRegs.forEach(blockReg => {
             let defs = blockReg.defs;

@@ -64,7 +64,8 @@ export class MergeBlocks implements Pass<AbcFunc> {
     }
 
     private blockInTrap(block: AbcBlock, func: AbcFunc): { trap: AbcTrap, section: string } | undefined {
-        let ret, blockCnt = -1;
+        let ret;
+        let blockCnt = -1;
         for (let trap of func.traps) {
             if (trap.tries.includes(block)) {
                 if (!ret || trap.tries.length < blockCnt) {

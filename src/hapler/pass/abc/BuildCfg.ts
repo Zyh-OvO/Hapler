@@ -13,7 +13,6 @@ export class BuildCfg implements Pass<AbcFunc> {
     }
 
     run(func: AbcFunc) {
-        // let exitBlock = func.blockOf("exit")
         for (let i = 0; i < func.blocks.length; i++) {
             let block = func.blocks[i];
             let nextBlock: AbcBlock | undefined = i >= func.blocks.length ? undefined : func.blocks[i + 1];
@@ -51,7 +50,6 @@ export class BuildCfg implements Pass<AbcFunc> {
                     }
                     case AbcOp.RETURN:
                     case AbcOp.RETURNUNDEFINED: {
-                        // block.link(exitBlock);
                         break;
                     }
                     case AbcOp.THROW:
@@ -68,14 +66,10 @@ export class BuildCfg implements Pass<AbcFunc> {
                     case AbcOp.THROW_UNDEFINEDIFHOLE:
                     case AbcOp.THROW_IFSUPERNOTCORRECTCALL:
                     case AbcOp.THROW_UNDEFINEDIFHOLEWITHNAME:
-                    // {
-                    //     // fallthrough
-                    // }
                     default: {
                         if (nextBlock) {
                             block.link(nextBlock);
                         }
-                        break;
                     }
                 }
             } else {

@@ -56,23 +56,10 @@ export class RemoveGlobalThis implements MirFuncPass {
                             stmt.replaceUsers(keyVar);
                             stmt.block!.insertAfter(stmt, new MirCopy(keyVar, stmt.value()));
                             stmt.block!.remove(stmt);
-                            // stmt.block!.replaceStmt(stmt, keyVar);
                         }
                     }
                 }
             }
-            // const globalThis = MirMeta.GLOBAL;
-            // for (let unit of globalThis.users()) {
-            //     if (unit) {
-            //         let user = unit.user;
-            //         if (user instanceof MirGet) {
-            //             let key = user.key();
-            //             user.replaceUsers(key);
-            //             user.block!.replaceStmt(user, key);
-            //             user.remove();
-            //         }
-            //     }
-            // }
         }
     }
 }

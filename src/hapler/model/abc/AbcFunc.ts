@@ -16,10 +16,6 @@ export class AbcBody implements CFG<AbcBlock> {
         return this.blockOf("entry");
     }
 
-    // get exit(): AbcBlock {
-    //     return this.blockOf("exit");
-    // }
-
     get traps(): AbcTrap[] {
         return this.traps_;
     }

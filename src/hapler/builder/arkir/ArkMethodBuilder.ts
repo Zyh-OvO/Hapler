@@ -320,7 +320,7 @@ export class ArkMethodBuilder extends AbstractArkMethodBuilder {
     }
 
     private buildSubFunc(subFunc: MirFunc) {
-        let outerMethodName: string | undefined = undefined;
+        let outerMethodName: string | undefined;
         if (!this.mirFunc_.isEntry) {
             outerMethodName = this.arkMethod.getName();
         }

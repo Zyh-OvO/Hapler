@@ -43,7 +43,6 @@ export class CodeParser {
 
     parseFunction(obj: any) {
         logger.debug(obj['name']);
-        // console.log(obj["name"])
         let func = new AbcFunc(obj['name'], obj['sign'], obj['id'], obj['params_num'], obj['regs_num']);
         let entry = func.block('entry');
         let block = func.block('block0');
@@ -51,7 +50,6 @@ export class CodeParser {
             let label: string = inst['label'];
             if (label) {
                 logger.debug(label);
-                // console.log(label)
                 block = func.block(label);
             }
             let abcInst = this.parseInst(inst);
@@ -61,7 +59,6 @@ export class CodeParser {
                 (abcInst.hasFlag(AbcFlags.JUMP) || abcInst.hasFlag(AbcFlags.COND) || abcInst.hasFlag(AbcFlags.RETURN) || abcInst.hasFlag(AbcFlags.THROWING))) {
                 const newBlockLabel = `label_${index}`;
                 logger.debug(`label_${index}`);
-                // console.log(`label_${index}`)
                 block = func.block(newBlockLabel);
             }
         }
@@ -109,7 +106,6 @@ export class CodeParser {
             obj['ids'],
             obj['flag'],
             obj['instStr']);
-        // console.log(inst);
         return inst;
     }
 }

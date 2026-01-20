@@ -43,7 +43,6 @@ export class ObjectOperation implements MirFuncPass {
         for (let create of creates) {
             const obj = create.useAt(0);
             if (obj instanceof MirObject) {
-                // DebugAsserts.assert(obj instanceof MirObject, 'ObjectOperation origin obj must be MirObject');
                 this.excludeObj(create, obj);
             } else {
                 // TODO: if obj is not mirobject, how to translate it
@@ -102,10 +101,6 @@ export class ObjectOperation implements MirFuncPass {
             excludes.push(use as MirStr);
         }
         // TODO: support spread in mirobject
-        // let kvArray: MirStmt[] = [];
-        // let newObj = new MirObject(kvArray);
-        // create.replaceUsers(newObj);
-        // create.block!.replaceStmt(create, newObj);
     }
 
     excludeObj(create: MirStmt, originObj: MirObject): void {
@@ -113,7 +108,6 @@ export class ObjectOperation implements MirFuncPass {
         const exclude_values: MirStmt[] = [];
         for (let use of create.userList().slice(1)) {
             if (use instanceof MirStr) {
-                // DebugAsserts.assert(use instanceof MirStr, `ObjectOperation origin excludes value must be MirStr`);
                 exclude_strs.push(use as MirStr);
             } else {
                 exclude_values.push(use);

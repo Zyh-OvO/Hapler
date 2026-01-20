@@ -24,7 +24,6 @@ export class LexEnv {
     }
 
     getSlot(slot: number): MirLexVar {
-        // DebugAsserts.assert(this.slots[slot] !== undefined, `slot ${slot} is undefined`);
         if (!this.slots[slot]) {
             logger.warn(`underflow slot ${slot} as ${this.stack_.envCounter}`);
             this.slots[slot] = new MirLexVar(`$e${this.stack_.envCounter}`, this.func_);
@@ -98,7 +97,6 @@ export class LexStack {
     }
 
     getTop(level: number): LexEnv {
-        // let topEnv = this.stack[this.stack.length - 1];
         if (this.top < 0) {
             // todo: logger
             return new UnderflowLexEnv(this, level);

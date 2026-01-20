@@ -57,7 +57,6 @@ export class ClassBuilder {
                 let shortName: string = lit.value as string;
                 DebugAsserts.assert(index + 1 < lits.length, 'index + 1 < lits.length');
                 DebugAsserts.assert(lits[index + 1].litType === AbcLitType.METHOD_AFFILIATE, 'lits[index + 1].litType === AbcLitType.METHOD_AFFILIATE');
-                // let affiliate: number = lits[index + 1].value as number;
                 // 替换ctFunc的最后一个字符串
                 let name: string = ctor.name.replace(/([^\.]+)$/g, shortName);
                 let propFunc = this.funcBuilder.defFuncByName(name, this.defIndex);
@@ -69,7 +68,6 @@ export class ClassBuilder {
             }
         }
 
-        // DebugAsserts.assert(instMethods.length === instanceMethodNum, "props.length === instanceMethodNum");
         return new MirClass(ctor, instMethods, statMethods);
     }
 

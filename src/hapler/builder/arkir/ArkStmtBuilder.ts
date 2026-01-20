@@ -420,7 +420,6 @@ export class ArkStmtBuilder {
         } else if (mirStmt instanceof MirRegex) {
             return new Constant(mirStmt.getRegExpString(), new ClassType(new ClassSignature('RegExp', this.getES2015FileSignature())));
         } else if (mirStmt instanceof MirCatch) {
-            // let source = mirStmt.name();
             return new ArkCaughtExceptionRef(UnknownType.getInstance());
         } else if (mirStmt instanceof MirInstinct) {
             return this.caseInstinct(mirStmt)!;
@@ -473,11 +472,12 @@ export class ArkStmtBuilder {
             switch (mirStmt.op()) {
                 case MirBinOp.InstanceOf:
                     return new ArkInstanceOfExpr(op1, op2.getType());
-                case MirBinOp.Delete:
+                case MirBinOp.Delete:{
                     // todo: if right is str
                     let methodSig = ArkInstinct.getMethodSignature(ArkInstinct.DYNAMIC_DELETE);
                     let args = [this.makeArg(mirStmt.left()), this.makeArg(mirStmt.right())];
                     return new ArkStaticInvokeExpr(methodSig, args);
+                }
                 default:
                     logger.error(`unsupported opcode ${MirBinOp[mirStmt.op()]}`);
                     return this.createLocal(`%v$${mirStmt.constructor.name}$${mirStmt.id()}`);
@@ -485,8 +485,6 @@ export class ArkStmtBuilder {
         } else if (mirStmt instanceof MirCall) {
             let invokeExpr = this.caseCall(mirStmt);
             return invokeExpr;
-            // let local = this.makeLocal(invokeExpr);
-            // return local;
         } else if (mirStmt instanceof MirGetSuper) {
             let super_ = this.getMethodBuilder().getOrInitCtx(MirContextSymbol.Super);
             let superLocal = this.getMethodBuilder().getOrInit(super_);
@@ -516,9 +514,6 @@ export class ArkStmtBuilder {
             let expr = this.expr(mirStmt.promise());
             return new ArkAwaitExpr(expr);
         }
-        // else if (mirStmt instanceof MirAccessor) {
-        //     Asserts.unreachable("MirAccessor is removed in mir");
-        // }
         return this.createLocal(`%v$${mirStmt.constructor.name}$${mirStmt.id()}`);
     }
 

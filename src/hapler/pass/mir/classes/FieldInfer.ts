@@ -24,16 +24,6 @@ export class FieldInfer implements MirClassPass<void> {
                             }
                         }
                     }
-                    // if (user instanceof MirGet) {
-                    //     let mirGet = user as MirGet;
-                    //     if (mirGet.obj() === thisCtx && mirGet.key() instanceof MirStr) {
-                    //         let mirVar = mirGet.key() as MirStr;
-                    //         let name = mirVar.value;
-                    //         if (!mirClass.instFields.find(f => f.name === name)) {
-                    //             mirClass.addInstField(name);
-                    //         }
-                    //     }
-                    // }
                 }
             }
         }

@@ -59,9 +59,7 @@ export class MirDotBuilder {
 
         for (const trap of t.traps) {
             let tryBlock = trap.tries[0];
-            // DebugAsserts.assert(tryBlock !== undefined, `Trap must have at least one try block`);
             let catchBlock = trap.catches[0];
-            // DebugAsserts.assert(catchBlock !== undefined, `Trap must have at least one catch block`);
             if (!tryBlock || !catchBlock) {
                 continue;
             }

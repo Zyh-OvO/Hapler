@@ -45,13 +45,11 @@ export class Mir2Text implements MirFuncPass<string[]> {
         for (let block of t.blocks) {
             insts.push(`:${block.label}`)
             for (let inst of block.stmts()) {
-                // console.log(inst);
                 let ins = fmt.stmt(inst as MirStmt);
                 fmt.lines.push(ins);
             }
             insts.push(...fmt.take());
         }
-        // console.log(insts);
         logger.debug(insts);
         return insts
     }

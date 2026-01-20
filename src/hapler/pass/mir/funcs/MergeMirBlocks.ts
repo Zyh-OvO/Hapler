@@ -65,7 +65,8 @@ export class MergeMirBlocks implements MirFuncPass {
     }
 
     private blockInTrap(block: MirBlock, func: MirFunc): { trap: MirTrap, section: string } | undefined {
-        let ret, blockCnt = -1;
+        let ret;
+        let blockCnt = -1;
         for (let trap of func.traps) {
             if (trap.tries.includes(block)) {
                 if (!ret || trap.tries.length < blockCnt) {

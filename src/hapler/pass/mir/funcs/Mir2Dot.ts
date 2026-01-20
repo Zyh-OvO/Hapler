@@ -70,7 +70,6 @@ export class Mir2Dot implements MirFuncPass<void> {
     }
 
     run(func: MirFunc, ctx: MirFuncPassCtx): void {
-        // let fmt = new CacheFmt();
         if (!ctx.args.has(DotCount)) {
             ctx.args.set(DotCount, new DotCount());
         }
@@ -118,10 +117,6 @@ export class Mir2Dot implements MirFuncPass<void> {
             let stmtStr = this.node(stmt);
             stmts.push(stmtStr);
             nodes.push(`%${stmt.id()}`);
-            // for (let use of uses) {
-            //     this.dot += `n${stmt.id()} -> n${use.id()}`;
-            //     this.writeln();
-            // }
         }
         this.dot += `{ ${nodes.join('|')} }`;
         this.writeln();
@@ -135,8 +130,6 @@ export class Mir2Dot implements MirFuncPass<void> {
         this.dot += `}`;
         this.dedent();
         this.dot += `}`;
-        // let labelStr = `{ ${b.label} | ${stmts.join('|')}}`.replaceAll('"', '\\"');
-        // this.dot += `${labelStr}`;
         this.dedent();
         this.dot += `}"]`;
         this.dedent();

@@ -22,7 +22,6 @@ export class LinkList<T> implements ReadOnlyList<T> {
                 if (!nextLink) {
                     return { value: undefined, done: true }
                 }
-                // DebugAsserts.assertEq(list.current!.use_, list.first_use!.use_, "first use changes");
                 let current = nextLink;
                 nextLink = nextLink.next;
                 if (nextLink === list.header_) {

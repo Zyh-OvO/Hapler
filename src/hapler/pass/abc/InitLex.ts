@@ -23,6 +23,9 @@ export class InitLex implements Pass<AbcFunc> {
                         update--;
                         break;
                     }
+                    default:{
+                        break;
+                    }
                 }
             }
             block.lexUpdate = update;

@@ -53,9 +53,8 @@ export class ClassDefine implements MirFuncPass {
                     }
                 } else {
                     // maybe object
-                    // ClassA.u4 = { key: "value" }
+                    // for stmt ClassA.u4 = { key: "value" }
                     // we will transform it later
-                    // DebugAsserts.assert(false, "mirset's value must be a MirDefFunc/MirNum/MirStr/MinUni");
                 }
             } else if (user instanceof MirDefFunc) {
                 let func = user;

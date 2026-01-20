@@ -939,7 +939,6 @@ export class Abc2Mir {
                     this.regState.acc = this.mirBlock.push(mirDefClass);
                     this.funcBuilder.classDefines().add(mirDefClass);
                     break;
-                    // Asserts.todo('define sendable class');
                 }
                 case AbcOp.CALLRUNTIME_NEWSENDABLEENV:
                 case AbcOp.CALLRUNTIME_WIDENEWSENDABLEENV: {

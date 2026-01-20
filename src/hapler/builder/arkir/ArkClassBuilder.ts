@@ -71,16 +71,13 @@ export class ArkClassBuilder extends AbstractArkClassBuilder {
 
         let builder = new ArkMethodBuilder(this.arkFileBuilder, this.mirClass.ctor, false, undefined, this, MirMethodType.Ctor);
         let ctorArkMethod = builder.build();
-        // this.arkClass.addMethod(ctorArkMethod);
         for (let instMethod of this.mirClass.instMethods) {
             let builder = new ArkMethodBuilder(this.arkFileBuilder, instMethod.func, false, undefined, this, instMethod.methodType);
             let arkMethod = builder.build();
-            // this.arkClass.addMethod(arkMethod);
         }
         for (let statMethod of this.mirClass.statMethods) {
             let builder = new ArkMethodBuilder(this.arkFileBuilder, statMethod.func, true, undefined, this, statMethod.methodType);
             let arkMethod = builder.build();
-            // this.arkClass.addMethod(arkMethod);
             if (arkMethod.getName() === STATIC_INIT_METHOD_NAME) {
                 this.arkClass.setStaticInitMethod(arkMethod);
             }

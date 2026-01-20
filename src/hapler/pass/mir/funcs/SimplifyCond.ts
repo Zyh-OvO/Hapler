@@ -123,6 +123,7 @@ export class SimplifyCond implements MirFuncPass {
                 case MirBinOp.And: return (leftTruthy && rightTruthy) ? MirMeta.TRUE : MirMeta.FALSE;
                 case MirBinOp.Or: return (leftTruthy || rightTruthy) ? MirMeta.TRUE : MirMeta.FALSE;
                 // Add other boolean operations if necessary (e.g., Less, Greater for numeric bools)
+                // no default
             }
         }
 
@@ -217,6 +218,7 @@ export class SimplifyCond implements MirFuncPass {
                     // case MirBinOp.Or:
                     //      // !(a || b) => !a && !b
                     //     return new MirBin(MirBinOp.And, new MirUni(MirUniOp.Not, left), new MirUni(MirUniOp.Not, right));
+                    // no default
                 }
             }
         }
