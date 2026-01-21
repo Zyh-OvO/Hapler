@@ -1,6 +1,16 @@
 import { ArkClass, ClassCategory } from '../../../core/model/ArkClass';
 import { ClassSignature } from '../../../core/model/ArkSignature';
-import { MirDefClass, MirGet, MirLexVar, MirMeta, MirObject, MirStmt, MirStr, MirVar } from '../../model/mir/Mir';
+import {
+    MirDefClass,
+    MirGet,
+    MirImportVar,
+    MirLexVar,
+    MirMeta,
+    MirObject,
+    MirStmt,
+    MirStr,
+    MirVar,
+} from '../../model/mir/Mir';
 import { MirClass, MirMethodType } from '../../model/mir/MirClass';
 import { DebugAsserts } from '../../utils/DebugAsserts';
 import { ArkFieldBuilder, ArkObjFieldBuilder } from './ArkFieldBuilder';
@@ -55,6 +65,23 @@ export class ArkClassBuilder extends AbstractArkClassBuilder {
         }
     }
 
+    private getClassName(stmt: MirGet): string {
+        let name = '';
+        let key = stmt.key();
+        if (key instanceof MirStr) {
+            let obj = stmt.obj();
+            if (obj instanceof MirGet) {
+                let pre = this.getClassName(obj);
+                if (pre) {
+                    name = `${pre}.${key.value}`;
+                }
+            } else if (obj instanceof MirImportVar) {
+                name = `${obj.name}.${key.value}`;
+            }
+        }
+        return name;
+    }
+
     private mirClassName2ArkClassName(mirClassName: string): string {
         return mirClassName.replace(/.*\./, '');
     }
@@ -70,10 +97,10 @@ export class ArkClassBuilder extends AbstractArkClassBuilder {
         }
 
         let builder = new ArkMethodBuilder(this.arkFileBuilder, this.mirClass.ctor, false, undefined, this, MirMethodType.Ctor);
-        let ctorArkMethod = builder.build();
+        builder.build();
         for (let instMethod of this.mirClass.instMethods) {
             let builder = new ArkMethodBuilder(this.arkFileBuilder, instMethod.func, false, undefined, this, instMethod.methodType);
-            let arkMethod = builder.build();
+            builder.build();
         }
         for (let statMethod of this.mirClass.statMethods) {
             let builder = new ArkMethodBuilder(this.arkFileBuilder, statMethod.func, true, undefined, this, statMethod.methodType);

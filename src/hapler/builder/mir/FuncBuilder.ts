@@ -7,7 +7,7 @@ import { ClassDefineArg } from '../../pass/mir/funcs/ClassDefine';
 import { ReachDefArg } from '../../pass/mir/funcs/ReachDef';
 import { MirFuncPassCtx, MirFuncPassMgr } from '../../pass/mir/FuncPass';
 import { Abc2Mir, RegState, BlockState } from './Abc2Mir';
-import { LexStack } from './LexStack';
+import { LexEnv, LexStack } from './LexStack';
 import { GlobalCtx, ModuleBuilder } from './ModuleBuilder';
 import { MirContextSymbol } from '../../model/mir/MirOp';
 import { AbcModule } from '../../model/abc/AbcModule';
@@ -18,35 +18,20 @@ import { RPOSort } from '../../pass/abc/RPOSort';
 
 const logger = Logger.getLogger(LOG_MODULE_TYPE.HAPLER, 'BuildMirCfg');
 
-class FuncLabels {
-    private Block2Label: Map<string, MirLabel>;
-
-    constructor(abcFunc: AbcFunc) {
-        this.Block2Label = new Map();
-        for (let block of abcFunc.blocks) {
-            this.Block2Label.set(block.label, new MirLabel(block.label));
-        }
-    }
-
-    getLabel(block: AbcBlock): MirLabel {
-        return this.Block2Label.get(block.label)!;
-    }
-}
-
 export class FuncBuilder {
     private moduleBuilder_: ModuleBuilder;
     private abcFunc_: AbcFunc;
     private mirFunc_: MirFunc;
-    private defIndex: number;
+    private defIndex: LexEnv;
     private classDefines_: ClassDefineArg = new ClassDefineArg();
     private funcDefines_: MirFunc[] = [];
     private mgr_: MirFuncPassMgr;
     private errCounter: number = 0;
 
-    constructor(moduleBuilder: ModuleBuilder, abcFunc: AbcFunc, defIndex: number, mgr: MirFuncPassMgr, isEntry: boolean = false) {
+    constructor(moduleBuilder: ModuleBuilder, abcFunc: AbcFunc, defEnv: LexEnv, mgr: MirFuncPassMgr, isEntry: boolean = false) {
         this.moduleBuilder_ = moduleBuilder;
         this.abcFunc_ = abcFunc;
-        this.defIndex = defIndex;
+        this.defIndex = defEnv;
         this.mgr_ = mgr;
         this.mirFunc_ = new MirFunc(abcFunc.name, abcFunc.id, isEntry);
         for (let block of abcFunc.blocks) {
@@ -146,7 +131,7 @@ export class FuncBuilder {
         const order = new RPOSort().run(this.abcFunc());
         let reachDefArg = new ReachDefArg();
         // save the block's entry lexIndex
-        let prevIndex = new Map<AbcBlock, number>();
+        let prevEnv = new Map<AbcBlock, LexEnv>();
         // save the block's blockRegs
         let abcBlock2regs = new Map<AbcBlock, RegState>();
 
@@ -160,16 +145,16 @@ export class FuncBuilder {
         }
 
         // current func frame base env
-        let funcIndex = this.lexStack().currentTop();
+        let funcDefEnv = this.lexStack().top();
         for (let abcBlock of order.order) {
             let blockIndex = this.abcFunc_.blocks.indexOf(abcBlock);
             if (blockIndex === 0) {
-                this.lexStack().resetTop(funcIndex);
+                this.lexStack().resetTop(funcDefEnv!);
             } else {
                 let prev = order.prevs.get(abcBlock)!;
-                this.lexStack().resetTop(prevIndex.get(prev)!);
+                this.lexStack().resetTop(prevEnv.get(prev)!);
             }
-            let transformer = new Abc2Mir(this, this.lexStack().currentTop(), blockIndex, abcBlock);
+            let transformer = new Abc2Mir(this, this.lexStack().top()!, blockIndex, abcBlock);
 
             // handle the entry block
             if (blockIndex === 0) {
@@ -187,7 +172,7 @@ export class FuncBuilder {
             reachDefArg.addBlockState(new BlockState(ret.regs, ret.block));
             this.mirFunc_.push(ret.block);
 
-            prevIndex.set(abcBlock, this.lexStack().currentTop());
+            prevEnv.set(abcBlock, this.lexStack().top()!);
         }
 
         for (let [abcBlock, blockRegs] of abcBlock2regs) {
@@ -208,20 +193,20 @@ export class FuncBuilder {
         return reachDefArg;
     }
 
-    defFuncBySign(sign: string, index: number): MirFunc {
+    defFuncBySign(sign: string, index: LexEnv): MirFunc {
         let sub = this.abcProj().findFuncBySign(sign)!;
         DebugAsserts.assert(sub !== undefined, `sub func ${sign} not found`);
         return this.defFunc(sub, index);
     }
 
-    defFuncByName(name: string, index: number): MirFunc {
+    defFuncByName(name: string, index: LexEnv): MirFunc {
         let sub = this.abcProj().findFuncByName(name)!;
         DebugAsserts.assert(sub !== undefined, `sub func ${name} not found`);
         return this.defFunc(sub, index);
     }
 
-    private defFunc(sub: AbcFunc, index: number): MirFunc {
-        let top = this.lexStack().currentTop();
+    private defFunc(sub: AbcFunc, index: LexEnv): MirFunc {
+        let top = this.lexStack().top()!;
         let builder = new FuncBuilder(this.moduleBuilder_, sub, index, this.mgr_);
         let subFunc = builder.build();
         subFunc.parent = this.mirFunc_;

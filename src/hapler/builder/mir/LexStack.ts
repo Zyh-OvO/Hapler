@@ -8,10 +8,10 @@ const logger = Logger.getLogger(LOG_MODULE_TYPE.HAPLER, 'LexEnv');
 export class LexEnv {
     private stack_: LexStack;
     private func_: MirFunc; // define func
-    private upper_: number; // upper lex env index
+    private upper_?: LexEnv; // upper lex env index
     private slots: MirLexVar[];
 
-    constructor(stack: LexStack, func: MirFunc, upper: number, num: number) {
+    constructor(stack: LexStack, func: MirFunc, num: number, upper?: LexEnv) {
         this.stack_ = stack;
         this.func_ = func;
         this.upper_ = upper;
@@ -32,7 +32,7 @@ export class LexEnv {
         return this.slots[slot];
     }
 
-    get upper(): number {
+    get upper(): LexEnv | undefined {
         return this.upper_;
     }
 
@@ -45,7 +45,7 @@ export class UnderflowLexEnv extends LexEnv {
     level: number;
 
     constructor(stack: LexStack, level: number) {
-        super(stack, new MirFunc('', -1), 0, 0);
+        super(stack, new MirFunc('', -1), 0);
         this.level = level;
     }
 
@@ -58,16 +58,15 @@ export class LexStack {
     envCounter: number = 0;
     private sendableEnv: LexEnv | undefined = undefined;
     private stack: LexEnv[];
-    private top: number;
+    private top_?: LexEnv;
 
     constructor() {
         this.stack = [];
-        this.top = -1;
     }
 
     addSendable(func: MirFunc, num: number) {
-        const upper = this.top;
-        const env = new LexEnv(this, func, upper, num);
+        const upper = this.top_;
+        const env = new LexEnv(this, func, num, upper);
         this.sendableEnv = env;
     }
 
@@ -75,45 +74,40 @@ export class LexStack {
         return this.sendableEnv!;
     }
 
-    addEnv(func: MirFunc, num: number) {
-        const upper = this.top;
-        const env = new LexEnv(this, func, upper, num);
+    pushEnv(func: MirFunc, num: number) {
+        const upper = this.top_;
+        const env = new LexEnv(this, func, num, upper);
         this.stack.push(env);
         func.addLexEnv(env);
-        this.top = this.stack.length - 1;
+        this.top_ = env;
     }
 
     popEnv() {
-        this.top = this.stack[this.top].upper;
+        this.top_ = this.top_?.upper;
     }
 
-    currentTop(): number {
-        return this.top;
+    top(): LexEnv | undefined {
+        return this.top_;
     }
 
-    resetTop(top: number) {
-        DebugAsserts.assert(top !== undefined, 'top must defined');
-        this.top = top;
+    resetTop(top: LexEnv) {
+        this.top_ = top;
     }
 
     getTop(level: number): LexEnv {
-        if (this.top < 0) {
-            // todo: logger
-            return new UnderflowLexEnv(this, level);
-        }
-
-        let topEnv = this.stack[this.top];
-        let index = this.top;
+        let env = this.top_;
 
         while (level > 0) {
-            if (index <= 0) {
-                // todo: logger
-                return new UnderflowLexEnv(this, level);
+            if (!env) {
+                break;
             }
             level--;
-            index = topEnv.upper;
-            topEnv = this.stack[index];
+            env = env?.upper;
         }
-        return topEnv;
+        if (!env) {
+            logger.warn(`underflow slot ${level}`);
+            env = new UnderflowLexEnv(this, level);
+        }
+        return env;
     }
 }

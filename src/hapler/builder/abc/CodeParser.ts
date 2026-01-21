@@ -44,7 +44,8 @@ export class CodeParser {
     parseFunction(obj: any) {
         logger.debug(obj['name']);
         let func = new AbcFunc(obj['name'], obj['sign'], obj['id'], obj['params_num'], obj['regs_num']);
-        let entry = func.block('entry');
+        // add entry block first
+        func.block('entry');
         let block = func.block('block0');
         for (let [index, inst] of obj['instructions'].entries()) {
             let label: string = inst['label'];

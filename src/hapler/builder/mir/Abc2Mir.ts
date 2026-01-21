@@ -35,7 +35,7 @@ import {
     MirUni,
 } from '../../model/mir/Mir';
 import { DebugAsserts } from '../../utils/DebugAsserts';
-import { LexStack } from './LexStack';
+import { LexEnv, LexStack } from './LexStack';
 import { Asserts } from '../../utils/Asserts';
 import { AbcBlock } from '../../model/abc/AbcBlock';
 import { MirClass } from '../../model/mir/MirClass';
@@ -124,15 +124,15 @@ export class BlockState {
 // pandair to mir translator
 export class Abc2Mir {
     private funcBuilder: FuncBuilder;
-    private defIndex: number;
+    private defEnv: LexEnv;
     private blockIndex: number;
     private abcBlock: AbcBlock;
     private mirBlock: MirBlock;
     private regState: RegState;
 
-    constructor(funcBuilder: FuncBuilder, defIndex: number, blockIndex: number, abcBlock: AbcBlock) {
+    constructor(funcBuilder: FuncBuilder, defIndex: LexEnv, blockIndex: number, abcBlock: AbcBlock) {
         this.funcBuilder = funcBuilder;
-        this.defIndex = defIndex;
+        this.defEnv = defIndex;
         this.blockIndex = blockIndex;
         this.abcBlock = abcBlock;
         this.mirBlock = new MirBlock(abcBlock.label);
@@ -166,7 +166,7 @@ export class Abc2Mir {
                 case AbcOp.WIDE_NEWLEXENVWITHNAME: {
                     // num of slots in lexenv
                     let num = inst.imms[0];
-                    this.lexStack().addEnv(this.funcBuilder.mirFunc(), num);
+                    this.lexStack().pushEnv(this.funcBuilder.mirFunc(), num);
                     this.regState.acc = MirMeta.LEXENV;
                     break;
                 }
@@ -237,9 +237,9 @@ export class Abc2Mir {
                     break;
                 }
                 case AbcOp.CREATEOBJECTWITHBUFFER: {
-                    let clsBuilder = new ClassBuilder(this.funcBuilder, inst.imms[1], this.lexStack().currentTop());
+                    let clsBuilder = new ClassBuilder(this.funcBuilder, inst.imms[1], this.lexStack().top()!);
                     let buffer = inst.getLitArray(0);
-                    let mirObj: MirObject = clsBuilder.parseObject(this.mirBlock, this.lexStack().currentTop(), buffer);
+                    let mirObj: MirObject = clsBuilder.parseObject(this.mirBlock, this.lexStack().top()!, buffer);
                     this.regState.acc = this.mirBlock.push(mirObj);
                     break;
                 }
@@ -932,7 +932,7 @@ export class Abc2Mir {
                     break;
                 }
                 case AbcOp.CALLRUNTIME_DEFINESENDABLECLASS: {
-                    let clsBuilder = new ClassBuilder(this.funcBuilder, inst.imms[1], this.lexStack().currentTop());
+                    let clsBuilder = new ClassBuilder(this.funcBuilder, inst.imms[1], this.lexStack().top()!);
                     let mirClass: MirClass = clsBuilder.parseSendable(inst.getMethod(0), inst.getLitArray(1));
                     let parentClass: MirStmt = this.regState.getReg(inst.regs[0]);
                     let mirDefClass: MirDefClass = new MirDefClass(mirClass, parentClass);
@@ -1240,7 +1240,7 @@ export class Abc2Mir {
                 // ----------------define func begin----------------
                 case AbcOp.DEFINEMETHOD: {
                     let methodSign: string = inst.getMethod(0);
-                    let method: MirFunc = this.funcBuilder.defFuncBySign(methodSign, this.lexStack().currentTop());
+                    let method: MirFunc = this.funcBuilder.defFuncBySign(methodSign, this.lexStack().top()!);
                     this.funcBuilder.addSubFunc(method);
                     let mirDefFunc: MirDefFunc = this.mirBlock.push(new MirDefFunc(method, 0, this.regState.acc)) as MirDefFunc;
                     // todo: set mirfunc.HomeObject
@@ -1250,7 +1250,7 @@ export class Abc2Mir {
                 }
                 case AbcOp.DEFINEFUNC: {
                     let methodSign = inst.getMethod(0);
-                    let func: MirFunc = this.funcBuilder.defFuncBySign(methodSign, this.lexStack().currentTop());
+                    let func: MirFunc = this.funcBuilder.defFuncBySign(methodSign, this.lexStack().top()!);
                     this.funcBuilder.addSubFunc(func);
                     let mirDefFunc: MirDefFunc = this.mirBlock.push(new MirDefFunc(func, 0, MirMeta.UNDEFINED)) as MirDefFunc;
                     this.regState.acc = mirDefFunc;
@@ -1268,7 +1268,7 @@ export class Abc2Mir {
                 // ----------------define func end----------------
                 // ----------------define class begin----------------
                 case AbcOp.DEFINECLASSWITHBUFFER: {
-                    let clsBuilder = new ClassBuilder(this.funcBuilder, inst.imms[1], this.lexStack().currentTop());
+                    let clsBuilder = new ClassBuilder(this.funcBuilder, inst.imms[1], this.lexStack().top()!);
                     let mirClass: MirClass = clsBuilder.parseClass(inst.getMethod(0), inst.getLitArray(1));
                     let parentClass: MirStmt = this.regState.getReg(inst.regs[0]);
                     let mirDefClass: MirDefClass = new MirDefClass(mirClass, parentClass);

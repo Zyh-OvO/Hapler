@@ -6,7 +6,7 @@ import { DebugAsserts } from "../../utils/DebugAsserts";
 
 export class AbcDotBuilder {
     build(proj: AbcProj, saveDir: string) {
-        for (let [k, v] of proj.funcs) {
+        for (let [_, v] of proj.funcs) {
             let dot = `digraph G {\n`;
             let funcDot = this.genFuncDot(v);
             funcDot = funcDot.split("\n").map((v) => `\t${v}`).join("\n");

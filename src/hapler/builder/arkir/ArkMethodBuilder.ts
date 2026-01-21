@@ -507,6 +507,7 @@ export class ArkMethodBuilder extends AbstractArkMethodBuilder {
             }
             const defValue = usedStmt.getDef();
             if (defValue === null) {
+                logger.info("no defValue");
                 continue;
             }
             if ((defValue instanceof Local || defValue instanceof GlobalRef) && defValue.getType() instanceof FunctionType) {
@@ -679,6 +680,7 @@ export class ArkInstInitMethodBuilder extends AbstractArkMethodBuilder {
 
     constructor(arkFileBuilder: ArkFileBuilder, isStatic: boolean, arkClassBuilder: AbstractArkClassBuilder, mirMethodType?: MirMethodType) {
         super(arkFileBuilder, isStatic, INSTANCE_INIT_METHOD_NAME, [], arkClassBuilder);
+        this.arkMethod.setIsGeneratedFlag(true);
         this.arkMethod.setBody(new ArkBody(new Set(), new Cfg()));
     }
 
@@ -745,6 +747,7 @@ export class ArkACConstructorBuilder extends AbstractArkMethodBuilder {
 
     constructor(arkFileBuilder: ArkFileBuilder, isStatic: boolean, arkClassBuilder: AbstractArkClassBuilder, mirMethodType?: MirMethodType) {
         super(arkFileBuilder, isStatic, ClassNames.CONSTRUCTOR, [], arkClassBuilder);
+        this.arkMethod.setIsGeneratedFlag(true);
         this.arkMethod.setBody(new ArkBody(new Set(), new Cfg()));
     }
 

@@ -132,7 +132,7 @@ export class ArkFileBuilder {
         let methodBuilder = new ArkMethodBuilder(this, entry, false);
         // create default class
         this.getDefaultClass().setDefaultArkMethod(methodBuilder.method());
-        let arkMethod = methodBuilder.build();
+        methodBuilder.build();
         this.buildImportInfo();
         this.buildExportInfo();
         return this.arkFile;

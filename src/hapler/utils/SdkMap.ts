@@ -7,6 +7,8 @@ interface StringMap {
 
 const DTS_SUFFIX = '.d.ts';
 const DETS_SUFFIX = '.d.ets';
+const NATIVE = '@native:';
+const AT = '@';
 
 function dtsName(name: string): string {
     if (name.endsWith(DTS_SUFFIX)) {
@@ -62,6 +64,10 @@ export class SdkMap {
         }
         if (this.kitsMap.has(src)) {
             return this.kitsMap.get(src)!;
+        }
+        // replace imports such as @native:ohos.curves to @ohos.curves
+        if (src.startsWith(NATIVE)) {
+            return src.replace(NATIVE, AT);
         }
         return src;
     }

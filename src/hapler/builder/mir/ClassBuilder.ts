@@ -6,11 +6,13 @@ import { MirDefFunc, MirMeta, MirNum, MirObject, MirStmt, MirStr } from '../../m
 import { MirFunc } from '../../model/mir/MirFunc';
 import { Asserts } from '../../utils/Asserts';
 import { MirBlock } from '../../model/mir/MirBlock';
+import { LexEnv } from './LexStack';
 
 export class ClassBuilder {
     funcBuilder: FuncBuilder;
-    defIndex: number;
-    constructor(funcBuilder: FuncBuilder, paraNum: number, defIndex: number) {
+    defIndex: LexEnv;
+
+    constructor(funcBuilder: FuncBuilder, paraNum: number, defIndex: LexEnv) {
         this.funcBuilder = funcBuilder;
         this.defIndex = defIndex;
     }
@@ -20,15 +22,15 @@ export class ClassBuilder {
         let instMethods: MirMethod[] = [];
         let statMethods: MirMethod[] = [];
 
-        DebugAsserts.assert(lits.length > 0, "lits.length > 0");
-        DebugAsserts.assert(lits[lits.length - 1].litType === AbcLitType.INT, "lits[lits.length - 1].litType === AbcLitType.INT");
+        DebugAsserts.assert(lits.length > 0, 'lits.length > 0');
+        DebugAsserts.assert(lits[lits.length - 1].litType === AbcLitType.INT, 'lits[lits.length - 1].litType === AbcLitType.INT');
         let instanceMethodNum = lits[lits.length - 1].value as number;
 
         for (let [index, lit] of lits.entries()) {
             if (lit.litType === AbcLitType.METHOD) {
                 let shortName: string = lit.value as string;
-                DebugAsserts.assert(index + 1 < lits.length, "index + 1 < lits.length");
-                DebugAsserts.assert(lits[index + 1].litType === AbcLitType.METHOD_AFFILIATE, "lits[index + 1].litType === AbcLitType.METHOD_AFFILIATE");
+                DebugAsserts.assert(index + 1 < lits.length, 'index + 1 < lits.length');
+                DebugAsserts.assert(lits[index + 1].litType === AbcLitType.METHOD_AFFILIATE, 'lits[index + 1].litType === AbcLitType.METHOD_AFFILIATE');
                 // let affiliate: number = lits[index + 1].value as number;
                 // 替换ctFunc的最后一个字符串
                 let name: string = ctFunc.name.replace(/([^\.]+)$/g, shortName);
@@ -41,7 +43,7 @@ export class ClassBuilder {
             }
         }
 
-        DebugAsserts.assert(instMethods.length === instanceMethodNum, "props.length === instanceMethodNum");
+        DebugAsserts.assert(instMethods.length === instanceMethodNum, 'props.length === instanceMethodNum');
         return new MirClass(ctFunc, instMethods, statMethods);
     }
 
@@ -71,7 +73,7 @@ export class ClassBuilder {
         return new MirClass(ctor, instMethods, statMethods);
     }
 
-    parseObject(block: MirBlock, currentIndex: number, lits: AbcLit[]): MirObject {
+    parseObject(block: MirBlock, currentEnv: LexEnv, lits: AbcLit[]): MirObject {
         let properties: MirStmt[] = [];
         for (let [index, lit] of lits.entries()) {
             switch (lit.litType) {
@@ -96,7 +98,7 @@ export class ClassBuilder {
                     let affiliate: number = lits[index + 1].value as number;
                     // 替换ctFunc的最后一个字符串
                     let name: string = this.funcBuilder.abcFunc().name.replace(/([^\.]+)$/g, shortName);
-                    let func: MirFunc = this.funcBuilder.defFuncByName(name, currentIndex);
+                    let func: MirFunc = this.funcBuilder.defFuncByName(name, currentEnv);
                     this.funcBuilder.addSubFunc(func);
                     let method = block.push(new MirDefFunc(func, affiliate, MirMeta.UNDEFINED));
                     properties.push(method);
