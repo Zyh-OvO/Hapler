@@ -37,7 +37,6 @@ export class RemoveGlobalThis implements MirFuncPass {
                             let keyVar = globalSyms.getSym(key.value);
                             stmt.replaceUsers(keyVar);
                             stmt.block!.remove(stmt);
-                            // stmt.block!.replaceStmt(stmt, keyVar);
                         } else if (key instanceof MirCall || key instanceof MirVar || key instanceof MirGet) {
                             // The key is the return value of a function call, which is MirCall
                             // The key is the param which is MirVar, also the param may be stored with LexVar and then get with MirLexVar
