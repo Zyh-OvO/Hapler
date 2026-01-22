@@ -54,9 +54,7 @@ export class ArkClassBuilder extends AbstractArkClassBuilder {
         } else if (mirStmt instanceof MirLexVar) {
             name = mirStmt.name;
         } else if (mirStmt instanceof MirGet) {
-            if (mirStmt.key() instanceof MirStr) {
-                name = (mirStmt.key() as MirStr).value;
-            }
+            name = this.getClassName(mirStmt);
         } else {
             DebugAsserts.assert(false, `ArkClassBuilder:addHeritageClassName: unexpected mirStmt type ${mirStmt.constructor.name}`);
         }

@@ -724,7 +724,6 @@ export class ArkInstInitMethodBuilder extends AbstractArkMethodBuilder {
 
         for (let fieldSig of this.arkClassBuilder!.arkClass.getFields().map(f => f.getSignature())) {
             let leftOp = new ArkInstanceFieldRef(thisLocal, fieldSig);
-            // let stmt = new ArkAssignStmt(leftOp, stmtBuilder.expr(properties.get(fieldSig.getFieldName())!));
             let stmt = new ArkAssignStmt(leftOp, keys.get(fieldSig.getFieldName())!);
             blockBuilder.push(stmt);
         }

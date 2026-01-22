@@ -70,6 +70,7 @@ export class BuildCfg implements Pass<AbcFunc> {
                         if (nextBlock) {
                             block.link(nextBlock);
                         }
+                        break;
                     }
                 }
             } else {

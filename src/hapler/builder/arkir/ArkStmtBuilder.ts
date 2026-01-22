@@ -472,7 +472,7 @@ export class ArkStmtBuilder {
             switch (mirStmt.op()) {
                 case MirBinOp.InstanceOf:
                     return new ArkInstanceOfExpr(op1, op2.getType());
-                case MirBinOp.Delete:{
+                case MirBinOp.Delete: {
                     // todo: if right is str
                     let methodSig = ArkInstinct.getMethodSignature(ArkInstinct.DYNAMIC_DELETE);
                     let args = [this.makeArg(mirStmt.left()), this.makeArg(mirStmt.right())];

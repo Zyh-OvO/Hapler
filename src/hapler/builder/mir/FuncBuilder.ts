@@ -22,7 +22,7 @@ export class FuncBuilder {
     private moduleBuilder_: ModuleBuilder;
     private abcFunc_: AbcFunc;
     private mirFunc_: MirFunc;
-    private defIndex: LexEnv;
+    private defEnv: LexEnv;
     private classDefines_: ClassDefineArg = new ClassDefineArg();
     private funcDefines_: MirFunc[] = [];
     private mgr_: MirFuncPassMgr;
@@ -31,7 +31,7 @@ export class FuncBuilder {
     constructor(moduleBuilder: ModuleBuilder, abcFunc: AbcFunc, defEnv: LexEnv, mgr: MirFuncPassMgr, isEntry: boolean = false) {
         this.moduleBuilder_ = moduleBuilder;
         this.abcFunc_ = abcFunc;
-        this.defIndex = defEnv;
+        this.defEnv = defEnv;
         this.mgr_ = mgr;
         this.mirFunc_ = new MirFunc(abcFunc.name, abcFunc.id, isEntry);
         for (let block of abcFunc.blocks) {

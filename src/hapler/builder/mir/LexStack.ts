@@ -1,7 +1,6 @@
 import { MirLexVar } from '../../model/mir/Mir';
 import { MirFunc } from '../../model/mir/MirFunc';
 import Logger, { LOG_MODULE_TYPE } from '../../../utils/logger';
-import { DebugAsserts } from '../../utils/DebugAsserts';
 
 const logger = Logger.getLogger(LOG_MODULE_TYPE.HAPLER, 'LexEnv');
 

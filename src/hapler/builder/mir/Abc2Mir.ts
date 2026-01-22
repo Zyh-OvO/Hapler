@@ -1010,9 +1010,11 @@ export class Abc2Mir {
                 // ----------------patch var begin----------------
                 case AbcOp.WIDE_LDPATCHVAR: {
                     Asserts.todo('ld patch var');
+                    break;
                 }
                 case AbcOp.WIDE_STPATCHVAR: {
                     Asserts.todo('st patch var');
+                    break;
                 }
                 // ----------------patch var end----------------
                 // ----------------jump begin----------------
@@ -1244,7 +1246,6 @@ export class Abc2Mir {
                     this.funcBuilder.addSubFunc(method);
                     let mirDefFunc: MirDefFunc = this.mirBlock.push(new MirDefFunc(method, 0, this.regState.acc)) as MirDefFunc;
                     // todo: set mirfunc.HomeObject
-                    // arkBlock.push(new MirSet(mirFunc, new MirStr("HomeObject"), regs.acc));
                     this.regState.acc = mirDefFunc;
                     break;
                 }
@@ -1520,6 +1521,7 @@ export class Abc2Mir {
                 }
                 case AbcOp.INVALID: {
                     // ignore invalid
+                    logger.warn(`invalid inst in ${this.defEnv}`);
                     break;
                 }
                 // ----------------return end----------------

@@ -73,7 +73,7 @@ export class RecordParser {
                     } else if (parts.tag === 'STAR_EXPORT') {
                         exports_.push(new AbcExport(AbcExport.NS, AbcExport.NS, parts.moduleRequest!));
                     } else {
-                        Asserts.unreachable(`unknown tag `);
+                        Asserts.unreachable(`unknown tag ${parts.tag}`);
                     }
                 } else if (moduleTag.startsWith('MODULE_REQUEST_ARRAY')) {
                     // ignore request array
