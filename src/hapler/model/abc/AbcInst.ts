@@ -79,7 +79,7 @@ export class AbcInst {
 
         // 正则解析每种类型的字段
         // f32 and f64 could be with a float or integer
-        const regex = /\b(u1|u8|i8|u16|i16|u32|i32|u64|i64|null_value|method_affiliate|lit_index|lit_offset):([+-]?\d+)|\b(f32|f64):([+-]?\d+(?:\.\d+)?)|\bstring:"([^"]*)"|\b(method|getter|setter|generator_method|accessor|tagvalue|builtin_type):([^\s,]+)/g;
+        const regex = /\b(u1|u8|i8|u16|i16|u32|i32|u64|i64|null_value|method_affiliate|lit_index|lit_offset):([+-]?\d+)|\b(f32|f64):([+-]?\d+(?:\.\d+)?)|\bstring:"([^"]*)"|\b(method|getter|setter|generator_method|accessor|tagvalue|async_generator_method|builtin_type):([^\s,]+)/g;
         const result: AbcLit[] = [];
 
         let match;
