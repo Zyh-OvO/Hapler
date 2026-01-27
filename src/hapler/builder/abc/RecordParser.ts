@@ -40,7 +40,7 @@ export class RecordParser {
 
     parseRecord(obj: any) {
         if (!obj['name'].startsWith('_') && !obj['name'].startsWith('@')) {
-            let module_ = new AbcModule(obj['id'], obj['name'], obj['params_num'], obj['conflict'], obj['body_presence']);
+            let module_ = new AbcModule(obj['id'], obj['name'], obj['name_path'], obj['params_num'], obj['conflict'], obj['body_presence']);
             module_.setModuleRecordIdx(obj['field_list']['moduleRecordIdx']);
             this.modules.set(module_.moduleRecordIdx, module_);
         }
@@ -77,6 +77,7 @@ export class RecordParser {
                     }
                 } else if (moduleTag.startsWith('MODULE_REQUEST_ARRAY')) {
                     // ignore request array
+                    logger.debug(`ignore module ${moduleTag}`);
                 } else {
                     Asserts.unreachable(`unknown tag ${moduleTag}`);
                 }

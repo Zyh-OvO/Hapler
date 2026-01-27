@@ -1,5 +1,5 @@
 import { Order } from "../../../core/Order";
-import { MirNum, MirStmt, MirStr } from "../../../model/mir/Mir";
+import { MirNum, MirStr } from "../../../model/mir/Mir";
 import { MirFunc } from "../../../model/mir/MirFunc";
 import { MirFuncPass } from "../FuncPass";
 

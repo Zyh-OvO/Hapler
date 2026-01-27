@@ -3,6 +3,7 @@ import { DebugAsserts } from '../../utils/DebugAsserts';
 export class AbcModule {
     id: number;
     name: string;
+    path: string;
     moduleRecordIdx: string = '';
     paramsNum: number;
     conflict: boolean;
@@ -10,9 +11,10 @@ export class AbcModule {
     imports: AbcImport[] = [];
     exports: AbcExport[] = [];
 
-    constructor(id: number, name: string, paramsNum: number, conflict: boolean, bodyPresence: boolean) {
+    constructor(id: number, name: string, path: string, paramsNum: number, conflict: boolean, bodyPresence: boolean) {
         this.id = id;
         this.name = name;
+        this.path = path;
         this.paramsNum = paramsNum;
         this.conflict = conflict;
         this.bodyPresence = bodyPresence;
@@ -56,7 +58,9 @@ export class AbcImport {
 
 export class AbcExport {
     public static readonly NS = '*';
-    public static readonly DFT = '*default*';
+    public static readonly NS_PREFIX = '=ens';
+    public static readonly DFT_NAME = '*default*';
+    public static readonly DFT = 'default';
 
     localName: string;
     exportName: string;

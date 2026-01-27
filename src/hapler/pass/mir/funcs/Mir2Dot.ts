@@ -73,6 +73,7 @@ export class Mir2Dot implements MirFuncPass<void> {
         if (!ctx.args.has(DotCount)) {
             ctx.args.set(DotCount, new DotCount());
         }
+        logger.debug(`dot ${func.name}`);
         let counter = ctx.args.get(DotCount)!;
         let num = counter.num++;
         this.dot += `digraph G {`;
@@ -118,12 +119,13 @@ export class Mir2Dot implements MirFuncPass<void> {
             stmts.push(stmtStr);
             nodes.push(`%${stmt.id()}`);
         }
-        this.dot += `{ ${nodes.join('|')} }`;
+        this.dot += `{ ${nodes.join(' | ')} }`;
         this.writeln();
         this.dot += `| {`;
         let first = true;
         for (const stmt of stmts) {
-            this.dot += `${first}"":"|"} ${stmt}`;
+            const sep = first?"":"|";
+            this.dot += `${sep} ${stmt}`;
             this.writeln();
             first = false;
         }

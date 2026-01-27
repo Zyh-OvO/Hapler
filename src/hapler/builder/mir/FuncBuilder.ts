@@ -2,7 +2,7 @@ import { AbcBlock } from '../../model/abc/AbcBlock';
 import { AbcFunc } from '../../model/abc/AbcFunc';
 import { AbcProj } from '../../model/abc/AbcProj';
 import { MirFunc } from '../../model/mir/MirFunc';
-import { MirContext, MirDefFunc, MirLabel, MirValue, MirVar } from '../../model/mir/Mir';
+import { MirContext, MirLabel, MirValue, MirVar } from '../../model/mir/Mir';
 import { ClassDefineArg } from '../../pass/mir/funcs/ClassDefine';
 import { ReachDefArg } from '../../pass/mir/funcs/ReachDef';
 import { MirFuncPassCtx, MirFuncPassMgr } from '../../pass/mir/FuncPass';

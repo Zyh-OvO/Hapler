@@ -53,7 +53,13 @@ import {
     ArkAwaitExpr,
 } from '../../../core/base/Expr';
 import { Local } from '../../../core/base/Local';
-import { ArkInstanceFieldRef, AbstractRef, ArkArrayRef, ArkCaughtExceptionRef } from '../../../core/base/Ref';
+import {
+    ArkInstanceFieldRef,
+    AbstractRef,
+    ArkArrayRef,
+    ArkCaughtExceptionRef,
+    ArkStaticFieldRef,
+} from '../../../core/base/Ref';
 import { Stmt, ArkAssignStmt, ArkInvokeStmt, ArkIfStmt, ArkReturnStmt, ArkThrowStmt } from '../../../core/base/Stmt';
 import {
     UnknownType,
@@ -163,7 +169,7 @@ export class ArkStmtBuilder {
         return assStmt;
     }
 
-    getMethodSignature(methodName: string = UNKNOWN_METHOD_NAME): MethodSignature {
+    unkMethodSignature(methodName: string = UNKNOWN_METHOD_NAME): MethodSignature {
         return new MethodSignature(new ClassSignature(UNKNOWN_CLASS_NAME, FileSignature.DEFAULT), new MethodSubSignature(methodName, [], UnknownType.getInstance()));
     }
 
@@ -219,26 +225,39 @@ export class ArkStmtBuilder {
             let key = mirCallee.key();
             let obj = mirCallee.obj();
             if (key instanceof MirStr) {
-                let caller = this.expr(obj);
-                let localCaller = this.makeLocal(caller);
-                let subSig = new MethodSubSignature(key.value, [], UnknownType.getInstance());
-                let methodSig = new MethodSignature(new ClassSignature(UNKNOWN_CLASS_NAME, FileSignature.DEFAULT), subSig);
-                return new ArkInstanceInvokeExpr(localCaller, methodSig, args);
+                if (obj instanceof MirDefClass) {
+                    let clsSign = this.getFileBuilder().getOrInitArkClass(obj).getSignature();
+                    let mtdSign = new MethodSignature(clsSign, new MethodSubSignature(key.value, [], UnknownType.getInstance()));
+                    return new ArkStaticInvokeExpr(mtdSign, args);
+                } else {
+                    let caller = this.expr(obj);
+                    let localCaller = this.makeLocal(caller);
+                    let subSig = new MethodSubSignature(key.value, [], UnknownType.getInstance());
+                    let methodSig = new MethodSignature(new ClassSignature(UNKNOWN_CLASS_NAME, FileSignature.DEFAULT), subSig);
+                    return new ArkInstanceInvokeExpr(localCaller, methodSig, args);
+                }
             }
         } else if (mirCallee instanceof MirLexVar || mirCallee instanceof MirVar) {
-            return new ArkStaticInvokeExpr(this.getMethodSignature(mirCallee.name), args);
+            return new ArkStaticInvokeExpr(this.unkMethodSignature(mirCallee.name), args);
         }
         let caller = this.expr(mirCall.callee());
         let localCaller = this.makeLocal(caller);
-        return new ArkStaticInvokeExpr(this.getMethodSignature(localCaller.getName()), args);
+        return new ArkStaticInvokeExpr(this.unkMethodSignature(localCaller.getName()), args);
     }
 
     caseGet(mirGet: MirGet): AbstractRef {
-        let base = this.makeLocal(this.expr(mirGet.obj()));
+        let obj = mirGet.obj();
         let key = mirGet.key();
         if (key instanceof MirStr) {
-            return new ArkInstanceFieldRef(base, new FieldSignature(key.value, new ClassSignature(UNKNOWN_CLASS_NAME, FileSignature.DEFAULT), UnknownType.getInstance()));
+            if (obj instanceof MirDefClass) {
+                let clsSign = this.getFileBuilder().getOrInitArkClass(obj).getSignature();
+                return new ArkStaticFieldRef(new FieldSignature(key.value, clsSign, UnknownType.getInstance()));
+            } else {
+                let base = this.makeLocal(this.expr(mirGet.obj()));
+                return new ArkInstanceFieldRef(base, new FieldSignature(key.value, new ClassSignature(UNKNOWN_CLASS_NAME, FileSignature.DEFAULT), UnknownType.getInstance()));
+            }
         } else {
+            let base = this.makeLocal(this.expr(mirGet.obj()));
             let index = this.expr(key);
             return new ArkArrayRef(base, index);
         }

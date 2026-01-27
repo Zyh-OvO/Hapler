@@ -303,7 +303,7 @@ export class MirImportVar extends MirVar {
     }
 
     format(fmt: MirFmt): string {
-        return `$e$${this.name}`;
+        return `$i$${this.name}`;
     }
 
     get request(): string {

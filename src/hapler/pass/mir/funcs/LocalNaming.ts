@@ -65,7 +65,11 @@ export class LocalNaming implements MirFuncPass {
     }
 
     private toLocal(stmt: MirStmt, block: MirBlock) {
-        let tmpVar = new MirVar(`%${this.tmpNum++}`);
+        // don't need make var to const & symbol
+        if((detachableMir.some(m => stmt instanceof m))){
+            return
+        }
+        let tmpVar = new MirVar(`%%${this.tmpNum++}`);
         stmt.replaceUsers(tmpVar);
         let copyStmt = new MirCopy(tmpVar, stmt);
         block.replaceStmt(stmt, copyStmt);

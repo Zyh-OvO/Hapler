@@ -2,7 +2,7 @@ import { AbcProj } from '../../model/abc/AbcProj';
 import { MirModule } from '../../model/mir/MirModule';
 import { FuncBuilder } from './FuncBuilder';
 import { LexStack } from './LexStack';
-import { AbcModule } from '../../model/abc/AbcModule';
+import { AbcExport, AbcModule } from '../../model/abc/AbcModule';
 import { MirGlobal, MirImportVar, MirLexVar, MirRet, MirVar } from '../../model/mir/Mir';
 import { DebugAsserts } from '../../utils/DebugAsserts';
 import { Asserts } from '../../utils/Asserts';
@@ -31,34 +31,46 @@ export class ModuleBuilder {
     abcProj_: AbcProj;
     abcModule_: AbcModule;
     private lexStack_: LexStack;
-    private importVars_: MirImport[];
-    private exportVars_: MirExport[];
+    private importVars_: MirImport[] = [];
+    private exportVars_: MirExport[] = [];
     globalSym: GlobalCtx = new GlobalCtx();
 
     constructor(abcProj: AbcProj, abcModule: AbcModule) {
         this.abcProj_ = abcProj;
         this.lexStack_ = new LexStack();
         this.abcModule_ = abcModule;
-        this.importVars_ = this.makeImportVars(abcModule);
-        this.exportVars_ = this.makeExportVars(abcModule);
+        this.initImportExport(abcModule);
     }
 
-    makeImportVars(abcModule: AbcModule): MirImport[] {
+    initImportExport(abcModule: AbcModule) {
+        const anonMap = this.makeImportVars(abcModule);
+        this.exportVars_ = this.makeExportVars(abcModule, anonMap);
+    }
+
+    makeImportVars(abcModule: AbcModule): Map<string, string> {
+        const anonMap = new Map();
         let importVars = new Array(abcModule.imports.length);
         for (let i = 0; i < abcModule.imports.length; i++) {
-            let importVar = new MirImport(new MirImportVar(this.abcModule_.imports[i].localName, this.abcModule_.imports[i].moduleRequest), abcModule.imports[i].importName, abcModule.imports[i].moduleRequest);
+            const import_ = abcModule.imports[i];
+            const importVar = new MirImport(new MirImportVar(import_.localName, import_.moduleRequest), import_.importName, import_.moduleRequest);
             importVars[i] = importVar;
+            if (import_.localName.startsWith(AbcExport.NS_PREFIX)) {
+                anonMap.set(import_.localName, import_.moduleRequest);
+            }
         }
-        return importVars;
+        this.importVars_ = importVars;
+        return anonMap;
     }
 
-    makeExportVars(abcModule: AbcModule): MirExport[] {
+    makeExportVars(abcModule: AbcModule, anonMap: Map<string, string>) {
         let exportVars = new Array(abcModule.exports.length);
         for (let i = 0; i < abcModule.exports.length; i++) {
-            let exportVar = new MirExport(new MirVar(abcModule.exports[i].localName), abcModule.exports[i].exportName, abcModule.exports[i].request);
+            const export_ = abcModule.exports[i];
+            const request = export_.localName.startsWith(AbcExport.NS_PREFIX) ? anonMap.get(export_.localName) : export_.request;
+            let exportVar = new MirExport(new MirVar(export_.localName), export_.exportName, request);
             exportVars[i] = exportVar;
         }
-        return exportVars;
+        this.exportVars_ = exportVars;
     }
 
     abcProj(): AbcProj {

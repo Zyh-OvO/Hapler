@@ -12,10 +12,19 @@ import { MirModule } from '../../model/mir/MirModule';
 import { ArkBuilder } from './ArkBuilder';
 import { ArkClassBuilder, ArkObjClassBuilder } from './ArkClassBuilder';
 import { ArkMethodBuilder } from './ArkMethodBuilder';
-import { BUNDLE_MODULE_PREFIX } from '../../common/Const';
 import Logger, { LOG_MODULE_TYPE } from '../../../utils/logger';
+import { AbcExport } from '../../model/abc/AbcModule';
 
 const logger = Logger.getLogger(LOG_MODULE_TYPE.HAPLER, 'ArkFileBuilder');
+
+const NORMALIZED_SEP = '&';
+const NS_SEP = ':';
+const DOT_SEP = '.';
+
+enum RequestPrefix {
+    Bundle = '@bundle',
+    Normalized = '@normalized',
+}
 
 export class ArkFileBuilder {
     arkBuilder: ArkBuilder;
@@ -31,7 +40,7 @@ export class ArkFileBuilder {
     constructor(arkBuilder: ArkBuilder, mirModule: MirModule) {
         this.arkBuilder = arkBuilder;
         this.mirModule = mirModule;
-        let filePath = this.moduleName2FilePath(mirModule.name);
+        let filePath = this.bundle(mirModule.name);
         this.arkFile = new ArkFile(Language.ABC);
         this.arkFile.setScene(arkBuilder.scene);
         this.arkFile.setFileSignature(new FileSignature(arkBuilder.getProjectName(), filePath));
@@ -45,10 +54,6 @@ export class ArkFileBuilder {
 
     get mirClass2ArkClass(): Map<MirClass, ArkClass> {
         return this.mirClass2ArkClass_;
-    }
-
-    private moduleName2FilePath(moduleName: string): string {
-        return '/' + moduleName.replace(/^&|&$/g, '').replace(/\./g, '/');
     }
 
     getDefaultClass(): ArkClass {
@@ -80,26 +85,59 @@ export class ArkFileBuilder {
         return arkClass;
     }
 
+    private bundle(moduleName: string): string {
+        return '/' + moduleName.replace(/^&|&$/g, '').replace(/\./g, '/');
+    }
+
+    private normalized(name: string) {
+        let parts = name.split(NORMALIZED_SEP);
+        const tag = parts[0];
+        const mod = parts[1];
+        const bundle = parts[2];
+        const path = parts[3];
+        const version = parts[4];
+        logger.debug(`${tag} ${mod} ${bundle} ${path} ${version}`);
+        return path;
+    }
+
+    private mapRequest(request: string): string {
+        let [pre, tail] = request.split(':', 2);
+        switch (pre) {
+            case RequestPrefix.Bundle: {
+                request = this.bundle(tail);
+                break;
+            }
+            case RequestPrefix.Normalized: {
+                request = this.normalized(tail);
+                break;
+            }
+            default: {
+                request = this.arkBuilder.sdkMap.map(request);
+                request = request.replace(NS_SEP, DOT_SEP);
+                break;
+            }
+        }
+        return request;
+    }
+
     private buildImportInfo() {
         for (let import_ of this.mirModule.imports) {
             let importInfo = new ImportInfo();
             importInfo.setDeclaringArkFile(this.arkFile);
             importInfo.setImportClauseName(import_.localName.name);
-            if (import_.importName === 'default') {
+            if (import_.importName === AbcExport.DFT) {
                 importInfo.setImportType('Identifier');
+            } else if (import_.importName === AbcExport.NS) {
+                importInfo.setNameBeforeAs(import_.importName);
+                importInfo.setImportType('NamespaceImport');
             } else {
+                importInfo.setNameBeforeAs(import_.importName);
                 importInfo.setImportType('NamedImports');
             }
 
-            let moduleRequest = import_.moduleRequest;
-            moduleRequest = this.arkBuilder.sdkMap.map(moduleRequest);
-            moduleRequest = moduleRequest.replace(':', '.');
+            let moduleRequest = this.mapRequest(import_.moduleRequest);
+            importInfo.setImportFrom(moduleRequest);
 
-            if (moduleRequest.startsWith(BUNDLE_MODULE_PREFIX)) {
-                importInfo.setImportFrom(this.moduleName2FilePath(moduleRequest.replace(BUNDLE_MODULE_PREFIX, '')));
-            } else {
-                importInfo.setImportFrom(moduleRequest);
-            }
             this.arkFile.addImportInfo(importInfo);
         }
     }
@@ -110,11 +148,15 @@ export class ArkFileBuilder {
             exportInfo.declaringArkFile(this.arkFile);
             exportInfo.exportClauseName(export_.exportName);
             exportInfo.exportClauseType(ExportType.UNKNOWN);
-            if (export_.exportName === 'default') {
+            if (export_.exportName === AbcExport.DFT) {
                 exportInfo.nameBeforeAs(export_.localName.name);
+                exportInfo.exportClauseType(ExportType.NAME_SPACE);
+            } else if (export_.localName.name.startsWith(AbcExport.NS_PREFIX)) {
+                exportInfo.nameBeforeAs(AbcExport.NS);
             }
-            if (export_.request){
-                exportInfo.exportFrom(export_.request);
+            if (export_.request) {
+                let request = this.mapRequest(export_.request);
+                exportInfo.exportFrom(request);
             }
             exportInfo.build();
             this.arkFile.addExportInfo(exportInfo.exportInfo);
