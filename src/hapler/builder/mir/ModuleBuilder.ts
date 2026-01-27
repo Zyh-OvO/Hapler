@@ -44,7 +44,7 @@ export class ModuleBuilder {
 
     initImportExport(abcModule: AbcModule) {
         const anonMap = this.makeImportVars(abcModule);
-        this.exportVars_ = this.makeExportVars(abcModule, anonMap);
+        this.makeExportVars(abcModule, anonMap);
     }
 
     makeImportVars(abcModule: AbcModule): Map<string, string> {
@@ -67,7 +67,7 @@ export class ModuleBuilder {
         for (let i = 0; i < abcModule.exports.length; i++) {
             const export_ = abcModule.exports[i];
             const request = export_.localName.startsWith(AbcExport.NS_PREFIX) ? anonMap.get(export_.localName) : export_.request;
-            let exportVar = new MirExport(new MirVar(export_.localName), export_.exportName, request);
+            const exportVar = new MirExport(new MirVar(export_.localName), export_.exportName, request);
             exportVars[i] = exportVar;
         }
         this.exportVars_ = exportVars;

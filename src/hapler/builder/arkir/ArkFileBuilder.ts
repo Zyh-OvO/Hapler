@@ -85,12 +85,12 @@ export class ArkFileBuilder {
         return arkClass;
     }
 
-    private bundle(moduleName: string): string {
-        return '/' + moduleName.replace(/^&|&$/g, '').replace(/\./g, '/');
+    private bundle(request: string): string {
+        return '/' + request.replace(/^&|&$/g, '').replace(/\./g, '/');
     }
 
-    private normalized(name: string) {
-        let parts = name.split(NORMALIZED_SEP);
+    private normalized(request: string) {
+        let parts = request.split(NORMALIZED_SEP);
         const tag = parts[0];
         const mod = parts[1];
         const bundle = parts[2];
