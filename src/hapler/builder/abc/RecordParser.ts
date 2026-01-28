@@ -5,6 +5,14 @@ import { AbcProj } from '../../model/abc/AbcProj';
 import { Asserts } from '../../utils/Asserts';
 import { DebugAsserts } from '../../utils/DebugAsserts';
 
+export enum ModuleTag {
+    REGULAR_IMPORT = 'REGULAR_IMPORT',
+    NAMESPACE_IMPORT = 'NAMESPACE_IMPORT',
+    LOCAL_EXPORT = 'LOCAL_EXPORT',
+    INDIRECT_EXPORT = 'INDIRECT_EXPORT',
+    STAR_EXPORT = 'STAR_EXPORT'
+}
+
 const logger = Logger.getLogger(LOG_MODULE_TYPE.HAPLER, 'RecordParser');
 
 export class RecordParser {
@@ -62,15 +70,15 @@ export class RecordParser {
                 moduleTag = moduleTag.trim();
                 if (moduleTag.startsWith('ModuleTag')) {
                     const parts = this.parseModuleTag(moduleTag);
-                    if (parts.tag === 'REGULAR_IMPORT') {
+                    if (parts.tag === ModuleTag.REGULAR_IMPORT) {
                         imports_.push(new AbcImport(parts.localName!, parts.importName!, parts.moduleRequest!));
-                    } else if (parts.tag === 'NAMESPACE_IMPORT') {
+                    } else if (parts.tag === ModuleTag.NAMESPACE_IMPORT) {
                         imports_.push(new AbcImport(parts.localName!, AbcExport.NS, parts.moduleRequest!));
-                    } else if (parts.tag === 'LOCAL_EXPORT') {
+                    } else if (parts.tag === ModuleTag.LOCAL_EXPORT) {
                         exports_.push(new AbcExport(parts.localName!, parts.exportName!));
-                    } else if (parts.tag === 'INDIRECT_EXPORT') {
+                    } else if (parts.tag === ModuleTag.INDIRECT_EXPORT) {
                         exports_.push(new AbcExport(parts.importName!, parts.exportName!, parts.moduleRequest!));
-                    } else if (parts.tag === 'STAR_EXPORT') {
+                    } else if (parts.tag === ModuleTag.STAR_EXPORT) {
                         exports_.push(new AbcExport(AbcExport.NS, AbcExport.NS, parts.moduleRequest!));
                     } else {
                         Asserts.unreachable(`unknown tag ${parts.tag}`);
@@ -139,20 +147,20 @@ export class RecordParser {
             }
         }
 
-        if (tag === 'REGULAR_IMPORT') {
-            DebugAsserts.assertTrue(localName && importName && moduleRequest, `Invalid REGULAR_IMPORT tag: ${moduleTag}`);
+        if (tag === ModuleTag.REGULAR_IMPORT) {
+            DebugAsserts.assertTrue(localName && importName && moduleRequest, `Invalid ModuleTag.${tag} tag: ${moduleTag}`);
             return { tag, localName, importName, moduleRequest };
-        } else if (tag === 'LOCAL_EXPORT') {
-            DebugAsserts.assertTrue(localName && exportName, `Invalid LOCAL_EXPORT tag: ${moduleTag}`);
+        } else if (tag === ModuleTag.LOCAL_EXPORT) {
+            DebugAsserts.assertTrue(localName && exportName, `Invalid ModuleTag.${tag} tag: ${moduleTag}`);
             return { tag, localName, exportName };
-        } else if (tag === 'INDIRECT_EXPORT') {
-            DebugAsserts.assertTrue(importName && exportName && moduleRequest, `Invalid INDIRECT_EXPORT tag: ${moduleTag}`);
+        } else if (tag === ModuleTag.INDIRECT_EXPORT) {
+            DebugAsserts.assertTrue(importName && exportName && moduleRequest, `Invalid ModuleTag.${tag} tag: ${moduleTag}`);
             return { tag, importName, exportName, moduleRequest };
-        } else if (tag === 'NAMESPACE_IMPORT') {
-            DebugAsserts.assertTrue(localName && moduleRequest, `Invalid NAMESPACE_IMPORT tag: ${moduleTag}`);
+        } else if (tag === ModuleTag.NAMESPACE_IMPORT) {
+            DebugAsserts.assertTrue(localName && moduleRequest, `Invalid ModuleTag.${tag} tag: ${moduleTag}`);
             return { tag, localName, moduleRequest };
-        } else if (tag === 'STAR_EXPORT') {
-            DebugAsserts.assertTrue(moduleRequest, `Invalid STAR_EXPORT tag: ${moduleTag}`);
+        } else if (tag === ModuleTag.STAR_EXPORT) {
+            DebugAsserts.assertTrue(moduleRequest, `Invalid ModuleTag.${tag} tag: ${moduleTag}`);
             return { tag, moduleRequest };
         } else {
             return Asserts.unreachable(`unknown tag ${tag}`);
