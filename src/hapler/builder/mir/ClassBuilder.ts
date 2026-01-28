@@ -90,7 +90,9 @@ export class ClassBuilder {
                     properties.push(new MirStr(lit.value as string));
                     break;
                 }
-                case AbcLitType.METHOD: {
+                case AbcLitType.METHOD:
+                case AbcLitType.GENERATOR_METHOD:
+                case AbcLitType.ASYNC_GENERATOR_METHOD: {
                     let shortName: string = lit.value as string;
                     DebugAsserts.assert(index + 1 < lits.length, 'index + 1 < lits.length');
                     DebugAsserts.assert(lits[index + 1].litType === AbcLitType.METHOD_AFFILIATE, 'lits[index + 1].litType === AbcLitType.METHOD_AFFILIATE');
