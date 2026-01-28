@@ -135,7 +135,7 @@ export class ArkFileBuilder {
                 importInfo.setImportType('NamedImports');
             }
 
-            let moduleRequest = this.mapRequest(import_.moduleRequest);
+            let moduleRequest = this.mapRequest(import_.request);
             importInfo.setImportFrom(moduleRequest);
 
             this.arkFile.addImportInfo(importInfo);
@@ -153,6 +153,8 @@ export class ArkFileBuilder {
                 exportInfo.exportClauseType(ExportType.NAME_SPACE);
             } else if (export_.localName.name.startsWith(AbcExport.NS_PREFIX)) {
                 exportInfo.nameBeforeAs(AbcExport.NS);
+            } else{
+                exportInfo.nameBeforeAs(export_.localName.name);
             }
             if (export_.request) {
                 let request = this.mapRequest(export_.request);

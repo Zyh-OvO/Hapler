@@ -191,12 +191,12 @@ export class ModuleBuilder {
 export class MirImport {
     localName: MirVar;
     importName: string;
-    moduleRequest: string;
+    request: string;
 
     constructor(localName: MirVar, importName: string, moduleRequest: string) {
         this.localName = localName;
         this.importName = importName;
-        this.moduleRequest = moduleRequest;
+        this.request = moduleRequest;
     }
 }
 

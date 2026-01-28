@@ -136,11 +136,9 @@ export class ClassDefine implements MirFuncPass {
                     }
                 } else if (user instanceof MirSet) {
                     DebugAsserts.assert(user.obj() === p, 'MirSet target must be prototype');
-                    if (user.key() instanceof MirStr) {
-                        let name = this.getPropKey(user.key());
-                        if (!name) {
-                            continue;
-                        }
+                    let key = user.key();
+                    if (key instanceof MirStr) {
+                        let name = key.value;
                         let value = user.value();
                         if (value instanceof MirDefFunc) {
                             c.mirClass.addInstMethod(value.mirFunc, MirMethodType.Function, name);
