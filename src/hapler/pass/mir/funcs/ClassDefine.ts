@@ -136,22 +136,22 @@ export class ClassDefine implements MirFuncPass {
                     }
                 } else if (user instanceof MirSet) {
                     DebugAsserts.assert(user.obj() === p, 'MirSet target must be prototype');
-                    let key = user.key();
-                    if (key instanceof MirStr) {
-                        let name = key.value;
-                        let value = user.value();
-                        if (value instanceof MirDefFunc) {
-                            c.mirClass.addInstMethod(value.mirFunc, MirMethodType.Function, name);
-                            if (user.hasNoUser()) {
-                                user.delete();
+                    let name = this.getPropKey(user.key());
+                    if (!name) {
+                        continue;
+                    }
+                    let value = user.value();
+                    if (value instanceof MirDefFunc) {
+                        c.mirClass.addInstMethod(value.mirFunc, MirMethodType.Function, name);
+                        if (user.hasNoUser()) {
+                            user.delete();
+                        }
+                        if (value && value.block && value.hasNoUser()) {
+                            let idx = t.subFuncs.findIndex((f) => f === value.mirFunc);
+                            if (idx >= 0) {
+                                t.subFuncs.splice(idx, 1);
                             }
-                            if (value && value.block && value.hasNoUser()) {
-                                let idx = t.subFuncs.findIndex((f) => f === value.mirFunc);
-                                if (idx >= 0) {
-                                    t.subFuncs.splice(idx, 1);
-                                }
-                                value.delete();
-                            }
+                            value.delete();
                         }
                     }
                 }

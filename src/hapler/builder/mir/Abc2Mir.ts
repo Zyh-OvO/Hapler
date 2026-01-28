@@ -44,6 +44,7 @@ import { ClassBuilder } from './ClassBuilder';
 import { AbcLitType } from '../../model/abc/AbcInst';
 import Logger, { LOG_MODULE_TYPE } from '../../../utils/logger';
 import { MirFunc } from '../../model/mir/MirFunc';
+import { HAPLER_UPGRADE_NOTATION } from '../../common/Const';
 
 const logger = Logger.getLogger(LOG_MODULE_TYPE.HAPLER, 'Abc2Mir');
 
@@ -1526,7 +1527,7 @@ export class Abc2Mir {
                 }
                 // ----------------return end----------------
                 default: {
-                    Asserts.todo(`unimplement ${inst}`);
+                    Asserts.todo(`${HAPLER_UPGRADE_NOTATION} unimplement ${inst}`);
                 }
             }
         }

@@ -1,4 +1,5 @@
 import Logger, { LOG_MODULE_TYPE } from '../../../utils/logger';
+import { HAPLER_UPGRADE_NOTATION } from '../../common/Const';
 
 const logger = Logger.getLogger(LOG_MODULE_TYPE.HAPLER, 'AbcOp');
 
@@ -282,7 +283,7 @@ export class ArkOpHelper {
 
     static fromIndex(index: number): AbcOp {
         if (index >= ArkOpHelper.MAP.length) {
-            logger.warn(`unknown index ${index} with size ${ArkOpHelper.MAP.length}`);
+            logger.error(`${HAPLER_UPGRADE_NOTATION} unknown index ${index} with size ${ArkOpHelper.MAP.length}`);
             return AbcOp.INVALID;
         }
         return ArkOpHelper.MAP[index]!;
@@ -298,7 +299,7 @@ export class ArkOpHelper {
             if (v !== undefined) {
                 ArkOpHelper.MAP[i] = v as AbcOp;
             } else {
-                logger.warn(`unknown index ${i} with op ${o}`);
+                logger.error(`${HAPLER_UPGRADE_NOTATION} unknown index ${i} with op ${o}`);
             }
         });
         ArkOpHelper.MAP[ops.length] = AbcOp.INVALID;
