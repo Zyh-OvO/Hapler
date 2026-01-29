@@ -19,10 +19,7 @@ export class AbcBlock implements LexBlock {
         this.lexUpdate_ = value
     }
 
-    link(to: Block): void {
-        if (!(to instanceof AbcBlock)) {
-            throw new Error(`to ${to} is not an AbcBlock`);
-        }
+    link(to: AbcBlock): void {
         this.nexts.push(to);
         to.prevs.push(this);
     }
@@ -30,24 +27,14 @@ export class AbcBlock implements LexBlock {
     get prevs(): AbcBlock[] {
         return this.prevs_;
     }
-    set prevs(prevs: Block[]) {
-        const allAreAbcBlock = prevs.every((item) => item instanceof AbcBlock);
-        if (allAreAbcBlock) {
-            this.prevs_ = prevs as AbcBlock[];
-        } else {
-            throw new Error("Not all elements in prevs are AbcBlock");
-        }
+    set prevs(prevs: AbcBlock[]) {
+        this.prevs_ = prevs;
     }
     get nexts(): AbcBlock[] {
         return this.nexts_;
     }
-    set nexts(nexts: Block[]) {
-        const allAreAbcBlock = nexts.every((item) => item instanceof AbcBlock);
-        if (allAreAbcBlock) {
-            this.nexts_ = nexts as AbcBlock[];
-        } else {
-            throw new Error("Not all elements in nexts are AbcBlock");
-        }
+    set nexts(nexts: AbcBlock[]) {
+        this.nexts_ = nexts;
     }
 
     get update(): number {

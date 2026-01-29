@@ -73,7 +73,6 @@ export class ArkInstinct {
             default:
                 return ArkInstinct.getAbcMeta(meta);
         }
-        return undefined;
     }
 
     static getAbcMeta(mirMeta: MirMeta): Constant | undefined {

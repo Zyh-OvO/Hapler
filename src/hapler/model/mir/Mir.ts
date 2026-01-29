@@ -1,6 +1,6 @@
 import { Link } from '../../core/Link';
 import { Unit } from '../../core/Unit';
-import { contextSymbol2String, MirBinOp, MirContextSymbol, MirInstinctOp, MirUniOp } from './MirOp';
+import { MirBinOp, MirContextSymbol, MirInstinctOp, MirUniOp } from './MirOp';
 import { MirBlock } from './MirBlock';
 import { MirClass } from './MirClass';
 import { MirFunc } from './MirFunc';
@@ -143,7 +143,7 @@ export class MirContext extends MirValue {
     }
 
     get name(): string {
-        return contextSymbol2String(this.symbol_);
+        return this.symbol_;
     }
 }
 
@@ -440,7 +440,7 @@ export class MirUni extends MirStmt {
     }
 
     format(fmt: MirFmt): string {
-        return `uni(${MirUniOp[this.op_]}) ${fmt.format(this.useAt(0))}`;
+        return `uni(${this.op_}) ${fmt.format(this.useAt(0))}`;
     }
 
     op(): MirUniOp {
@@ -461,7 +461,7 @@ export class MirBin extends MirStmt {
     }
 
     format(fmt: MirFmt): string {
-        return `bin(${MirBinOp[this.op_]}) ${fmt.format(this.useAt(0))}, ${fmt.format(this.useAt(1))}`;
+        return `bin(${this.op_}) ${fmt.format(this.useAt(0))}, ${fmt.format(this.useAt(1))}`;
     }
 
     op(): MirBinOp {

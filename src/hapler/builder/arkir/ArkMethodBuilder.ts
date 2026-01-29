@@ -212,7 +212,7 @@ export class ArkMethodBuilder extends AbstractArkMethodBuilder {
                 para.setRestFlag(true);
                 para.setType(new ArrayType(AnyType.getInstance(), 1));
             } else {
-                DebugAsserts.assert(false, 'Unsupported arg type');
+                Asserts.todo(`Unsupported arg type ${arg.constructor.name}`);
             }
             methodParas.push(para);
         }
@@ -507,7 +507,7 @@ export class ArkMethodBuilder extends AbstractArkMethodBuilder {
             }
             const defValue = usedStmt.getDef();
             if (defValue === null) {
-                logger.info("no defValue");
+                logger.info('no defValue');
                 continue;
             }
             if ((defValue instanceof Local || defValue instanceof GlobalRef) && defValue.getType() instanceof FunctionType) {

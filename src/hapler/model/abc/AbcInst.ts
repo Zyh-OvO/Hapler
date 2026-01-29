@@ -2,6 +2,40 @@ import { Asserts } from "../../utils/Asserts";
 import { AbcFlags } from "./AbcFlags";
 import { AbcOp } from "./AbcOp";
 
+export enum LitPrefix {
+    // Integer types (unsigned)
+    U1 = "u1",
+    U8 = "u8",
+    U16 = "u16",
+    U32 = "u32",
+    U64 = "u64",
+    // Integer types (signed)
+    I8 = "i8",
+    I16 = "i16",
+    I32 = "i32",
+    I64 = "i64",
+    // Float types
+    F32 = "f32",
+    F64 = "f64",
+    // Special types
+    NULL_VALUE = "null_value",
+    // Method/property related
+    METHOD = "method",
+    METHOD_AFFILIATE = "method_affiliate",
+    GETTER = "getter",
+    SETTER = "setter",
+    GENERATOR_METHOD = "generator_method",
+    ACCESSOR = "accessor",
+    ASYNC_GENERATOR_METHOD = "async_generator_method",
+    TAGVALUE = "tagvalue",
+    BUILTIN_TYPE = "builtin_type",
+    // Literal indexing
+    LIT_INDEX = "lit_index",
+    LIT_OFFSET = "lit_offset",
+    // String prefix
+    STRING = "string",
+}
+
 export enum AbcLitType {
     UINT,
     INT,
@@ -88,29 +122,29 @@ export class AbcInst {
                 // 匹配 u1, u8, i8, i16, i32, i64, u64, method_affiliate, lit_index, lit_offset 等
                 const value = parseInt(match[2], 10);  // 将数字部分转为整数
                 switch (match[1]) {
-                    case "u1":
-                    case "u8":
-                    case "u16":
-                    case "u32":
-                    case "u64":
+                    case LitPrefix.U1:
+                    case LitPrefix.U8:
+                    case LitPrefix.U16:
+                    case LitPrefix.U32:
+                    case LitPrefix.U64:
                         result.push(new AbcLit(AbcLitType.UINT, value));
                         break;
-                    case "i8":
-                    case "i16":
-                    case "i32":
-                    case "i64":
+                    case LitPrefix.I8:
+                    case LitPrefix.I16:
+                    case LitPrefix.I32:
+                    case LitPrefix.I64:
                         result.push(new AbcLit(AbcLitType.INT, value));
                         break;
-                    case "null_value":
+                    case LitPrefix.NULL_VALUE:
                         result.push(new AbcLit(AbcLitType.NULL_VALUE, value));
                         break;
-                    case "method_affiliate":
+                    case LitPrefix.METHOD_AFFILIATE:
                         result.push(new AbcLit(AbcLitType.METHOD_AFFILIATE, value));
                         break;
-                    case "lit_index":
+                    case LitPrefix.LIT_INDEX:
                         result.push(new AbcLit(AbcLitType.LIT_INDEX, value));
                         break;
-                    case "lit_offset":
+                    case LitPrefix.LIT_OFFSET:
                         result.push(new AbcLit(AbcLitType.LIT_OFFSET, value));
                         break;
                     default:
@@ -120,8 +154,8 @@ export class AbcInst {
                 // 匹配 f32 或 f64
                 const value = parseFloat(match[4]);  // 将浮点数字符串转为浮点数
                 switch (match[3]) {
-                    case "f32":
-                    case "f64":
+                    case LitPrefix.F32:
+                    case LitPrefix.F64:
                         result.push(new AbcLit(AbcLitType.FLOAT, value));
                         break;
                     default:
@@ -133,28 +167,28 @@ export class AbcInst {
             } else if (match[6] !== undefined) {
                 // 匹配 method, getter, setter 等
                 switch (match[6]) {
-                    case "method":
+                    case LitPrefix.METHOD:
                         result.push(new AbcLit(AbcLitType.METHOD, match[7]));
                         break;
-                    case "getter":
+                    case LitPrefix.GETTER:
                         result.push(new AbcLit(AbcLitType.GETTER, match[7]));
                         break;
-                    case "setter":
+                    case LitPrefix.SETTER:
                         result.push(new AbcLit(AbcLitType.SETTER, match[7]));
                         break;
-                    case "generator_method":
+                    case LitPrefix.GENERATOR_METHOD:
                         result.push(new AbcLit(AbcLitType.GENERATOR_METHOD, match[7]));
                         break;
-                    case "accessor":
+                    case LitPrefix.ACCESSOR:
                         result.push(new AbcLit(AbcLitType.ACCESSOR, match[7]));
                         break;
-                    case "tagvalue":
+                    case LitPrefix.TAGVALUE:
                         result.push(new AbcLit(AbcLitType.TAGVALUE, match[7]));
                         break;
-                    case "async_generator_method":
+                    case LitPrefix.ASYNC_GENERATOR_METHOD:
                         result.push(new AbcLit(AbcLitType.ASYNC_GENERATOR_METHOD, match[7]));
                         break;
-                    case "builtin_type":
+                    case LitPrefix.BUILTIN_TYPE:
                         result.push(new AbcLit(AbcLitType.BUILTIN_TYPE, match[7]));
                         break;
                     default:

@@ -17,10 +17,6 @@ export class MirBody implements CFG<MirBlock> {
         return this.blockOf('entry')!;
     }
 
-    // get exit(): MirBlock {
-    //     return this.blockOf('exit')!;
-    // }
-
     get blocks(): MirBlock[] {
         return this.blocks_;
     }
