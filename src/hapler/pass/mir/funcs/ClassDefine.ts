@@ -11,7 +11,7 @@ import {
 } from '../../../model/mir/Mir';
 import { MirFunc } from '../../../model/mir/MirFunc';
 import { DebugAsserts } from '../../../utils/DebugAsserts';
-import { MirFuncPass, MirFuncPassCtx } from '../FuncPass';
+import { MirFuncPass, MirFuncCtx } from '../FuncPass';
 import Logger, { LOG_MODULE_TYPE } from '../../../../utils/logger';
 import { MirMethodType } from '../../../model/mir/MirClass';
 import { CacheFmt } from './Mir2Text';
@@ -162,7 +162,7 @@ export class ClassDefine implements MirFuncPass {
         }
     }
 
-    run(t: MirFunc, mgr: MirFuncPassCtx): void {
+    run(t: MirFunc, mgr: MirFuncCtx): void {
         let classDefineArg = mgr.args.take(ClassDefineArg);
         if (!classDefineArg) {
             classDefineArg = new ClassDefineArg();

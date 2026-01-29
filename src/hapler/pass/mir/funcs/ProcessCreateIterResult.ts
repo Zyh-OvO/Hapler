@@ -2,7 +2,7 @@ import { MirInstinct, MirObject, MirStr } from '../../../model/mir/Mir';
 import { MirFunc } from '../../../model/mir/MirFunc';
 import { MirInstinctOp } from '../../../model/mir/MirOp';
 import { DebugAsserts } from '../../../utils/DebugAsserts';
-import { MirFuncPass, MirFuncPassCtx } from '../FuncPass';
+import { MirFuncPass, MirFuncCtx } from '../FuncPass';
 import { InstinctSet } from './FindAllInstincts';
 import Logger, { LOG_MODULE_TYPE } from '../../../../utils/logger';
 
@@ -13,7 +13,7 @@ export class ProcessCreateIterResult implements MirFuncPass {
         return 'match iterator pattern';
     }
 
-    run(t: MirFunc, ctx: MirFuncPassCtx): void {
+    run(t: MirFunc, ctx: MirFuncCtx): void {
         const instincts = ctx.args.get(InstinctSet)!;
         DebugAsserts.assert(instincts !== undefined, `must have instincts ctx parameters`);
 

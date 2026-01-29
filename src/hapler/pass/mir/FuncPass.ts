@@ -1,12 +1,13 @@
-import { AnyKey, AnyMap } from "../../core/AnyMap";
-import { Pass } from "../../core/Pass";
-import { MirFunc } from "../../model/mir/MirFunc";
+import { AnyKey, AnyMap } from '../../core/AnyMap';
+import { Pass } from '../../core/Pass';
+import { MirFunc } from '../../model/mir/MirFunc';
 import Logger, { LOG_MODULE_TYPE } from '../../../utils/logger';
 
 const logger = Logger.getLogger(LOG_MODULE_TYPE.HAPLER, 'FuncPass');
 
 export class MirFuncPassMgr {
     private passes_: AnyKey<MirFuncPass<any>>[] = [];
+
     constructor(passes: AnyKey<MirFuncPass<any>>[]) {
         this.passes_ = passes;
     }
@@ -16,16 +17,17 @@ export class MirFuncPassMgr {
     }
 };
 
-export class MirFuncPassCtx {
+export class MirFuncCtx {
     private args_: AnyMap<MirFuncArg>;
     private mgr_: MirFuncPassMgr;
+
     constructor(mgr: MirFuncPassMgr) {
         this.args_ = new AnyMap();
         this.mgr_ = mgr;
     }
 
     get args(): AnyMap<MirFuncArg> {
-        return this.args_
+        return this.args_;
     }
 
     run(func: MirFunc) {
@@ -38,5 +40,9 @@ export class MirFuncPassCtx {
         }
     }
 };
-export interface MirFuncArg { }
-export interface MirFuncPass<Ret = void> extends Pass<MirFunc, MirFuncPassCtx, Ret> { }
+
+export interface MirFuncArg {
+}
+
+export interface MirFuncPass<Arg = MirFuncCtx, Ret = void> extends Pass<MirFunc, Arg, Ret, MirFuncCtx> {
+}

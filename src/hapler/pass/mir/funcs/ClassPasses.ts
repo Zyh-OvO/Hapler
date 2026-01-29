@@ -1,12 +1,14 @@
 import { MirFunc } from "../../../model/mir/MirFunc";
 import { FieldInfer } from "../classes/FieldInfer";
 import { MirClassPassCtx, MirClassPassMgr } from "../ClassPass";
-import { MirFuncPass, MirFuncPassCtx } from "../FuncPass";
+import { MirFuncPass, MirFuncCtx } from "../FuncPass";
 
-export class ClassPasses implements MirFuncPass<void> {
-    name = "ClassPasses";
+export class ClassPasses implements MirFuncPass {
+    get name(): string {
+        return "ClassPasses";
+    }
 
-    run(func: MirFunc, ctx: MirFuncPassCtx): void {
+    run(func: MirFunc, ctx: MirFuncCtx): void {
         for(let mirDefClass of func.classes) {
             let mirClassPassMgr = new MirClassPassMgr([
                 FieldInfer

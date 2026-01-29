@@ -3,7 +3,7 @@ import { MirBlock } from '../../../model/mir/MirBlock';
 import { MirFunc, MirFuncFlag, MirTrap } from '../../../model/mir/MirFunc';
 import { MirInstinctOp } from '../../../model/mir/MirOp';
 import { DebugAsserts } from '../../../utils/DebugAsserts';
-import { MirFuncPass, MirFuncPassCtx } from '../FuncPass';
+import { MirFuncPass, MirFuncCtx } from '../FuncPass';
 import { InstinctSet } from './FindAllInstincts';
 import Logger, { LOG_MODULE_TYPE } from '../../../../utils/logger';
 
@@ -14,7 +14,7 @@ export class AsyncMatching implements MirFuncPass {
         return 'match async-await pattern';
     }
 
-    run(func: MirFunc, ctx: MirFuncPassCtx): void {
+    run(func: MirFunc, ctx: MirFuncCtx): void {
         let instincts = ctx.args.get(InstinctSet);
         if (!instincts) {
             DebugAsserts.assert(false, `must have instincts ctx parameter`);

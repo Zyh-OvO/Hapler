@@ -1,7 +1,7 @@
 import { MirCall, MirCopy, MirGet, MirMeta, MirSet, MirStr, MirVar } from '../../../model/mir/Mir';
 import { MirFunc } from '../../../model/mir/MirFunc';
 import { DebugAsserts } from '../../../utils/DebugAsserts';
-import { MirFuncPass, MirFuncPassCtx } from '../FuncPass';
+import { MirFuncPass, MirFuncCtx } from '../FuncPass';
 import { GlobalCtx } from '../../../builder/mir/ModuleBuilder';
 
 /*
@@ -24,7 +24,7 @@ export class RemoveGlobalThis implements MirFuncPass {
         return 'delete GlobalThis';
     }
 
-    run(t: MirFunc, ctx: MirFuncPassCtx): void {
+    run(t: MirFunc, ctx: MirFuncCtx): void {
         const globalSyms = ctx.args.get(GlobalCtx)!;
         for (let block of t.blocks) {
             for (let stmt of block.stmts()) {

@@ -1,7 +1,7 @@
 import { MirBin, MirCopy, MirDefClass, MirDefFunc, MirGet, MirStmt, MirUni, MirValue, MirVar } from "../../../model/mir/Mir";
 import { MirBlock } from "../../../model/mir/MirBlock";
 import { MirFunc } from "../../../model/mir/MirFunc";
-import { MirFuncPass, MirFuncPassCtx } from "../FuncPass";
+import { MirFuncPass, MirFuncCtx } from "../FuncPass";
 
 /*
     * LocalNaming pass is used to detach in-function used statements
@@ -28,7 +28,7 @@ export class LocalNaming implements MirFuncPass {
         return "detach in-function used stmts";
     }
 
-    run(t: MirFunc, ctx: MirFuncPassCtx): void {
+    run(t: MirFunc, ctx: MirFuncCtx): void {
         t.blocks.forEach(block => {
             for (let stmtLink of block.stmts()) {
                 let stmt = stmtLink as MirStmt;

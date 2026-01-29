@@ -1,8 +1,8 @@
-import { AbcFunc } from '../../model/abc/AbcFunc';
-import { Pass } from '../../core/Pass';
 import { AbcBlock } from '../../model/abc/AbcBlock';
+import { AbcFunc } from '../../model/abc/AbcFunc';
+import { AbcFuncPass } from './AbcFuncPass';
 
-export class RegFlowGraph implements Pass<AbcFunc, void, Map<AbcBlock, Set<AbcBlock>>> {
+export class RegFlowGraph implements AbcFuncPass<Map<AbcBlock, Set<AbcBlock>>> {
     constructor() {
     }
 

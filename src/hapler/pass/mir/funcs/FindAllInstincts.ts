@@ -2,7 +2,7 @@ import { VisitMirFunc } from "../../../common/mir/VisitMirFunc";
 import { MirInstinct } from "../../../model/mir/Mir";
 import { MirFunc } from "../../../model/mir/MirFunc";
 import { MirInstinctOp } from "../../../model/mir/MirOp";
-import { MirFuncArg, MirFuncPass, MirFuncPassCtx } from "../FuncPass";
+import { MirFuncArg, MirFuncPass, MirFuncCtx } from "../FuncPass";
 
 export class InstinctSet implements MirFuncArg {
     private instincts_: Map<MirInstinctOp, MirInstinct[]>;
@@ -28,7 +28,7 @@ export class FindAllInstincts implements MirFuncPass {
     get name(): string {
         return "find all instincts in func";
     }
-    run(t: MirFunc, ctx: MirFuncPassCtx): void {
+    run(t: MirFunc, ctx: MirFuncCtx): void {
         let instincts = new InstinctSet();
         VisitMirFunc.visitAll(t, (stmt) => {
             if (stmt instanceof MirInstinct) {

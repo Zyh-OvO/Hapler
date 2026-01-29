@@ -2,7 +2,7 @@ import { MirArray, MirCallThis, MirGet, MirInstinct, MirNum, MirStmt, MirStr, Mi
 import { MirFunc } from "../../../model/mir/MirFunc";
 import { MirInstinctOp, MirUniOp } from "../../../model/mir/MirOp";
 import { DebugAsserts } from "../../../utils/DebugAsserts";
-import { MirFuncPass, MirFuncPassCtx } from "../FuncPass";
+import { MirFuncPass, MirFuncCtx } from "../FuncPass";
 import { InstinctSet } from "./FindAllInstincts";
 
 /*
@@ -18,7 +18,7 @@ export class ArraySpread implements MirFuncPass {
         return "store array spread";
     }
 
-    run(t: MirFunc, ctx: MirFuncPassCtx): void {
+    run(t: MirFunc, ctx: MirFuncCtx): void {
         let instincts = ctx.args.get(InstinctSet);
         if (!instincts) {
             DebugAsserts.assert(false, `must have instincts ctx parameter`);

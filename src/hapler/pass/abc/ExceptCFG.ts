@@ -1,8 +1,8 @@
-import { AbcFunc } from '../../model/abc/AbcFunc';
-import { Pass } from '../../core/Pass';
 import { AbcBlock } from '../../model/abc/AbcBlock';
+import { AbcFunc } from '../../model/abc/AbcFunc';
+import { AbcFuncPass } from './AbcFuncPass';
 
-export class ExceptCFG implements Pass<AbcFunc, void, Map<AbcBlock, Set<AbcBlock>>> {
+export class ExceptCFG implements AbcFuncPass<Map<AbcBlock, Set<AbcBlock>>> {
     constructor() {
     }
 

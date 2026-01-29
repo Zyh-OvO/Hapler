@@ -1,7 +1,7 @@
 import { MirMeta } from "../../../model/mir/Mir";
 import { MirFunc } from "../../../model/mir/MirFunc";
 import { DebugAsserts } from "../../../utils/DebugAsserts";
-import { MirFuncPass, MirFuncPassCtx } from "../FuncPass";
+import { MirFuncPass, MirFuncCtx } from "../FuncPass";
 import { MirCondSet } from "./FindAllConds";
 
 
@@ -10,7 +10,7 @@ export class RemoveFakeCond implements MirFuncPass {
         return "remove mircond which is always true or false";
     }
 
-    run(t: MirFunc, ctx: MirFuncPassCtx): void {
+    run(t: MirFunc, ctx: MirFuncCtx): void {
         let condSet = ctx.args.get(MirCondSet);
         if (!condSet) {
             DebugAsserts.assert(false, `must have mircond set ctx parameter`);

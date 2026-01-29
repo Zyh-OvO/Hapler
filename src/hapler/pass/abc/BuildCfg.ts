@@ -1,10 +1,10 @@
-import { AbcFunc } from '../../model/abc/AbcFunc';
 import { AbcOp } from '../../model/abc/AbcOp';
-import { Pass } from '../../core/Pass';
 import { AbcBlock } from '../../model/abc/AbcBlock';
+import { AbcFunc } from '../../model/abc/AbcFunc';
+import { AbcFuncPass } from './AbcFuncPass';
 import { DebugAsserts } from '../../utils/DebugAsserts';
 
-export class BuildCfg implements Pass<AbcFunc> {
+export class BuildCfg implements AbcFuncPass {
     constructor() {
     }
 

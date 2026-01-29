@@ -12,7 +12,7 @@ import {
 import { MirFunc, MirTrap } from '../../../model/mir/MirFunc';
 import { MirInstinctOp } from '../../../model/mir/MirOp';
 import { DebugAsserts } from '../../../utils/DebugAsserts';
-import { MirFuncPass, MirFuncPassCtx } from '../FuncPass';
+import { MirFuncPass, MirFuncCtx } from '../FuncPass';
 import { InstinctSet } from './FindAllInstincts';
 import Logger, { LOG_MODULE_TYPE } from '../../../../utils/logger';
 import { PHI_VAR_PREFIX } from '../../../common/Const';
@@ -37,7 +37,7 @@ export class ProcessForOf implements MirFuncPass {
         return 'match ForOf pattern and process it, including ForOf destruction';
     }
 
-    run(mirFunc: MirFunc, ctx: MirFuncPassCtx): void {
+    run(mirFunc: MirFunc, ctx: MirFuncCtx): void {
         const instincts = ctx.args.get(InstinctSet)!;
         DebugAsserts.assert(instincts !== undefined, `must have instincts ctx parameter`);
 

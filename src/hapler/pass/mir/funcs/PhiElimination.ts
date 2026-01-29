@@ -1,7 +1,7 @@
 import { MirFunc } from "../../../model/mir/MirFunc";
 import { MirBranch, MirCopy, MirPhi, MirVar } from '../../../model/mir/Mir';
 import { DebugAsserts } from "../../../utils/DebugAsserts";
-import { MirFuncArg, MirFuncPass, MirFuncPassCtx } from "../FuncPass";
+import { MirFuncArg, MirFuncPass, MirFuncCtx } from "../FuncPass";
 import Logger, { LOG_MODULE_TYPE } from '../../../../utils/logger';
 
 const logger = Logger.getLogger(LOG_MODULE_TYPE.HAPLER, 'PhiElimination');
@@ -29,7 +29,7 @@ export class PhiElimination implements MirFuncPass {
         return "detach local used stmts";
     }
 
-    run(t: MirFunc, ctx: MirFuncPassCtx): void {
+    run(t: MirFunc, ctx: MirFuncCtx): void {
         logger.debug(`Function: ${t.name}`);
         let pset = ctx.args.take(PhiSet);
         if (!pset) {

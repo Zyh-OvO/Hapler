@@ -5,7 +5,7 @@ import { MirFunc } from '../../model/mir/MirFunc';
 import { MirContext, MirLabel, MirValue, MirVar } from '../../model/mir/Mir';
 import { ClassDefineArg } from '../../pass/mir/funcs/ClassDefine';
 import { ReachDefArg } from '../../pass/mir/funcs/ReachDef';
-import { MirFuncPassCtx, MirFuncPassMgr } from '../../pass/mir/FuncPass';
+import { MirFuncCtx, MirFuncPassMgr } from '../../pass/mir/FuncPass';
 import { Abc2Mir, RegState, BlockState } from './Abc2Mir';
 import { LexEnv, LexStack } from './LexStack';
 import { GlobalCtx, ModuleBuilder } from './ModuleBuilder';
@@ -118,7 +118,7 @@ export class FuncBuilder {
             this.mirFunc_.subFuncs.push(func);
         }
 
-        let passCtx = new MirFuncPassCtx(this.mgr_);
+        let passCtx = new MirFuncCtx(this.mgr_);
         passCtx.args.set(GlobalCtx, this.moduleBuilder_.globalSym);
         passCtx.args.set(ReachDefArg, blockReg);
         passCtx.args.set(ClassDefineArg, this.classDefines_);

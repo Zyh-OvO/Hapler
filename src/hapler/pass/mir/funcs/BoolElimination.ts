@@ -1,9 +1,9 @@
-import { MirBin, MirInstinct, MirMeta } from "../../../model/mir/Mir";
-import { MirFunc } from "../../../model/mir/MirFunc";
-import { MirBinOp, MirInstinctOp } from "../../../model/mir/MirOp";
-import { DebugAsserts } from "../../../utils/DebugAsserts";
-import { MirFuncPass, MirFuncPassCtx } from "../FuncPass";
-import { InstinctSet } from "./FindAllInstincts";
+import { MirBin, MirInstinct, MirMeta } from '../../../model/mir/Mir';
+import { MirFunc } from '../../../model/mir/MirFunc';
+import { MirBinOp, MirInstinctOp } from '../../../model/mir/MirOp';
+import { DebugAsserts } from '../../../utils/DebugAsserts';
+import { MirFuncPass, MirFuncCtx } from '../FuncPass';
+import { InstinctSet } from './FindAllInstincts';
 
 /*
 * This pass eliminates the istrue and isfalse instincts.
@@ -14,9 +14,10 @@ import { InstinctSet } from "./FindAllInstincts";
 */
 export class BoolElimination implements MirFuncPass {
     get name(): string {
-        return "eliminate istrue and isfalse";
+        return 'eliminate istrue and isfalse';
     }
-    run(t: MirFunc, ctx: MirFuncPassCtx): void {
+
+    run(t: MirFunc, ctx: MirFuncCtx): void {
         let instincts = ctx.args.get(InstinctSet);
         if (!instincts) {
             DebugAsserts.assert(false, `must have instincts ctx parameter`);
@@ -45,4 +46,13 @@ export class BoolElimination implements MirFuncPass {
             isFalse.remove();
         }
     }
+
+    // pip(obj: MirFunc, ctx: MirFuncCtx): void {
+    //     let instincts = ctx.args.get(InstinctSet);
+    //     if (!instincts) {
+    //         DebugAsserts.assert(false, `must have instincts ctx parameter`);
+    //         return;
+    //     }
+    //     this.run(obj, instincts);
+    // }
 }

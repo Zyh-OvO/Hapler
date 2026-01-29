@@ -1,11 +1,11 @@
 import fs from 'fs';
 import path from 'path';
-import { Pass } from '../../core/Pass';
-import { AbcFunc } from '../../model/abc/AbcFunc';
 import { AbcBlock } from '../../model/abc/AbcBlock';
+import { AbcFunc } from '../../model/abc/AbcFunc';
 import { AbcTrap } from '../../model/abc/AbcTrap';
-import Logger, { LOG_MODULE_TYPE } from '../../../utils/logger';
 import { DebugAsserts } from '../../utils/DebugAsserts';
+import { AbcFuncPass } from './AbcFuncPass';
+import Logger, { LOG_MODULE_TYPE } from '../../../utils/logger';
 
 const logger = Logger.getLogger(LOG_MODULE_TYPE.HAPLER, 'Abc2Dot');
 
@@ -17,7 +17,7 @@ export class DotCount {
     }
 }
 
-export class Abc2Dot implements Pass<AbcFunc, void, void> {
+export class Abc2Dot implements AbcFuncPass {
     static outdir: string = './dots/abc/dot';
 
     dot: string = '';

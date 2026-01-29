@@ -1,8 +1,8 @@
-import { AbcFunc } from "../../model/abc/AbcFunc";
 import { AbcOp } from "../../model/abc/AbcOp";
-import { Pass } from "../../core/Pass";
+import { AbcFunc } from "../../model/abc/AbcFunc";
+import { AbcFuncPass } from "./AbcFuncPass";
 
-export class InitLex implements Pass<AbcFunc> {
+export class InitLex implements AbcFuncPass {
     // set lex update of every block
     get name(): string {
         return "set lex update of every block";

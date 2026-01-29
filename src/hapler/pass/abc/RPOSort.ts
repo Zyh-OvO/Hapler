@@ -1,9 +1,9 @@
-import { AbcFunc } from '../../model/abc/AbcFunc';
-import { Pass } from '../../core/Pass';
 import { AbcBlock } from '../../model/abc/AbcBlock';
-import Logger, { LOG_MODULE_TYPE } from '../../../utils/logger';
-import { DebugAsserts } from '../../utils/DebugAsserts';
+import { AbcFunc } from '../../model/abc/AbcFunc';
+import { AbcFuncPass } from './AbcFuncPass';
 import { BasicCFG } from '../../common/BasicCFG';
+import { DebugAsserts } from '../../utils/DebugAsserts';
+import Logger, { LOG_MODULE_TYPE } from '../../../utils/logger';
 
 const logger = Logger.getLogger(LOG_MODULE_TYPE.HAPLER, 'CFGOrder');
 
@@ -22,7 +22,7 @@ export class RPO {
     }
 }
 
-export class RPOSort implements Pass<AbcFunc, RPO> {
+export class RPOSort implements AbcFuncPass<RPO> {
     // set lex update of every block
     get name(): string {
         return 'set lex update of every block';

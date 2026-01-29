@@ -1,6 +1,6 @@
 import { MirFunc } from '../../../model/mir/MirFunc';
 import { DebugAsserts } from '../../../utils/DebugAsserts';
-import { MirFuncPass, MirFuncPassCtx } from '../FuncPass';
+import { MirFuncPass, MirFuncCtx } from '../FuncPass';
 import { InstinctSet } from './FindAllInstincts';
 import { MirContextSymbol, MirInstinctOp } from '../../../model/mir/MirOp';
 
@@ -9,7 +9,7 @@ export class SuperReturnThis implements MirFuncPass {
         return 'SuperReturnThis';
     }
 
-    run(mfunc: MirFunc, ctx: MirFuncPassCtx): void {
+    run(mfunc: MirFunc, ctx: MirFuncCtx): void {
         const instincts = ctx.args.get(InstinctSet)!;
         DebugAsserts.assert(instincts !== undefined, `must have instincts ctx parameter`);
 

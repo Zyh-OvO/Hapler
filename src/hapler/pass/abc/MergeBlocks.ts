@@ -1,10 +1,10 @@
-import { AbcBody, AbcFunc } from "../../model/abc/AbcFunc";
-import { Pass } from "../../core/Pass";
 import { AbcBlock } from "../../model/abc/AbcBlock";
+import { AbcBody, AbcFunc } from "../../model/abc/AbcFunc";
+import { AbcFuncPass } from "./AbcFuncPass";
 import { AbcOp } from "../../model/abc/AbcOp";
 import { AbcTrap } from "../../model/abc/AbcTrap";
 
-export class MergeBlocks implements Pass<AbcFunc> {
+export class MergeBlocks implements AbcFuncPass {
     get name(): string {
         return "merge abc blocks";
     }

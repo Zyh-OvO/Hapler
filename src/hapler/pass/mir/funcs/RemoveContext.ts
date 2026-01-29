@@ -1,14 +1,14 @@
 import { MirContext, MirCopy } from "../../../model/mir/Mir";
 import { MirFunc } from "../../../model/mir/MirFunc";
 import { MirContextSymbol } from "../../../model/mir/MirOp";
-import { MirFuncPass, MirFuncPassCtx } from "../FuncPass";
+import { MirFuncPass, MirFuncCtx } from "../FuncPass";
 
 export class RemoveContext implements MirFuncPass {
     get name(): string {
         return "delete context";
     }
 
-    run(t: MirFunc, ctx: MirFuncPassCtx): void {
+    run(t: MirFunc, ctx: MirFuncCtx): void {
         let ctxSymbols = [
             MirContextSymbol.This,
             MirContextSymbol.NewTarget

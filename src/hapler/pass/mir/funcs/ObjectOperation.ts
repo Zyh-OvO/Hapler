@@ -14,7 +14,7 @@ import { MirFunc } from '../../../model/mir/MirFunc';
 import { MirBinOp, MirInstinctOp } from '../../../model/mir/MirOp';
 import { Asserts } from '../../../utils/Asserts';
 import { DebugAsserts } from '../../../utils/DebugAsserts';
-import { MirFuncPass, MirFuncPassCtx } from '../FuncPass';
+import { MirFuncPass, MirFuncCtx } from '../FuncPass';
 import { InstinctSet } from './FindAllInstincts';
 
 /*
@@ -30,7 +30,7 @@ export class ObjectOperation implements MirFuncPass {
         return 'finish object operation';
     }
 
-    run(t: MirFunc, ctx: MirFuncPassCtx): void {
+    run(t: MirFunc, ctx: MirFuncCtx): void {
         let instincts = ctx.args.get(InstinctSet);
         if (!instincts) {
             DebugAsserts.assert(false, `must have instincts ctx parameter`);

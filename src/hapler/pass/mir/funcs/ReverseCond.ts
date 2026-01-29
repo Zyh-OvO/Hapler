@@ -2,7 +2,7 @@ import { MirUni } from "../../../model/mir/Mir";
 import { MirFunc } from "../../../model/mir/MirFunc";
 import { MirUniOp } from "../../../model/mir/MirOp";
 import { DebugAsserts } from "../../../utils/DebugAsserts";
-import { MirFuncPass, MirFuncPassCtx } from "../FuncPass";
+import { MirFuncPass, MirFuncCtx } from "../FuncPass";
 import { MirCondSet } from "./FindAllConds";
 
 export class ReverseCond implements MirFuncPass {
@@ -10,7 +10,7 @@ export class ReverseCond implements MirFuncPass {
         return "reverse condition and next blocks";
     }
 
-    run(t: MirFunc, ctx: MirFuncPassCtx): void {
+    run(t: MirFunc, ctx: MirFuncCtx): void {
         let condSet = ctx.args.get(MirCondSet);
         if (!condSet) {
             DebugAsserts.assert(false, `must have mircond set ctx parameter`);

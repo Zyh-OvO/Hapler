@@ -1,8 +1,8 @@
 import { AbcBody, AbcFunc } from '../../model/abc/AbcFunc';
+import { AbcFuncPass } from './AbcFuncPass';
 import { DeadDetect } from '../../common/DeadDect';
-import { Pass } from '../../core/Pass';
 
-export class DeadBlocks implements Pass<AbcFunc> {
+export class DeadBlocks implements AbcFuncPass {
     get name(): string {
         return 'remove unreachable blocks';
     }

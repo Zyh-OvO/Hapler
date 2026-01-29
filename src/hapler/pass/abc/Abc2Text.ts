@@ -1,13 +1,12 @@
 import { AbcFunc } from "../../model/abc/AbcFunc";
-import { Pass } from "../../core/Pass";
-
+import { AbcFuncPass } from "./AbcFuncPass";
+import fs from 'fs';
 import Logger, { LOG_MODULE_TYPE } from '../../../utils/logger';
 import path from 'path';
-import fs from 'fs';
 
 const logger = Logger.getLogger(LOG_MODULE_TYPE.HAPLER, 'abc2Text');
 
-export class Abc2Text implements Pass<AbcFunc, void, void> {
+export class Abc2Text implements AbcFuncPass {
     static outdir: string = './dots/abc/txt';
     text: string = '';
 

@@ -1,6 +1,6 @@
 import { MirFunc, MirTrap } from '../../../model/mir/MirFunc';
 import { MirFmt, MirStmt, MirValue } from '../../../model/mir/Mir';
-import { MirFuncPass, MirFuncPassCtx } from '../FuncPass';
+import { MirFuncPass, MirFuncCtx } from '../FuncPass';
 import Logger, { LOG_MODULE_TYPE } from '../../../../utils/logger';
 import { DebugAsserts } from '../../../utils/DebugAsserts';
 import { MirBlock } from '../../../model/mir/MirBlock';
@@ -38,7 +38,7 @@ export class DotCount {
     }
 }
 
-export class Mir2Dot implements MirFuncPass<void> {
+export class Mir2Dot implements MirFuncPass{
     static outdir: string = './dots/mir/';
 
     dot: string = '';
@@ -69,7 +69,7 @@ export class Mir2Dot implements MirFuncPass<void> {
         this.writeln();
     }
 
-    run(func: MirFunc, ctx: MirFuncPassCtx): void {
+    run(func: MirFunc, ctx: MirFuncCtx): void {
         if (!ctx.args.has(DotCount)) {
             ctx.args.set(DotCount, new DotCount());
         }
