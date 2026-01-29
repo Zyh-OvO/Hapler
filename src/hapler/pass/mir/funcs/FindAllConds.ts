@@ -1,6 +1,6 @@
-import { MirCond } from "../../../model/mir/Mir";
-import { MirFunc } from "../../../model/mir/MirFunc";
-import { MirFuncArg, MirFuncPass, MirFuncCtx } from "../FuncPass";
+import { MirCond } from '../../../model/mir/Mir';
+import { MirFunc } from '../../../model/mir/MirFunc';
+import { MirFuncArg, MirFuncPass, MirFuncCtx } from '../FuncPass';
 
 export class MirCondSet implements MirFuncArg {
     private mirConds_: Set<MirCond>;
@@ -18,12 +18,12 @@ export class MirCondSet implements MirFuncArg {
     }
 }
 
-export class FindAllConds implements MirFuncPass {
+export class FindAllConds implements MirFuncPass<void, MirCondSet> {
     get name(): string {
-        return "find all MirCond in func";
+        return 'find all MirCond in func';
     }
-    
-    run(t: MirFunc, ctx: MirFuncCtx): void {
+
+    run(t: MirFunc): MirCondSet {
         let mirConds = new MirCondSet();
         for (let block of t.blocks) {
             let lastStmt = block.last();
@@ -31,6 +31,11 @@ export class FindAllConds implements MirFuncPass {
                 mirConds.add(lastStmt);
             }
         }
+        return mirConds;
+    }
+
+    pipe(obj: MirFunc, ctx: MirFuncCtx): void {
+        let mirConds = this.run(obj);
         ctx.args.set(MirCondSet, mirConds);
     }
 }

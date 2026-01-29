@@ -1,7 +1,7 @@
-import { MirFunc } from "../../../model/mir/MirFunc";
+import { MirFunc } from '../../../model/mir/MirFunc';
 import { MirBranch, MirCopy, MirPhi, MirVar } from '../../../model/mir/Mir';
-import { DebugAsserts } from "../../../utils/DebugAsserts";
-import { MirFuncArg, MirFuncPass, MirFuncCtx } from "../FuncPass";
+import { DebugAsserts } from '../../../utils/DebugAsserts';
+import { MirFuncArg, MirFuncPass, MirFuncCtx } from '../FuncPass';
 import Logger, { LOG_MODULE_TYPE } from '../../../../utils/logger';
 
 const logger = Logger.getLogger(LOG_MODULE_TYPE.HAPLER, 'PhiElimination');
@@ -22,20 +22,14 @@ export class PhiSet implements MirFuncArg {
     }
 }
 
-export class PhiElimination implements MirFuncPass {
+export class PhiElimination implements MirFuncPass<PhiSet> {
     private counter: number = 0;
 
     get name(): string {
-        return "detach local used stmts";
+        return 'detach local used stmts';
     }
 
-    run(t: MirFunc, ctx: MirFuncCtx): void {
-        logger.debug(`Function: ${t.name}`);
-        let pset = ctx.args.take(PhiSet);
-        if (!pset) {
-            DebugAsserts.assert(false, `must have phi set ctx parameter`);
-            return;
-        }
+    run(t: MirFunc, pset: PhiSet): void {
 
         let uniPhis: MirPhi[] = [];
 
@@ -49,9 +43,9 @@ export class PhiElimination implements MirFuncPass {
             for (let use of phi.uses()) {
                 let stmt = use;
                 let stmtBlock = stmt.block!;
-                DebugAsserts.assert(stmtBlock !== undefined, "stmt block is undefined");
+                DebugAsserts.assert(stmtBlock !== undefined, 'stmt block is undefined');
                 if (stmtBlock === undefined) {
-                    logger.error("stmt block is undefined");
+                    logger.error('stmt block is undefined');
                     continue;
                 }
 
@@ -79,5 +73,14 @@ export class PhiElimination implements MirFuncPass {
             phi.replaceUsers(phi.useAt(0));
             phi.block!.remove(phi);
         }
+    }
+
+    pipe(func: MirFunc, ctx: MirFuncCtx): void {
+        let pset = ctx.args.take(PhiSet);
+        if (!pset) {
+            DebugAsserts.assert(false, `must have phi set ctx parameter`);
+            return;
+        }
+        this.run(func, pset);
     }
 }

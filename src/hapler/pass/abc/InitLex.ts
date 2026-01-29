@@ -1,6 +1,6 @@
 import { AbcOp } from "../../model/abc/AbcOp";
 import { AbcFunc } from "../../model/abc/AbcFunc";
-import { AbcFuncPass } from "./AbcFuncPass";
+import { AbcFuncCtx, AbcFuncPass } from './AbcFuncPass';
 
 export class InitLex implements AbcFuncPass {
     // set lex update of every block
@@ -30,5 +30,9 @@ export class InitLex implements AbcFuncPass {
             }
             block.lexUpdate = update;
         }
+    }
+
+    pipe(obj: AbcFunc, ctx: AbcFuncCtx) {
+        this.run(obj);
     }
 }

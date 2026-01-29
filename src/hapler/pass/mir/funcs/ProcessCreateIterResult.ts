@@ -8,15 +8,18 @@ import Logger, { LOG_MODULE_TYPE } from '../../../../utils/logger';
 
 const logger = Logger.getLogger(LOG_MODULE_TYPE.HAPLER, 'ProcessCreateIterResult');
 
-export class ProcessCreateIterResult implements MirFuncPass {
+export class ProcessCreateIterResult implements MirFuncPass<InstinctSet> {
+    pipe(obj: MirFunc, ctx: MirFuncCtx): void {
+        const instincts = ctx.args.get(InstinctSet)!;
+        DebugAsserts.assert(instincts !== undefined, `must have instincts ctx parameters`);
+        this.run(obj, instincts);
+    }
+
     get name(): string {
         return 'match iterator pattern';
     }
 
-    run(t: MirFunc, ctx: MirFuncCtx): void {
-        const instincts = ctx.args.get(InstinctSet)!;
-        DebugAsserts.assert(instincts !== undefined, `must have instincts ctx parameters`);
-
+    run(t: MirFunc, instincts: InstinctSet): void {
         // process other related instincts
         this.processCreateIterResult(instincts.get(MirInstinctOp.CreateIterResultObject));
     }
@@ -30,7 +33,7 @@ export class ProcessCreateIterResult implements MirFuncPass {
             DebugAsserts.assert(block !== undefined, `CreateIterResultObject must have a block`);
             const iterObj = new MirObject([
                 new MirStr('value'), res.args()[0],
-                new MirStr('done'), res.args()[1]
+                new MirStr('done'), res.args()[1],
             ]);
             res.replaceUsers(iterObj);
             block.replaceStmt(res, iterObj);

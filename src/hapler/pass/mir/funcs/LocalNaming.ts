@@ -28,7 +28,7 @@ export class LocalNaming implements MirFuncPass {
         return "detach in-function used stmts";
     }
 
-    run(t: MirFunc, ctx: MirFuncCtx): void {
+    run(t: MirFunc): void {
         t.blocks.forEach(block => {
             for (let stmtLink of block.stmts()) {
                 let stmt = stmtLink as MirStmt;
@@ -73,5 +73,9 @@ export class LocalNaming implements MirFuncPass {
         stmt.replaceUsers(tmpVar);
         let copyStmt = new MirCopy(tmpVar, stmt);
         block.replaceStmt(stmt, copyStmt);
+    }
+    pipe(func: MirFunc, ctx: MirFuncCtx): void {
+        // LocalNaming doesn't require additional parameters
+        this.run(func);
     }
 }

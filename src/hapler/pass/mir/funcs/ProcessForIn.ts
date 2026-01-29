@@ -9,15 +9,12 @@ import Logger, { LOG_MODULE_TYPE } from '../../../../utils/logger';
 
 const logger = Logger.getLogger(LOG_MODULE_TYPE.HAPLER, 'ProcessForIn');
 
-export class ProcessForIn implements MirFuncPass {
+export class ProcessForIn implements MirFuncPass<InstinctSet> {
     get name(): string {
         return 'match ForIn pattern and process it';
     }
 
-    run(mirFunc: MirFunc, ctx: MirFuncCtx): void {
-        const instincts = ctx.args.get(InstinctSet)!;
-        DebugAsserts.assert(instincts !== undefined, `must have instincts ctx parameter`);
-
+    run(mirFunc: MirFunc, instincts: InstinctSet): void {
         // step0: for...in pattern match, i.e. ForInIter instinct exists
         const iters = this.matchForInModel(instincts);
         if (iters.length === 0) {
@@ -84,5 +81,11 @@ export class ProcessForIn implements MirFuncPass {
         const trapIndex = func.traps.indexOf(trap);
         DebugAsserts.assert(trapIndex > -1, `Trap must be in the function's trap list`);
         func.traps.splice(trapIndex, 1);
+    }
+
+    pipe(obj: MirFunc, ctx: MirFuncCtx): void {
+        const instincts = ctx.args.get(InstinctSet)!;
+        DebugAsserts.assert(instincts !== undefined, `must have instincts ctx parameter`);
+        this.run(obj, instincts);
     }
 }

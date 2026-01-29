@@ -32,15 +32,12 @@ enum ForOfKey {
     value = 'value',
 }
 
-export class ProcessForOf implements MirFuncPass {
+export class ProcessForOf implements MirFuncPass<InstinctSet> {
     get name(): string {
         return 'match ForOf pattern and process it, including ForOf destruction';
     }
 
-    run(mirFunc: MirFunc, ctx: MirFuncCtx): void {
-        const instincts = ctx.args.get(InstinctSet)!;
-        DebugAsserts.assert(instincts !== undefined, `must have instincts ctx parameter`);
-
+    run(mirFunc: MirFunc, instincts: InstinctSet): void {
         // step0: for...of pattern match, get the list of ForOfIter
         const iters = this.matchForOfModel(instincts, mirFunc.traps, MirInstinctOp.ForOfIter, ForOfPattern.ForOfIter);
         if (iters.size === 0) {
@@ -372,5 +369,11 @@ export class ProcessForOf implements MirFuncPass {
         return gets.flatMap(get =>
             this.findUsersOfType(get, MirCall, u => u.callee() === get),
         );
+    }
+
+    pipe(obj: MirFunc, ctx: MirFuncCtx): void {
+        const instincts = ctx.args.get(InstinctSet)!;
+        DebugAsserts.assert(instincts !== undefined, `must have instincts ctx parameter`);
+        this.run(obj, instincts);
     }
 }

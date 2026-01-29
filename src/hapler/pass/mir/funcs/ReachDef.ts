@@ -25,17 +25,12 @@ export class ReachDefArg implements MirFuncArg {
     }
 }
 
-export class ReachDef implements MirFuncPass {
+export class ReachDef implements MirFuncPass<ReachDefArg> {
     get name(): string {
         return 'Reach definition analysis';
     }
 
-    run(t: MirFunc, ctx: MirFuncCtx): void {
-        let rdArg = ctx.args.take(ReachDefArg);
-        if (!rdArg) {
-            DebugAsserts.assert(false, `must have blockReg ctx parameter`);
-            return;
-        }
+    run(t: MirFunc, rdArg: ReachDefArg): void {
         const regCount = rdArg.blockStates[0].regs.getLength();
         const { blockRegs, inDefs } = this.iter(rdArg);
 
@@ -88,7 +83,7 @@ export class ReachDef implements MirFuncPass {
             }
         });
 
-        ctx.args.set(PhiSet, phiSet);
+        // Note: PhiSet needs to be set in ctx by the caller
     }
 
     private iter(rdArg: ReachDefArg) {
@@ -170,5 +165,14 @@ export class ReachDef implements MirFuncPass {
 
     private serializeKeyArr(keys: string[]): string {
         return keys.sort().join('|');  // 顺序保证一致性
+    }
+
+    pipe(obj: MirFunc, ctx: MirFuncCtx): void {
+        let rdArg = ctx.args.take(ReachDefArg);
+        if (!rdArg) {
+            DebugAsserts.assert(false, `must have blockReg ctx parameter`);
+            return;
+        }
+        this.run(obj, rdArg);
     }
 }

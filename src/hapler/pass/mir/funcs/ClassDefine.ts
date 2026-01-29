@@ -35,7 +35,7 @@ export class ClassDefineArg {
     }
 }
 
-export class ClassDefine implements MirFuncPass {
+export class ClassDefine implements MirFuncPass<ClassDefineArg> {
     get name(): string {
         return 'class define';
     }
@@ -162,21 +162,26 @@ export class ClassDefine implements MirFuncPass {
         }
     }
 
-    run(t: MirFunc, mgr: MirFuncCtx): void {
-        let classDefineArg = mgr.args.take(ClassDefineArg);
+    run(func: MirFunc, classDefineArg: ClassDefineArg): void {
+        for (let c of classDefineArg.classDefines) {
+            this.findInstanceMethod(c, func);
+            this.findStaticMethod(c, func);
+        }
+    }
+
+    pipe(func: MirFunc, ctx: MirFuncCtx): void {
+        let classDefineArg = ctx.args.take(ClassDefineArg);
         if (!classDefineArg) {
             classDefineArg = new ClassDefineArg();
-            for (let block of t.blocks) {
+            for (let block of func.blocks) {
                 for (let inst of block.stmts()) {
                     if (inst instanceof MirDefClass) {
                         classDefineArg.add(inst);
                     }
                 }
             }
+            ctx.args.set(ClassDefineArg, classDefineArg);
         }
-        for (let c of classDefineArg.classDefines) {
-            this.findInstanceMethod(c, t);
-            this.findStaticMethod(c, t);
-        }
+        this.run(func, classDefineArg);
     }
 }

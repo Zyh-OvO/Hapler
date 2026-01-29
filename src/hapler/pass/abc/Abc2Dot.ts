@@ -4,7 +4,7 @@ import { AbcBlock } from '../../model/abc/AbcBlock';
 import { AbcFunc } from '../../model/abc/AbcFunc';
 import { AbcTrap } from '../../model/abc/AbcTrap';
 import { DebugAsserts } from '../../utils/DebugAsserts';
-import { AbcFuncPass } from './AbcFuncPass';
+import { AbcFuncCtx, AbcFuncPass } from './AbcFuncPass';
 import Logger, { LOG_MODULE_TYPE } from '../../../utils/logger';
 
 const logger = Logger.getLogger(LOG_MODULE_TYPE.HAPLER, 'Abc2Dot');
@@ -102,5 +102,9 @@ export class Abc2Dot implements AbcFuncPass {
         let tb = t.tries[0];
         let cb = t.catches[0];
         this.dot += `b${tb?.label} -> b${cb?.label} [ color="red" style=dashed ]`;
+    }
+
+    pipe(obj: AbcFunc, ctx: AbcFuncCtx) {
+        this.run(obj);
     }
 }

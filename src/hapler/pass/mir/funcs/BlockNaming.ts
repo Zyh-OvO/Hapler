@@ -1,7 +1,7 @@
 import { Order } from "../../../core/Order";
 import { MirNum, MirStr } from "../../../model/mir/Mir";
 import { MirFunc } from "../../../model/mir/MirFunc";
-import { MirFuncPass } from '../FuncPass';
+import { MirFuncPass, MirFuncCtx } from '../FuncPass';
 
 /**
  * Removes literal statements (numbers and strings) that are used infrequently within a basic block.
@@ -26,5 +26,9 @@ export class BlockNaming implements MirFuncPass {
                 }
             }
         }
+    }
+
+    pipe(obj: MirFunc, ctx: MirFuncCtx): void {
+        this.run(obj);
     }
 }

@@ -1,5 +1,5 @@
 import { AbcFunc } from "../../model/abc/AbcFunc";
-import { AbcFuncPass } from "./AbcFuncPass";
+import { AbcFuncCtx, AbcFuncPass } from './AbcFuncPass';
 import fs from 'fs';
 import Logger, { LOG_MODULE_TYPE } from '../../../utils/logger';
 import path from 'path';
@@ -40,5 +40,9 @@ export class Abc2Text implements AbcFuncPass {
         } catch (e) {
             console.log(e);
         }
+    }
+
+    pipe(obj: AbcFunc, ctx: AbcFuncCtx) {
+        this.run(obj);
     }
 }

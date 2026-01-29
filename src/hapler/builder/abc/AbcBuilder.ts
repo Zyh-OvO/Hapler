@@ -12,6 +12,7 @@ import { HaplerConfigs } from '../../HaplerConfigs';
 import Logger, { LOG_MODULE_TYPE } from '../../../utils/logger';
 import { OpcodeParser } from './OpcodeParser';
 import { RecordParser } from './RecordParser';
+import { AbcFuncCtx } from '../../pass/abc/AbcFuncPass';
 
 const logger = Logger.getLogger(LOG_MODULE_TYPE.HAPLER, 'AbcBuilder');
 
@@ -46,16 +47,16 @@ export class AbcBuilder {
             // BuildECfg,
         ];
         const breakOnThrow = HaplerConfigs.BREAK_ON_THROW;
-        for (let PType of passes) {
-            try {
-                let pass = new PType();
-                pass.run(func);
-            } catch (e) {
-                logger.error(`abc at ${func.name} failed ${e}`);
-                if (breakOnThrow) {
-                    throw e;
-                }
+
+        try {
+            let pass = new AbcFuncCtx(passes);
+            pass.run(func);
+        } catch (e) {
+            logger.error(`abc at ${func.name} failed ${e}`);
+            if (breakOnThrow) {
+                throw e;
             }
         }
+
     }
 }

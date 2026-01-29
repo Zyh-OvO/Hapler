@@ -34,7 +34,7 @@ export class MirFuncCtx {
         for (let Ptype of this.mgr_.passes) {
             let pass = new Ptype();
             const [start_s, start_ns] = process.hrtime();
-            pass.run(func, this);
+            pass.pipe(func, this);
             const [end_s, end_ns] = process.hrtime();
             logger.debug(`exit pass ${Ptype.name} cost ${end_s - start_s}.${end_ns - start_ns}`);
         }
@@ -44,5 +44,5 @@ export class MirFuncCtx {
 export interface MirFuncArg {
 }
 
-export interface MirFuncPass<Arg = MirFuncCtx, Ret = void> extends Pass<MirFunc, Arg, Ret, MirFuncCtx> {
+export interface MirFuncPass<Arg = void, Ret = void> extends Pass<MirFunc, Arg, Ret, MirFuncCtx> {
 }

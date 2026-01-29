@@ -1,7 +1,7 @@
 import { MirGoto, MirStmt } from "../../../model/mir/Mir";
 import { MirBlock } from "../../../model/mir/MirBlock";
 import { MirFunc, MirTrap } from "../../../model/mir/MirFunc";
-import { MirFuncPass } from "../FuncPass";
+import { MirFuncPass, MirFuncCtx } from "../FuncPass";
 
 
 export class MergeMirBlocks implements MirFuncPass {
@@ -82,5 +82,9 @@ export class MergeMirBlocks implements MirFuncPass {
             }
         }
         return ret;
+    }
+
+    pipe(obj: MirFunc, ctx: MirFuncCtx): void {
+        this.run(obj);
     }
 }

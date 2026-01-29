@@ -1,7 +1,7 @@
 import { AbcOp } from '../../model/abc/AbcOp';
 import { AbcBlock } from '../../model/abc/AbcBlock';
 import { AbcFunc } from '../../model/abc/AbcFunc';
-import { AbcFuncPass } from './AbcFuncPass';
+import { AbcFuncCtx, AbcFuncPass } from './AbcFuncPass';
 import { DebugAsserts } from '../../utils/DebugAsserts';
 
 export class BuildCfg implements AbcFuncPass {
@@ -79,5 +79,9 @@ export class BuildCfg implements AbcFuncPass {
                 }
             }
         }
+    }
+
+    pipe(obj: AbcFunc, ctx: AbcFuncCtx) {
+        this.run(obj);
     }
 }

@@ -5,18 +5,12 @@ import { DebugAsserts } from "../../../utils/DebugAsserts";
 import { MirFuncPass, MirFuncCtx } from "../FuncPass";
 import { MirCondSet } from "./FindAllConds";
 
-export class SimplifyCond implements MirFuncPass {
+export class SimplifyCond implements MirFuncPass<MirCondSet> {
     get name(): string {
         return "simplify condition";
     }
 
-    run(t: MirFunc, ctx: MirFuncCtx): void {
-        let condSet = ctx.args.get(MirCondSet);
-        if (!condSet) {
-            DebugAsserts.assert(false, `must have mircond set ctx parameter`);
-            return;
-        }
-
+    run(t: MirFunc, condSet: MirCondSet): void {
         for (let mirCond of condSet.mirConds) {
             let cond = mirCond.cond();
             let simplified = this.simplifyStmt(cond);
@@ -225,5 +219,14 @@ export class SimplifyCond implements MirFuncPass {
 
         // If no simplification rule applied, return the original statement object
         return stmt;
+    }
+
+    pipe(obj: MirFunc, ctx: MirFuncCtx): void {
+        let condSet = ctx.args.get(MirCondSet);
+        if (!condSet) {
+            DebugAsserts.assert(false, `must have mircond set ctx parameter`);
+            return;
+        }
+        this.run(obj, condSet);
     }
 }

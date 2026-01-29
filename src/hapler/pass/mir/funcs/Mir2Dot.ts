@@ -38,7 +38,7 @@ export class DotCount {
     }
 }
 
-export class Mir2Dot implements MirFuncPass{
+export class Mir2Dot implements MirFuncPass<DotCount> {
     static outdir: string = './dots/mir/';
 
     dot: string = '';
@@ -69,29 +69,32 @@ export class Mir2Dot implements MirFuncPass{
         this.writeln();
     }
 
-    run(func: MirFunc, ctx: MirFuncCtx): void {
+    pipe(obj: MirFunc, ctx: MirFuncCtx): void {
+
         if (!ctx.args.has(DotCount)) {
             ctx.args.set(DotCount, new DotCount());
         }
-        logger.debug(`dot ${func.name}`);
-        let counter = ctx.args.get(DotCount)!;
+    }
+
+    run(obj: MirFunc, counter: DotCount): void {
+        logger.debug(`dot ${obj.name}`);
         let num = counter.num++;
         this.dot += `digraph G {`;
         this.indent();
         this.dot += `node [shape=record]`;
         this.writeln();
 
-        for (const block of func.blocks) {
+        for (const block of obj.blocks) {
             this.block(block);
         }
 
-        for (const trap of func.traps) {
+        for (const trap of obj.traps) {
             this.trap(trap);
         }
 
         this.dedent();
         this.dot += `}`;
-        const filePath = path.join(Mir2Dot.outdir, `${func.name.replace(/[<>*]/g, '_')}_${num}.dot`);
+        const filePath = path.join(Mir2Dot.outdir, `${obj.name.replace(/[<>*]/g, '_')}_${num}.dot`);
 
         fs.mkdirSync(Mir2Dot.outdir, { recursive: true });
         try {
@@ -124,7 +127,7 @@ export class Mir2Dot implements MirFuncPass{
         this.dot += `| {`;
         let first = true;
         for (const stmt of stmts) {
-            const sep = first?"":"|";
+            const sep = first ? '' : '|';
             this.dot += `${sep} ${stmt}`;
             this.writeln();
             first = false;

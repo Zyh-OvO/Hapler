@@ -8,18 +8,15 @@ import { PHI_VAR_PREFIX } from '../../../common/Const';
 
 const logger = Logger.getLogger(LOG_MODULE_TYPE.HAPLER, 'PhiElimination');
 
-export class PhiEliminationOneCopy implements MirFuncPass {
+export class PhiEliminationOneCopy implements MirFuncPass<PhiSet> {
     private counter: number = 0;
 
     get name(): string {
         return 'phi elimination by use one copy';
     }
 
-    run(t: MirFunc, ctx: MirFuncCtx): void {
+    run(t: MirFunc, pset: PhiSet): void {
         logger.debug(`Function: ${t.name}`);
-        let pset = ctx.args.take(PhiSet)!;
-        DebugAsserts.assert(pset !== undefined, `must have phi set ctx parameter`);
-
         for (let phi of pset.phis) {
             let tmp1 = new MirVar(`${PHI_VAR_PREFIX}${this.counter++}`);
             for (let [stmt, label] of phi.pairs()) {
@@ -45,5 +42,12 @@ export class PhiEliminationOneCopy implements MirFuncPass {
             phi.replaceUsers(tmp1);
             phi.remove();
         }
+    }
+
+    pipe(obj: MirFunc, ctx: MirFuncCtx): void {
+        logger.debug(`Function: ${obj.name}`);
+        let pset = ctx.args.take(PhiSet)!;
+        DebugAsserts.assert(pset !== undefined, `must have phi set ctx parameter`);
+        this.run(obj, pset);
     }
 }

@@ -1,9 +1,10 @@
-import { AnyKey, AnyMap } from "../../core/AnyMap";
-import { Pass } from "../../core/Pass";
-import { MirClass } from "../../model/mir/MirClass";
+import { AnyKey, AnyMap } from '../../core/AnyMap';
+import { Pass } from '../../core/Pass';
+import { MirClass } from '../../model/mir/MirClass';
 
 export class MirClassPassMgr {
     private passes_: AnyKey<MirClassPass<any>>[] = [];
+
     constructor(passes: AnyKey<MirClassPass<any>>[]) {
         this.passes_ = passes;
     }
@@ -13,16 +14,17 @@ export class MirClassPassMgr {
     }
 }
 
-export class MirClassPassCtx {
+export class MirClassCtx {
     private args_: AnyMap<MirClassArg>;
     private mgr_: MirClassPassMgr;
+
     constructor(mgr: MirClassPassMgr) {
         this.args_ = new AnyMap();
         this.mgr_ = mgr;
     }
 
     get args(): AnyMap<MirClassArg> {
-        return this.args_
+        return this.args_;
     }
 
     run(c: MirClass) {
@@ -33,5 +35,8 @@ export class MirClassPassCtx {
     }
 };
 
-export interface MirClassArg { }
-export interface MirClassPass<Ret = void> extends Pass<MirClass, MirClassPassCtx, Ret> { }
+export interface MirClassArg {
+}
+
+export interface MirClassPass<Arg = void, Ret = void> extends Pass<MirClass, Arg, Ret, MirClassCtx> {
+}

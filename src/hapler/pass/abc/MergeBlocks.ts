@@ -1,6 +1,6 @@
 import { AbcBlock } from "../../model/abc/AbcBlock";
 import { AbcBody, AbcFunc } from "../../model/abc/AbcFunc";
-import { AbcFuncPass } from "./AbcFuncPass";
+import { AbcFuncCtx, AbcFuncPass } from './AbcFuncPass';
 import { AbcOp } from "../../model/abc/AbcOp";
 import { AbcTrap } from "../../model/abc/AbcTrap";
 
@@ -81,5 +81,9 @@ export class MergeBlocks implements AbcFuncPass {
             }
         }
         return ret;
+    }
+
+    pipe(obj: AbcFunc, ctx: AbcFuncCtx) {
+        this.run(obj);
     }
 }

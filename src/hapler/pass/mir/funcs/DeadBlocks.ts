@@ -1,13 +1,13 @@
 import { DeadDetect } from "../../../common/DeadDect";
 import { MirFunc } from "../../../model/mir/MirFunc";
-import { Pass } from '../../../core/Pass';
+import { MirFuncPass, MirFuncCtx } from '../FuncPass';
 
-export class DeadBlocks implements Pass<MirFunc> {
+export class DeadBlocks implements MirFuncPass {
     get name(): string {
         return "remove unreachable blocks";
     }
 
-    run(mirFunc: MirFunc) {
+    run(mirFunc: MirFunc): void {
         // remove dead blocks
         const deadBlocks = DeadDetect.detect(mirFunc.body);
         for (const block of deadBlocks) {
@@ -26,5 +26,9 @@ export class DeadBlocks implements Pass<MirFunc> {
             trap.tries = trap.tries.filter(tryBlock => !deadBlocks.includes(tryBlock));
             trap.catches = trap.catches.filter(catchBlock => !deadBlocks.includes(catchBlock));
         }
+    }
+
+    pipe(obj: MirFunc, ctx: MirFuncCtx): void {
+        this.run(obj);
     }
 }

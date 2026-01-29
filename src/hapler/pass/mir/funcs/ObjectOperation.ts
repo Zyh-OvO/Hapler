@@ -25,17 +25,12 @@ import { InstinctSet } from './FindAllInstincts';
  * CopyDataProperties(tarObj, srcObj) => newObj
  * ToPropertyKey(origin) => key
  */
-export class ObjectOperation implements MirFuncPass {
+export class ObjectOperation implements MirFuncPass<InstinctSet> {
     get name(): string {
         return 'finish object operation';
     }
 
-    run(t: MirFunc, ctx: MirFuncCtx): void {
-        let instincts = ctx.args.get(InstinctSet);
-        if (!instincts) {
-            DebugAsserts.assert(false, `must have instincts ctx parameter`);
-            return;
-        }
+    run(t: MirFunc, instincts: InstinctSet): void {
         let creates: MirInstinct[] = instincts.get(MirInstinctOp.CreateObjectWithExcludedKeys);
         let copys: MirInstinct[] = instincts.get(MirInstinctOp.CopyDataProperties);
         let toKeys: MirInstinct[] = instincts.get(MirInstinctOp.ToPropertyKey);
@@ -131,5 +126,14 @@ export class ObjectOperation implements MirFuncPass {
         for (let exclude of exclude_values) {
             block.insertAfter(newObj, new MirBin(MirBinOp.Delete, newObj, exclude));
         }
+    }
+
+    pipe(obj: MirFunc, ctx: MirFuncCtx): void {
+        let instincts = ctx.args.get(InstinctSet);
+        if (!instincts) {
+            DebugAsserts.assert(false, `must have instincts ctx parameter`);
+            return;
+        }
+        this.run(obj, instincts);
     }
 }

@@ -3,12 +3,12 @@ import { MirFunc } from "../../../model/mir/MirFunc";
 import { MirContextSymbol } from "../../../model/mir/MirOp";
 import { MirFuncPass, MirFuncCtx } from "../FuncPass";
 
-export class RemoveContext implements MirFuncPass {
+export class RemoveContext implements MirFuncPass<void> {
     get name(): string {
         return "delete context";
     }
 
-    run(t: MirFunc, ctx: MirFuncCtx): void {
+    run(func: MirFunc): void {
         let ctxSymbols = [
             MirContextSymbol.This,
             MirContextSymbol.NewTarget
@@ -16,7 +16,7 @@ export class RemoveContext implements MirFuncPass {
 
         let allContexts: MirContext[] = [];
         for (let ctxSymbol of ctxSymbols) {
-            let ctx = t.mirContexts.get(ctxSymbol);
+            let ctx = func.mirContexts.get(ctxSymbol);
             if (ctx) {
                 allContexts.push(ctx);
             }
@@ -34,5 +34,9 @@ export class RemoveContext implements MirFuncPass {
             }
         }
 
+    }
+
+    pipe(obj: MirFunc, ctx: MirFuncCtx): void {
+        this.run(obj);
     }
 }

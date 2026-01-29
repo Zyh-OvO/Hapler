@@ -13,17 +13,12 @@ import { InstinctSet } from "./FindAllInstincts";
 * 2. Copy an array to an array literal, e.g., let a = [...b]
 */
 
-export class ArraySpread implements MirFuncPass {
+export class ArraySpread implements MirFuncPass<InstinctSet> {
     get name(): string {
         return "store array spread";
     }
 
-    run(t: MirFunc, ctx: MirFuncCtx): void {
-        let instincts = ctx.args.get(InstinctSet);
-        if (!instincts) {
-            DebugAsserts.assert(false, `must have instincts ctx parameter`);
-            return;
-        }
+    run(t: MirFunc, instincts: InstinctSet): void {
         let arraySpreads: MirInstinct[] = instincts.get(MirInstinctOp.StArraySpread);
 
         for (let arraySpread of arraySpreads) {
@@ -76,5 +71,14 @@ export class ArraySpread implements MirFuncPass {
             arraySpread.replaceUsers(newLength);
             arraySpread.block!.remove(arraySpread);
         }
+    }
+
+    pipe(obj: MirFunc, ctx: MirFuncCtx): void {
+        let instincts = ctx.args.get(InstinctSet);
+        if (!instincts) {
+            DebugAsserts.assert(false, `must have instincts ctx parameter`);
+            return;
+        }
+        this.run(obj, instincts);
     }
 }

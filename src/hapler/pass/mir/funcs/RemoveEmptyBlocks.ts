@@ -2,9 +2,9 @@ import { MirGoto } from "../../../model/mir/Mir";
 import { MirBlock } from "../../../model/mir/MirBlock";
 import { MirFunc } from "../../../model/mir/MirFunc";
 import { DebugAsserts } from "../../../utils/DebugAsserts";
-import { MirFuncPass } from "../FuncPass";
+import { MirFuncPass, MirFuncCtx } from "../FuncPass";
 
-export class RemoveEmptyBlocks implements MirFuncPass {
+export class RemoveEmptyBlocks implements MirFuncPass<void> {
     get name(): string {
         return "remove empty blocks";
     }
@@ -39,5 +39,9 @@ export class RemoveEmptyBlocks implements MirFuncPass {
             trap.tries = trap.tries.filter(tryBlock => !emptyBlocks.includes(tryBlock));
             trap.catches = trap.catches.filter(catchBlock => !emptyBlocks.includes(catchBlock));
         }
+    }
+
+    pipe(obj: MirFunc, ctx: MirFuncCtx): void {
+        this.run(obj);
     }
 }

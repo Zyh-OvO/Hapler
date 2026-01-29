@@ -1,6 +1,6 @@
 import { AbcBlock } from '../../model/abc/AbcBlock';
 import { AbcFunc } from '../../model/abc/AbcFunc';
-import { AbcFuncPass } from './AbcFuncPass';
+import { AbcFuncCtx, AbcFuncPass } from './AbcFuncPass';
 import { BasicCFG } from '../../common/BasicCFG';
 import { DebugAsserts } from '../../utils/DebugAsserts';
 import Logger, { LOG_MODULE_TYPE } from '../../../utils/logger';
@@ -54,6 +54,10 @@ export class RPOSort implements AbcFuncPass<RPO> {
         this.rpo.order.push(...this.getRPO(func.body.entry, cfg, visited));
         DebugAsserts.assert(this.rpo.order.length === func.blocks.length, `must eq visited ${this.rpo.order.length} blocks ${func.blocks.length}`);
         return this.rpo;
+    }
+
+    pipe(obj: AbcFunc, ctx: AbcFuncCtx) {
+        this.run(obj);
     }
 
     // reverse post order
@@ -147,4 +151,5 @@ class Propagator {
             }
         }
     }
+
 }

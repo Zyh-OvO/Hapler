@@ -9,18 +9,12 @@ import Logger, { LOG_MODULE_TYPE } from '../../../../utils/logger';
 
 const logger = Logger.getLogger(LOG_MODULE_TYPE.HAPLER, 'AsyncMatching');
 
-export class AsyncMatching implements MirFuncPass {
+export class AsyncMatching implements MirFuncPass<InstinctSet> {
     get name(): string {
         return 'match async-await pattern';
     }
 
-    run(func: MirFunc, ctx: MirFuncCtx): void {
-        let instincts = ctx.args.get(InstinctSet);
-        if (!instincts) {
-            DebugAsserts.assert(false, `must have instincts ctx parameter`);
-            return;
-        }
-
+    run(func: MirFunc, instincts: InstinctSet): void {
         let asyncEnters: MirInstinct[] = instincts.get(MirInstinctOp.AsyncFunctionEnter);
         let awaits: MirInstinct[] = instincts.get(MirInstinctOp.AwaitExpression);
         let generatorSuspends: MirInstinct[] = instincts.get(MirInstinctOp.GeneratorSuspend);
@@ -155,5 +149,14 @@ export class AsyncMatching implements MirFuncPass {
         } else {
             stmt.remove();
         }
+    }
+
+    pipe(obj: MirFunc, ctx: MirFuncCtx): void {
+        let instincts = ctx.args.get(InstinctSet);
+        if (!instincts) {
+            DebugAsserts.assert(false, `must have instincts ctx parameter`);
+            return;
+        }
+        this.run(obj, instincts);
     }
 }

@@ -19,13 +19,12 @@ import { GlobalCtx } from '../../../builder/mir/ModuleBuilder';
  * a = 'abc'
  * globalThis[a] = 2;
  */
-export class RemoveGlobalThis implements MirFuncPass {
+export class RemoveGlobalThis implements MirFuncPass<GlobalCtx> {
     get name(): string {
         return 'delete GlobalThis';
     }
 
-    run(t: MirFunc, ctx: MirFuncCtx): void {
-        const globalSyms = ctx.args.get(GlobalCtx)!;
+    run(t: MirFunc, globalSyms: GlobalCtx): void {
         for (let block of t.blocks) {
             for (let stmt of block.stmts()) {
                 if (stmt instanceof MirGet) {
@@ -60,5 +59,14 @@ export class RemoveGlobalThis implements MirFuncPass {
                 }
             }
         }
+    }
+
+    pipe(obj: MirFunc, ctx: MirFuncCtx): void {
+        let globalSet = ctx.args.get(GlobalCtx);
+        if (!globalSet) {
+            DebugAsserts.assert(false, `must have mircond set ctx parameter`);
+            return;
+        }
+        this.run(obj, globalSet);
     }
 }

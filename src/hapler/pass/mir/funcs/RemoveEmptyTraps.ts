@@ -1,10 +1,7 @@
-import { MirGoto } from "../../../model/mir/Mir";
-import { MirBlock } from "../../../model/mir/MirBlock";
 import { MirFunc, MirTrap } from '../../../model/mir/MirFunc';
-import { DebugAsserts } from "../../../utils/DebugAsserts";
-import { MirFuncPass } from "../FuncPass";
+import { MirFuncPass, MirFuncCtx } from "../FuncPass";
 
-export class RemoveEmptyTraps implements MirFuncPass {
+export class RemoveEmptyTraps implements MirFuncPass<void> {
     get name(): string {
         return "remove empty traps";
     }
@@ -16,5 +13,9 @@ export class RemoveEmptyTraps implements MirFuncPass {
             }
         }
         t.traps = t.traps.filter((trap) => !emptyTraps.includes(trap));
+    }
+
+    pipe(obj: MirFunc, ctx: MirFuncCtx): void {
+        this.run(obj);
     }
 }

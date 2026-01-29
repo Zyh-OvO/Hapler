@@ -1,13 +1,19 @@
-import { MirGet, MirSet, MirStr } from "../../../model/mir/Mir";
-import { MirClass } from "../../../model/mir/MirClass";
-import { MirFunc } from "../../../model/mir/MirFunc";
-import { MirContextSymbol } from "../../../model/mir/MirOp";
-import { MirClassPass, MirClassPassCtx } from "../ClassPass";
+import { MirGet, MirSet, MirStr } from '../../../model/mir/Mir';
+import { MirClass } from '../../../model/mir/MirClass';
+import { MirFunc } from '../../../model/mir/MirFunc';
+import { MirContextSymbol } from '../../../model/mir/MirOp';
+import { MirClassPass, MirClassCtx } from '../ClassPass';
 
-export class FieldInfer implements MirClassPass<void> {
-    name = "FieldInfer";
+export class FieldInfer implements MirClassPass {
+    pipe(obj: MirClass, ctx: MirClassCtx): void {
+        this.run(obj);
+    }
 
-    run(mirClass: MirClass, ctx: MirClassPassCtx) {
+    get name() {
+        return 'FieldInfer';
+    }
+
+    run(mirClass: MirClass) {
         let allFuncs: MirFunc[] = mirClass.instMethods.map((v) => v.func);
         allFuncs.push(mirClass.ctor);
         for (const mirFunc of allFuncs) {

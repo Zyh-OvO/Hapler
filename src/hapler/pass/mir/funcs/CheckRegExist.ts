@@ -2,7 +2,7 @@ import { VisitMirFunc } from "../../../common/mir/VisitMirFunc";
 import { MirReg, MirStmt } from "../../../model/mir/Mir";
 import { MirFunc } from "../../../model/mir/MirFunc";
 import { Asserts } from "../../../utils/Asserts";
-import { MirFuncPass } from "../FuncPass";
+import { MirFuncPass, MirFuncCtx } from "../FuncPass";
 
 export class CheckRegExist implements MirFuncPass {
     get name(): string {
@@ -17,5 +17,9 @@ export class CheckRegExist implements MirFuncPass {
                 hasReg = true;
             }
         });
+    }
+
+    pipe(obj: MirFunc, ctx: MirFuncCtx): void {
+        this.run(obj);
     }
 }

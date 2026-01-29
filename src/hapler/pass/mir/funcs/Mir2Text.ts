@@ -1,6 +1,6 @@
 import { MirFunc } from "../../../model/mir/MirFunc";
 import { MirFmt, MirStmt } from "../../../model/mir/Mir";
-import { MirFuncPass } from "../FuncPass";
+import { MirFuncPass, MirFuncCtx } from "../FuncPass";
 import Logger, { LOG_MODULE_TYPE } from '../../../../utils/logger';
 
 const logger = Logger.getLogger(LOG_MODULE_TYPE.HAPLER, 'Mir2Text');
@@ -52,5 +52,9 @@ export class Mir2Text implements MirFuncPass<string[]> {
         }
         logger.debug(insts);
         return insts
+    }
+
+    pipe(obj: MirFunc, ctx: MirFuncCtx): void {
+        this.run(obj);
     }
 }

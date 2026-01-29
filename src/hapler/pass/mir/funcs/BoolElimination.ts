@@ -12,17 +12,12 @@ import { InstinctSet } from './FindAllInstincts';
 * IsTrue(a) => bin(Eq) a, true
 * IsFalse(a) => bin(NotEq) a, true
 */
-export class BoolElimination implements MirFuncPass {
+export class BoolElimination implements MirFuncPass<InstinctSet> {
     get name(): string {
         return 'eliminate istrue and isfalse';
     }
 
-    run(t: MirFunc, ctx: MirFuncCtx): void {
-        let instincts = ctx.args.get(InstinctSet);
-        if (!instincts) {
-            DebugAsserts.assert(false, `must have instincts ctx parameter`);
-            return;
-        }
+    run(t: MirFunc, instincts: InstinctSet): void {
         let isTrues: MirInstinct[] = instincts.get(MirInstinctOp.IsTrue);
         let isFalses: MirInstinct[] = instincts.get(MirInstinctOp.IsFalse);
 
@@ -47,12 +42,12 @@ export class BoolElimination implements MirFuncPass {
         }
     }
 
-    // pip(obj: MirFunc, ctx: MirFuncCtx): void {
-    //     let instincts = ctx.args.get(InstinctSet);
-    //     if (!instincts) {
-    //         DebugAsserts.assert(false, `must have instincts ctx parameter`);
-    //         return;
-    //     }
-    //     this.run(obj, instincts);
-    // }
+    pipe(obj: MirFunc, ctx: MirFuncCtx): void {
+        let instincts = ctx.args.get(InstinctSet);
+        if (!instincts) {
+            DebugAsserts.assert(false, `must have instincts ctx parameter`);
+            return;
+        }
+        this.run(obj, instincts);
+    }
 }

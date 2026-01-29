@@ -1,6 +1,6 @@
 import { AbcBlock } from '../../model/abc/AbcBlock';
 import { AbcFunc } from '../../model/abc/AbcFunc';
-import { AbcFuncPass } from './AbcFuncPass';
+import { AbcFuncCtx, AbcFuncPass } from './AbcFuncPass';
 
 export class ExceptCFG implements AbcFuncPass<Map<AbcBlock, Set<AbcBlock>>> {
     constructor() {
@@ -20,5 +20,9 @@ export class ExceptCFG implements AbcFuncPass<Map<AbcBlock, Set<AbcBlock>>> {
             }
         }
         return retMap;
+    }
+
+    pipe(obj: AbcFunc, ctx: AbcFuncCtx) {
+        this.run(obj);
     }
 }
