@@ -52,16 +52,42 @@ const logger = Logger.getLogger(LOG_MODULE_TYPE.HAPLER, 'Abc2Mir');
 const ACC_NUM = 1;
 // ark vm regs:
 // acc regs para
+/**
+ * Register state for tracking variable definitions and uses during MIR construction.
+ *
+ * This class manages the state of virtual machine registers during translation
+ * from ABC bytecode to MIR. It tracks:
+ * - Definitions (defs): Statements that produce values stored in registers
+ * - Uses (uses): Statements that consume values from registers
+ *
+ * Register layout:
+ * - Index 0: Accumulator (ACC) register
+ * - Index 1 to regNum: Local registers (v0, v1, ...)
+ * - Index regNum+1 to regNum+paraNum: Parameter registers (a0, a1, ...)
+ *
+ * This is used by dataflow analysis passes like ReachDef to determine which
+ * definitions reach each use point in the program.
+ */
 export class RegState {
+    /** The MIR block this register state belongs to */
     block: MirBlock;
+    /** Predecessor blocks in the control flow graph (for dataflow analysis) */
     prevs: RegState[] = [];
-    // non-local defined regs
+    /** Non-local defined registers (reads from outside this block) */
     uses: MirStmt[];
-    // local defined regs
+    /** Local defined registers (definitions produced in this block) */
     defs: MirStmt[];
+    /** Number of local registers (excluding parameters) */
     regNum: number;
+    /** Number of parameter registers */
     paraNum: number;
 
+    /**
+     * Creates a new register state.
+     * @param reg Number of local registers
+     * @param para Number of parameter registers
+     * @param block The MIR block this state belongs to
+     */
     constructor(reg: number, para: number, block: MirBlock) {
         this.uses = new Array(ACC_NUM + reg + para);
         this.defs = new Array(ACC_NUM + reg + para);
@@ -70,30 +96,65 @@ export class RegState {
         this.block = block;
     }
 
+    /**
+     * Gets or creates the accumulator register statement.
+     * The accumulator is at index 0 and holds the result of most operations.
+     * @returns The statement representing the accumulator value.
+     */
     get acc(): MirStmt {
         return this.getOrInit(0);
     }
 
+    /**
+     * Sets the accumulator register value.
+     * @param value The statement that produces the accumulator value.
+     */
     set acc(value: MirStmt) {
         this.defs[0] = value;
     }
 
+    /**
+     * Sets a parameter register value.
+     * @param index The parameter index (0 for a0, 1 for a1, etc.)
+     * @param value The statement that produces the parameter value.
+     */
     setArg(index: number, value: MirStmt) {
         this.defs[ACC_NUM + this.regNum + index] = value;
     }
 
+    /**
+     * Sets a local register value.
+     * @param index The local register index (0 for v0, 1 for v1, etc.)
+     * @param value The statement that produces the register value.
+     */
     setReg(index: number, value: MirStmt) {
         this.defs[ACC_NUM + index] = value;
     }
 
+    /**
+     * Gets a parameter register value.
+     * @param index The parameter index (0 for a0, 1 for a1, etc.)
+     * @returns The statement representing the parameter value.
+     */
     getArg(index: number): MirStmt {
         return this.getOrInit(ACC_NUM + this.regNum + index);
     }
 
+    /**
+     * Gets a local register value.
+     * @param index The local register index (0 for v0, 1 for v1, etc.)
+     * @returns The statement representing the register value.
+     */
     getReg(index: number): MirStmt {
         return this.getOrInit(ACC_NUM + index);
     }
 
+    /**
+     * Gets or initializes a register at the specified index.
+     * If no definition exists, creates a new MirReg and adds it to the block.
+     * @param index The register index.
+     * @returns The statement at the given index.
+     */
     private getOrInit(index: number): MirStmt {
         if (!this.defs[index]) {
             if (!this.uses[index]) {
@@ -106,16 +167,35 @@ export class RegState {
         return this.defs[index];
     }
 
+    /**
+     * Gets the total number of registers.
+     * @returns ACC + local registers + parameter registers.
+     */
     public getLength(): number {
         return ACC_NUM + this.regNum + this.paraNum;
     }
 }
 
 // building time block state
+/**
+ * Block state for tracking register information during MIR construction.
+ *
+ * This class pairs a MirBlock with its corresponding RegState, maintaining
+ * the relationship between control flow blocks and their register states.
+ * It is used during the translation from ABC bytecode to MIR and subsequent
+ * dataflow analysis passes.
+ */
 export class BlockState {
+    /** The register state for this block */
     public regs: RegState;
+    /** The MIR control flow block */
     public block: MirBlock;
 
+    /**
+     * Creates a new block state.
+     * @param regs The register state for this block
+     * @param block The MIR control flow block
+     */
     constructor(regs: RegState, block: MirBlock) {
         this.regs = regs;
         this.block = block;
