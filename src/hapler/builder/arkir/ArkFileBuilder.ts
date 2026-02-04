@@ -97,7 +97,7 @@ export class ArkFileBuilder {
         const path = parts[3];
         const version = parts[4];
         logger.debug(`${tag} ${mod} ${bundle} ${path} ${version}`);
-        return path;
+        return `/${path}`;
     }
 
     private mapRequest(request: string): string {
