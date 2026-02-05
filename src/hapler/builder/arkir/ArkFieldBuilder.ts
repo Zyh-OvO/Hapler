@@ -3,7 +3,7 @@ import { ModifierType } from "../../../core/model/ArkBaseModel";
 import { ArkField, FieldCategory } from "../../../core/model/ArkField";
 import { FieldSignature } from "../../../core/model/ArkSignature";
 import { MirField } from "../../model/mir/MirClass";
-import { AbstractArkClassBuilder, ArkClassBuilder } from "./ArkClassBuilder";
+import { AbstractArkClassBuilder } from "./ArkClassBuilder";
 import { ArkFileBuilder } from "./ArkFileBuilder";
 
 abstract class AbstractArkFieldBuilder {

@@ -1,6 +1,5 @@
 import { Block } from "../../core/CFG";
 import { LinkList, ReadOnlyList } from "../../core/Link";
-import { Asserts } from "../../utils/Asserts";
 import { DebugAsserts } from "../../utils/DebugAsserts";
 import { MirStmt } from "./Mir";
 

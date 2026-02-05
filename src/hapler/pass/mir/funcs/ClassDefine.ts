@@ -120,15 +120,15 @@ export class ClassDefine implements MirFuncPass<ClassDefineArg> {
                     if (user.hasNoUser()) {
                         user.delete();
                     }
-                    if (getter && getter instanceof MirDefFunc && getter.block && getter.hasNoUser()) {
-                        let idx = t.subFuncs.findIndex((f) => f === getter.mirFunc);
+                    if (getter && (getter instanceof MirDefFunc) && getter.block && getter.hasNoUser()) {
+                        let idx = t.subFuncs.findIndex((f) => f === (getter as MirDefFunc).mirFunc);
                         if (idx >= 0) {
                             t.subFuncs.splice(idx, 1);
                         }
                         getter.delete();
                     }
                     if (setter && setter instanceof MirDefFunc && setter.block && setter.hasNoUser()) {
-                        let idx = t.subFuncs.findIndex((f) => f === setter.mirFunc);
+                        let idx = t.subFuncs.findIndex((f) => f === (setter as MirDefFunc).mirFunc);
                         if (idx >= 0) {
                             t.subFuncs.splice(idx, 1);
                         }
@@ -147,7 +147,7 @@ export class ClassDefine implements MirFuncPass<ClassDefineArg> {
                             user.delete();
                         }
                         if (value && value.block && value.hasNoUser()) {
-                            let idx = t.subFuncs.findIndex((f) => f === value.mirFunc);
+                            let idx = t.subFuncs.findIndex((f) => f === (value as MirDefFunc).mirFunc);
                             if (idx >= 0) {
                                 t.subFuncs.splice(idx, 1);
                             }

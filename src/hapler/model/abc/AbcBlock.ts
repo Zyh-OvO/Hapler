@@ -1,4 +1,4 @@
-import { Block, LexBlock } from "../../core/CFG";
+import { LexBlock } from "../../core/CFG";
 import { AbcInst } from "./AbcInst";
 
 export class AbcBlock implements LexBlock {

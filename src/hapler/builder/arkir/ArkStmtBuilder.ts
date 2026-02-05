@@ -473,7 +473,7 @@ export class ArkStmtBuilder {
                     return this.createLocal(`...${randLocal.getName()}`);
                 }
                 default: {
-                    logger.error(`unsupported opcode ${MirUniOp[mirStmt.op()]}`);
+                    logger.error(`unsupported opcode ${mirStmt.op()}`);
                     return this.createLocal(`%v$${mirStmt.constructor.name}$${mirStmt.id()}`);
                 }
             }
@@ -498,7 +498,7 @@ export class ArkStmtBuilder {
                     return new ArkStaticInvokeExpr(methodSig, args);
                 }
                 default:
-                    logger.error(`unsupported opcode ${MirBinOp[mirStmt.op()]}`);
+                    logger.error(`unsupported opcode ${mirStmt.op()}`);
                     return this.createLocal(`%v$${mirStmt.constructor.name}$${mirStmt.id()}`);
             }
         } else if (mirStmt instanceof MirCall) {
@@ -548,7 +548,7 @@ export class ArkStmtBuilder {
                 return UnaryOperator.Neg;
             default:
                 if (mustBe) {
-                    logger.error(`unsupported opcode ${MirUniOp[mirUniOp]}`);
+                    logger.error(`unsupported opcode ${mirUniOp}`);
                 }
                 return undefined;
         }
@@ -582,7 +582,7 @@ export class ArkStmtBuilder {
                 return NormalBinaryOperator.Exponentiation;
             default:
                 if (mustBe) {
-                    logger.error(`unsupported opcode ${MirBinOp[mirBinOp]}`);
+                    logger.error(`unsupported opcode ${mirBinOp}`);
                 }
                 return undefined;
         }
@@ -610,7 +610,7 @@ export class ArkStmtBuilder {
                 return RelationalBinaryOperator.isPropertyOf;
             default:
                 if (mustBe) {
-                    logger.warn(`unsupported opcode ${MirBinOp[mirBinOp]}`);
+                    logger.warn(`unsupported opcode ${mirBinOp}`);
                 }
                 return undefined;
         }
