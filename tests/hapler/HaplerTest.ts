@@ -2,7 +2,7 @@ import { AbcProj } from '../../src/hapler/model/abc/AbcProj';
 import { AbcBuilder } from '../../src/hapler/builder/abc/AbcBuilder';
 import { AbcDotBuilder } from '../../src/hapler/builder/abc/AbcDotBuilder';
 import { MirBuilder } from '../../src/hapler/builder/mir/MirBuilder';
-import { MirDotBuilder } from '../../src/hapler/builder/mir/MirDotBuilder';
+import { MirDotBuilder } from '../../src/hapler/utils/MirDotBuilder';
 import Logger, { LOG_LEVEL, LOG_MODULE_TYPE } from '../../src/utils/logger';
 import { ArkBuilder } from '../../src/hapler/builder/arkir/ArkBuilder';
 import { MirProj } from '../../src/hapler/model/mir/MirProj';

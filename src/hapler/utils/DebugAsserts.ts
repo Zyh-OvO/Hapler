@@ -5,7 +5,7 @@ const logger = Logger.getLogger(LOG_MODULE_TYPE.HAPLER, 'DebugAsserts');
 export class DebugAsserts {
     static DEBUG = true;
 
-    static assert(cond: boolean, msg: string) {
+    static assert(cond: boolean, msg?: string) {
         if (!DebugAsserts.DEBUG) {
             return;
         }

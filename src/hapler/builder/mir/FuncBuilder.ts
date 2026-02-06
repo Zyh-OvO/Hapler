@@ -28,15 +28,28 @@ export class FuncBuilder {
     private mgr_: MirFuncPassMgr;
     private errCounter: number = 0;
 
-    constructor(moduleBuilder: ModuleBuilder, abcFunc: AbcFunc, defEnv: LexEnv, mgr: MirFuncPassMgr, isEntry: boolean = false) {
+    private constructor(moduleBuilder: ModuleBuilder, abcFunc: AbcFunc, mirFunc: MirFunc, defEnv: LexEnv, mgr: MirFuncPassMgr) {
         this.moduleBuilder_ = moduleBuilder;
         this.abcFunc_ = abcFunc;
+        this.mirFunc_ = mirFunc;
         this.defEnv = defEnv;
         this.mgr_ = mgr;
-        this.mirFunc_ = new MirFunc(abcFunc.name, abcFunc.id, isEntry);
         for (let block of abcFunc.blocks) {
             this.mirFunc_.addLabel(block.label, new MirLabel(block.label));
         }
+    }
+
+    static entry(moduleBuilder: ModuleBuilder, abcFunc: AbcFunc, mgr: MirFuncPassMgr) {
+        let mirFunc = new MirFunc(abcFunc.name, abcFunc.id, true);
+        let stack = moduleBuilder.lexStack();
+        DebugAsserts.assert(stack.length() === 0, 'entry stack must be empty');
+        let defEnv = stack.pushEnv(mirFunc, 0);
+        return new FuncBuilder(moduleBuilder, abcFunc, mirFunc, defEnv, mgr);
+    }
+
+    static define(moduleBuilder: ModuleBuilder, abcFunc: AbcFunc, defEnv: LexEnv, mgr: MirFuncPassMgr) {
+        let mirFunc = new MirFunc(abcFunc.name, abcFunc.id, false);
+        return new FuncBuilder(moduleBuilder, abcFunc, mirFunc, defEnv, mgr);
     }
 
     id(): number {
@@ -207,7 +220,7 @@ export class FuncBuilder {
 
     private defFunc(sub: AbcFunc, index: LexEnv): MirFunc {
         let top = this.lexStack().top()!;
-        let builder = new FuncBuilder(this.moduleBuilder_, sub, index, this.mgr_);
+        let builder = FuncBuilder.define(this.moduleBuilder_, sub, index, this.mgr_);
         let subFunc = builder.build();
         subFunc.parent = this.mirFunc_;
         this.lexStack().resetTop(top);

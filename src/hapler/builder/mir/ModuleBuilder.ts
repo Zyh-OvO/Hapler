@@ -116,7 +116,7 @@ export class ModuleBuilder {
             logger.warn(`entryFunc ${name} not found`);
             return undefined;
         }
-        let builder = new FuncBuilder(this, entryFunc, this.lexStack().getTop(0), mgr, true);
+        let builder = FuncBuilder.entry(this, entryFunc, mgr);
         let entry = builder.build();
         let mirModule = new MirModule(this.abcModule_.name, entry);
         for (let import_ of this.importVars_) {

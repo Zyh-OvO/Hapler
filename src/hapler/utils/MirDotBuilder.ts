@@ -1,9 +1,9 @@
 import * as fs from 'fs';
 import path from "path";
-import { MirProj } from "../../model/mir/MirProj";
-import { MirFunc } from '../../model/mir/MirFunc';
-import { CacheFmt } from '../../pass/mir/funcs/Mir2Text';
-import { MirStmt } from '../../model/mir/Mir';
+import { MirProj } from "../model/mir/MirProj";
+import { MirFunc } from '../model/mir/MirFunc';
+import { CacheFmt } from '../pass/mir/funcs/Mir2Text';
+import { MirStmt } from '../model/mir/Mir';
 
 export class MirDotBuilder {
     build(proj: MirProj, saveDir: string) {

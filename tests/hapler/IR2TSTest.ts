@@ -4,7 +4,7 @@ import fs from 'fs';
 import { AbcBuilder } from '../../src/hapler/builder/abc/AbcBuilder';
 import { AbcDotBuilder } from '../../src/hapler/builder/abc/AbcDotBuilder';
 import { MirBuilder } from '../../src/hapler/builder/mir/MirBuilder';
-import { MirDotBuilder } from '../../src/hapler/builder/mir/MirDotBuilder';
+import { MirDotBuilder } from '../../src/hapler/utils/MirDotBuilder';
 // import Logger, { LOG_LEVEL, LOG_MODULE_TYPE } from '../../src/hapler/utils/logger';
 import Logger, { LOG_LEVEL, LOG_MODULE_TYPE } from '../../src/utils/logger';
 import { Mir2Text } from '../../src/hapler/pass/mir/funcs/Mir2Text';

@@ -43,8 +43,8 @@ export class LexEnv {
 export class UnderflowLexEnv extends LexEnv {
     level: number;
 
-    constructor(stack: LexStack, level: number) {
-        super(stack, new MirFunc('', -1), 0);
+    constructor(stack: LexStack, level: number, mirFunc?: MirFunc) {
+        super(stack, mirFunc ?? new MirFunc('', -1), 0);
         this.level = level;
     }
 
@@ -63,6 +63,10 @@ export class LexStack {
         this.stack = [];
     }
 
+    length(): number {
+        return this.stack.length;
+    }
+
     addSendable(func: MirFunc, num: number) {
         const upper = this.top_;
         const env = new LexEnv(this, func, num, upper);
@@ -73,16 +77,23 @@ export class LexStack {
         return this.sendableEnv!;
     }
 
-    pushEnv(func: MirFunc, num: number) {
+    pushEnv(func: MirFunc, num: number): LexEnv {
         const upper = this.top_;
         const env = new LexEnv(this, func, num, upper);
         this.stack.push(env);
         func.addLexEnv(env);
         this.top_ = env;
+        return env;
     }
 
     popEnv() {
         this.top_ = this.top_?.upper;
+    }
+
+    underflow(level: number, mirFunc?: MirFunc): LexEnv {
+        let env = new UnderflowLexEnv(this, level);
+        this.stack.push(env);
+        return env;
     }
 
     top(): LexEnv | undefined {
@@ -105,7 +116,7 @@ export class LexStack {
         }
         if (!env) {
             logger.warn(`underflow slot ${level}`);
-            env = new UnderflowLexEnv(this, level);
+            env = this.underflow(level);
         }
         return env;
     }
