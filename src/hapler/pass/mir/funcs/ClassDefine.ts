@@ -127,7 +127,7 @@ export class ClassDefine implements MirFuncPass<ClassDefineArg> {
                         }
                         getter.delete();
                     }
-                    if (setter && setter instanceof MirDefFunc && setter.block && setter.hasNoUser()) {
+                    if (setter && (setter instanceof MirDefFunc) && setter.block && setter.hasNoUser()) {
                         let idx = t.subFuncs.findIndex((f) => f === (setter as MirDefFunc).mirFunc);
                         if (idx >= 0) {
                             t.subFuncs.splice(idx, 1);

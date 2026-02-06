@@ -153,7 +153,7 @@ export class ArkFileBuilder {
                 exportInfo.exportClauseType(ExportType.NAME_SPACE);
             } else if (export_.localName.name.startsWith(AbcExport.NS_PREFIX)) {
                 exportInfo.nameBeforeAs(AbcExport.NS);
-            } else{
+            } else {
                 exportInfo.nameBeforeAs(export_.localName.name);
             }
             if (export_.request) {
