@@ -35,6 +35,7 @@ import { Mir2Text } from '../../pass/mir/funcs/Mir2Text';
 import { Mir2Dot } from '../../pass/mir/funcs/Mir2Dot';
 import { EnvNaming } from '../../pass/mir/funcs/EnvNaming';
 import { HaplerConfigs } from '../../HaplerConfigs';
+import { ReachDefWL } from '../../pass/mir/funcs/ReachDefWL';
 
 const logger = Logger.getLogger(LOG_MODULE_TYPE.HAPLER, 'MirBuilder');
 
@@ -56,7 +57,8 @@ export class MirBuilder {
             // // reach def, mirreg -> phi -> copy
             // Mir2Text,
             // Mir2Dot,
-            ReachDef,
+            // ReachDef,
+            ReachDefWL,
             // Mir2Text,
             // Mir2Text,
             // PhiElimination,
