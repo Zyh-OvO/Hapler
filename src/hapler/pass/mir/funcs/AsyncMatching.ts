@@ -62,135 +62,228 @@ export class AsyncMatching implements MirFuncPass<InstinctSet> {
      */
     run(func: MirFunc, instincts: InstinctSet): void {
         // Collect all async-related instinct instructions
-        let asyncEnters: MirInstinct[] = instincts.get(MirInstinctOp.AsyncFunctionEnter);
-        let awaits: MirInstinct[] = instincts.get(MirInstinctOp.AwaitExpression);
-        let generatorSuspends: MirInstinct[] = instincts.get(MirInstinctOp.GeneratorSuspend);
-        let generatorResumes: MirInstinct[] = instincts.get(MirInstinctOp.GeneratorResume);
-        let getResumeModes: MirInstinct[] = instincts.get(MirInstinctOp.GetResumeMode);
-        let resolves: MirInstinct[] = instincts.get(MirInstinctOp.AsyncFunctionResolve);
-        let rejects: MirInstinct[] = instincts.get(MirInstinctOp.AsyncFunctionReject);
-
+        const asyncEnters = instincts.get(MirInstinctOp.AsyncFunctionEnter);
         // Skip transformation if this is not an async function
         if (asyncEnters.length === 0) {
             return;
         }
+        const awaits = instincts.get(MirInstinctOp.AwaitExpression);
+        const generatorSuspends = instincts.get(MirInstinctOp.GeneratorSuspend);
+        const generatorResumes = instincts.get(MirInstinctOp.GeneratorResume);
+        const getResumeModes = instincts.get(MirInstinctOp.GetResumeMode);
+        const resolves = instincts.get(MirInstinctOp.AsyncFunctionResolve);
+        const rejects = instincts.get(MirInstinctOp.AsyncFunctionReject);
+
         // Mark the function as async
         func.addFlag(MirFuncFlag.Async);
 
-        logger.debug(`AsyncMatching: remove trap`);
+        // Step 1: Remove traps and blocks associated with async function rejection
+        this.removeAsyncRejectTrapsAndBlocks(func, rejects);
 
-        // Step 1: Remove traps associated with async function rejection
-        // Each AsyncFunctionReject is in a catch block that needs to be removed
+        // Step 2: Remove throw blocks that follow await expressions
+        this.removeAwaitThrowBlocks(func, awaits);
+
+        // Step 3: Remove generator suspend and get resume mode instructions
+        this.removeGeneratorInstructions(func, generatorSuspends, getResumeModes);
+
+        // Step 4: Replace AsyncFunctionResolve instructions with their return values
+        this.replaceAsyncResolves(resolves);
+
+        // Step 5: Replace AwaitExpression instincts with native MirAwait instructions
+        this.replaceAwaitExpressions(awaits);
+
+        // Step 6: Replace GeneratorResume instructions with corresponding await values
+        this.replaceGeneratorResumes(generatorResumes);
+
+        // Step 7: Remove AsyncFunctionEnter instructions
+        this.removeAsyncEnters(asyncEnters);
+    }
+
+    /**
+     * Removes traps and blocks associated with AsyncFunctionReject instructions.
+     *
+     * Each AsyncFunctionReject is contained in a catch block that needs to be removed
+     * along with its corresponding trap. This method:
+     * 1. Finds the trap that catches the rejection block
+     * 2. Removes the trap from the function
+     * 3. Removes the rejection block from the CFG
+     *
+     * @param func - The MIR function to modify
+     * @param rejects - List of AsyncFunctionReject instructions
+     */
+    private removeAsyncRejectTrapsAndBlocks(func: MirFunc, rejects: MirInstinct[]): void {
+        logger.debug('AsyncMatching: remove trap');
+
+        // Find and remove the trap for each AsyncFunctionReject
         for (const reject of rejects) {
-            let block = reject.block!;
+            const block = reject.block!;
             DebugAsserts.assert(block !== undefined, `AsyncFunctionReject must have a block`);
 
             // Find the trap that catches this rejection block
             let asyncTrap: MirTrap | undefined;
             for (const trap of func.traps) {
-                // Check if this trap has exactly one catch block matching our reject block
                 if (trap.catches.length === 1 && trap.catches[0] === block) {
                     DebugAsserts.assert(asyncTrap === undefined, `AsyncFunctionReject should only have one trap`);
                     asyncTrap = trap;
                 }
             }
             DebugAsserts.assert(asyncTrap !== undefined, `AsyncFunctionReject must have a trap`);
-            // Remove the trap from the function's trap list
             func.traps.splice(func.traps.indexOf(asyncTrap!), 1);
         }
 
-        logger.debug(`AsyncMatching: remove AsyncFunctionReject's block`);
+        logger.debug('AsyncMatching: remove AsyncFunctionReject\'s block');
 
-        // Step 2: Remove the blocks containing AsyncFunctionReject instructions
+        // Remove the blocks containing AsyncFunctionReject instructions
         for (const reject of rejects) {
-            let block = reject.block!;
+            const block = reject.block!;
             DebugAsserts.assert(block !== undefined, `AsyncFunctionReject must have a block`);
             this.removeBlock(func, block);
         }
+    }
 
-        logger.debug(`AsyncMatching: remove the successor block of AwaitExpression containing throw`);
+    /**
+     * Removes throw blocks that follow await expressions.
+     *
+     * When an await expression fails, a throw block is generated containing a
+     * GeneratorResume instruction. Since we're converting to native async/await,
+     * these throw blocks are no longer needed and can be removed.
+     *
+     * @param func - The MIR function to modify
+     * @param awaits - List of AwaitExpression instructions
+     */
+    private removeAwaitThrowBlocks(func: MirFunc, awaits: MirInstinct[]): void {
+        logger.debug('AsyncMatching: remove the successor block of AwaitExpression containing throw');
 
-        // Step 3: Remove throw blocks that follow await expressions
-        // When an await expression is awaited and fails, a throw block is generated.
-        // Since we're converting to native async/await, we can remove these blocks.
         for (const awaitStmt of awaits) {
-            let block = awaitStmt.block!;
+            const block = awaitStmt.block!;
             DebugAsserts.assert(block !== undefined, `AwaitExpression must have a block`);
             DebugAsserts.assert(block.nexts.length === 2, `must be branch`);
 
             // The second successor is the throw block (error case)
-            let next = block.nexts[1];
-            let stmts = Array.from(next.stmts());
+            const next = block.nexts[1];
+            const stmts = Array.from(next.stmts());
 
             // Verify that the last statement is a throw with generator resume
             DebugAsserts.assert(stmts[stmts.length - 1] instanceof MirThrow, `AwaitExpression must have a throw block`);
-            let mirthrow = stmts[stmts.length - 1] as MirThrow;
-            let awaitErr = mirthrow.error();
-            DebugAsserts.assert(awaitErr instanceof MirInstinct && awaitErr.name === MirInstinctOp.GeneratorResume, `await throw must be generator resume`);
+            const mirthrow = stmts[stmts.length - 1] as MirThrow;
+            const awaitErr = mirthrow.error();
+            DebugAsserts.assert(
+                awaitErr instanceof MirInstinct && awaitErr.name === MirInstinctOp.GeneratorResume,
+                `await throw must be generator resume`
+            );
 
             this.removeBlock(func, next);
         }
+    }
 
-        logger.debug(`AsyncMatching: remove GeneratorSuspend, GetResumeMode`);
+    /**
+     * Removes generator suspend and get resume mode instructions.
+     *
+     * These instructions are specific to generator implementation and are not needed
+     * for native async/await semantics. Each instruction is removed along with all
+     * its dependent statements via backTrackRemove.
+     *
+     * @param func - The MIR function to modify
+     * @param generatorSuspends - List of GeneratorSuspend instructions
+     * @param getResumeModes - List of GetResumeMode instructions
+     */
+    private removeGeneratorInstructions(
+        func: MirFunc,
+        generatorSuspends: MirInstinct[],
+        getResumeModes: MirInstinct[]
+    ): void {
+        logger.debug('AsyncMatching: remove GeneratorSuspend, GetResumeMode');
 
-        // Step 4: Remove generator suspend and get resume mode instructions
-        // These are specific to generator implementation and not needed for native async/await
-        let items = [...generatorSuspends, ...getResumeModes];
+        const items = [...generatorSuspends, ...getResumeModes];
         for (const item of items) {
-            let block = item.block!;
+            const block = item.block!;
             DebugAsserts.assert(block !== undefined, `GeneratorSuspend/GetResumeMode must have a block`);
             this.backTrackRemove(item);
         }
+    }
 
-        logger.debug(`AsyncMatching: replace AsyncFunctionResolve`);
+    /**
+     * Replaces AsyncFunctionResolve instructions with their return values.
+     *
+     * AsyncFunctionResolve(value) represents an async function returning a resolved value.
+     * We replace all uses of the resolve instruction with its second argument (the return value)
+     * and then remove the resolve instruction from the block.
+     *
+     * @param resolves - List of AsyncFunctionResolve instructions
+     */
+    private replaceAsyncResolves(resolves: MirInstinct[]): void {
+        logger.debug('AsyncMatching: replace AsyncFunctionResolve');
 
-        // Step 5: Replace AsyncFunctionResolve instructions with their return values
-        // AsyncFunctionResolve(value) represents an async function returning a resolved value.
-        // We replace it with just the value and remove the instruction.
         for (const resolve of resolves) {
             // Replace all uses of this resolve with its second argument (the return value)
             resolve.replaceUsers(resolve.args()[1]);
-            let block = resolve.block!;
+            const block = resolve.block!;
             DebugAsserts.assert(block !== undefined, `AsyncFunctionResolve must have a block`);
             block.remove(resolve);
         }
+    }
 
-        logger.debug(`AsyncMatching: replace AwaitExpression`);
+    /**
+     * Replaces AwaitExpression instincts with native MirAwait instructions.
+     *
+     * AwaitExpression represents an await in the source code. We convert it to MIR await by:
+     * 1. Creating a native MirAwait using the awaited value (second argument)
+     * 2. Replacing all uses of the await expression with the native await
+     * 3. Replacing the instruction in the block
+     *
+     * @param awaits - List of AwaitExpression instructions
+     */
+    private replaceAwaitExpressions(awaits: MirInstinct[]): void {
+        logger.debug('AsyncMatching: replace AwaitExpression');
 
-        // Step 6: Replace AwaitExpression instincts with native MirAwait instructions
-        // AwaitExpression represents an await in the source code. Convert it to MIR await.
         for (const awaitStmt of awaits) {
             // Create a native MirAwait using the awaited value (second argument)
-            let mirAwait = new MirAwait(awaitStmt.args()[1]);
+            const mirAwait = new MirAwait(awaitStmt.args()[1]);
             // Replace all uses of this await expression with the native await
             awaitStmt.replaceUsers(mirAwait);
-            let block = awaitStmt.block!;
+            const block = awaitStmt.block!;
             DebugAsserts.assert(block !== undefined, `AwaitExpression must have a block`);
             // Replace the instruction in the block
             block.replaceStmt(awaitStmt, mirAwait);
             awaitStmt.remove();
         }
+    }
 
-        logger.debug(`AsyncMatching: replace GeneratorResume`);
+    /**
+     * Replaces GeneratorResume instructions with their corresponding await values.
+     *
+     * GeneratorResume instructions receive values from resumed generator execution.
+     * In async context, this corresponds to the result of an await. We replace uses
+     * of the resume with the corresponding MirAwait value and remove the resume instruction.
+     *
+     * @param generatorResumes - List of GeneratorResume instructions
+     */
+    private replaceGeneratorResumes(generatorResumes: MirInstinct[]): void {
+        logger.debug('AsyncMatching: replace GeneratorResume');
 
-        // Step 7: Replace GeneratorResume instructions with their corresponding await values
-        // GeneratorResume instructions receive values from resumed generator execution.
-        // In async context, this corresponds to the result of an await.
         for (const resume of generatorResumes) {
-            let corrAwait = resume.prev as MirStmt;
+            const corrAwait = resume.prev as MirStmt;
             DebugAsserts.assert(corrAwait instanceof MirAwait, `GeneratorResume's previous mirStmt must be MirAwait`);
             // Replace uses of resume with the corresponding await value
             resume.replaceUsers(corrAwait);
             this.backTrackRemove(resume);
         }
+    }
 
-        logger.debug(`AsyncMatching: remove AsyncFunctionEnter`);
+    /**
+     * Removes AsyncFunctionEnter instructions.
+     *
+     * These mark the entry point of async functions and are no longer needed
+     * since we've marked the function with the Async flag. Each instruction
+     * is removed along with all its dependent statements via backTrackRemove.
+     *
+     * @param asyncEnters - List of AsyncFunctionEnter instructions
+     */
+    private removeAsyncEnters(asyncEnters: MirInstinct[]): void {
+        logger.debug('AsyncMatching: remove AsyncFunctionEnter');
 
-        // Step 8: Remove AsyncFunctionEnter instructions
-        // These mark the entry point of async functions and are no longer needed
-        // since we've marked the function with the Async flag.
         for (const asyncEnter of asyncEnters) {
-            let block = asyncEnter.block!;
+            const block = asyncEnter.block!;
             DebugAsserts.assert(block !== undefined, `AsyncFunctionEnter must have a block`);
             this.backTrackRemove(asyncEnter);
         }
@@ -206,10 +299,10 @@ export class AsyncMatching implements MirFuncPass<InstinctSet> {
      * 4. Removing all statements within the block
      * 5. Removing the block itself from the function's block list
      *
-     * @param t - The function containing the block to remove
+     * @param func - The function containing the block to remove
      * @param block - The block to remove
      */
-    private removeBlock(t: MirFunc, block: MirBlock) {
+    private removeBlock(func: MirFunc, block: MirBlock): void {
         // Remove the block from all predecessors' successor lists
         for (const prev of block.prevs) {
             prev.nexts = prev.nexts.filter(v => v !== block);
@@ -220,7 +313,7 @@ export class AsyncMatching implements MirFuncPass<InstinctSet> {
         }
 
         // Remove the block from try/catch regions in all traps
-        for (const trap of t.traps) {
+        for (const trap of func.traps) {
             trap.tries = trap.tries.filter(v => v !== block);
             trap.catches = trap.catches.filter(v => v !== block);
         }
@@ -235,7 +328,7 @@ export class AsyncMatching implements MirFuncPass<InstinctSet> {
         }
 
         // Remove the block from the function's block list
-        t.blocks.splice(t.blocks.indexOf(block), 1);
+        func.blocks.splice(func.blocks.indexOf(block), 1);
     }
 
     /**
@@ -247,7 +340,7 @@ export class AsyncMatching implements MirFuncPass<InstinctSet> {
      *
      * @param stmt - The statement to remove
      */
-    private backTrackRemove(stmt: MirStmt) {
+    private backTrackRemove(stmt: MirStmt): void {
         // If this statement has users, remove them first
         if (stmt.cmpUserNum(0).gt()) {
             for (const user of stmt.userList()) {
@@ -273,7 +366,7 @@ export class AsyncMatching implements MirFuncPass<InstinctSet> {
      * @param ctx - The pass context containing the instinct set parameter
      */
     pipe(obj: MirFunc, ctx: MirFuncCtx): void {
-        let instincts = ctx.args.get(InstinctSet);
+        const instincts = ctx.args.get(InstinctSet);
         if (!instincts) {
             DebugAsserts.assert(false, `must have instincts ctx parameter`);
             return;
