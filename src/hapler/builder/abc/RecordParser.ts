@@ -4,6 +4,7 @@ import { AbcExport, AbcImport, AbcModule } from '../../model/abc/AbcModule';
 import { AbcProj } from '../../model/abc/AbcProj';
 import { Asserts } from '../../utils/Asserts';
 import { DebugAsserts } from '../../utils/DebugAsserts';
+import { AbcName } from '../../model/abc/AbcName';
 
 export enum ModuleTag {
     REGULAR_IMPORT = 'REGULAR_IMPORT',
@@ -18,7 +19,10 @@ const logger = Logger.getLogger(LOG_MODULE_TYPE.HAPLER, 'RecordParser');
 export class RecordParser {
     records: any;
     literals: any;
+    // es style modules
     modules: Map<string, AbcModule> = new Map();
+    // commonjs style modules
+    commonjs: Array<AbcModule> = [];
 
     constructor(records: any, literals: any) {
         this.records = records;
@@ -47,10 +51,19 @@ export class RecordParser {
     }
 
     parseRecord(obj: any) {
-        if (!obj['name'].startsWith('_') && !obj['name'].startsWith('@')) {
-            let module_ = new AbcModule(obj['id'], obj['name'], obj['name_path'], obj['params_num'], obj['conflict'], obj['body_presence']);
-            module_.setModuleRecordIdx(obj['field_list']['moduleRecordIdx']);
+        // todo: fix this condition
+        if (AbcName.isSysFile(obj['name'])) {
+            return;
+        }
+        let module_ = new AbcModule(obj['id'], obj['name'], obj['name_path'], obj['params_num'], obj['conflict'], obj['body_presence']);
+        const cjs = obj['field_list']['isCommonjs'] === '0x1';
+        const mri = obj['field_list']['moduleRecordIdx'] as string;
+        if (cjs) {
+            DebugAsserts.assertTrue(mri, `must have moduleRecordIdx in ${module_.name}`);
+            module_.setModuleRecordIdx(mri);
             this.modules.set(module_.moduleRecordIdx, module_);
+        } else {
+            this.commonjs.push(module_);
         }
     }
 

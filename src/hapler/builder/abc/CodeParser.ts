@@ -8,6 +8,8 @@ import { AbcBlock } from '../../model/abc/AbcBlock';
 import { AbcFlags } from '../../model/abc/AbcFlags';
 import Logger, { LOG_MODULE_TYPE } from '../../../utils/logger';
 import { DebugAsserts } from '../../utils/DebugAsserts';
+import { AbcName } from '../../model/abc/AbcName';
+import { HaplerConfigs } from '../../HaplerConfigs';
 
 const logger = Logger.getLogger(LOG_MODULE_TYPE.HAPLER, 'JsonParser');
 
@@ -29,9 +31,17 @@ export class CodeParser {
         this.parseFunctions();
     }
 
+    static readonly CODE_EXT = '.json';
+
     parseFunctions() {
         for (let f of fs.readdirSync(this.codeDir, { withFileTypes: true })) {
-            if (f.isFile() && f.name.endsWith('.json')) {
+            if (f.isFile() && f.name.endsWith(CodeParser.CODE_EXT)) {
+                const name = f.name.slice(0, -CodeParser.CODE_EXT.length) as string;
+                DebugAsserts.assert(this.abcProj.modules.has(name), `${name} must in modules`);
+                if (HaplerConfigs.SKIP_LIB_FILE && AbcName.isLibFile(name)) {
+                    logger.debug(`skip lib file ${name}`);
+                    continue;
+                }
                 const fpath = path.join(this.codeDir, f.name);
                 let code = JSON.parse(fs.readFileSync(fpath, 'utf8'));
                 for (let m of code) {

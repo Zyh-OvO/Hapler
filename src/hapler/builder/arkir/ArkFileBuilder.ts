@@ -14,17 +14,9 @@ import { ArkClassBuilder, ArkObjClassBuilder } from './ArkClassBuilder';
 import { ArkMethodBuilder } from './ArkMethodBuilder';
 import Logger, { LOG_MODULE_TYPE } from '../../../utils/logger';
 import { AbcExport } from '../../model/abc/AbcModule';
+import { AbcName } from '../../model/abc/AbcName';
 
 const logger = Logger.getLogger(LOG_MODULE_TYPE.HAPLER, 'ArkFileBuilder');
-
-const NORMALIZED_SEP = '&';
-const NS_SEP = ':';
-const DOT_SEP = '.';
-
-enum RequestPrefix {
-    Bundle = '@bundle',
-    Normalized = '@normalized',
-}
 
 export class ArkFileBuilder {
     arkBuilder: ArkBuilder;
@@ -40,7 +32,7 @@ export class ArkFileBuilder {
     constructor(arkBuilder: ArkBuilder, mirModule: MirModule) {
         this.arkBuilder = arkBuilder;
         this.mirModule = mirModule;
-        let filePath = this.bundle(mirModule.name);
+        let filePath = AbcName.bundle(mirModule.name);
         this.arkFile = new ArkFile(Language.ABC);
         this.arkFile.setScene(arkBuilder.scene);
         this.arkFile.setFileSignature(new FileSignature(arkBuilder.getProjectName(), filePath));
@@ -85,39 +77,14 @@ export class ArkFileBuilder {
         return arkClass;
     }
 
-    private bundle(request: string): string {
-        return '/' + request.replace(/^&|&$/g, '').replace(/\./g, '/');
-    }
-
-    private normalized(request: string) {
-        let parts = request.split(NORMALIZED_SEP);
-        const tag = parts[0];
-        const mod = parts[1];
-        const bundle = parts[2];
-        const path = parts[3];
-        const version = parts[4];
-        logger.debug(`${tag} ${mod} ${bundle} ${path} ${version}`);
-        return `/${path}`;
-    }
-
     private mapRequest(request: string): string {
-        let [pre, tail] = request.split(':', 2);
-        switch (pre) {
-            case RequestPrefix.Bundle: {
-                request = this.bundle(tail);
-                break;
-            }
-            case RequestPrefix.Normalized: {
-                request = this.normalized(tail);
-                break;
-            }
-            default: {
-                request = this.arkBuilder.sdkMap.map(request);
-                request = request.replace(NS_SEP, DOT_SEP);
-                break;
-            }
+        let name = AbcName.bundleName(request);
+        // not bundle name, it is a library
+        if (!name) {
+            request = this.arkBuilder.sdkMap.map(request);
+            name = request.replace(AbcName.NS_SEP, AbcName.DOT_SEP);
         }
-        return request;
+        return name;
     }
 
     private buildImportInfo() {
