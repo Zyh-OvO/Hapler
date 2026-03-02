@@ -130,7 +130,7 @@ export class ArkStmtBuilder {
         } else if (mirStmt instanceof MirCond) {
             let cond = this.caseCond(mirStmt.cond());
             if (!cond) {
-                let val = this.expr(mirStmt.cond());
+                let val = this.makeArg(mirStmt.cond());
                 cond = new ArkConditionExpr(val, ValueUtil.getBooleanConstant(false), RelationalBinaryOperator.InEquality);
             }
             return new ArkIfStmt(cond!);

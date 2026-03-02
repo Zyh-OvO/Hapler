@@ -773,6 +773,19 @@ export class ArkACConstructorBuilder extends AbstractArkMethodBuilder {
         let thisStmt = new ArkAssignStmt(thisLocal, thisRef);
         thisLocal.setDeclaringStmt(thisStmt);
         block.addStmt(thisStmt);
+        // field forward
+        DebugAsserts.assert(this.arkClassBuilder instanceof ArkObjClassBuilder, 'arkClassBuilder must be ArkObjClassBuilder');
+        let properties = (this.arkClassBuilder as ArkObjClassBuilder).mirObject.properties();
+
+        let keys: Map<string, Local> = new Map();
+        // init local
+        Array.from(properties.keys()).forEach((k, i) => {
+            let name: Local = new Local(k);
+            blockBuilder.assign(name, new ArkParameterRef(i, UnknownType.getInstance()));
+            keys.set(k, name);
+            this.arkMethod.getBody()?.addLocal(k, name);
+        });
+
         const cfg = this.arkMethod.getBody()!.getCfg();
         DebugAsserts.assert(cfg !== undefined, 'CFG should not be undefined');
         thisStmt.setCfg(cfg);
@@ -785,7 +798,7 @@ export class ArkACConstructorBuilder extends AbstractArkMethodBuilder {
                 this.arkClassBuilder!.arkClass.getSignature(),
                 new MethodSubSignature(INSTANCE_INIT_METHOD_NAME, [], UnknownType.getInstance()),
             ),
-            [],
+            [...keys.values()],
         );
         let invokeStmt = new ArkInvokeStmt(invokeExpr);
         block.addStmt(invokeStmt);

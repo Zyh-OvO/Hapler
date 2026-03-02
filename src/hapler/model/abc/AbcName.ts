@@ -46,14 +46,14 @@ export class AbcName {
         return name;
     }
 
-    static readonly PKG_MODULE = 'Lpkg_modules@';
-    static readonly PKG_NORMALIZED = 'L&@';
+    static readonly PKG_MODULE = 'pkg_modules@';
+    static readonly PKG_NORMALIZED = '&@';
 
-    static isLibFile(path: string): boolean {
-        if (path.startsWith(AbcName.PKG_MODULE)) {
+    static isLibFile(name: string): boolean {
+        if (name.startsWith(AbcName.PKG_MODULE)) {
             return true;
         }
-        if (path.startsWith(AbcName.PKG_NORMALIZED)) {
+        if (name.startsWith(AbcName.PKG_NORMALIZED)) {
             return true;
         }
         return false;

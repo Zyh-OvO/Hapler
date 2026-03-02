@@ -1,7 +1,7 @@
-import { RegState, BlockState } from '../../../builder/mir/Abc2Mir';
+import { RegState } from '../../../builder/mir/Abc2Mir';
 import { MirFunc } from '../../../model/mir/MirFunc';
-import { MirLabel, MirPhi, MirReg, MirStmt, MirVar } from '../../../model/mir/Mir';
-import { MirFuncArg, MirFuncPass, MirFuncCtx } from '../FuncPass';
+import { MirLabel, MirPhi, MirReg, MirStmt } from '../../../model/mir/Mir';
+import { MirFuncPass, MirFuncCtx } from '../FuncPass';
 import { DebugAsserts } from '../../../utils/DebugAsserts';
 import { PhiSet } from './PhiElimination';
 import Logger, { LOG_MODULE_TYPE } from '../../../../utils/logger';

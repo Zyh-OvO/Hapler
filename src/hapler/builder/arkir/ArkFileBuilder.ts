@@ -78,10 +78,10 @@ export class ArkFileBuilder {
     }
 
     private mapRequest(request: string): string {
+        request = this.arkBuilder.sdkMap.map(request);
         let name = AbcName.bundleName(request);
         // not bundle name, it is a library
         if (!name) {
-            request = this.arkBuilder.sdkMap.map(request);
             name = request.replace(AbcName.NS_SEP, AbcName.DOT_SEP);
         }
         return name;
