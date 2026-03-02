@@ -47,10 +47,14 @@ export class AbcName {
     }
 
     static readonly PKG_MODULE = 'pkg_modules@';
+    static readonly PKG_OHPM = 'pkg_modules..ohpm';
     static readonly PKG_NORMALIZED = '&@';
 
     static isLibFile(name: string): boolean {
         if (name.startsWith(AbcName.PKG_MODULE)) {
+            return true;
+        }
+        if (name.startsWith(AbcName.PKG_OHPM)) {
             return true;
         }
         if (name.startsWith(AbcName.PKG_NORMALIZED)) {

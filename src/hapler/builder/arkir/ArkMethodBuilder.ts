@@ -773,7 +773,7 @@ export class ArkACConstructorBuilder extends AbstractArkMethodBuilder {
         let thisStmt = new ArkAssignStmt(thisLocal, thisRef);
         thisLocal.setDeclaringStmt(thisStmt);
         block.addStmt(thisStmt);
-        // field forward
+        // fields forward
         DebugAsserts.assert(this.arkClassBuilder instanceof ArkObjClassBuilder, 'arkClassBuilder must be ArkObjClassBuilder');
         let properties = (this.arkClassBuilder as ArkObjClassBuilder).mirObject.properties();
 

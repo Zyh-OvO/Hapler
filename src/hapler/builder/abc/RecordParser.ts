@@ -61,12 +61,12 @@ export class RecordParser {
         let module_ = new AbcModule(obj['id'], obj['name'], obj['name_path'], obj['params_num'], obj['conflict'], obj['body_presence']);
         const cjs = obj['field_list']['isCommonjs'] === '0x1';
         const mri = obj['field_list']['moduleRecordIdx'] as string;
-        if (cjs) {
-            this.commonjs.push(module_);
-        } else {
+        if (mri) {
             DebugAsserts.assertTrue(mri, `must have moduleRecordIdx in ${module_.name}`);
             module_.setModuleRecordIdx(mri);
             this.modules.set(module_.moduleRecordIdx, module_);
+        } else {
+            this.commonjs.push(module_);
         }
     }
 
