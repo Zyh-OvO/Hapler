@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2024-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -50,7 +50,6 @@ import { Scene } from '../../Scene';
 import { ArkClass } from '../model/ArkClass';
 import { findArkExport, ModelUtils } from './ModelUtils';
 import { ArkField, FieldCategory } from '../model/ArkField';
-import { CALL_BACK } from './EtsConst';
 import {
     AliasClassSignature,
     BaseSignature,
@@ -60,10 +59,10 @@ import {
     MethodSignature,
     MethodSubSignature
 } from '../model/ArkSignature';
-import { CONSTRUCTOR_NAME, FUNCTION, IMPORT, SUPER_NAME, THIS_NAME } from './TSConst';
+import { CALL, CONSTRUCTOR_NAME, FUNCTION, IMPORT, SUPER_NAME, THIS_NAME } from './TSConst';
 import { Builtin } from './Builtin';
 import { ArkBody } from '../model/ArkBody';
-import { ArkAssignStmt, ArkInvokeStmt } from '../base/Stmt';
+import { ArkAssignStmt } from '../base/Stmt';
 import {
     AbstractFieldRef,
     AbstractRef,
@@ -78,6 +77,7 @@ import {
     ANONYMOUS_CLASS_PREFIX,
     CALL_SIGNATURE_NAME,
     DEFAULT_ARK_CLASS_NAME,
+    GETTER_PREFIX,
     LEXICAL_ENV_NAME_PREFIX,
     NAME_DELIMITER,
     NAME_PREFIX,
@@ -255,37 +255,13 @@ export class IRInference {
             return expr;
         }
         expr.getArgs().forEach(arg => TypeInference.inferValueType(arg, arkMethod));
-        let result = this.inferInvokeExpr(expr, baseType, methodName, scene) ?? this.processExtendFunc(expr, arkMethod, methodName);
+        let result = this.inferInvokeExpr(expr, baseType, methodName, scene);
         if (result) {
             this.inferArgs(result, arkMethod);
             return result;
         }
         logger.warn('invoke ArkInstanceInvokeExpr MethodSignature type fail: ', expr.toString());
         return expr;
-    }
-
-    /**
-     * process arkUI function with Annotation @Extend @Styles @AnimatableExtend
-     * @param expr
-     * @param arkMethod
-     * @param methodName
-     */
-    public static processExtendFunc(expr: AbstractInvokeExpr, arkMethod: ArkMethod, methodName: string): AbstractInvokeExpr | null {
-        const type = TypeInference.inferBaseType(methodName, arkMethod.getDeclaringArkClass());
-        if (type instanceof FunctionType) {
-            const methodSignature = type.getMethodSignature();
-            // because of last stmt is ArkReturnVoidStmt, the ArkInvokeStmt at -2 before ArkReturnVoidStmt.
-            const stmts = arkMethod.getDeclaringArkFile().getScene().getMethod(methodSignature)?.getCfg()?.getStmts();
-            if (stmts) {
-                const endStmt = stmts[stmts.length - 2];
-                if (endStmt instanceof ArkInvokeStmt) {
-                    methodSignature.getMethodSubSignature().setReturnType(endStmt.getInvokeExpr().getType());
-                }
-            }
-            expr.setMethodSignature(methodSignature);
-            return expr;
-        }
-        return null;
     }
 
     public static inferFieldRef(ref: ArkInstanceFieldRef, arkMethod: ArkMethod): AbstractRef {
@@ -497,67 +473,75 @@ export class IRInference {
         return null;
     }
 
-    public static inferInvokeExprWithDeclaredClass(
-        expr: AbstractInvokeExpr,
-        baseType: ClassType,
-        methodName: string,
-        scene: Scene
-    ): AbstractInvokeExpr | null {
-        let declaredClass = scene.getClass(baseType.getClassSignature());
-        if (!declaredClass) {
-            const globalClass = scene.getSdkGlobal(baseType.getClassSignature().getClassName());
-            if (globalClass instanceof ArkClass) {
-                declaredClass = globalClass;
-            }
+    public static inferInvokeExprWithDeclaredClass(expr: AbstractInvokeExpr, baseType: ClassType, methodName: string, scene: Scene): AbstractInvokeExpr | null {
+        const result = this.inferSpecialMethod(expr, baseType, methodName);
+        if (result) {
+            return result;
         }
+        let declaredClass = scene.getClass(baseType.getClassSignature()) ?? scene.getSdkGlobal(baseType.getClassSignature().getClassName());
+        if (!(declaredClass instanceof ArkClass)) {
+            return null;
+        }
+        let method;
         if (methodName === CONSTRUCTOR_NAME) {
-            const constructor = declaredClass?.getMethodWithName('construct-signature') ??
-                declaredClass?.getMethodWithName(CONSTRUCTOR_NAME);
-            if (constructor) {
-                const methodSignature = constructor.matchMethodSignature(expr.getArgs());
-                TypeInference.inferSignatureReturnType(methodSignature, constructor);
-                expr.setMethodSignature(this.replaceMethodSignature(expr.getMethodSignature(), methodSignature));
-                expr.setRealGenericTypes(IRInference.getRealTypes(expr, declaredClass, baseType, constructor));
-            } else {
+            method = declaredClass?.getMethodWithName('construct-signature') ??
+                declaredClass.getMethodWithName(CALL_SIGNATURE_NAME) ?? declaredClass?.getMethodWithName(CONSTRUCTOR_NAME);
+            if (!method) {
                 const subSignature = new MethodSubSignature(methodName, [], new ClassType(baseType.getClassSignature()));
                 expr.setMethodSignature(new MethodSignature(baseType.getClassSignature(), subSignature));
+                return expr;
             }
-            return expr;
-        } else if (methodName === Builtin.ITERATOR_NEXT &&
-            baseType.getClassSignature().getDeclaringFileSignature().getProjectName() === Builtin.DUMMY_PROJECT_NAME) {
-            expr.getMethodSignature().getMethodSubSignature().setReturnType(Builtin.ITERATOR_RESULT_CLASS_TYPE);
-            expr.setRealGenericTypes(baseType.getRealGenericTypes());
-            return expr;
+        } else {
+            const member = ModelUtils.findPropertyInClass(methodName, declaredClass);
+            method = member instanceof ArkClass ? member.getMethodWithName(CALL_SIGNATURE_NAME) ?? member.getMethodWithName(CONSTRUCTOR_NAME) : member;
         }
-        const method = declaredClass ? ModelUtils.findPropertyInClass(methodName, declaredClass) : null;
         if (method instanceof ArkMethod) {
             const methodSignature = method.matchMethodSignature(expr.getArgs());
             TypeInference.inferSignatureReturnType(methodSignature, method);
             expr.setMethodSignature(this.replaceMethodSignature(expr.getMethodSignature(), methodSignature));
             expr.setRealGenericTypes(IRInference.getRealTypes(expr, declaredClass, baseType, method));
-            if (method.isStatic() && expr instanceof ArkInstanceInvokeExpr) {
+            if (expr instanceof ArkInstanceInvokeExpr && (method.isStatic() || method.getDeclaringArkClass().isDefaultArkClass())) {
                 return new ArkStaticInvokeExpr(methodSignature, expr.getArgs(), expr.getRealGenericTypes());
             }
             return expr;
-        } else if (method instanceof ArkField) {
+        } else if (method instanceof ArkField || method instanceof Local) {
             return this.changePtrInvokeExpr(method, scene, expr) ?? expr;
         }
         return null;
     }
 
-    private static changePtrInvokeExpr(method: ArkField, scene: Scene, expr: AbstractInvokeExpr | ArkInstanceInvokeExpr): ArkPtrInvokeExpr | null {
-        const type = method.getType();
+    private static inferSpecialMethod(expr: AbstractInvokeExpr, baseType: ClassType, methodName: string): AbstractInvokeExpr | null {
+        if (methodName === Builtin.ITERATOR_NEXT &&
+            baseType.getClassSignature().getDeclaringFileSignature().getProjectName() === Builtin.DUMMY_PROJECT_NAME) {
+            expr.getMethodSignature().getMethodSubSignature().setReturnType(Builtin.ITERATOR_RESULT_CLASS_TYPE);
+            expr.setRealGenericTypes(baseType.getRealGenericTypes());
+            return expr;
+        }
+        return null;
+    }
+
+    private static changePtrInvokeExpr(method: ArkField | Local, scene: Scene, expr: AbstractInvokeExpr | ArkInstanceInvokeExpr): ArkPtrInvokeExpr | null {
+        let type: Type | undefined = method.getType();
+        if (type instanceof UnionType) {
+            const funType = type.getTypes().find(t => t instanceof FunctionType);
+            if (funType instanceof FunctionType) {
+                type = funType;
+            } else {
+                type = type.getTypes().find(t => t instanceof ClassType);
+            }
+        }
         let methodSignature;
         if (type instanceof FunctionType) {
             methodSignature = type.getMethodSignature();
-        } else if (type instanceof ClassType && type.getClassSignature().getClassName().endsWith(CALL_BACK)) {
-            const callback = scene.getClass(type.getClassSignature())?.getMethodWithName(CALL_SIGNATURE_NAME);
+        } else if (type instanceof ClassType) {
+            const methodName = type.getClassSignature().getClassName() === FUNCTION ? CALL : CALL_SIGNATURE_NAME;
+            const callback = scene.getClass(type.getClassSignature())?.getMethodWithName(methodName);
             if (callback) {
                 methodSignature = callback.getSignature();
             }
         }
         if (methodSignature) {
-            const ptr =
+            const ptr = method instanceof Local ? method :
                 expr instanceof ArkInstanceInvokeExpr
                     ? new ArkInstanceFieldRef(expr.getBase(), method.getSignature())
                     : new ArkStaticFieldRef(method.getSignature());
@@ -718,7 +702,10 @@ export class IRInference {
                 baseType = new ClassType(arrayClass.getSignature());
             }
         }
-        let { staticFlag, signature } = IRInference.genFieldSignature(fieldName, baseType, ref, arkMethod);
+        let { staticFlag, signature, value } = IRInference.genFieldSignature(fieldName, baseType, ref, arkMethod);
+        if (value) {
+            return value;
+        }
         if (!signature) {
             return null;
         }
@@ -732,7 +719,8 @@ export class IRInference {
 
     private static genFieldSignature(fieldName: string, baseType: Type, ref: AbstractFieldRef, arkMethod: ArkMethod): {
         staticFlag: boolean,
-        signature: FieldSignature | null
+        signature: FieldSignature | null,
+        value?: AbstractInvokeExpr
     } {
         const arkClass = arkMethod.getDeclaringArkClass();
         const propertyAndType = TypeInference.inferFieldType(baseType, fieldName, arkClass);
@@ -741,6 +729,11 @@ export class IRInference {
         let signature: FieldSignature | null = null;
         if (baseType instanceof ClassType) {
             const property = propertyAndType?.[0] ?? IRInference.findPropertyFormChildrenClass(fieldName, arkClass, baseType);
+            if (property instanceof ArkMethod && property.getName().startsWith(GETTER_PREFIX) && ref instanceof ArkInstanceFieldRef) {
+                const expr = property.isStatic() ? new ArkStaticInvokeExpr(property.getSignature(), [])
+                    : new ArkInstanceInvokeExpr(ref.getBase(), property.getSignature(), []);
+                return { staticFlag: staticFlag, signature: signature, value: expr };
+            }
             staticFlag = baseType.getClassSignature().getClassName() === DEFAULT_ARK_CLASS_NAME ||
                 ((property instanceof ArkField || property instanceof ArkMethod) && property.isStatic());
             if (property instanceof ArkField && property.getCategory() !== FieldCategory.ENUM_MEMBER &&

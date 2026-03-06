@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2024-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -14,7 +14,7 @@
  */
 
 import { Local } from '../base/Local';
-import { ArkClass, ClassCategory } from '../model/ArkClass';
+import { ArkClass } from '../model/ArkClass';
 import { ArkFile, Language } from '../model/ArkFile';
 import { ArkMethod } from '../model/ArkMethod';
 import { ArkNamespace } from '../model/ArkNamespace';
@@ -53,8 +53,10 @@ import {
     ANONYMOUS_CLASS_PREFIX,
     DEFAULT_ARK_CLASS_NAME,
     DEFAULT_ARK_METHOD_NAME,
+    GETTER_PREFIX,
     LEXICAL_ENV_NAME_PREFIX,
     NAME_DELIMITER,
+    NESTED_CLASS_METHOD_DELIMITER,
     TEMP_LOCAL_PREFIX
 } from './Const';
 import { EMPTY_STRING } from './ValueUtil';
@@ -71,13 +73,14 @@ import { CALL_BACK } from './EtsConst';
 
 export class ModelUtils {
     public static implicitArkUIBuilderMethods: Set<ArkMethod> = new Set();
-
+    public static popMethodSignatureCache = new Map<string, MethodSignature>();
     /*
      * Set static field to be null, then all related objects could be freed by GC.
      * Static field implicitArkUIBuilderMethods is only used during method body building, the dispose method should be called after build all body.
      */
     public static dispose(): void {
         this.implicitArkUIBuilderMethods.clear();
+        this.popMethodSignatureCache.clear();
     }
 
     public static getMethodSignatureFromArkClass(arkClass: ArkClass, methodName: string): MethodSignature | null {
@@ -232,13 +235,6 @@ export class ModelUtils {
     }
 
     public static findSymbolInFileWithName(symbolName: string, arkClass: ArkClass, onlyType: boolean = false): ArkExport | null {
-        // find symbol from enum value
-        if (arkClass.getCategory() === ClassCategory.ENUM) {
-            const field = arkClass.getStaticFieldWithName(symbolName);
-            if (field) {
-                return new Local(symbolName, TypeInference.getEnumValueType(field) ?? field.getType());
-            }
-        }
         // look up symbol from inner to outer
         let currNamespace: ArkNamespace | null | undefined = arkClass.getDeclaringArkNamespace();
         let result: ArkExport | null | undefined;
@@ -412,24 +408,25 @@ export class ModelUtils {
         return method.getDeclaringArkFile().getClassWithName(signature.getClassName());
     }
 
-    public static findPropertyInNamespace(name: string, namespace: ArkNamespace): ArkExport | undefined {
+    public static findPropertyInNamespace(name: string, namespace: ArkNamespace): ArkExport | null | undefined {
         return (
+            namespace.getDefaultClass()?.getDefaultArkMethod()?.getBody()?.getLocals()?.get(name) ??
             namespace.getDefaultClass()?.getMethodWithName(name) ??
             findArkExport(namespace.getExportInfoBy(name)) ??
             namespace.getClassWithName(name) ??
             namespace.getNamespaceWithName(name) ??
-            namespace.getDefaultClass()?.getDefaultArkMethod()?.getBody()?.getAliasTypeByName(name) ??
-            namespace.getDefaultClass()?.getDefaultArkMethod()?.getBody()?.getLocals()?.get(name)
+            namespace.getDefaultClass()?.getDefaultArkMethod()?.getBody()?.getAliasTypeByName(name)
         );
     }
 
     public static findPropertyInClass(name: string, arkClass: ArkClass): ArkExport | ArkField | null {
         let property: ArkExport | ArkField | null =
             arkClass.getMethodWithName(name) ??
-            arkClass.getStaticMethodWithName(name) ??
-            arkClass.getMethodWithName('Get-' + name) ??
             arkClass.getFieldWithName(name) ??
-            arkClass.getStaticFieldWithName(name);
+            arkClass.getStaticMethodWithName(name) ??
+            arkClass.getStaticFieldWithName(name) ??
+            arkClass.getMethodWithName(GETTER_PREFIX + name) ??
+            arkClass.getStaticMethodWithName(GETTER_PREFIX + name);
         if (property) {
             return property;
         }
@@ -442,7 +439,7 @@ export class ModelUtils {
                 return property;
             }
         }
-        const objectClass = arkClass.getDeclaringArkFile().getScene().getSdkGlobal('Object');
+        const objectClass = arkClass.getDeclaringArkFile().getScene().getSdkGlobal(Builtin.OBJECT);
         if (objectClass instanceof ArkClass && arkClass !== objectClass) {
             return this.findPropertyInClass(name, objectClass);
         }
@@ -476,7 +473,7 @@ export class ModelUtils {
         if (!invokeMethod) {
             const className = arkMethod.getDeclaringArkClass().getName();
             const outerStart = className.indexOf(NAME_DELIMITER);
-            const outerEnd = className.lastIndexOf('.');
+            const outerEnd = className.lastIndexOf(NESTED_CLASS_METHOD_DELIMITER);
             if (outerStart > -1 && outerEnd > -1) {
                 invokeMethod = arkMethod
                     .getDeclaringArkFile()
@@ -762,13 +759,7 @@ export function findExportInfo(fromInfo: FromInfo, visited: Set<ArkFile> = new S
         file.addExportInfo(exportInfo, ALL);
         return exportInfo;
     }
-    //check cycle
-    if (visited.has(file)) {
-        logger.warn(`It existed a cycle in: ${fromInfo.getDeclaringArkFile()?.getFileSignature()?.toString()}`);
-        return null;
-    } else {
-        visited.add(file);
-    }
+
     let exportInfo = findExportInfoInfile(fromInfo, file, visited) || null;
     if (exportInfo === null) {
         return null;
@@ -875,15 +866,20 @@ function getArkFileFormMap(projectName: string, filePath: string, scene: Scene):
 
 export function findExportInfoInfile(fromInfo: FromInfo, file: ArkFile,
                                      visited: Set<ArkFile> = new Set([fromInfo.getDeclaringArkFile()])): ExportInfo | undefined {
-    // expand export *
-    file.getExportInfos().filter(f => f.getExportClauseName().startsWith(TEMP_EXPORT_ALL_PREFIX))
-        .forEach(e => {
-            findExportInfo(e, visited);
-            file.removeExportInfo(e);
-        });
+    //check cycle
+    if (!visited.has(file)) {
+        visited.add(file);
+        // expand export *
+        file.getExportInfos().filter(f => f.getExportClauseName().startsWith(TEMP_EXPORT_ALL_PREFIX))
+            .forEach(e => {
+                findExportInfo(e, visited);
+                file.removeExportInfo(e);
+            });
+    }
     if (fromInfo.getOriginName().startsWith(TEMP_EXPORT_ALL_PREFIX) && fromInfo instanceof ExportInfo) {
         const declaringArkFile = fromInfo.getDeclaringArkFile();
-        file.getExportInfos().filter(f => !f.isDefault()).forEach(exportInfo => declaringArkFile.addExportInfo(exportInfo));
+        file.getExportInfos().filter(f => !f.isDefault() && !f.getExportClauseName().startsWith(TEMP_EXPORT_ALL_PREFIX))
+            .forEach(exportInfo => declaringArkFile.addExportInfo(exportInfo));
         declaringArkFile.removeExportInfo(fromInfo);
         return undefined;
     }

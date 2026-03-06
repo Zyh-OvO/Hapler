@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2024-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -206,4 +206,76 @@ class BaseChangeInfer {
         t = Week.TUE;
     }
 
+}
+
+class NameSpaceLocalTest {
+    foo(): void {
+        let a = new Intl.NumberFormat('123');
+    }
+}
+
+class ArrayCatTest {
+    foo(): void {
+        const arr1 = [1, 2, 3];
+        const arr2 = [4, 5];
+        const arr3 = [...arr1, ...arr2];
+    }
+
+    goo(): void {
+        const arr11 = callSomeMethod1();
+        const arr22 = callSomeMethod2();
+        const arr33 = [...arr11, ...arr22];
+    }
+}
+
+class ChangePtrTest {
+    fieldA = (data: number): void => {
+        console.log(data);
+    };
+
+    fieldB: Function = (data: number): void => {
+        console.log(data);
+    };
+
+    fieldC: Function | undefined;
+
+    callField(): void {
+        // 正确表示为ArkPtrInvokeExpr，funcPtr指向this.fieldA
+        this.fieldA(111);
+        // 错误表示为ArkInstanceInvokeExpr，methodSignature为A.fieldB方法，但是calss A没有fieldB方法，所以methodSignature中的param为空，return type为Unknown
+        this.fieldB(222);
+        // 错误表示为ArkInstanceInvokeExpr，methodSignature为A.fieldC方法，但是calss A没有fieldC方法，所以methodSignature中的param为空，return type为Unknown
+        if (this.fieldC) {
+            this.fieldC(333);
+        }
+    }
+}
+
+class AA {
+    static x = 'x';
+
+    static get Str(): string {
+        return 'a';
+    }
+
+    static set Str(str: string) {
+        AA.x = str;
+    }
+
+    private _count: number;
+    get count(): number {
+        return this._count;
+    }
+
+    set count(value: number) {
+        this._count = value;
+    }
+
+    test(): void {
+        let str = AA.Str;
+        AA.Str = str;
+        let aa = new AA();
+        let n = aa.count;
+        aa.count = n;
+    }
 }

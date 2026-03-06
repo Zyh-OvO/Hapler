@@ -29,6 +29,7 @@ export enum LOG_MODULE_TYPE {
     ARKANALYZER = 'ArkAnalyzer',
     HOMECHECK = 'HomeCheck',
     HAPLER = 'Hapler',
+    HOMEFLOW = 'HomeFlow',
     TOOL = 'Tool',
 }
 
