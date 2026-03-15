@@ -46,8 +46,8 @@ let mirDotBuilder = new MirDotBuilder();
 mirDotBuilder.build(mirProj, `${outputDir}/mirdot`);
 
 // build scene
-let arkBuilder: ArkBuilder = new ArkBuilder(mirProj);
-let scene: Scene = arkBuilder.build();
+let arkBuilder: ArkBuilder = new ArkBuilder();
+let scene: Scene = arkBuilder.fromProject(mirProj);
 
 // const prjDir = "tests/resources/desugaring";
 // let config: SceneConfig = new SceneConfig();

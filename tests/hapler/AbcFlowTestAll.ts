@@ -105,8 +105,8 @@ for (const category of categoryDirs) {
             // 构建Scene
             let scene: Scene;
             try {
-                let arkBuilder = new ArkBuilder(mirProj);
-                scene = arkBuilder.build();
+                let arkBuilder = new ArkBuilder();
+                scene = arkBuilder.fromProject(mirProj);
             } catch (error: any) {
                 console.error(`构建 Scene 失败 (${appDir}): ${error.message}`);
                 logger.error(`构建 Scene 失败 (${appDir}): ${error.stack}`);

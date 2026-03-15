@@ -19,8 +19,10 @@ const logger = Logger.getLogger(LOG_MODULE_TYPE.HAPLER, 'RecordParser');
 export class RecordParser {
     records: any;
     literals: any;
+    // moduleIndex -> { imports, exports }
+    literalMap: Map<string, { imports: AbcImport[]; exports: AbcExport[] }> = new Map();
     // es style modules
-    modules: Map<string, AbcModule> = new Map();
+    modules: Array<AbcModule> = [];
     // commonjs style modules
     commonjs: Array<AbcModule> = [];
 
@@ -34,7 +36,7 @@ export class RecordParser {
         let literals = JSON.parse(fs.readFileSync(literalPath, 'utf8'));
         let parser = new RecordParser(records, literals);
         parser.parse();
-        for (let m of parser.modules.values()) {
+        for (let m of parser.modules) {
             proj.modules.set(m.name, m);
         }
         for (let m of parser.commonjs) {
@@ -64,7 +66,7 @@ export class RecordParser {
         if (mri) {
             DebugAsserts.assertTrue(mri, `must have moduleRecordIdx in ${module_.name}`);
             module_.setModuleRecordIdx(mri);
-            this.modules.set(module_.moduleRecordIdx, module_);
+            this.modules.push(module_);
         } else {
             this.commonjs.push(module_);
         }
@@ -73,6 +75,9 @@ export class RecordParser {
     parseLiterals() {
         for (let m of this.literals) {
             this.parseLiteral(m);
+        }
+        for (let module_ of this.modules) {
+            this.applyLiteralToModule(module_);
         }
     }
 
@@ -100,21 +105,21 @@ export class RecordParser {
                         Asserts.unreachable(`unknown tag ${parts.tag}`);
                     }
                 } else if (moduleTag.startsWith('MODULE_REQUEST_ARRAY')) {
-                    // ignore request array
                     logger.debug(`ignore module ${moduleTag}`);
                 } else {
                     Asserts.unreachable(`unknown tag ${moduleTag}`);
                 }
             }
 
-            let module_ = this.modules.get(index);
-            if (module_) {
-                module_.setImports(imports_);
-                module_.setExports(exports_);
-            } else {
-                Asserts.unreachable(`unknown index ${index}`);
-            }
+            this.literalMap.set(index, { imports: imports_, exports: exports_ });
+        }
+    }
 
+    applyLiteralToModule(module_: AbcModule) {
+        const literal = this.literalMap.get(module_.moduleRecordIdx);
+        if (literal) {
+            module_.setImports(literal.imports);
+            module_.setExports(literal.exports);
         }
     }
 
@@ -135,6 +140,9 @@ export class RecordParser {
 
         for (let part of parts) {
             part = part.trim();
+            if(!part){
+                continue;
+            }
             const [key, value] = part.split(': ').map(s => s.trim());
             switch (key) {
                 case 'local_name': {

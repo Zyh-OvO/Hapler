@@ -55,13 +55,15 @@ async function run(codeDir:string) {
     }
 }
 
-(async function main() {
-    const argv = process.argv;
-    if(argv.length < 4){
-        process.exit(1);
-    }
+const argv = process.argv;
+if(argv.length < 4){
+    console.log(`invalid argv`);
+    process.exit(1);
+}
 
+(async function main() {
     const [codeDir,logFile] = argv.slice(2);
     Logger.configure(logFile,LOG_LEVEL.ERROR,LOG_LEVEL.INFO);
+    console.log(`run codeDir ${codeDir}`);
     await run(codeDir);
 })();

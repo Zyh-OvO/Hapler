@@ -41,8 +41,8 @@ let mirDotBuilder = new MirDotBuilder();
 mirDotBuilder.build(mirProj, `${outputDir}/mirdot`);
 
 // build Scene
-let arkBuilder: ArkBuilder = new ArkBuilder(mirProj);
-let scene: Scene = arkBuilder.build();
+let arkBuilder: ArkBuilder = new ArkBuilder();
+let scene: Scene = arkBuilder.fromProject(mirProj);
 
 // infer type
 let defaultConfigFile = "./config/arkanalyzer.json"

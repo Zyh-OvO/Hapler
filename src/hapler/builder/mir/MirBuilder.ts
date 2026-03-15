@@ -46,13 +46,12 @@ export class MirBuilder {
         this.abcProj = abcProj;
     }
 
-    build(): MirProj {
-        let proj = new MirProj();
+    private passMgr():MirFuncPassMgr{
         // disable import warns
         if (false) {
-            [Mir2Dot, Mir2Text, RemoveFakeCond];
+            [Mir2Dot, Mir2Text, RemoveFakeCond, ReachDef];
         }
-        let mgr = new MirFuncPassMgr([
+        const mgr = new MirFuncPassMgr([
             // // run reg pass
             // // reach def, mirreg -> phi -> copy
             // Mir2Text,
@@ -95,14 +94,19 @@ export class MirBuilder {
             RemoveEmptyTraps,
             // Mir2Text,
         ]);
+        return mgr
+    }
+
+    iter(cb: (m:MirModule)=>void, start?:number, size?:number){
+        const mgr = this.passMgr();
         // throw exception on build error
         const breakOnThrow = HaplerConfigs.BREAK_ON_THROW;
-        for (let [key,] of this.abcProj.modules) {
+        for (let [key,] of Array.from(this.abcProj.modules).slice(start,size)) {
             try {
                 logger.info(`abc at ${key}`);
                 let module = this.buildModule(key, mgr);
                 if (module) {
-                    proj.addModule(module);
+                    cb(module);
                 }
             } catch (e) {
                 logger.error(`mir at ${key} failed ${e}`);
@@ -111,7 +115,13 @@ export class MirBuilder {
                 }
             }
         }
+    }
 
+    build(): MirProj {
+        let proj = new MirProj();
+        this.iter((m)=>{
+            proj.addModule(m);
+        })
         return proj;
     }
 

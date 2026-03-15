@@ -55,8 +55,8 @@ for (let inst of insts) {
 // let mirModuleBuilder : MirModuleBuilder = new MirModuleBuilder(arkProj);
 // let arkModules : ArkModule[] = mirModuleBuilder.build();
 
-let arkBuilder: ArkBuilder = new ArkBuilder(mirProj);
-let scene: Scene = arkBuilder.build();
+let arkBuilder: ArkBuilder = new ArkBuilder();
+let scene: Scene = arkBuilder.fromProject(mirProj);
 
 let printer = new ScenePrinter(scene, 'output_dot', { noMethodBody: false, pureTs: true });
 // printer.dumpToTs();

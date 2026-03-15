@@ -4,14 +4,13 @@ import { MirProj } from '../../model/mir/MirProj';
 import { ArkFileBuilder } from './ArkFileBuilder';
 import { SceneConfig, SceneOptions } from '../../../Config';
 import { SdkMap } from '../../utils/SdkMap';
+import { MirModule } from '../../model/mir/MirModule';
 
 export class ArkBuilder {
-    mirProj: MirProj;
     scene: Scene;
     sdkMap: SdkMap;
 
-    constructor(mirProj: MirProj, sceneConfig?: SceneConfig, options?: SceneOptions) {
-        this.mirProj = mirProj;
+    constructor(sceneConfig?: SceneConfig, options?: SceneOptions) {
         this.scene = new Scene();
         this.scene['projectName'] = UNKNOWN_PROJECT_NAME;
         if (sceneConfig) {
@@ -24,12 +23,18 @@ export class ArkBuilder {
         return this.scene.getProjectName();
     }
 
-    build(): Scene {
-        for (let arkModule of this.mirProj.modules()) {
+    fromProject(mirProj: MirProj): Scene {
+        for (let arkModule of mirProj.modules()) {
             let builder = new ArkFileBuilder(this, arkModule);
             let file = builder.build();
             this.scene.setFile(file);
         }
         return this.scene;
+    }
+
+    fromModule(mirModule: MirModule){
+        const builder = new ArkFileBuilder(this,mirModule);
+        const file = builder.build();
+        this.scene.setFile(file);
     }
 }

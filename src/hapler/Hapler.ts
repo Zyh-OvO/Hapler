@@ -15,8 +15,8 @@ export class Hapler {
         const abcProj = abc.build(opcode, codes, records, literals);
         const mir = new MirBuilder(abcProj);
         const mirProj = mir.build();
-        const ark = new ArkBuilder(mirProj);
-        const scene = ark.build();
+        const ark = new ArkBuilder();
+        const scene = ark.fromProject(mirProj);
         return scene;
     }
 }

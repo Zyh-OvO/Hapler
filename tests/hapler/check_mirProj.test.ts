@@ -42,8 +42,8 @@ test.each(getJsonFiles(jsonDir))("Hapler: %s", (jsonFile) => {
 
     let mirProj: MirProj = mirBuilder.build();
 
-    let arkBuilder: ArkBuilder = new ArkBuilder(mirProj);
+    let arkBuilder: ArkBuilder = new ArkBuilder();
 
-    let scene: Scene = arkBuilder.build();
+    let scene: Scene = arkBuilder.fromProject(mirProj);
     scene.inferTypes();
 });
