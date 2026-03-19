@@ -1,53 +1,53 @@
 diff --git a/assembler/assembly-ins.h b/assembler/assembly-ins.h
-index 30dd4b21f..4108e8f8d 100644
+index 4108e8f8d..30dd4b21f 100644
 --- a/assembler/assembly-ins.h
 +++ b/assembler/assembly-ins.h
-@@ -67,11 +67,6 @@ constexpr InstFlags operator|(InstFlags a, InstFlags b)
+@@ -67,6 +67,11 @@ constexpr InstFlags operator|(InstFlags a, InstFlags b)
      return static_cast<InstFlags>(static_cast<utype>(a) | static_cast<utype>(b));
  }
  
--#define OPLIST(opcode, name, optype, width, flags, def_idx, use_idxs) (char*)#opcode,
--constexpr std::array<char*, static_cast<size_t>(Opcode::NUM_OPCODES)> INST_OPCODE_TABLE = {
--    PANDA_INSTRUCTION_LIST(OPLIST)};
--#undef OPLIST
--
++#define OPLIST(opcode, name, optype, width, flags, def_idx, use_idxs) (char*)#opcode,
++constexpr std::array<char*, static_cast<size_t>(Opcode::NUM_OPCODES)> INST_OPCODE_TABLE = {
++    PANDA_INSTRUCTION_LIST(OPLIST)};
++#undef OPLIST
++
  #define OPLIST(opcode, name, optype, width, flags, def_idx, use_idxs) flags,
  constexpr std::array<unsigned, static_cast<size_t>(Opcode::NUM_OPCODES)> INST_FLAGS_TABLE = {
      PANDA_INSTRUCTION_LIST(OPLIST)};
-@@ -125,14 +120,6 @@ struct Ins {
+@@ -120,6 +125,14 @@ struct Ins {
          return regs.size() + ids.size() + imms.size();
      }
  
--    unsigned GetFlag() const
--    {
--        if (opcode == Opcode::INVALID) {  // TODO(mbolshov): introduce 'label' opcode for labels
--            return 0;
--        }
--        return INST_FLAGS_TABLE[static_cast<size_t>(opcode)];
--    }
--
++    unsigned GetFlag() const
++    {
++        if (opcode == Opcode::INVALID) {  // TODO(mbolshov): introduce 'label' opcode for labels
++            return 0;
++        }
++        return INST_FLAGS_TABLE[static_cast<size_t>(opcode)];
++    }
++
      bool HasFlag(InstFlags flag) const
      {
          if (opcode == Opcode::INVALID) {  // TODO(mbolshov): introduce 'label' opcode for labels
-@@ -241,7 +228,7 @@ struct Ins {
+@@ -228,7 +241,7 @@ struct Ins {
          return ins_debug.line_number != 0;
      }
  
--// private:
-+private:
+-private:
++// private:
      std::string OperandsToString(bool print_args = false, size_t first_arg_idx = 0) const;
      std::string RegsToString(bool &first, bool print_args = false, size_t first_arg_idx = 0) const;
      std::string ImmsToString(bool &first) const;
 diff --git a/assembler/extensions/register_extensions.h.erb b/assembler/extensions/register_extensions.h.erb
-index d06e9fb2b..43f1da61c 100644
+index 43f1da61c..d06e9fb2b 100644
 --- a/assembler/extensions/register_extensions.h.erb
 +++ b/assembler/extensions/register_extensions.h.erb
 @@ -31,7 +31,7 @@ std::unique_ptr<panda::pandasm::RecordMetadata> MetadataExtension::CreateRecordM
          case Language::PANDA_ASSEMBLY:
              return std::make_unique<panda::pandasm::RecordMetadata>();
          default:
--            return std::make_unique<panda::pandasm::RecordMetadata>();
-+            break;
+-            break;
++            return std::make_unique<panda::pandasm::RecordMetadata>();
      }
  
      UNREACHABLE();
@@ -55,8 +55,8 @@ index d06e9fb2b..43f1da61c 100644
          case Language::PANDA_ASSEMBLY:
              return std::make_unique<panda::pandasm::FieldMetadata>();
          default:
--            return std::make_unique<panda::pandasm::FieldMetadata>();
-+            break;
+-            break;
++            return std::make_unique<panda::pandasm::FieldMetadata>();
      }
  
      UNREACHABLE();
@@ -64,8 +64,8 @@ index d06e9fb2b..43f1da61c 100644
          case Language::PANDA_ASSEMBLY:
              return std::make_unique<panda::pandasm::FunctionMetadata>();
          default:
--            return std::make_unique<panda::pandasm::FunctionMetadata>();
-+            break;
+-            break;
++            return std::make_unique<panda::pandasm::FunctionMetadata>();
      }
  
      UNREACHABLE();
@@ -73,518 +73,544 @@ index d06e9fb2b..43f1da61c 100644
          case Language::PANDA_ASSEMBLY:
              return std::make_unique<panda::pandasm::ParamMetadata>();
          default:
--            return std::make_unique<panda::pandasm::ParamMetadata>();
-+            break;
+-            break;
++            return std::make_unique<panda::pandasm::ParamMetadata>();
      }
  
      UNREACHABLE();
 diff --git a/bundle.json b/bundle.json
-index bbdb44b8d..6b626e9a5 100644
+index 6b626e9a5..bbdb44b8d 100644
 --- a/bundle.json
 +++ b/bundle.json
-@@ -31,8 +31,7 @@
+@@ -31,7 +31,8 @@
                  "zlib",
                  "icu",
                  "vixl",
--                "libuv",
--                "json"
-+                "libuv"
+-                "libuv"
++                "libuv",
++                "json"
              ],
              "third_party": [
                  "musl"
 diff --git a/disassembler/BUILD.gn b/disassembler/BUILD.gn
-index d45b851f8..7c241d259 100644
+index 7c241d259..d45b851f8 100644
 --- a/disassembler/BUILD.gn
 +++ b/disassembler/BUILD.gn
 @@ -109,7 +109,7 @@ ohos_static_library("arkdisassembler_frontend_static") {
      "$ark_root/libpandabase:libarkbase_frontend_static",
      "$ark_root/libpandafile:libarkfile_frontend_static",
    ]
--  external_deps = [ sdk_libc_secshared_dep, "json:nlohmann_json_static"  ]
-+  external_deps = [ sdk_libc_secshared_dep ]
+-  external_deps = [ sdk_libc_secshared_dep ]
++  external_deps = [ sdk_libc_secshared_dep, "json:nlohmann_json_static"  ]
  
    part_name = "runtime_core"
    subsystem_name = "arkcompiler"
 diff --git a/disassembler/disasm.cpp b/disassembler/disasm.cpp
-index 6a20d90a8..6c67dfcb0 100644
+index 6c67dfcb0..6a20d90a8 100644
 --- a/disassembler/disasm.cpp
 +++ b/disassembler/disasm.cpp
-@@ -19,44 +19,38 @@
+@@ -19,38 +19,44 @@
  #include "utils/pandargs.h"
  #include "ark_version.h"
  #include "file_format_version.h"
--#include <filesystem>
++#include <filesystem>
  
  void PrintHelp(panda::PandArgParser &pa_parser)
  {
      std::cerr << "Usage:" << std::endl;
--    std::cerr << "ark_disasm [options] input_file output_dir" << std::endl << std::endl;
-+    std::cerr << "ark_disasm [options] input_file output_file" << std::endl << std::endl;
+-    std::cerr << "ark_disasm [options] input_file output_file" << std::endl << std::endl;
++    std::cerr << "ark_disasm [options] input_file output_dir" << std::endl << std::endl;
      std::cerr << "Supported options:" << std::endl << std::endl;
      std::cerr << pa_parser.GetHelpString() << std::endl;
  }
  
--void Disassemble(const std::string &input_file, const std::string &output_dir, const bool verbose, const bool quiet,
--                const bool skip_strings, const bool detail)
-+void Disassemble(const std::string &input_file, const std::string &output_file, const bool verbose, const bool quiet,
-+                 const bool skip_strings)
+-void Disassemble(const std::string &input_file, const std::string &output_file, const bool verbose, const bool quiet,
+-                 const bool skip_strings)
++void Disassemble(const std::string &input_file, const std::string &output_dir, const bool verbose, const bool quiet,
++                const bool skip_strings, const bool detail)
  {
      LOG(DEBUG, DISASSEMBLER) << "[initializing disassembler]\nfile: " << input_file << "\n";
  
--    // Ensure output directory exists
--    std::filesystem::create_directories(output_dir);
--
++    // Ensure output directory exists
++    std::filesystem::create_directories(output_dir);
++
      panda::disasm::Disassembler disasm {};
--    disasm.Disassemble(input_file, quiet, skip_strings, detail);
--    disasm.CollectInfo(input_file, detail, output_dir); // Pass output_dir
-+    disasm.Disassemble(input_file, quiet, skip_strings);
-+    if (verbose) {
-+        disasm.CollectInfo();
-+    }
+-    disasm.Disassemble(input_file, quiet, skip_strings);
+-    if (verbose) {
+-        disasm.CollectInfo();
+-    }
++    disasm.Disassemble(input_file, quiet, skip_strings, detail);
++    disasm.CollectInfo(input_file, detail, output_dir); // Pass output_dir
  
      LOG(DEBUG, DISASSEMBLER) << "[serializing results]\n";
--    
--    // Output to panda.pa in the specified output directory
--    if(verbose){
--        std::string output_file = output_dir + "/panda.pa";
--        std::ofstream res_pa;
--        res_pa.open(output_file, std::ios::trunc | std::ios::out);
--        disasm.Serialize(res_pa, true, true);
--        res_pa.close();
--    }
-+
-+    std::ofstream res_pa;
-+    res_pa.open(output_file, std::ios::trunc | std::ios::out);
-+    disasm.Serialize(res_pa, true, verbose);
-+    res_pa.close();
+-
+-    std::ofstream res_pa;
+-    res_pa.open(output_file, std::ios::trunc | std::ios::out);
+-    disasm.Serialize(res_pa, true, verbose);
+-    res_pa.close();
++    
++    // Output to panda.pa in the specified output directory
++    if(verbose){
++        std::string output_file = output_dir + "/panda.pa";
++        std::ofstream res_pa;
++        res_pa.open(output_file, std::ios::trunc | std::ios::out);
++        disasm.Serialize(res_pa, true, true);
++        res_pa.close();
++    }
  }
  
  bool ProcessArgs(panda::PandArgParser &pa_parser, const panda::PandArg<std::string> &input_file,
--                const panda::PandArg<std::string> &output_dir, panda::PandArg<bool> &debug,
--                const panda::PandArg<std::string> &debug_file, const panda::PandArg<bool> &help,
--                const panda::PandArg<bool> &version, int argc, const char **argv)
-+                 const panda::PandArg<std::string> &output_file, panda::PandArg<bool> &debug,
-+                 const panda::PandArg<std::string> &debug_file, const panda::PandArg<bool> &help,
-+                 const panda::PandArg<bool> &version, int argc, const char **argv)
+-                 const panda::PandArg<std::string> &output_file, panda::PandArg<bool> &debug,
+-                 const panda::PandArg<std::string> &debug_file, const panda::PandArg<bool> &help,
+-                 const panda::PandArg<bool> &version, int argc, const char **argv)
++                const panda::PandArg<std::string> &output_dir, panda::PandArg<bool> &debug,
++                const panda::PandArg<std::string> &debug_file, const panda::PandArg<bool> &help,
++                const panda::PandArg<bool> &version, int argc, const char **argv)
  {
      if (!pa_parser.Parse(argc, argv)) {
          PrintHelp(pa_parser);
-@@ -69,7 +63,7 @@ bool ProcessArgs(panda::PandArgParser &pa_parser, const panda::PandArg<std::stri
+@@ -63,7 +69,7 @@ bool ProcessArgs(panda::PandArgParser &pa_parser, const panda::PandArg<std::stri
          return false;
      }
  
--    if (input_file.GetValue().empty() || output_dir.GetValue().empty() || help.GetValue()) {
-+    if (input_file.GetValue().empty() || output_file.GetValue().empty() || help.GetValue()) {
+-    if (input_file.GetValue().empty() || output_file.GetValue().empty() || help.GetValue()) {
++    if (input_file.GetValue().empty() || output_dir.GetValue().empty() || help.GetValue()) {
          PrintHelp(pa_parser);
          return false;
      }
-@@ -95,7 +89,6 @@ int main(int argc, const char **argv)
+@@ -89,6 +95,7 @@ int main(int argc, const char **argv)
  {
      panda::PandArg<bool> help("help", false, "Print this message and exit");
      panda::PandArg<bool> verbose("verbose", false, "enable informative code output");
--    panda::PandArg<bool> detail("detail", false, "enable detailed code output");
++    panda::PandArg<bool> detail("detail", false, "enable detailed code output");
      panda::PandArg<bool> quiet("quiet", false, "enables all of the --skip-* flags");
      panda::PandArg<bool> skip_strings(
          "skip-string-literals", false,
-@@ -105,7 +98,7 @@ int main(int argc, const char **argv)
+@@ -98,7 +105,7 @@ int main(int argc, const char **argv)
      panda::PandArg<std::string> debug_file("debug-file", "",
                                             "(--debug-file FILENAME) set debug file name. default is std::cout");
      panda::PandArg<std::string> input_file("input_file", "", "Path to the source binary code");
--    panda::PandArg<std::string> output_dir("output_dir", "", "Path to the output directory");
-+    panda::PandArg<std::string> output_file("output_file", "", "Path to the generated assembly code");
+-    panda::PandArg<std::string> output_file("output_file", "", "Path to the generated assembly code");
++    panda::PandArg<std::string> output_dir("output_dir", "", "Path to the output directory");
      panda::PandArg<bool> version {"version", false,
                                    "Ark version, file format version and minimum supported file format version"};
  
-@@ -113,22 +106,21 @@ int main(int argc, const char **argv)
+@@ -106,21 +113,22 @@ int main(int argc, const char **argv)
  
      pa_parser.Add(&help);
      pa_parser.Add(&verbose);
--    pa_parser.Add(&detail);
++    pa_parser.Add(&detail);
      pa_parser.Add(&quiet);
      pa_parser.Add(&skip_strings);
      pa_parser.Add(&debug);
      pa_parser.Add(&debug_file);
      pa_parser.Add(&version);
      pa_parser.PushBackTail(&input_file);
--    pa_parser.PushBackTail(&output_dir);
-+    pa_parser.PushBackTail(&output_file);
+-    pa_parser.PushBackTail(&output_file);
++    pa_parser.PushBackTail(&output_dir);
      pa_parser.EnableTail();
  
--    if (!ProcessArgs(pa_parser, input_file, output_dir, debug, debug_file, help, version, argc, argv)) {
-+    if (!ProcessArgs(pa_parser, input_file, output_file, debug, debug_file, help, version, argc, argv)) {
+-    if (!ProcessArgs(pa_parser, input_file, output_file, debug, debug_file, help, version, argc, argv)) {
++    if (!ProcessArgs(pa_parser, input_file, output_dir, debug, debug_file, help, version, argc, argv)) {
          return 1;
      }
  
--    Disassemble(input_file.GetValue(), output_dir.GetValue(), verbose.GetValue(), quiet.GetValue(),
--                skip_strings.GetValue(), detail.GetValue());
-+    Disassemble(input_file.GetValue(), output_file.GetValue(), verbose.GetValue(), quiet.GetValue(),
-+                skip_strings.GetValue());
+-    Disassemble(input_file.GetValue(), output_file.GetValue(), verbose.GetValue(), quiet.GetValue(),
+-                skip_strings.GetValue());
++    Disassemble(input_file.GetValue(), output_dir.GetValue(), verbose.GetValue(), quiet.GetValue(),
++                skip_strings.GetValue(), detail.GetValue());
  
      pa_parser.DisableTail();
  
 diff --git a/disassembler/disassembler.cpp b/disassembler/disassembler.cpp
-index ee2cac611..96404d357 100644
+index 96404d357..c40cbb7bf 100644
 --- a/disassembler/disassembler.cpp
 +++ b/disassembler/disassembler.cpp
-@@ -20,25 +20,13 @@
+@@ -20,13 +20,25 @@
  #include "utils/const_value.h"
  
  #include <iomanip>
--#include <filesystem>
--#include "get_language_specific_metadata.inc"
+-#include <type_traits>
 -
--#include <fstream>
--#define JSON_TRY_USER if(true)
--#define JSON_CATCH_USER(exception) if(false)
--#define JSON_THROW_USER(exception)                                                                         \
--    {                                                                                                      \
--        LOG(INFO, DISASSEMBLER) << "[" << __FILE__ << ":" << __LINE__ << "] - [" << __FUNCTION__ << "] - " \
--                                << (exception).what() << std::endl ;                                       \
--        std::abort();                                                                                      \
--    }
-+#include <type_traits>
++#include <filesystem>
+ #include "get_language_specific_metadata.inc"
  
--#include <nlohmann/json.hpp>
--using json = nlohmann::json;
-+#include "get_language_specific_metadata.inc"
- 
++#include <fstream>
++#define JSON_TRY_USER if(true)
++#define JSON_CATCH_USER(exception) if(false)
++#define JSON_THROW_USER(exception)                                                                         \
++    {                                                                                                      \
++        LOG(INFO, DISASSEMBLER) << "[" << __FILE__ << ":" << __LINE__ << "] - [" << __FUNCTION__ << "] - " \
++                                << (exception).what() << std::endl ;                                       \
++        std::abort();                                                                                      \
++    }
++
++#include <nlohmann/json.hpp>
++using json = nlohmann::json;
++
  namespace panda::disasm {
  
--void Disassembler::Disassemble(const std::string &filename_in, const bool quiet, const bool skip_strings, const bool detail)
-+void Disassembler::Disassemble(const std::string &filename_in, const bool quiet, const bool skip_strings)
+-void Disassembler::Disassemble(const std::string &filename_in, const bool quiet, const bool skip_strings)
++void Disassembler::Disassemble(const std::string &filename_in, const bool quiet, const bool skip_strings, const bool detail)
  {
      auto file_new = panda_file::File::Open(filename_in);
      file_.swap(file_new);
-@@ -65,7 +53,7 @@ void Disassembler::Disassemble(const std::string &filename_in, const bool quiet,
+@@ -53,7 +65,7 @@ void Disassembler::Disassemble(const std::string &filename_in, const bool quiet,
      }
  }
  
--void Disassembler::CollectInfo(const std::string &filename_in, const bool detail, const std::string &output_dir)
-+void Disassembler::CollectInfo()
+-void Disassembler::CollectInfo()
++void Disassembler::CollectInfo(const std::string &filename_in, const bool detail, const std::string &output_dir)
  {
      LOG(DEBUG, DISASSEMBLER) << "\n[getting program info]\n";
  
-@@ -78,264 +66,6 @@ void Disassembler::CollectInfo(const std::string &filename_in, const bool detail
+@@ -66,6 +78,264 @@ void Disassembler::CollectInfo()
      for (const auto &pair : method_name_to_id_) {
          GetMethodInfo(pair.second, &prog_info_.methods_info[pair.first]);
      }
--    
--    // Call DumpToJson with all required parameters
--    DumpToJson(filename_in, detail, output_dir);
--}
--
--void Disassembler::DumpToJson(const std::string &filename_in, const bool detail, const std::string &output_dir) const
--{
--    // Extract project name from filename_in
--    std::string project_name;
--    size_t last_slash = filename_in.find_last_of("/\\");
--    size_t dot_pos = filename_in.find_last_of(".");
--    if (last_slash != std::string::npos && dot_pos != std::string::npos) {
--        project_name = filename_in.substr(last_slash + 1, dot_pos - last_slash - 1);
--    } else if (dot_pos != std::string::npos) {
--        project_name = filename_in.substr(0, dot_pos);
--    } else {
--        project_name = filename_in;
--    }
--
--    // Create output directory if it doesn't exist
--    std::filesystem::create_directories(output_dir);
--
--    // File type suffix
--    std::string fileType = detail ? "_detail" : "_compact";
--
--    // 1. Dump outline.json(removed)
--   
--    // 2. Dump records to all.json
--    json all_json = json::object();
--    json records_json = json::array();
--
--    for (const auto &r : prog_.record_table) {
--        json record_entry = json::object();
--        record_entry["name"] = r.second.name;
--        auto it = record_name_to_id_.find(r.second.name);
--        if (it != record_name_to_id_.end()) {
--            record_entry["id"] = it->second.GetOffset();
--            record_entry["name_path"] = GetRecordName(panda_file::File::EntityId(it->second.GetOffset()));
--        } else {
--            record_entry["id"] = 0;
--        }
--        record_entry["conflict"] = r.second.conflict;
--        record_entry["params_num"] = r.second.params_num;
--        record_entry["body_presence"] = r.second.body_presence;
--        record_entry["source_file"] = r.second.source_file;
--        json fields_json = json::object();
--        for (const auto &field : r.second.field_list) {
--            std::string file = GetFileNameByPath(field.name);
--            std::string filed_value = "";
--            if (field.metadata->GetValue().has_value()) {
--                std::stringstream ss;
--                if (field.type.GetId() == panda_file::Type::TypeId::U32) {
--                    ss << "0x" << std::hex << field.metadata->GetValue().value().GetValue<uint32_t>();
--                    filed_value = ss.str();
--                }
--                if (field.type.GetId() == panda_file::Type::TypeId::U8) {
--                    ss << "0x" << std::hex << static_cast<uint32_t>(field.metadata->GetValue().value().GetValue<uint8_t>());
--                    filed_value = ss.str();
--                }
--            }
--            fields_json[field.name] = filed_value;
--        }
--        record_entry["field_list"] = fields_json;
--        records_json.push_back(record_entry);
--    }
--
--    std::string record_path = output_dir + "/" + project_name + fileType + "_records.json";
--    std::ofstream record_os;
--    record_os.open(record_path, std::ios::trunc | std::ios::out);
--    record_os << records_json; // verbose is always true
--    record_os.close();
--
--    all_json["records"] = records_json;
--    LOG(INFO, DISASSEMBLER) << "Get record table successfully.";
--
--    // 3. Dump opcodes to opcode.json
--    json opcodes_json = json::array();
--    for (auto opcode : pandasm::INST_OPCODE_TABLE) {
--        opcodes_json.push_back(opcode);
--    }
--    std::string opcode_path = output_dir + "/" + project_name + fileType + "_opcode.json";
--    FILE *file_opcode = fopen(opcode_path.c_str(), "w");
--    if (file_opcode == nullptr) {
--        LOG(ERROR, DISASSEMBLER) << "Failed to open opcode JSON file at " << opcode_path;
--        return;
--    }
--    std::string opcode_string = detail ?
--        opcodes_json.dump(4, ' ', false, json::error_handler_t::replace) :
--        opcodes_json.dump(-1, ' ', false, json::error_handler_t::replace);
--    if (fprintf(file_opcode, "%s\n", opcode_string.c_str()) < 0) {
--        LOG(ERROR, DISASSEMBLER) << "Failed to write opcode JSON data to file.";
--    } else {
--        LOG(INFO, DISASSEMBLER) << "Opcode JSON file '" << opcode_path << "' created successfully.";
--    }
--    fclose(file_opcode);
--
--    // 4. Dump literals to literal.json
--    json literals_json = json::array();
--    for (const auto &[key, lit_arr] : prog_.literalarray_table) {
--        json literal_entry = json::object();
--        literal_entry["id"] = key;
--        literal_entry["type"] = "literal";
--        literal_entry["value"] = SerializeLiteralArray(lit_arr);
--        literals_json.push_back(literal_entry);
--    }
--    for (const auto &[module_offset, array_table] : modulearray_table_) {
--        json module_entry = json::object();
--        module_entry["id"] = module_offset;
--        module_entry["type"] = "module";
--        module_entry["value"] = SerializeModuleLiteralArray(array_table);
--        json modules = json::array();
--        if (!array_table.empty()) {
--            module_entry["size"] = array_table.size();
--            for (size_t index = 0; index < array_table.size(); index++) {
--                std::stringstream ss;
--                ss << array_table[index];
--                modules.push_back(ss.str());
--            }
--        }
--        module_entry["modules"] = modules;
--        literals_json.push_back(module_entry);
--    }
--    std::string literal_path = output_dir + "/" + project_name + fileType + "_literal.json";
--    FILE *file_literal = fopen(literal_path.c_str(), "w");
--    if (file_literal == nullptr) {
--        LOG(ERROR, DISASSEMBLER) << "Failed to open literal JSON file at " << literal_path;
--        return;
--    }
--    std::string literal_string = detail ?
--        literals_json.dump(4, ' ', false, json::error_handler_t::replace) :
--        literals_json.dump(-1, ' ', false, json::error_handler_t::replace);
--    if (fprintf(file_literal, "%s\n", literal_string.c_str()) < 0) {
--        LOG(ERROR, DISASSEMBLER) << "Failed to write literal JSON data to file.";
--    } else {
--        LOG(INFO, DISASSEMBLER) << "Literal JSON file '" << literal_path << "' created successfully.";
--    }
--    fclose(file_literal);
--
--    // 5. Dump functions to all.json
--    std::map<std::string_view, std::vector<std::pair<const std::string*,const panda::pandasm::Function *>>> pkgs;
--
--    for (const auto &m: prog_.function_table) {
--        std::string_view name = m.second.name;
--        auto dot = name.find_last_of(".");
--        if (dot != std::string_view::npos) {
--            std::string_view pkg = name.substr(0,dot);
--            if (pkgs.find(pkg) == pkgs.end()) {
--                pkgs[pkg] = {};
--            }
--            pkgs[pkg].push_back(std::make_pair(&m.first, &m.second));
--        } else {
--            LOG(ERROR, DISASSEMBLER) << "Failed to find pkg name";
--        }
--    }
--
--    auto codes_dir = output_dir + "/" + "codes";
--    std::filesystem::create_directories(codes_dir);
--
--    for (const auto &pkg : pkgs) {
--        json function_json = json::array();
--        LOG(INFO, DISASSEMBLER) << "dump pkg " << pkg.first;
--        for (const auto &m : pkg.second) {
--            json function_entry = json::object();
--            function_entry["name"] = m.second->name;
--            auto it = method_name_to_id_.find(*m.first);
--            if (it != method_name_to_id_.end()) {
--                function_entry["id"] = it->second.GetOffset();
--            } else {
--                function_entry["id"] = 0;
--            }
--            function_entry["regs_num"] = m.second->regs_num;
--            function_entry["body_presence"] = m.second->body_presence;
--            function_entry["slots_num"] = m.second->slots_num;
--            function_entry["sign"] = *m.first;
--            function_entry["params_num"] = m.second->GetParamsNum();
--            json trycatches_json = json::array();
--            for (const auto &trycatch : m.second->catch_blocks) {
--                json trycatch_entry = json::object();
--                trycatch_entry["exception_record"] = trycatch.exception_record;
--                trycatch_entry["try_begin_label"] = trycatch.try_begin_label;
--                trycatch_entry["try_end_label"] = trycatch.try_end_label;
--                trycatch_entry["catch_begin_label"] = trycatch.catch_begin_label;
--                trycatch_entry["catch_end_label"] = trycatch.catch_end_label;
--                trycatches_json.push_back(trycatch_entry);
--            }
--            function_entry["try_catch"] = trycatches_json;
--
--            json instructions_json = json::array();
--            for (const auto &ins : m.second->ins) {
--                json instruction_entry = json::object();
--                instruction_entry["opcode"] = static_cast<int>(ins.opcode);
--                if (detail) {
--                    instruction_entry["opstr"] = ins.OperandsToString();
--                }
--
--                // Add registers
--                json regs_json = json::array();
--                for (auto reg : ins.regs) {
--                    regs_json.push_back(reg);
--                }
--                instruction_entry["regs"] = regs_json;
--                
--                // Add identifier strings
--                json ids_json = json::array();
--                for (const auto &id : ins.ids) {
--                    ids_json.push_back(id);
--                }
--                instruction_entry["ids"] = ids_json;
--
--                // Add immediate values
--                json imms_json = json::array();
--                for (const auto &imm : ins.imms) {
--                    if (std::holds_alternative<int64_t>(imm)) {
--                        imms_json.push_back(std::get<int64_t>(imm));
--                    } else if (std::holds_alternative<double>(imm)) {
--                        imms_json.push_back(std::get<double>(imm));
--                    }
--                }
--                instruction_entry["imms"] = imms_json;
--
--                if (detail || ins.label != "") {
--                    instruction_entry["label"] = ins.label;
--                }
--                instruction_entry["set_label"] = ins.set_label;
--
--                // Add debug information if available
--                if (ins.HasDebugInfo()) {
--                    instruction_entry["debug_line"] = ins.ins_debug.line_number;
--                }
--                if (detail) {
--                    instruction_entry["toString"] = ins.ToString();
--                }
--                // Add instruction flags
--                instruction_entry["flag"] = ins.GetFlag();
--
--                instructions_json.push_back(instruction_entry);
--            }
--
--            // Add the instructions to the function JSON entry
--            function_entry["instructions"] = instructions_json;
--
--            // Add the function entry to the functions array
--            function_json.push_back(function_entry);
--        }
--        std::string code_path = codes_dir + "/" + std::string(pkg.first) + ".json";
--        std::ofstream code_os;
--        code_os.open(code_path, std::ios::trunc | std::ios::out);
--        code_os << function_json.dump(-1,' ',false,json::error_handler_t::replace); // verbose is always true
--        code_os.close();
--    }
--}
--
--
--std::string Disassembler::GetRecordName(const panda_file::File::EntityId &class_id) const
--{
--    std::string name = StringDataToString(file_->GetStringData(class_id));
--
--    return name;
++    
++    // Call DumpToJson with all required parameters
++    DumpToJson(filename_in, detail, output_dir);
++}
++
++void Disassembler::DumpToJson(const std::string &filename_in, const bool detail, const std::string &output_dir) const
++{
++    // Extract project name from filename_in
++    std::string project_name;
++    size_t last_slash = filename_in.find_last_of("/\\");
++    size_t dot_pos = filename_in.find_last_of(".");
++    if (last_slash != std::string::npos && dot_pos != std::string::npos) {
++        project_name = filename_in.substr(last_slash + 1, dot_pos - last_slash - 1);
++    } else if (dot_pos != std::string::npos) {
++        project_name = filename_in.substr(0, dot_pos);
++    } else {
++        project_name = filename_in;
++    }
++
++    // Create output directory if it doesn't exist
++    std::filesystem::create_directories(output_dir);
++
++    // File type suffix
++    std::string fileType = detail ? "_detail" : "_compact";
++
++    // 1. Dump outline.json(removed)
++   
++    // 2. Dump records to all.json
++    json all_json = json::object();
++    json records_json = json::array();
++
++    for (const auto &r : prog_.record_table) {
++        json record_entry = json::object();
++        record_entry["name"] = r.second.name;
++        auto it = record_name_to_id_.find(r.second.name);
++        if (it != record_name_to_id_.end()) {
++            record_entry["id"] = it->second.GetOffset();
++            record_entry["name_path"] = GetRecordName(panda_file::File::EntityId(it->second.GetOffset()));
++        } else {
++            record_entry["id"] = 0;
++        }
++        record_entry["conflict"] = r.second.conflict;
++        record_entry["params_num"] = r.second.params_num;
++        record_entry["body_presence"] = r.second.body_presence;
++        record_entry["source_file"] = r.second.source_file;
++        json fields_json = json::object();
++        for (const auto &field : r.second.field_list) {
++            std::string file = GetFileNameByPath(field.name);
++            std::string filed_value = "";
++            if (field.metadata->GetValue().has_value()) {
++                std::stringstream ss;
++                if (field.type.GetId() == panda_file::Type::TypeId::U32) {
++                    ss << "0x" << std::hex << field.metadata->GetValue().value().GetValue<uint32_t>();
++                    filed_value = ss.str();
++                }
++                if (field.type.GetId() == panda_file::Type::TypeId::U8) {
++                    ss << "0x" << std::hex << static_cast<uint32_t>(field.metadata->GetValue().value().GetValue<uint8_t>());
++                    filed_value = ss.str();
++                }
++            }
++            fields_json[field.name] = filed_value;
++        }
++        record_entry["field_list"] = fields_json;
++        records_json.push_back(record_entry);
++    }
++
++    std::string record_path = output_dir + "/" + project_name + fileType + "_records.json";
++    std::ofstream record_os;
++    record_os.open(record_path, std::ios::trunc | std::ios::out);
++    record_os << records_json; // verbose is always true
++    record_os.close();
++
++    all_json["records"] = records_json;
++    LOG(INFO, DISASSEMBLER) << "Get record table successfully.";
++
++    // 3. Dump opcodes to opcode.json
++    json opcodes_json = json::array();
++    for (auto opcode : pandasm::INST_OPCODE_TABLE) {
++        opcodes_json.push_back(opcode);
++    }
++    std::string opcode_path = output_dir + "/" + project_name + fileType + "_opcode.json";
++    FILE *file_opcode = fopen(opcode_path.c_str(), "w");
++    if (file_opcode == nullptr) {
++        LOG(ERROR, DISASSEMBLER) << "Failed to open opcode JSON file at " << opcode_path;
++        return;
++    }
++    std::string opcode_string = detail ?
++        opcodes_json.dump(4, ' ', false, json::error_handler_t::replace) :
++        opcodes_json.dump(-1, ' ', false, json::error_handler_t::replace);
++    if (fprintf(file_opcode, "%s\n", opcode_string.c_str()) < 0) {
++        LOG(ERROR, DISASSEMBLER) << "Failed to write opcode JSON data to file.";
++    } else {
++        LOG(INFO, DISASSEMBLER) << "Opcode JSON file '" << opcode_path << "' created successfully.";
++    }
++    fclose(file_opcode);
++
++    // 4. Dump literals to literal.json
++    json literals_json = json::array();
++    for (const auto &[key, lit_arr] : prog_.literalarray_table) {
++        json literal_entry = json::object();
++        literal_entry["id"] = key;
++        literal_entry["type"] = "literal";
++        literal_entry["value"] = SerializeLiteralArray(lit_arr);
++        literals_json.push_back(literal_entry);
++    }
++    for (const auto &[module_offset, array_table] : modulearray_table_) {
++        json module_entry = json::object();
++        module_entry["id"] = module_offset;
++        module_entry["type"] = "module";
++        module_entry["value"] = SerializeModuleLiteralArray(array_table);
++        json modules = json::array();
++        if (!array_table.empty()) {
++            module_entry["size"] = array_table.size();
++            for (size_t index = 0; index < array_table.size(); index++) {
++                std::stringstream ss;
++                ss << array_table[index];
++                modules.push_back(ss.str());
++            }
++        }
++        module_entry["modules"] = modules;
++        literals_json.push_back(module_entry);
++    }
++    std::string literal_path = output_dir + "/" + project_name + fileType + "_literal.json";
++    FILE *file_literal = fopen(literal_path.c_str(), "w");
++    if (file_literal == nullptr) {
++        LOG(ERROR, DISASSEMBLER) << "Failed to open literal JSON file at " << literal_path;
++        return;
++    }
++    std::string literal_string = detail ?
++        literals_json.dump(4, ' ', false, json::error_handler_t::replace) :
++        literals_json.dump(-1, ' ', false, json::error_handler_t::replace);
++    if (fprintf(file_literal, "%s\n", literal_string.c_str()) < 0) {
++        LOG(ERROR, DISASSEMBLER) << "Failed to write literal JSON data to file.";
++    } else {
++        LOG(INFO, DISASSEMBLER) << "Literal JSON file '" << literal_path << "' created successfully.";
++    }
++    fclose(file_literal);
++
++    // 5. Dump functions to all.json
++    std::map<std::string_view, std::vector<std::pair<const std::string*,const panda::pandasm::Function *>>> pkgs;
++
++    for (const auto &m: prog_.function_table) {
++        std::string_view name = m.second.name;
++        auto dot = name.find_last_of(".");
++        if (dot != std::string_view::npos) {
++            std::string_view pkg = name.substr(0,dot);
++            if (pkgs.find(pkg) == pkgs.end()) {
++                pkgs[pkg] = {};
++            }
++            pkgs[pkg].push_back(std::make_pair(&m.first, &m.second));
++        } else {
++            LOG(ERROR, DISASSEMBLER) << "Failed to find pkg name";
++        }
++    }
++
++    auto codes_dir = output_dir + "/" + "codes";
++    std::filesystem::create_directories(codes_dir);
++
++    for (const auto &pkg : pkgs) {
++        json function_json = json::array();
++        LOG(INFO, DISASSEMBLER) << "dump pkg " << pkg.first;
++        for (const auto &m : pkg.second) {
++            json function_entry = json::object();
++            function_entry["name"] = m.second->name;
++            auto it = method_name_to_id_.find(*m.first);
++            if (it != method_name_to_id_.end()) {
++                function_entry["id"] = it->second.GetOffset();
++            } else {
++                function_entry["id"] = 0;
++            }
++            function_entry["regs_num"] = m.second->regs_num;
++            function_entry["body_presence"] = m.second->body_presence;
++            function_entry["slots_num"] = m.second->slots_num;
++            function_entry["sign"] = *m.first;
++            function_entry["params_num"] = m.second->GetParamsNum();
++            json trycatches_json = json::array();
++            for (const auto &trycatch : m.second->catch_blocks) {
++                json trycatch_entry = json::object();
++                trycatch_entry["exception_record"] = trycatch.exception_record;
++                trycatch_entry["try_begin_label"] = trycatch.try_begin_label;
++                trycatch_entry["try_end_label"] = trycatch.try_end_label;
++                trycatch_entry["catch_begin_label"] = trycatch.catch_begin_label;
++                trycatch_entry["catch_end_label"] = trycatch.catch_end_label;
++                trycatches_json.push_back(trycatch_entry);
++            }
++            function_entry["try_catch"] = trycatches_json;
++
++            json instructions_json = json::array();
++            for (const auto &ins : m.second->ins) {
++                json instruction_entry = json::object();
++                instruction_entry["opcode"] = static_cast<int>(ins.opcode);
++                if (detail) {
++                    instruction_entry["opstr"] = ins.OperandsToString();
++                }
++
++                // Add registers
++                json regs_json = json::array();
++                for (auto reg : ins.regs) {
++                    regs_json.push_back(reg);
++                }
++                instruction_entry["regs"] = regs_json;
++                
++                // Add identifier strings
++                json ids_json = json::array();
++                for (const auto &id : ins.ids) {
++                    ids_json.push_back(id);
++                }
++                instruction_entry["ids"] = ids_json;
++
++                // Add immediate values
++                json imms_json = json::array();
++                for (const auto &imm : ins.imms) {
++                    if (std::holds_alternative<int64_t>(imm)) {
++                        imms_json.push_back(std::get<int64_t>(imm));
++                    } else if (std::holds_alternative<double>(imm)) {
++                        imms_json.push_back(std::get<double>(imm));
++                    }
++                }
++                instruction_entry["imms"] = imms_json;
++
++                if (detail || ins.label != "") {
++                    instruction_entry["label"] = ins.label;
++                }
++                instruction_entry["set_label"] = ins.set_label;
++
++                // Add debug information if available
++                if (ins.HasDebugInfo()) {
++                    instruction_entry["debug_line"] = ins.ins_debug.line_number;
++                }
++                if (detail) {
++                    instruction_entry["toString"] = ins.ToString();
++                }
++                // Add instruction flags
++                instruction_entry["flag"] = ins.GetFlag();
++
++                instructions_json.push_back(instruction_entry);
++            }
++
++            // Add the instructions to the function JSON entry
++            function_entry["instructions"] = instructions_json;
++
++            // Add the function entry to the functions array
++            function_json.push_back(function_entry);
++        }
++        std::string code_path = codes_dir + "/" + std::string(pkg.first) + ".json";
++        std::ofstream code_os;
++        code_os.open(code_path, std::ios::trunc | std::ios::out);
++        code_os << function_json.dump(-1,' ',false,json::error_handler_t::replace); // verbose is always true
++        code_os.close();
++    }
++}
++
++
++std::string Disassembler::GetRecordName(const panda_file::File::EntityId &class_id) const
++{
++    std::string name = StringDataToString(file_->GetStringData(class_id));
++
++    return name;
  }
  
  void Disassembler::Serialize(std::ostream &os, bool add_separators, bool print_information) const
-@@ -549,11 +279,6 @@ void Disassembler::FillLiteralData(pandasm::LiteralArray *lit_array,
-             lit.value_ = StringDataToString(file_->GetStringData(mda.GetNameId()));
-             break;
-         }
--        case panda_file::LiteralTag::ASYNCGENERATORMETHOD:{
+@@ -274,11 +544,23 @@ void Disassembler::FillLiteralData(pandasm::LiteralArray *lit_array,
+         case panda_file::LiteralTag::METHOD:
+         case panda_file::LiteralTag::GETTER:
+         case panda_file::LiteralTag::SETTER:
+-        case panda_file::LiteralTag::GENERATORMETHOD: {
 -            panda_file::MethodDataAccessor mda(*file_, panda_file::File::EntityId(std::get<uint32_t>(value)));
 -            lit.value_ = StringDataToString(file_->GetStringData(mda.GetNameId()));
--            break;
++        case panda_file::LiteralTag::GENERATORMETHOD:
++        case panda_file::LiteralTag::ASYNCGENERATORMETHOD:{
++            std::stringstream ss;
++            ss << std::get<uint32_t>(value);
++            lit.value_ = ss.str();
+             break;
 -        }
++        }    
++        // case panda_file::LiteralTag::GENERATORMETHOD: {
++        //     panda_file::MethodDataAccessor mda(*file_, panda_file::File::EntityId(std::get<uint32_t>(value)));
++        //     lit.value_ = StringDataToString(file_->GetStringData(mda.GetNameId()));
++        //     break;
++        // }
++        // case panda_file::LiteralTag::ASYNCGENERATORMETHOD:{
++        //     panda_file::MethodDataAccessor mda(*file_, panda_file::File::EntityId(std::get<uint32_t>(value)));
++        //     lit.value_ = StringDataToString(file_->GetStringData(mda.GetNameId()));
++        //     break;
++        // }
          case panda_file::LiteralTag::LITERALARRAY: {
              std::stringstream ss;
              ss << "0x" << std::hex << std::get<uint32_t>(value);
-@@ -1739,8 +1464,6 @@ std::string Disassembler::LiteralTagToString(const panda_file::LiteralTag &tag)
+@@ -1464,6 +1746,8 @@ std::string Disassembler::LiteralTagToString(const panda_file::LiteralTag &tag)
              return "setter";
          case panda_file::LiteralTag::GENERATORMETHOD:
              return "generator_method";
--        case panda_file::LiteralTag::ASYNCGENERATORMETHOD:
--            return "async_generator_method";
++        case panda_file::LiteralTag::ASYNCGENERATORMETHOD:
++            return "async_generator_method";
          case panda_file::LiteralTag::ACCESSOR:
              return "accessor";
          case panda_file::LiteralTag::METHODAFFILIATE:
-@@ -1869,8 +1592,7 @@ void Disassembler::SerializeLiterals(const pandasm::LiteralArray &lit_array, T &
+@@ -1592,7 +1876,8 @@ void Disassembler::SerializeLiterals(const pandasm::LiteralArray &lit_array, T &
              case panda_file::LiteralTag::METHOD:
              case panda_file::LiteralTag::GETTER:
              case panda_file::LiteralTag::SETTER:
--            case panda_file::LiteralTag::GENERATORMETHOD: 
--            case panda_file::LiteralTag::ASYNCGENERATORMETHOD: {
-+            case panda_file::LiteralTag::GENERATORMETHOD: {
+-            case panda_file::LiteralTag::GENERATORMETHOD: {
++            case panda_file::LiteralTag::GENERATORMETHOD: 
++            case panda_file::LiteralTag::ASYNCGENERATORMETHOD: {
                  os << std::get<std::string>(val);
                  break;
              }
+@@ -2120,7 +2405,8 @@ std::string Disassembler::IDToString(BytecodeInstruction bc_ins, panda_file::Fil
+     const auto offset = file_->ResolveOffsetByIndex(method_id, bc_ins.GetId(idx).AsIndex());
+     std::string str_data = StringDataToString(file_->GetStringData(offset));
+     if (bc_ins.IsIdMatchFlag(idx, BytecodeInstruction::Flags::METHOD_ID)) {
+-        name << GetMethodSignature(offset);
++        // name << GetMethodSignature(offset);
++        name << offset;
+     } else if (bc_ins.IsIdMatchFlag(idx, BytecodeInstruction::Flags::STRING_ID)) {
+         name << '\"';
+         name << str_data;
 diff --git a/disassembler/disassembler.h b/disassembler/disassembler.h
-index efd39bb2d..e96089bdb 100644
+index e96089bdb..efd39bb2d 100644
 --- a/disassembler/disassembler.h
 +++ b/disassembler/disassembler.h
-@@ -44,7 +44,6 @@
+@@ -44,6 +44,7 @@
  #include <map>
  #include <memory>
  #include <string>
--#include <filesystem>
++#include <filesystem>
  
  #include "accumulators.h"
  
-@@ -57,13 +56,10 @@ public:
+@@ -56,10 +57,13 @@ public:
      Disassembler() = default;
      ~Disassembler() = default;
  
--    void Disassemble(const std::string &filename_in, const bool quiet = false, const bool skip_strings = false, const bool detail = false);
--    void CollectInfo(const std::string &filename_in, const bool detail, const std::string &output_dir);
-+    void Disassemble(const std::string &filename_in, const bool quiet = false, const bool skip_strings = false);
-+    void CollectInfo();
+-    void Disassemble(const std::string &filename_in, const bool quiet = false, const bool skip_strings = false);
+-    void CollectInfo();
++    void Disassemble(const std::string &filename_in, const bool quiet = false, const bool skip_strings = false, const bool detail = false);
++    void CollectInfo(const std::string &filename_in, const bool detail, const std::string &output_dir);
      void Serialize(std::ostream &os, bool add_separators = false, bool print_information = false) const;
  
--    void DumpToJson(const std::string &filename_in, const bool detail, const std::string &output_dir) const;
--    std::string GetRecordName(const panda_file::File::EntityId &class_id) const;
--
++    void DumpToJson(const std::string &filename_in, const bool detail, const std::string &output_dir) const;
++    std::string GetRecordName(const panda_file::File::EntityId &class_id) const;
++
      static inline bool IsPandasmFriendly(const char c);
      static inline bool IsSystemType(const std::string &type_name);
  
