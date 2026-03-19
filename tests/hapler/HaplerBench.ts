@@ -12,12 +12,12 @@ const sdks: Sdk[] = [
     {
         moduleName:'',
         name: 'ohos',
-        path: '/Users/macx/Downloads/command-line-tools/sdk/default/openharmony/ets',
+        path: '/Users/macx/SDK/Huawei/DevEco/command-line-tools/sdk/default/openharmony/ets',
     },
     {
         moduleName:'',
-        name: 'ohos',
-        path: '/Users/macx/Downloads/command-line-tools/sdk/default/hms/ets',
+        name: 'hms',
+        path: '/Users/macx/SDK/Huawei/DevEco/command-line-tools/sdk/default/hms/ets',
     },
     // {
     //     moduleName:'',
