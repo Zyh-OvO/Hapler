@@ -168,25 +168,25 @@ export class AbcInst {
                 // 匹配 method, getter, setter 等
                 switch (match[6]) {
                     case LitPrefix.METHOD:
-                        result.push(new AbcLit(AbcLitType.METHOD, match[7]));
+                        result.push(new AbcLit(AbcLitType.METHOD, parseInt(match[7])));
                         break;
                     case LitPrefix.GETTER:
-                        result.push(new AbcLit(AbcLitType.GETTER, match[7]));
+                        result.push(new AbcLit(AbcLitType.GETTER, parseInt(match[7])));
                         break;
                     case LitPrefix.SETTER:
-                        result.push(new AbcLit(AbcLitType.SETTER, match[7]));
+                        result.push(new AbcLit(AbcLitType.SETTER, parseInt(match[7])));
                         break;
                     case LitPrefix.GENERATOR_METHOD:
-                        result.push(new AbcLit(AbcLitType.GENERATOR_METHOD, match[7]));
+                        result.push(new AbcLit(AbcLitType.GENERATOR_METHOD, parseInt(match[7])));
+                        break;
+                    case LitPrefix.ASYNC_GENERATOR_METHOD:
+                        result.push(new AbcLit(AbcLitType.ASYNC_GENERATOR_METHOD, parseInt(match[7])));
                         break;
                     case LitPrefix.ACCESSOR:
                         result.push(new AbcLit(AbcLitType.ACCESSOR, match[7]));
                         break;
                     case LitPrefix.TAGVALUE:
                         result.push(new AbcLit(AbcLitType.TAGVALUE, match[7]));
-                        break;
-                    case LitPrefix.ASYNC_GENERATOR_METHOD:
-                        result.push(new AbcLit(AbcLitType.ASYNC_GENERATOR_METHOD, match[7]));
                         break;
                     case LitPrefix.BUILTIN_TYPE:
                         result.push(new AbcLit(AbcLitType.BUILTIN_TYPE, match[7]));
