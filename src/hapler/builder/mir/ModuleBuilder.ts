@@ -52,10 +52,10 @@ export class ModuleBuilder {
         let importVars = new Array(abcModule.imports.length);
         for (let i = 0; i < abcModule.imports.length; i++) {
             const import_ = abcModule.imports[i];
-            const importVar = new MirImport(new MirImportVar(import_.localName, import_.moduleRequest), import_.importName, import_.moduleRequest);
+            const importVar = new MirImport(new MirImportVar(import_.localName, import_.request), import_.importName, import_.request);
             importVars[i] = importVar;
             if (import_.localName.startsWith(AbcExport.NS_PREFIX)) {
-                anonMap.set(import_.localName, import_.moduleRequest);
+                anonMap.set(import_.localName, import_.request);
             }
         }
         this.importVars_ = importVars;
@@ -84,8 +84,8 @@ export class ModuleBuilder {
     getOrInitImportVar(index: number): MirVar {
         DebugAsserts.assert(index < this.importVars_.length, `index ${index} out of imports range`);
         if (!this.importVars_[index]) {
-            let importVar = new MirImportVar(this.abcModule_.imports[index].localName, this.abcModule_.imports[index].moduleRequest);
-            this.importVars_[index] = new MirImport(importVar, this.abcModule_.imports[index].importName, this.abcModule_.imports[index].moduleRequest);
+            let importVar = new MirImportVar(this.abcModule_.imports[index].localName, this.abcModule_.imports[index].request);
+            this.importVars_[index] = new MirImport(importVar, this.abcModule_.imports[index].importName, this.abcModule_.imports[index].request);
         }
         return this.importVars_[index].localName;
     }

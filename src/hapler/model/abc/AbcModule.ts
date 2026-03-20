@@ -46,12 +46,12 @@ export class AbcModule {
 export class AbcImport {
     localName: string;
     importName: string;
-    moduleRequest: string;
+    request: string;
 
     constructor(localName: string, importName: string, moduleRequest: string) {
         this.importName = importName;
         this.localName = localName;
-        this.moduleRequest = moduleRequest;
+        this.request = moduleRequest;
     }
 
 }

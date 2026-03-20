@@ -13,6 +13,7 @@ import Logger, { LOG_MODULE_TYPE } from '../../../utils/logger';
 import { OpcodeParser } from './OpcodeParser';
 import { RecordParser } from './RecordParser';
 import { AbcFuncCtx } from '../../pass/abc/AbcFuncPass';
+import { FILE_FAILED_NOTATION } from '../../common/Const';
 
 const logger = Logger.getLogger(LOG_MODULE_TYPE.HAPLER, 'AbcBuilder');
 
@@ -52,7 +53,7 @@ export class AbcBuilder {
             let pass = new AbcFuncCtx(passes);
             pass.run(func);
         } catch (e) {
-            logger.error(`abc at ${func.name} failed ${e}`);
+            logger.error(`${FILE_FAILED_NOTATION}  abc at ${func.name} failed ${e}`);
             if (breakOnThrow) {
                 throw e;
             }

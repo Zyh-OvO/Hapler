@@ -36,6 +36,7 @@ import { Mir2Dot } from '../../pass/mir/funcs/Mir2Dot';
 import { EnvNaming } from '../../pass/mir/funcs/EnvNaming';
 import { HaplerConfigs } from '../../HaplerConfigs';
 import { ReachDefWL } from '../../pass/mir/funcs/ReachDefWL';
+import { FILE_FAILED_NOTATION } from '../../common/Const';
 
 const logger = Logger.getLogger(LOG_MODULE_TYPE.HAPLER, 'MirBuilder');
 
@@ -109,7 +110,7 @@ export class MirBuilder {
                     cb(module);
                 }
             } catch (e) {
-                logger.error(`mir at ${key} failed ${e}`);
+                logger.error(`${FILE_FAILED_NOTATION} mir at ${key} failed ${e}`);
                 if (breakOnThrow) {
                     throw e;
                 }
