@@ -1322,8 +1322,8 @@ export class Abc2Mir {
                 // ----------------jump end----------------
                 // ----------------define func begin----------------
                 case AbcOp.DEFINEMETHOD: {
-                    let methodSign: string = inst.getMethod(0);
-                    let method: MirFunc = this.funcBuilder.defFuncBySign(methodSign, this.lexStack().top()!);
+                    let methodId: number = inst.getMethod(0);
+                    let method: MirFunc = this.funcBuilder.defFuncById(methodId, this.lexStack().top()!);
                     this.funcBuilder.addSubFunc(method);
                     let mirDefFunc: MirDefFunc = this.mirBlock.push(new MirDefFunc(method, 0, this.regState.acc)) as MirDefFunc;
                     // todo: set mirfunc.HomeObject
@@ -1331,8 +1331,8 @@ export class Abc2Mir {
                     break;
                 }
                 case AbcOp.DEFINEFUNC: {
-                    let methodSign = inst.getMethod(0);
-                    let func: MirFunc = this.funcBuilder.defFuncBySign(methodSign, this.lexStack().top()!);
+                    let methodId = inst.getMethod(0);
+                    let func: MirFunc = this.funcBuilder.defFuncById(methodId, this.lexStack().top()!);
                     this.funcBuilder.addSubFunc(func);
                     let mirDefFunc: MirDefFunc = this.mirBlock.push(new MirDefFunc(func, 0, MirMeta.UNDEFINED)) as MirDefFunc;
                     this.regState.acc = mirDefFunc;

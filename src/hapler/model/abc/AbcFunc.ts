@@ -69,6 +69,12 @@ export class AbcFunc {
         this.paraNum = paraNum;
     }
 
+    static stub(id:number): AbcFunc {
+        const func = new AbcFunc(`anon$${id}`,`anon$${id}(any,any,any)`,id,3,3);
+        func.body.blocks.push(new AbcBlock("entry"));
+        return func;
+    }
+
     get blocks(): AbcBlock[] {
         return this.body.blocks
     }

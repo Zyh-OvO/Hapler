@@ -28,14 +28,14 @@ const sdks: Sdk[] = [
 ]
 
 async function run() {
-    let codeDir = "/Users/macx/Codes/projects/hapflow/case1/extracted_hap/ets/modules";
+    let codeDir = "//Users/macx/Codes/projects/homeflow/tests/resources/HapMemLeak/1_1_simple_leak";
     console.log(`Running Hapler Bench ${codeDir}`);
 
     const abcName = "modules";
-    const codesPath = `${codeDir}/codes`;
-    const recordsPath = `${codeDir}/${abcName}_compact_records.json`;
-    const opcodePath = `${codeDir}/${abcName}_compact_opcode.json`;
-    const literalPath = `${codeDir}/${abcName}_compact_literal.json`;
+    const codesPath = `${codeDir}/${abcName}/codes`;
+    const recordsPath = `${codeDir}/${abcName}/${abcName}_compact_records.json`;
+    const opcodePath = `${codeDir}/${abcName}/${abcName}_compact_opcode.json`;
+    const literalPath = `${codeDir}/${abcName}/${abcName}_compact_literal.json`;
 
     let config = new SceneConfig();
     config.buildFromProjectFiles(projectName,'',[],sdks);

@@ -11,9 +11,12 @@ import { DebugAsserts } from '../../utils/DebugAsserts';
 import { AbcName } from '../../model/abc/AbcName';
 import { HaplerConfigs } from '../../HaplerConfigs';
 
-const logger = Logger.getLogger(LOG_MODULE_TYPE.HAPLER, 'JsonParser');
+const logger = Logger.getLogger(LOG_MODULE_TYPE.HAPLER, 'CodeParser');
 
 export class CodeParser {
+    static readonly CODE_EXT = '.json';
+    static readonly ENTRY_NAME = '.func_main_0';
+
     codeDir: string;
     abcProj: AbcProj;
 
@@ -31,7 +34,6 @@ export class CodeParser {
         this.parseFunctions();
     }
 
-    static readonly CODE_EXT = '.json';
 
     parseFunctions() {
         for (let f of fs.readdirSync(this.codeDir, { withFileTypes: true })) {
@@ -80,10 +82,17 @@ export class CodeParser {
 
             func.body.addTrap(trap_['exception_record'], tries, catches);
         }
-        this.abcProj.funcs.set(func.sign, func);
-        if (this.abcProj.nameToSign.has(func.name)) {
-            DebugAsserts.assert(false, `Function ${func.name} already exists`);
+        if (this.abcProj.funcs.has(func.id)) {
+            logger.warn(`function ${func.name} ${func.id} already exists`);
         }
+        if (func.name.endsWith(CodeParser.ENTRY_NAME)){
+            let name = func.name.slice(0, -CodeParser.ENTRY_NAME.length) as string;
+            if (this.abcProj.entries.has(name)) {
+                logger.warn(`entry ${name} ${func.name} already exists`);
+            }
+            this.abcProj.entries.set(name,func.id);
+        }
+        this.abcProj.funcs.set(func.id, func);
         this.abcProj.nameToSign.set(func.name, func.sign);
     }
 

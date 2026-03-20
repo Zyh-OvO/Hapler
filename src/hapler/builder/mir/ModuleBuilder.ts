@@ -105,13 +105,12 @@ export class ModuleBuilder {
             return Asserts.todo(`module ${moduleName} not found`);
         }
         let builder = new ModuleBuilder(abcProj, module_);
-        let entryName = moduleName + '.func_main_0';
         //todo name2entryname
-        return builder.fromEntry(entryName, mgr);
+        return builder.fromEntry(moduleName, mgr);
     }
 
     fromEntry(name: string, mgr: MirFuncPassMgr): MirModule | undefined {
-        let entryFunc = this.abcProj_.findFuncByName(name)!;
+        let entryFunc = this.abcProj_.entryByName(name)!;
         if (!entryFunc) {
             logger.warn(`entryFunc ${name} not found`);
             return undefined;

@@ -94,8 +94,8 @@ export class AbcInst {
         return this.ids[index].replace(/^"|"$/g, "");
     }
 
-    getMethod(index: number): string {
-        return this.ids[index];
+    getMethod(index: number): number {
+        return parseInt(this.ids[index]);
     }
 
     getLitArray(index: number): AbcLit[] {

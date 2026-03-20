@@ -206,15 +206,15 @@ export class FuncBuilder {
         return reachDefArg;
     }
 
-    defFuncBySign(sign: string, index: LexEnv): MirFunc {
-        let sub = this.abcProj().findFuncBySign(sign)!;
-        DebugAsserts.assert(sub !== undefined, `sub func ${sign} not found`);
-        return this.defFunc(sub, index);
-    }
+    // defFuncBySign(sign: string, index: LexEnv): MirFunc {
+    //     let sub = this.abcProj().findFuncBySign(sign)!;
+    //     DebugAsserts.assert(sub !== undefined, `sub func ${sign} not found`);
+    //     return this.defFunc(sub, index);
+    // }
 
-    defFuncByName(name: string, index: LexEnv): MirFunc {
-        let sub = this.abcProj().findFuncByName(name)!;
-        DebugAsserts.assert(sub !== undefined, `sub func ${name} not found`);
+    defFuncById(id: number, index: LexEnv): MirFunc {
+        let sub = this.abcProj().findFuncById(id)!;
+        DebugAsserts.assert(sub !== undefined, `sub func ${id} not found`);
         return this.defFunc(sub, index);
     }
 
