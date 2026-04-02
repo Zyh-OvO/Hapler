@@ -54,6 +54,7 @@ async function run() {
         const scene = ark.scene;
         if(scene){
             scene.inferTypes();
+            scene.inferTypes();
         }
     }
 }

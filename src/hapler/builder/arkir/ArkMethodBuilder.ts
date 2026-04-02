@@ -82,14 +82,15 @@ export abstract class AbstractArkMethodBuilder {
             this.arkMethod.setDeclaringArkClass(arkClassBuilder.arkClass) :
             this.arkMethod.setDeclaringArkClass(arkFileBuilder.getDefaultClass());
         // set method signature
-        this.arkMethod.setImplementationSignature(new MethodSignature(
+        const sign = new MethodSignature(
             this.getClassSignature(),
             new MethodSubSignature(
                 methodName,
                 methodParas,
                 UnknownType.getInstance(),
-                isStatic)),
-        );
+                isStatic))
+        this.arkMethod.setImplementationSignature(sign);
+        this.arkMethod.setDeclareSignatures(sign);
         // set method modifiers
         if (isStatic) {
             this.arkMethod.setModifiers(ModifierType.STATIC);
