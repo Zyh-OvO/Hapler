@@ -6,12 +6,12 @@ import { MirFuncPass, MirFuncCtx } from "../FuncPass";
 import { InstinctSet } from "./FindAllInstincts";
 
 /*
-* This pass processes the array spread instinct.
-*
-* Due to the limitations of ArkTS, starrayspread will only occur in the following two cases:
-* 1. When passed to a rest argument, e.g., func(a, b, ...c)
-* 2. Copy an array to an array literal, e.g., let a = [...b]
-*/
+ * This pass processes the array spread instinct.
+ *
+ * Due to the limitations of ArkTS, starrayspread will only occur in the following two cases:
+ * 1. When passed to a rest argument, e.g., func(a, b, ...c)
+ * 2. Copy an array to an array literal, e.g., let a = [...b]
+ */
 
 /**
  * Pass that handles array spread operations by transforming them into array literals with spread elements.
@@ -58,34 +58,56 @@ export class ArraySpread implements MirFuncPass<InstinctSet> {
         let spreadArray: MirStmt = arraySpread.useAt(2);
         let tmpArray = new MirVar("tmpArray");
 
+        let { insertStmts, newArray, newLength } = this.buildArrayParts(tmpArray, targetArray, index, spreadArray);
+        this.applyTransformation(arraySpread, targetArray, tmpArray, insertStmts, newArray, newLength);
+    }
+
+    /**
+     * Builds the array parts for the spread operation.
+     * @param tmpArray - The temporary array variable
+     * @param targetArray - The target array statement
+     * @param index - The index where spread occurs
+     * @param spreadArray - The array to spread
+     * @returns Object containing insertion statements, new array, and new length
+     */
+    private buildArrayParts(
+        tmpArray: MirVar,
+        targetArray: MirStmt,
+        index: MirStmt,
+        spreadArray: MirStmt
+    ): {
+        insertStmts: MirStmt[];
+        newArray: MirArray;
+        newLength: MirStmt;
+    } {
         let insertStmts: MirStmt[] = [];
         let arrParts: MirStmt[] = [];
 
         // Add elements before the spread position
         if (!(index instanceof MirNum) || index.value > 0) {
-            let slice1 = new MirGet(tmpArray, new MirStr("slice"));
-            insertStmts.push(slice1);
-            let call1 = new MirCallThis(slice1, tmpArray, [new MirNum(0), index]);
-            insertStmts.push(call1);
-            let part1 = new MirUni(MirUniOp.Spread, call1);
-            insertStmts.push(part1);
-            arrParts.push(part1);
+            let slice = new MirGet(tmpArray, new MirStr("slice"));
+            insertStmts.push(slice);
+            let call = new MirCallThis(slice, tmpArray, [new MirNum(0), index]);
+            insertStmts.push(call);
+            let spread = new MirUni(MirUniOp.Spread, call);
+            insertStmts.push(spread);
+            arrParts.push(spread);
         }
 
         // Add the spread array element
-        let part2 = new MirUni(MirUniOp.Spread, spreadArray);
-        insertStmts.push(part2);
-        arrParts.push(part2);
+        let spread = new MirUni(MirUniOp.Spread, spreadArray);
+        insertStmts.push(spread);
+        arrParts.push(spread);
 
         // Add elements after the spread position
         if (!(targetArray instanceof MirArray) || !(index instanceof MirNum) || index.value < targetArray.items().length) {
-            let slice2 = new MirGet(tmpArray, new MirStr("slice"));
-            insertStmts.push(slice2);
-            let call2 = new MirCallThis(slice2, tmpArray, [index]);
-            insertStmts.push(call2);
-            let part3 = new MirUni(MirUniOp.Spread, call2);
-            insertStmts.push(part3);
-            arrParts.push(part3);
+            let slice = new MirGet(tmpArray, new MirStr("slice"));
+            insertStmts.push(slice);
+            let call = new MirCallThis(slice, tmpArray, [index]);
+            insertStmts.push(call);
+            let spread = new MirUni(MirUniOp.Spread, call);
+            insertStmts.push(spread);
+            arrParts.push(spread);
         }
 
         // Create new array literal with spread elements
@@ -93,6 +115,26 @@ export class ArraySpread implements MirFuncPass<InstinctSet> {
         let newLength = new MirGet(newArray, new MirStr("length"));
         insertStmts.push(newLength);
 
+        return { insertStmts, newArray, newLength };
+    }
+
+    /**
+     * Applies the transformation to the MIR.
+     * @param arraySpread - The instinct being transformed
+     * @param targetArray - The target array statement
+     * @param tmpArray - The temporary array variable
+     * @param insertStmts - Statements to insert
+     * @param newArray - The new array literal
+     * @param newLength - The new length statement
+     */
+    private applyTransformation(
+        arraySpread: MirInstinct,
+        targetArray: MirStmt,
+        tmpArray: MirVar,
+        insertStmts: MirStmt[],
+        newArray: MirArray,
+        newLength: MirStmt
+    ): void {
         // Replace target array references
         targetArray.block!.replaceStmt(targetArray, newArray);
         targetArray.replaceUsers(newArray);
@@ -100,8 +142,8 @@ export class ArraySpread implements MirFuncPass<InstinctSet> {
         tmpArray.remove();
 
         // Insert new statements after the spread instinct
-        for (let insert of insertStmts) {
-            arraySpread.block!.insertAfter(arraySpread, insert);
+        for (let stmt of insertStmts) {
+            arraySpread.block!.insertAfter(arraySpread, stmt);
         }
 
         // Replace spread instinct users and remove the instinct
