@@ -657,21 +657,50 @@ export class ArkMethodBuilder extends AbstractArkMethodBuilder {
             let traps = this.arkMethod.getBody()!.getTraps()!;
             DebugAsserts.assert(traps !== undefined, 'Traps should be initialized if there are traps in MirFunc');
             for (let mirTrap of this.mirFunc_.traps) {
-                let tryBlocks: BasicBlock[] = [];
-                for (let tryBlock of mirTrap.tries) {
-                    let arkTryBlock = this.mirBlock2ArkBlock.get(tryBlock);
-                    DebugAsserts.assert(arkTryBlock !== undefined, 'Ark block should be found for try block');
-                    tryBlocks.push(arkTryBlock!);
-                }
-                let catchBlocks: BasicBlock[] = [];
-                for (let catchBlock of mirTrap.catches) {
-                    let arkCatchBlock = this.mirBlock2ArkBlock.get(catchBlock);
-                    DebugAsserts.assert(arkCatchBlock !== undefined, 'Ark block should be found for catch block');
-                    catchBlocks.push(arkCatchBlock!);
-                }
+                const tryBlocks = this.getArkBlocks(mirTrap.tries, 'try');
+                const catchBlocks = this.getArkBlocks(mirTrap.catches, 'catch');
                 let arkTrap = new Trap(tryBlocks, catchBlocks);
                 traps.push(arkTrap);
+                this.buildExceptionalEdgesForTrap(tryBlocks, catchBlocks);
             }
+        }
+    }
+
+    private getArkBlocks(mirBlocks: MirBlock[], blockType: 'try' | 'catch'): BasicBlock[] {
+        const arkBlocks: BasicBlock[] = [];
+        for (const mirBlock of mirBlocks) {
+            const arkBlock = this.mirBlock2ArkBlock.get(mirBlock);
+            DebugAsserts.assert(arkBlock !== undefined, `Ark block should be found for ${blockType} block`);
+            arkBlocks.push(arkBlock!);
+        }
+        return arkBlocks;
+    }
+
+    private buildExceptionalEdgesForTrap(tryBlocks: BasicBlock[], catchBlocks: BasicBlock[]): void {
+        if (tryBlocks.length === 0 || catchBlocks.length === 0) {
+            return;
+        }
+
+        const catchEntry = catchBlocks[0];
+        for (const tryTailBlock of this.getTrapTailBlocks(tryBlocks)) {
+            this.linkExceptionalBasicBlock(tryTailBlock, catchEntry);
+        }
+    }
+
+    private getTrapTailBlocks(trapBlocks: BasicBlock[]): BasicBlock[] {
+        const trapBlockSet = new Set(trapBlocks);
+        return trapBlocks.filter((block) => {
+            const successors = block.getSuccessors();
+            return successors.length === 0 || successors.some((successor) => !trapBlockSet.has(successor));
+        });
+    }
+
+    private linkExceptionalBasicBlock(predecessor: BasicBlock, exceptionalSuccessor: BasicBlock): void {
+        if (!predecessor.getExceptionalSuccessorBlocks()?.includes(exceptionalSuccessor)) {
+            predecessor.addExceptionalSuccessorBlock(exceptionalSuccessor);
+        }
+        if (!exceptionalSuccessor.getExceptionalPredecessorBlocks()?.includes(predecessor)) {
+            exceptionalSuccessor.addExceptionalPredecessorBlock(predecessor);
         }
     }
 }
