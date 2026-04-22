@@ -125,7 +125,7 @@ export class ModuleBuilder {
             mirModule.addExport(export_);
         }
 
-        this.removeEntryReturn(entry);
+        // this.removeEntryReturn(entry);
         this.handleGlobalAndClosure(mirModule);
         return mirModule;
     }

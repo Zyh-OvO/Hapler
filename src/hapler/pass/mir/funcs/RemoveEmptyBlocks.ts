@@ -23,9 +23,9 @@ export class RemoveEmptyBlocks implements MirFuncPass<void> {
                     nextBlock.prevs = nextBlock.prevs.filter((v) => v !== block);
                     for (let prev of block.prevs) {
                         prev.nexts = prev.nexts.map((v) => (v === block ? nextBlock : v));
-                        prev.nexts = [...new Set(prev.nexts)];
+                        // prev.nexts = [...new Set(prev.nexts)];
                         nextBlock.prevs.push(prev);
-                        nextBlock.prevs = [...new Set(nextBlock.prevs)];
+                        // nextBlock.prevs = [...new Set(nextBlock.prevs)];
                     }
                     block.nexts = [];
                     block.prevs = [];

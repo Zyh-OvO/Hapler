@@ -13,7 +13,7 @@ export class MergeBlocks implements AbcFuncPass {
         let i = 0;
         while (i < t.blocks.length) {
             let block = t.blocks[i];
-            if (block.nexts.length === 1 && block.label !== "entry") {
+            if (block.nexts.length === 1) {
                 let nextBlock = block.nexts[0];
                 if (nextBlock.prevs.length === 1) {
                     const blockTrap = this.blockInTrap(block, t);
@@ -37,7 +37,7 @@ export class MergeBlocks implements AbcFuncPass {
     }
 
     private mergeBlocks(func: AbcFunc, block1: AbcBlock, block2: AbcBlock): AbcBlock {
-        if(block1.last() && block1.last()!.op === AbcOp.JMP) {
+        if (block1.last() && block1.last()!.op === AbcOp.JMP) {
             block1.insts.pop();
         }
         block1.insts.push(...block2.insts);
