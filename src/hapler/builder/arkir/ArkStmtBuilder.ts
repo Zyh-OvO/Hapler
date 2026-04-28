@@ -329,7 +329,7 @@ export class ArkStmtBuilder {
         for (let expr of exprs) {
             exprTypes.add(expr.getType());
         }
-        let arrBaseType = AnyType.getInstance();
+        let arrBaseType: Type = AnyType.getInstance();
         if (exprTypes.size === 1) {
             arrBaseType = exprTypes.keys().next().value!;
         } else if (exprTypes.size > 1) {
@@ -358,6 +358,19 @@ export class ArkStmtBuilder {
                 let margs = mir.args();
                 // the first arg is function object, should be skipped
                 for (const arg of margs.slice(1)) {
+                    args.push(this.makeArg(arg));
+                }
+                const superClassName = this.getMethodBuilder().arkClassBuilder?.arkClass.getSuperClassName();
+                DebugAsserts.assert(superClassName !== undefined, 'super class should not be undefined for SuperCall');
+                const superClassSig = new ClassSignature(superClassName!, FileSignature.DEFAULT);
+                const superMethodSig = new MethodSignature(superClassSig, new MethodSubSignature(CONSTRUCTOR_NAME, [], UnknownType.getInstance()));
+                const superLocal = this.getMethodBuilder().getLocal(SUPER_NAME) ?? this.createLocal(SUPER_NAME);
+                return new ArkInstanceInvokeExpr(superLocal, superMethodSig, args);
+            }
+            case MirInstinctOp.SuperCallThis: {
+                let args: Value[] = [];
+                let margs = mir.args();
+                for (const arg of margs) {
                     args.push(this.makeArg(arg));
                 }
                 const superClassName = this.getMethodBuilder().arkClassBuilder?.arkClass.getSuperClassName();
