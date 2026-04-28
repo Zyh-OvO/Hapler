@@ -148,12 +148,12 @@ export class FuncBuilder {
         // save the block's blockRegs
         let abcBlock2regs = new Map<AbcBlock, RegState>();
 
-        let catchEnties = new Set<AbcBlock>();
+        let catchEntries = new Set<AbcBlock>();
         for (let trap of this.abcFunc_.traps) {
             // get the first block of the catch
             let firstCatchBlock = trap.catches[0];
             if (firstCatchBlock) {
-                catchEnties.add(firstCatchBlock);
+                catchEntries.add(firstCatchBlock);
             }
         }
 
@@ -175,7 +175,7 @@ export class FuncBuilder {
             }
 
             // handle the first catch block
-            if (catchEnties.has(abcBlock)) {
+            if (catchEntries.has(abcBlock)) {
                 transformer.catchException(`%${this.mirFunc_.id}%err${this.errCounter++}`);
             }
 
@@ -192,12 +192,23 @@ export class FuncBuilder {
             blockRegs.prevs = abcBlock.prevs.map(v => abcBlock2regs.get(v)!);
         }
 
-        for (let [tryBlock, catchBlock] of order.traps) {
-            let tryRegs = abcBlock2regs.get(tryBlock)!;
-            let catchRegs = abcBlock2regs.get(catchBlock)!;
+        for (const trap of this.abcFunc_.traps) {
+            const catchBlock = trap.catches[0];
+            if (!catchBlock) {
+                continue;
+            }
+            const catchRegs = abcBlock2regs.get(catchBlock);
             DebugAsserts.assert(catchRegs !== undefined, `Catch block ${catchBlock.label} not found in abcBlock2regs`);
-            if (!catchRegs.prevs.includes(tryRegs)) {
-                catchRegs.prevs.push(tryRegs);
+            if (!catchRegs) {
+                continue;
+            }
+
+            for (const tryBlock of trap.tries) {
+                const tryRegs = abcBlock2regs.get(tryBlock);
+                DebugAsserts.assert(tryRegs !== undefined, `Try block ${tryBlock.label} not found in abcBlock2regs`);
+                if (tryRegs && !catchRegs.prevs.includes(tryRegs)) {
+                    catchRegs.prevs.push(tryRegs);
+                }
             }
         }
 
