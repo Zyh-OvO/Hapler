@@ -70,7 +70,7 @@ export class AbcFunc {
     }
 
     static stub(id:number): AbcFunc {
-        const func = new AbcFunc(`anon$${id}`,`anon$${id}(any,any,any)`,id,3,3);
+        const func = new AbcFunc(`anon#${id}`,`anon#${id}(any,any,any)`,id,3,0);
         func.body.blocks.push(new AbcBlock("entry"));
         return func;
     }

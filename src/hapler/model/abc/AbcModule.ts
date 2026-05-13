@@ -48,10 +48,10 @@ export class AbcImport {
     importName: string;
     request: string;
 
-    constructor(localName: string, importName: string, moduleRequest: string) {
+    constructor(localName: string, importName: string, request: string) {
         this.importName = importName;
         this.localName = localName;
-        this.request = moduleRequest;
+        this.request = request;
     }
 
 }
