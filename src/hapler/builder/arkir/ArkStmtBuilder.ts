@@ -329,7 +329,7 @@ export class ArkStmtBuilder {
         for (let expr of exprs) {
             exprTypes.add(expr.getType());
         }
-        let arrBaseType: Type = AnyType.getInstance();
+        let arrBaseType:Type = AnyType.getInstance();
         if (exprTypes.size === 1) {
             arrBaseType = exprTypes.keys().next().value!;
         } else if (exprTypes.size > 1) {
@@ -436,7 +436,7 @@ export class ArkStmtBuilder {
             local.setType(new FunctionType(arkMethod.getSignature()));
             return local;
         } else if (mirStmt instanceof MirMeta) {
-            return ArkInstinct.getMeta(mirStmt)!;
+            return ArkInstinct.getMeta(mirStmt);
         } else if (mirStmt instanceof MirContext) {
             // todo: MirContextName
             switch (mirStmt.symbol) {

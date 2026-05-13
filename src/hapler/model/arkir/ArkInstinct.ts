@@ -56,7 +56,7 @@ export class ArkInstinct {
         return methodSig;
     }
 
-    static getMeta(meta: MirMeta): Constant | undefined {
+    static getMeta(meta: MirMeta): Constant {
         switch (meta) {
             case MirMeta.FALSE:
                 return ValueUtil.getBooleanConstant(false);
@@ -75,16 +75,16 @@ export class ArkInstinct {
         }
     }
 
-    static getAbcMeta(mirMeta: MirMeta): Constant | undefined {
+    static getAbcMeta(mirMeta: MirMeta): Constant {
         let instance = ArkInstinct.getInstance();
         switch (mirMeta) {
             case MirMeta.HOLE:
             case MirMeta.GLOBAL:
                 return instance.getOrInitConstVar(mirMeta);
             default:
-                logger.warn(`unknown meta ${mirMeta.name}`);
+                logger.error(`unknown meta ${mirMeta.name}`);
+                return instance.getOrInitConstVar(mirMeta);
         }
-        return undefined;
     }
 
     getOrInitConstVar(mirMeta: MirMeta): Constant {

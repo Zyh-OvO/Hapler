@@ -13,7 +13,7 @@ export class AbcName {
     static readonly DOT_SEP = '.';
 
     static bundle(request: string): string {
-        return '/' + request.replace(/^&|&$/g, '').replace(/\./g, '/');
+        return '/' + request.replace(/^&|&$/g, '').replace(/\//g, '.');
     }
 
     static normalized(request: string) {
@@ -24,7 +24,9 @@ export class AbcName {
         const path = parts[3];
         const version = parts[4];
         logger.debug(`${tag} ${mod} ${bundle} ${path} ${version}`);
-        return `/${path}`;
+        // dot path. replace '/' to '.', because code file name
+        const dpath = path.replace(/\//g,'.');
+        return `/${dpath}&${version}`;
     }
 
     static bundleName(name: string): string {
