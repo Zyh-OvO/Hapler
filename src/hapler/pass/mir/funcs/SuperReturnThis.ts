@@ -10,10 +10,14 @@ export class SuperReturnThis implements MirFuncPass<InstinctSet> {
     }
 
     run(mfunc: MirFunc, instincts: InstinctSet): void {
-        const supers = instincts.get(MirInstinctOp.SuperCallThis);
         const that = mfunc.getOrInitCtx(MirContextSymbol.This);
-        for (const sct of supers) {
-            sct.replaceUsers(that);
+        const superCalls = [
+            ...instincts.get(MirInstinctOp.SuperCallThis),
+            ...instincts.get(MirInstinctOp.SuperCall),
+            ...instincts.get(MirInstinctOp.SuperCallSpread),
+        ];
+        for (const superCall of superCalls) {
+            superCall.replaceUsers(that);
         }
     }
 
