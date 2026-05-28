@@ -59,7 +59,7 @@ export class ProcessForOf implements MirFuncPass<InstinctSet> {
         }
 
         // step3: Replace the instinct with Symbol.iterator
-        this.replaceInstinctWithCall(iters, 'Symbol.Iterator');
+        this.replaceInstinctWithCall(iters, 'Symbol.iterator');
 
         // step4: async for...of pattern match, return the matched AsyncForOfIter list
         const asyncIters = this.matchForOfModel(instincts, mirFunc.traps, MirInstinctOp.AsyncForOfIter, ForOfPattern.AsyncForOfIter);
