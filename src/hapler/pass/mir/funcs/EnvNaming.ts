@@ -1,47 +1,79 @@
 import { MirFunc } from "../../../model/mir/MirFunc";
 import { MirFuncPass, MirFuncCtx } from "../FuncPass";
 import { VisitMirFunc } from '../../../common/mir/VisitMirFunc';
-import { MirCopy, MirDefClass, MirLexVar, MirVar } from '../../../model/mir/Mir';
+import { MirContext, MirCopy, MirDefClass, MirLexVar, MirStmt } from '../../../model/mir/Mir';
+import { MirContextSymbol } from '../../../model/mir/MirOp';
 import Logger, { LOG_MODULE_TYPE } from '../../../../utils/logger';
 
 const logger = Logger.getLogger(LOG_MODULE_TYPE.HAPLER, 'EnvNaming');
 
+interface LexAliasReplacement<T extends MirStmt> {
+    source: T;
+    copyStmt: MirCopy;
+    aliasVar: MirLexVar;
+}
+
 export class EnvNaming implements MirFuncPass {
     get name(): string {
-        return "replace env var to class";
+        return "replace env var aliases";
     }
 
-    run(t: MirFunc): void {
-        if (!t.isEntry) {
-            return;
-        }
-        const doms: [MirDefClass, MirCopy, MirVar][] = [];
-        VisitMirFunc.visitAll(t, (s) => {
-            if (s instanceof MirDefClass) {
-                const name = s.mirClass.name;
-                for (let u of s.userList()) {
-                    if (u instanceof MirCopy && u.from() === s && u.to() instanceof MirLexVar) {
-                        let uv = u.to();
-                        let dom = true;
-                        for (let ut of uv.userList()) {
-                            if (ut instanceof MirCopy) {
-                                if (u.from() !== s) {
-                                    dom = false;
-                                }
-                            }
-                        }
-                        if (dom) {
-                            logger.info(`dom class ${name}`);
-                            doms.push([s, u, uv]);
-                        }
-                    }
-                }
+    run(func: MirFunc): void {
+        const classReplacements: LexAliasReplacement<MirDefClass>[] = [];
+        const thisReplacements: LexAliasReplacement<MirContext>[] = [];
+        VisitMirFunc.visitAll(func, (stmt) => {
+            if (func.isEntry && stmt instanceof MirDefClass) {
+                this.collectLexAliasReplacements(stmt, classReplacements);
+            } else if (stmt instanceof MirContext && stmt.symbol === MirContextSymbol.This) {
+                this.collectLexAliasReplacements(stmt, thisReplacements);
             }
         });
-        for (const [cls, cp, v] of doms) {
-            logger.info(`dom cp ${cls.mirClass.name}`);
-            v.replaceUsers(cls);
-            cp.delete();
+
+        this.applyLexAliasReplacements(classReplacements, (source) => source.mirClass.name);
+        this.applyLexAliasReplacements(thisReplacements, (source) => source.name);
+    }
+
+    private collectLexAliasReplacements<T extends MirStmt>(
+        source: T,
+        replacements: LexAliasReplacement<T>[]
+    ): void {
+        for (const userStmt of source.userList()) {
+            if (!(userStmt instanceof MirCopy) || userStmt.from() !== source) {
+                continue;
+            }
+            const aliasVar = userStmt.to();
+            if (!(aliasVar instanceof MirLexVar)) {
+                continue;
+            }
+            if (this.canReplaceLexAlias(source, userStmt, aliasVar)) {
+                replacements.push({ source, copyStmt: userStmt, aliasVar });
+            }
+        }
+    }
+
+    private canReplaceLexAlias<T extends MirStmt>(
+        source: T,
+        copyStmt: MirCopy,
+        aliasVar: MirLexVar
+    ): boolean {
+        for (const aliasUser of aliasVar.userList()) {
+            if (aliasUser instanceof MirCopy) {
+                if (copyStmt.from() !== source) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    private applyLexAliasReplacements<T extends MirStmt>(
+        replacements: LexAliasReplacement<T>[],
+        sourceName: (source: T) => string
+    ): void {
+        for (const { source, copyStmt, aliasVar } of replacements) {
+            logger.info(`replace env alias ${aliasVar.name} with ${sourceName(source)}`);
+            aliasVar.replaceUsers(source);
+            copyStmt.delete();
         }
     }
 

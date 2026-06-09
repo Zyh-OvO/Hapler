@@ -23,7 +23,7 @@ export class MirClass {
         this.rawName = ctor.name;
         this.name = ctor.name;
         this.ctor = ctor;
-        ctor.name = ClassNames.CONSTRUCTOR;
+        ctor.name = ctor.name + "." + ClassNames.CONSTRUCTOR;
         this.instMethods = instMethods;
         this.statMethods = statMethods;
         this.instFields = [];
