@@ -1,3 +1,4 @@
+import { ABC_STATIC_INIT_NAME } from '../../../common/Const';
 import { MirGet, MirSet, MirStr } from '../../../model/mir/Mir';
 import { MirClass } from '../../../model/mir/MirClass';
 import { MirFunc } from '../../../model/mir/MirFunc';
@@ -16,7 +17,7 @@ export class FieldInfer implements MirClassPass {
     run(mirClass: MirClass) {
         let allFuncs: MirFunc[] = mirClass.instMethods.map((v) => v.func);
         allFuncs.push(mirClass.ctor);
-        for (const mirFunc of allFuncs) {
+        for (const mirFunc of [mirClass.ctor]) {
             let thisCtx = mirFunc.mirContexts.get(MirContextSymbol.This)!;
             for (const use of thisCtx.users()) {
                 if (use) {
@@ -33,7 +34,7 @@ export class FieldInfer implements MirClassPass {
                 }
             }
         }
-        for (const mirFunc of mirClass.statMethods) {
+        for (const mirFunc of mirClass.statMethods.filter(m => m.func.name.endsWith(ABC_STATIC_INIT_NAME))) {
             let thisCtx = mirFunc.func.mirContexts.get(MirContextSymbol.This)!;
             for (const use of thisCtx.users()) {
                 if (use) {
@@ -48,16 +49,16 @@ export class FieldInfer implements MirClassPass {
                             }
                         }
                     }
-                    if (user instanceof MirGet) {
-                        let mirGet = user as MirGet;
-                        if (mirGet.obj() === thisCtx && mirGet.key() instanceof MirStr) {
-                            let mirVar = mirGet.key() as MirStr;
-                            let name = mirVar.value;
-                            if (!mirClass.statFields.find(f => f.name === name)) {
-                                mirClass.addStatField(name);
-                            }
-                        }
-                    }
+                    // if (user instanceof MirGet) {
+                    //     let mirGet = user as MirGet;
+                    //     if (mirGet.obj() === thisCtx && mirGet.key() instanceof MirStr) {
+                    //         let mirVar = mirGet.key() as MirStr;
+                    //         let name = mirVar.value;
+                    //         if (!mirClass.statFields.find(f => f.name === name)) {
+                    //             mirClass.addStatField(name);
+                    //         }
+                    //     }
+                    // }
                 }
             }
         }
