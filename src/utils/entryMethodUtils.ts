@@ -67,6 +67,7 @@ export const CALLBACK_METHOD_NAME: string[] = [
 
 export const COMPONENT_LIFECYCLE_METHOD_NAME: string[] = [
     'build',
+    'initialRender',
     'aboutToAppear',
     'aboutToDisappear',
     'aboutToReuse',
@@ -93,11 +94,16 @@ export interface AbilityMessage {
 
 export function getCallbackMethodFromStmt(stmt: Stmt, scene: Scene): ArkMethod | null {
     const invokeExpr = stmt.getInvokeExpr();
-    if (
-        invokeExpr === undefined ||
-        invokeExpr.getMethodSignature().getDeclaringClassSignature().getClassName() !== "CommonMethod" ||
-        !CALLBACK_METHOD_NAME.includes(invokeExpr.getMethodSignature().getMethodSubSignature().getMethodName())
-    ) {
+    if (invokeExpr === undefined) {
+        return null;
+    }
+
+    const methodSignature = invokeExpr.getMethodSignature();
+    const methodName = methodSignature.getMethodSubSignature().getMethodName();
+    const declaringClassSignature = methodSignature.getDeclaringClassSignature();
+    const declaringFile = declaringClassSignature.getDeclaringFileSignature().toString();
+    const isComponentCallback = declaringClassSignature.getClassName() === 'CommonMethod' || declaringFile.includes('/component/');
+    if (!CALLBACK_METHOD_NAME.includes(methodName) || !isComponentCallback) {
         return null;
     }
 
