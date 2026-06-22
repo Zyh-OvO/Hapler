@@ -14,6 +14,7 @@ import { OpcodeParser } from './OpcodeParser';
 import { RecordParser } from './RecordParser';
 import { AbcFuncCtx } from '../../pass/abc/AbcFuncPass';
 import { FILE_FAILED_NOTATION } from '../../common/Const';
+import fs from 'fs';
 
 const logger = Logger.getLogger(LOG_MODULE_TYPE.HAPLER, 'AbcBuilder');
 
@@ -24,12 +25,32 @@ export class AbcBuilder {
         let abcProj = new AbcProj();
         RecordParser.fromPath(abcProj, recordPath, literalsPath);
         CodeParser.fromPath(abcProj, codeDir);
+        this.funcPasses(abcProj);
 
+        return abcProj;
+    }
+
+    async buildAsync(opPath: string, codeDir: string, recordPath: string, literalsPath: string): Promise<AbcProj> {
+        const [opcodes, records, literals, codeFiles] = await Promise.all([
+            OpcodeParser.readOpcodesFromPathAsync(opPath),
+            fs.promises.readFile(recordPath, 'utf8').then(text => JSON.parse(text)),
+            fs.promises.readFile(literalsPath, 'utf8').then(text => JSON.parse(text)),
+            CodeParser.readCodeFilesAsync(codeDir),
+        ]);
+
+        OpcodeParser.fromOpcodes(opcodes);
+        let abcProj = new AbcProj();
+        RecordParser.fromObjects(abcProj, records, literals);
+        CodeParser.fromCodeFiles(abcProj, codeFiles);
+        this.funcPasses(abcProj);
+
+        return abcProj;
+    }
+
+    private funcPasses(abcProj: AbcProj): void {
         for (let [, v] of abcProj.funcs) {
             this.funcPass(v);
         }
-
-        return abcProj;
     }
 
     funcPass(func: AbcFunc) {

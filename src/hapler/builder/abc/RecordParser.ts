@@ -34,6 +34,18 @@ export class RecordParser {
     static fromPath(proj: AbcProj, recordPath: string, literalPath: string) {
         let records = JSON.parse(fs.readFileSync(recordPath, 'utf8'));
         let literals = JSON.parse(fs.readFileSync(literalPath, 'utf8'));
+        RecordParser.fromObjects(proj, records, literals);
+    }
+
+    static async fromPathAsync(proj: AbcProj, recordPath: string, literalPath: string): Promise<void> {
+        const [records, literals] = await Promise.all([
+            fs.promises.readFile(recordPath, 'utf8').then(text => JSON.parse(text)),
+            fs.promises.readFile(literalPath, 'utf8').then(text => JSON.parse(text)),
+        ]);
+        RecordParser.fromObjects(proj, records, literals);
+    }
+
+    static fromObjects(proj: AbcProj, records: any, literals: any): void {
         let parser = new RecordParser(records, literals);
         parser.parse();
         for (let m of parser.modules) {

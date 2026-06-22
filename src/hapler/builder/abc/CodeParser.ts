@@ -13,9 +13,15 @@ import { HaplerConfigs } from '../../HaplerConfigs';
 
 const logger = Logger.getLogger(LOG_MODULE_TYPE.HAPLER, 'CodeParser');
 
+export type CodeFileContent = {
+    name: string;
+    code: any[];
+};
+
 export class CodeParser {
     static readonly CODE_EXT = '.json';
     static readonly ENTRY_NAME = '.func_main_0';
+    static readonly DEFAULT_ASYNC_READ_CONCURRENCY = 64;
 
     codeDir: string;
     abcProj: AbcProj;
@@ -30,6 +36,46 @@ export class CodeParser {
         parse.parse();
     }
 
+    static async fromPathAsync(abcProj: AbcProj, codeDir: string): Promise<void> {
+        const codeFiles = await CodeParser.readCodeFilesAsync(codeDir);
+        CodeParser.fromCodeFiles(abcProj, codeFiles);
+    }
+
+    static fromCodeFiles(abcProj: AbcProj, codeFiles: CodeFileContent[]): void {
+        let parse = new CodeParser(abcProj, '');
+        parse.parseFunctionFiles(codeFiles);
+    }
+
+    static async readCodeFilesAsync(codeDir: string, concurrency: number = CodeParser.DEFAULT_ASYNC_READ_CONCURRENCY): Promise<CodeFileContent[]> {
+        const files = (await fs.promises.readdir(codeDir, { withFileTypes: true }))
+            .filter(f => f.isFile() && f.name.endsWith(CodeParser.CODE_EXT));
+        const results: CodeFileContent[] = new Array(files.length);
+        let nextIndex = 0;
+
+        async function readOne(index: number): Promise<void> {
+            const f = files[index];
+            const name = f.name.slice(0, -CodeParser.CODE_EXT.length) as string;
+            const fpath = path.join(codeDir, f.name);
+            results[index] = {
+                name,
+                code: JSON.parse(await fs.promises.readFile(fpath, 'utf8')),
+            };
+        }
+
+        async function worker(): Promise<void> {
+            while (nextIndex < files.length) {
+                const index = nextIndex++;
+                await readOne(index);
+            }
+        }
+
+        await Promise.all(Array.from(
+            { length: Math.min(Math.max(1, concurrency), files.length) },
+            () => worker()
+        ));
+        return results;
+    }
+
     parse() {
         this.parseFunctions();
     }
@@ -39,16 +85,24 @@ export class CodeParser {
         for (let f of fs.readdirSync(this.codeDir, { withFileTypes: true })) {
             if (f.isFile() && f.name.endsWith(CodeParser.CODE_EXT)) {
                 const name = f.name.slice(0, -CodeParser.CODE_EXT.length) as string;
-                DebugAsserts.assert(this.abcProj.modules.has(name), `${name} must in modules`);
-                if (HaplerConfigs.SKIP_LIB_FILE && AbcName.isLibFile(name)) {
-                    logger.debug(`skip lib file ${name}`);
-                    continue;
-                }
                 const fpath = path.join(this.codeDir, f.name);
-                let code = JSON.parse(fs.readFileSync(fpath, 'utf8'));
-                for (let m of code) {
-                    this.parseFunction(m);
-                }
+                this.parseFunctionFiles([{
+                    name,
+                    code: JSON.parse(fs.readFileSync(fpath, 'utf8')),
+                }]);
+            }
+        }
+    }
+
+    parseFunctionFiles(codeFiles: CodeFileContent[]): void {
+        for (let f of codeFiles) {
+            DebugAsserts.assert(this.abcProj.modules.has(f.name), `${f.name} must in modules`);
+            if (HaplerConfigs.SKIP_LIB_FILE && AbcName.isLibFile(f.name)) {
+                logger.debug(`skip lib file ${f.name}`);
+                continue;
+            }
+            for (let m of f.code) {
+                this.parseFunction(m);
             }
         }
     }
