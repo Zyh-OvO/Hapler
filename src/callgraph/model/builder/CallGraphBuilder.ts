@@ -76,8 +76,10 @@ export class CallGraphBuilder {
                 let callee: Method | undefined = this.getDCCallee(invokeExpr);
                 // abstract method will also be added into direct cg
                 if (callee && invokeExpr instanceof ArkStaticInvokeExpr) {
+                    this.cg.connectivityObserver?.classify(stmt, method.getSignature(), 'Direct');
                     this.cg.addDirectOrSpecialCallEdge(method.getSignature(), callee, stmt);
                 } else {
+                    this.cg.connectivityObserver?.classify(stmt, method.getSignature(), 'Indirect');
                     this.cg.addDynamicCallInfo(stmt, method.getSignature(), callee);
                 }
             }

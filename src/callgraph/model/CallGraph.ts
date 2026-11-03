@@ -24,6 +24,7 @@ import { CGStat } from '../common/Statistics';
 import { UNKNOWN_FILE_NAME } from '../../core/common/Const';
 import { CallSite, CallSiteID, CallSiteManager, DynCallSite, ICallSite } from './CallSite';
 import { CallGraphJsonPrinter } from '../../save/CGJsonPrinter';
+import { CallGraphConnectivityObserver, getConnectivityObserver } from './CallGraphConnectivityObserver';
 
 export type Method = MethodSignature;
 export type FuncID = number;
@@ -133,10 +134,12 @@ export class CallGraph extends BaseExplicitGraph {
     private entries!: NodeID[];
     private cgStat?: CGStat;
     private dummyMainMethodID: FuncID | undefined;
+    public readonly connectivityObserver?: CallGraphConnectivityObserver;
 
     constructor(s: Scene, enableStatistics: boolean = false) {
         super();
         this.scene = s;
+        this.connectivityObserver = getConnectivityObserver(s);
         if (enableStatistics) {
             this.cgStat = new CGStat();
         }
@@ -217,6 +220,7 @@ export class CallGraph extends BaseExplicitGraph {
         } else {
             callEdge.addSpecialCallSite(callStmt);
         }
+        this.connectivityObserver?.target(callStmt, callerNode.getMethod(), calleeNode.getMethod());
     }
 
     public removeCallGraphEdge(nodeID: NodeID): void {
@@ -260,6 +264,7 @@ export class CallGraph extends BaseExplicitGraph {
             this.edgeNum++;
         }
         callEdge.addInDirectCallSite(callStmt);
+        this.connectivityObserver?.target(callStmt, callerNode.getMethod(), calleeNode.getMethod());
     }
 
     public getDynCallSiteByStmt(stmt: Stmt): DynCallSite | undefined {
