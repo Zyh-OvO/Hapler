@@ -17,7 +17,9 @@
     "hvigorfile.js",
     "hvigor-wrapper.js",
     "resources",
-    "build"
+    "build",
+    "ohosTest",
+    "test"
   ],
   "sdkGlobalFolders": [
     "component",

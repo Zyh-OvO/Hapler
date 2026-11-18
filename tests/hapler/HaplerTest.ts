@@ -1,70 +1,66 @@
-import { AbcProj } from '../../src/hapler/model/abc/AbcProj';
-import { AbcBuilder } from '../../src/hapler/builder/abc/AbcBuilder';
-import { AbcDotBuilder } from '../../src/hapler/builder/abc/AbcDotBuilder';
-import { MirBuilder } from '../../src/hapler/builder/mir/MirBuilder';
-import { MirDotBuilder } from '../../src/hapler/utils/MirDotBuilder';
-import Logger, { LOG_LEVEL, LOG_MODULE_TYPE } from '../../src/utils/logger';
-import { ArkBuilder } from '../../src/hapler/builder/arkir/ArkBuilder';
-import { MirProj } from '../../src/hapler/model/mir/MirProj';
+import fs from 'fs';
+import path from 'path';
+import Logger, { LOG_LEVEL } from '../../src/utils/logger';
+import { Sdk, SceneConfig } from '../../src/Config';
 import { Scene } from '../../src/Scene';
+import { AbcBuilder } from '../../src/hapler/builder/abc/AbcBuilder';
+import { MirBuilder } from '../../src/hapler/builder/mir/MirBuilder';
+import { ArkBuilder } from '../../src/hapler/builder/arkir/ArkBuilder';
 import { ScenePrinter } from '../../src/save/PrinterBuilder';
-import {
-    SceneValidator,
-} from '../../src/pass/validators/SceneValidator';
-import { SceneConfig } from '../../src';
-import * as fs from 'fs';
+import { AbcDotBuilder } from '../../src/hapler/builder/abc/AbcDotBuilder';
+import { MirDotBuilder } from '../../src/hapler/utils/MirDotBuilder';
 
-const logPath = 'out/log/Hapler.log';
-Logger.configure(logPath, LOG_LEVEL.INFO, LOG_LEVEL.INFO);
-const logger = Logger.getLogger(LOG_MODULE_TYPE.HAPLER, 'HaplerTest');
 
-let outputDir = 'out/demo';
+const ohosSdk: Sdk = {
+    name: "ohosSdk",
+    path: `/Users/zengyuhui/code/HaplerEvaluation/dataFlow/hapFlowArtifact/sdk/default/openharmony/ets`,
+    moduleName: ""
+}
 
-// build AbcProj
-let abcBuilder: AbcBuilder = new AbcBuilder();
-let abcProj: AbcProj = abcBuilder.build(
-    "tests/hapler/input/abcDumped/demo/codes",
-    "tests/hapler/input/abcDumped/demo/demo_detail_records.json",
-    "tests/hapler/input/abcDumped/demo/demo_detail_literal.json"
-);
+const hmsSdk: Sdk = {
+    name: "hmsSdk",
+    path: `/Users/zengyuhui/code/HaplerEvaluation/dataFlow/hapFlowArtifact/sdk/default/hms/ets`,
+    moduleName: ""
+}
 
-// build abcDot
-let abcDotBuilder = new AbcDotBuilder();
-abcDotBuilder.build(abcProj, `${outputDir}/abcdot`);
+function getScene(codeDir: string) {
+    const abcName = path.basename(codeDir);
+    const codesPath = `${codeDir}/codes`;
+    const recordsPath = `${codeDir}/${abcName}_compact_records.json`;
+    const opcodePath = `${codeDir}/${abcName}_compact_opcode.json`;
+    const literalPath = `${codeDir}/${abcName}_compact_literal.json`;
 
-// build MirProj
-let mirBuilder: MirBuilder = new MirBuilder(abcProj);
-let mirProj: MirProj = mirBuilder.build();
+    const sceneConfig = new SceneConfig();
+    sceneConfig.buildConfig('', '', [], []);
 
-// build mirDot
-let mirDotBuilder = new MirDotBuilder();
-mirDotBuilder.build(mirProj, `${outputDir}/mirdot`);
+    const outPath = `out/${abcName}`;
 
-// build Scene
-let arkBuilder: ArkBuilder = new ArkBuilder();
-let scene: Scene = arkBuilder.fromProject(mirProj);
+    const abcBuilder = new AbcBuilder();
+    const abcProj = abcBuilder.build(opcodePath, codesPath, recordsPath, literalPath);
 
-// infer type
-let defaultConfigFile = "./config/arkanalyzer.json"
-let defaultConfig = JSON.parse(fs.readFileSync(defaultConfigFile, 'utf8'));
-let sceneConfig: SceneConfig = new SceneConfig(defaultConfig);
-sceneConfig.buildFromJson("./tests/resources/hapler/HaplerTest.json")
-scene.buildBasicInfo(sceneConfig);
-scene.inferTypes();
+    const abcDotBuilder = new AbcDotBuilder();
+    abcDotBuilder.build(abcProj, `${outPath}/abc`);
 
-// validate scene
-let mgr = new SceneValidator();
-let summary = mgr.validate(scene);
-logger.info('summary', scene.getProjectName());
-summary.dump2log();
+    const mirBuilder = new MirBuilder(abcProj);
+    const mirProj = mirBuilder.build();
 
-// build arkDot
-let arkDotPrinter = new ScenePrinter(scene, `${outputDir}/arkdot`, { noMethodBody: false, pureTs: true });
-arkDotPrinter.dumpToDot();
+    const mirDotBuilder = new MirDotBuilder();
+    mirDotBuilder.build(mirProj, `${outPath}/mir`);
 
-// build ts
-// let tsPrinter = new ScenePrinter(scene, `${outputDir}/ts`, { noMethodBody: false, pureTs: true });
-// tsPrinter.dumpToTs();
-// tsPrinter.dumpToIR();
+    const arkBuilder = new ArkBuilder(sceneConfig);
+    const scene = arkBuilder.fromProject(mirProj);
+    scene.inferTypes();
 
-debugger;
+    const scenePrinter = new ScenePrinter(scene, `${outPath}/ark`, { noMethodBody: false, pureTs: true });
+    scenePrinter.dumpToIR();
+    scenePrinter.dumpToDot();
+
+    return scene;
+}
+
+function main() {
+    Logger.configure('HaplerEvaluation.log', LOG_LEVEL.ERROR, LOG_LEVEL.ERROR);
+    const scene = getScene('/home/fetchHaps/harmonyos_codelabs_src/AdsKit-Codelab-Splash-ArkTS/all_abc/AdsKit-Codelab-Splash-ArkTS-default-unsigned_entry-default_modules');
+}
+
+main();
